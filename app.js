@@ -133,7 +133,7 @@ const SEELIE_ORDER_112 = [
   112065, 112068, 112071, 112074, 112077, 112080, 112083, 112086, 112089, 112092,
   112095, 112098, 112101, 112104, 112107, 112110, 112113, 112116, 112119, 112122,
   112125, 112128, 112131, 112134, 112137, 112140, 112143, 112146, 112149, 112152,
-  112155, 112017
+  112155, 112158, 112017
 ];
 
 function pushFamilyDescending(items, famSlice, cat, famId, extraFn) {
@@ -157,11 +157,15 @@ function buildRealInventoryItems() {
   const items = [];
 
   // 1. Enemigos Comunes y Élite (112), orden Genshin (mayor a menor rareza)
+  const seen112 = new Set();
   SEELIE_ORDER_112.forEach((baseId) => {
     const famSlice = [];
     for (let s = 0; s < 3; s++) {
       const id = String(baseId + s);
-      if (mats[id]) famSlice.push(mats[id]);
+      if (mats[id]) {
+        famSlice.push(mats[id]);
+        seen112.add(id);
+      }
     }
     if (famSlice.length) {
       const cat = famSlice[0].rank === 1 ? "common" : "elite";
@@ -169,6 +173,16 @@ function buildRealInventoryItems() {
       pushFamilyDescending(items, famSlice, cat, famId);
     }
   });
+  const extra112 = Object.values(mats)
+    .filter((m) => parseInt(m.id) >= 112000 && parseInt(m.id) < 113000 && !seen112.has(String(m.id)))
+    .sort((a, b) => parseInt(a.id) - parseInt(b.id));
+  for (let i = 0; i < extra112.length; i += 3) {
+    const famSlice = extra112.slice(i, i + 3);
+    if (famSlice.length) {
+      const cat = famSlice[0].rank === 1 ? "common" : "elite";
+      pushFamilyDescending(items, famSlice, cat, "fam_" + famSlice[0].id);
+    }
+  }
 
   // 2. Materiales de Dominio de Armas (114), orden Genshin (mayor a menor rareza)
   const m114 = Object.values(mats).filter((m) => parseInt(m.id) >= 114000 && parseInt(m.id) < 115000);
@@ -5950,7 +5964,7 @@ function getQuickInvFamilyItems(matId) {
 
   const found = REAL_INVENTORY_ITEMS.find((it) => String(it.id) === idStr);
   if (found) {
-    if (found.family && !found.nonCraftable) {
+    if (found.family) {
       return REAL_INVENTORY_ITEMS
         .filter((it) => it.family === found.family)
         .sort((a, b) => (b.tier || 0) - (a.tier || 0));

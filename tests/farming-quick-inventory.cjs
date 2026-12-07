@@ -245,4 +245,32 @@ assert.ok(fqBodyEl.innerHTML.includes('Sobrante → +3 al superior'), 'Modal 3:1
 vm.runInContext('setFarmingMaterialOwned("104308", 8)', ctx);
 assert.ok(fqBodyEl.innerHTML.includes('Si sintetizas: 4 / 10 (+3)'), 'Al subir tier medio, la proyección del tier superior debe avanzar en vivo');
 
-console.log('PASS: edición rápida, orden Genshin en app y 40 fichas, deep-links ?plan=, onboarding y proyección EXP/3:1.');
+// 7. Validar Corazón fragmentado níveo (112158-112160), gemas del Viajero y cobertura total de familias
+const corazonFam = Array.from(vm.runInContext('getQuickInvFamilyItems("112158")', ctx));
+assert.deepEqual(corazonFam.map((x) => x.id), ['112160', '112159', '112158']);
+assert.deepEqual(corazonFam.map((x) => x.tier), [3, 2, 1]);
+assert.equal(corazonFam[0].cat, 'elite');
+
+const travelerGemFam = Array.from(vm.runInContext('getQuickInvFamilyItems("104102")', ctx));
+assert.deepEqual(travelerGemFam.map((x) => x.id), ['104104', '104103', '104102', '104101']);
+assert.equal(vm.runInContext('getSafeCraftableCount(REAL_INVENTORY_ITEMS.find(x => x.id === "104102"), {})', ctx), 0);
+
+const totalCheckedMats = vm.runInContext(`(() => {
+  let checked = 0;
+  for (const m of Object.values(REAL_MASTER_MATERIALS)) {
+    const id = String(m.id);
+    if (!/^(112|114|1043|1041)/.test(id) || id === "104319") continue;
+    const invItem = REAL_INVENTORY_ITEMS.find(x => String(x.id) === id);
+    if (!invItem) throw new Error("Falta material en REAL_INVENTORY_ITEMS: " + id + " " + m.name);
+    const fam = getQuickInvFamilyItems(id);
+    if (fam.length !== 3 && fam.length !== 4) throw new Error("Familia incompleta para " + id + ": " + fam.length);
+    for (let i = 1; i < fam.length; i++) {
+      if ((fam[i - 1].tier || 0) <= (fam[i].tier || 0)) throw new Error("Orden inválido en familia de " + id);
+    }
+    checked++;
+  }
+  return checked;
+})()`, ctx);
+assert.ok(totalCheckedMats > 300, 'Debe verificar todas las familias de enemigos, armas, talentos y gemas');
+
+console.log('PASS: edición rápida, orden Genshin en app y 40 fichas, deep-links ?plan=, onboarding, proyección EXP/3:1 y cobertura total de familias (' + totalCheckedMats + ' materiales).');
