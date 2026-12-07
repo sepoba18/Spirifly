@@ -9,6 +9,7 @@ const noop = () => {};
 let driveSyncStamps = 0;
 
 function makeEl(id = '') {
+  const classes = new Set();
   return {
     id,
     innerHTML: '',
@@ -16,7 +17,12 @@ function makeEl(id = '') {
     style: {},
     dataset: {},
     children: [],
-    classList: { toggle: noop, add: noop, remove: noop, contains: () => false },
+    classList: {
+      toggle: (c, f) => (f === undefined ? (classes.has(c) ? classes.delete(c) : classes.add(c)) : (f ? classes.add(c) : classes.delete(c))),
+      add: (c) => classes.add(c),
+      remove: (c) => classes.delete(c),
+      contains: (c) => classes.has(c)
+    },
     addEventListener: noop,
     querySelector: () => ({ addEventListener: noop }),
     querySelectorAll: () => [],
@@ -30,6 +36,12 @@ function makeEl(id = '') {
 const gridEl = makeEl('plannerCardsGrid');
 const valResinEl = makeEl('valPlannerResin');
 const valDaysEl = makeEl('valPlannerDays');
+const modalFqEl = makeEl('modalFarmingQuickInv');
+const fqBodyEl = makeEl('fqInvBody');
+const fqTitleEl = makeEl('fqInvTitle');
+const fqSubEl = makeEl('fqInvSubtitle');
+const fqOpenFullEl = makeEl('btnFqInvOpenFull');
+const fqDoneEl = makeEl('btnFqInvDone');
 
 const ctx = vm.createContext({
   console,
@@ -38,6 +50,12 @@ const ctx = vm.createContext({
       if (id === 'plannerCardsGrid') return gridEl;
       if (id === 'valPlannerResin') return valResinEl;
       if (id === 'valPlannerDays') return valDaysEl;
+      if (id === 'modalFarmingQuickInv') return modalFqEl;
+      if (id === 'fqInvBody') return fqBodyEl;
+      if (id === 'fqInvTitle') return fqTitleEl;
+      if (id === 'fqInvSubtitle') return fqSubEl;
+      if (id === 'btnFqInvOpenFull') return fqOpenFullEl;
+      if (id === 'btnFqInvDone') return fqDoneEl;
       return null;
     },
     querySelector: () => null,
@@ -73,6 +91,7 @@ for (const file of ['data.js', 'data_real_genshin.js', 'data_builds.js', 'assets
 const appCode = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
 vm.runInContext(appCode.slice(0, appCode.indexOf('const IS_ADMIN_VIEW')), ctx);
 vm.runInContext(appCode.slice(appCode.indexOf('function getRequiredMaterialsMap('), appCode.indexOf('function showSynthToast(')), ctx);
+vm.runInContext(appCode.slice(appCode.indexOf('function getSafeCraftableCount('), appCode.indexOf('function synthesizeSingleItem(')), ctx);
 vm.runInContext(appCode.slice(appCode.indexOf('const GUIDE_SLUGS'), appCode.indexOf('function initApp()')), ctx);
 vm.runInContext(appCode.slice(appCode.indexOf('const QUICK_INV_I18N'), appCode.indexOf('function renderSeelieFarmingSections(')), ctx);
 
@@ -189,4 +208,41 @@ const tal3Pos = mityaHtml.indexOf('title="Guía del amor"');
 const tal2Pos = mityaHtml.indexOf('title="Enseñanzas del amor"');
 assert.ok(tal4Pos > 0 && tal4Pos < tal3Pos && tal3Pos < tal2Pos, 'Libros en mitya.html deben ir 4★ → 3★ → 2★');
 
-console.log('PASS: edición rápida, orden Genshin en app y 40 fichas, deep-links ?plan= y onboarding.');
+// 6. Validar pool de equivalencia EXP (libros y minerales) y proyección en vivo en modal
+ctx.state.realOwned = { '104003': 0, '104002': 200, '104001': 3 };
+ctx.computePlanRequirements = () => ({ '104003': 419, '104001': 1 });
+ctx.state.activePlans = [{
+  uid: 'p-exp', kind: 'character', key: 'Lisa', active: true,
+  constellation: 0, curState: 0, tarState: 13, incLevel: true,
+  talCur: [1, 1, 1], talTar: [1, 1, 1], talInc: [false, false, false], incWeapon: false
+}];
+
+const expSummary = vm.runInContext('computeExpPoolSummary("exp_books", {"104003": 419, "104001": 1}, state.realOwned)', ctx);
+assert.equal(expSummary.equivTopFromLower, 50, '200 rojos + 2 verdes libres = +50 morados equiv.');
+assert.equal(expSummary.midDirectAsTop, 50, '200 rojos equivalen directo a 50 morados');
+assert.equal(expSummary.deficits['104003'], 369, 'Déficit morado debe descontar los 50 equivalentes');
+assert.equal(expSummary.deficits['104001'], 0, 'Los 3 verdes cubren el 1 verde requerido');
+
+vm.runInContext('openFarmingQuickInvModal("104002", "Brotes de la Revelación")', ctx);
+assert.ok(fqBodyEl.innerHTML.includes('fqinv-exp-summary'), 'Modal EXP debe incluir resumen de equivalencia');
+assert.ok(fqBodyEl.innerHTML.includes('= 50 morados equiv.'), 'Modal EXP debe mostrar conversión de rojos a morados');
+assert.ok(fqBodyEl.innerHTML.includes('Con menores: 50 / 419 (+50 equiv.)'), 'Fila morada debe mostrar aporte de menores en vivo');
+
+vm.runInContext('setFarmingMaterialOwned("104003", 370)', ctx);
+data = vm.runInContext('FarmingEngine.getSeelieFarmingData("all")', ctx);
+assert.equal(data.sections.flatMap((s) => s.cards).find((c) => c.id === 'leyline_exp'), undefined, 'Con 370 morados + 200 rojos + 3 verdes se cubre toda la EXP');
+
+const oreSummary = vm.runInContext('computeExpPoolSummary("weapon_ores", {"104013": 907}, {"104013": 500, "104012": 500, "104011": 0})', ctx);
+assert.equal(oreSummary.equivTopFromLower, 100, '500 finos = 100 místicos equivalentes');
+assert.equal(oreSummary.deficits['104013'], 307, 'Déficit de místicos debe quedar en 307');
+
+// Proyección en vivo para síntesis 3:1 en modal rápido
+ctx.computePlanRequirements = () => ({ '104307': 3, '104308': 2, '104309': 10 });
+ctx.state.realOwned = { '104307': 12, '104308': 5, '104309': 1 };
+vm.runInContext('openFarmingQuickInvModal("104308", "Dominio de Talentos")', ctx);
+assert.ok(fqBodyEl.innerHTML.includes('Si sintetizas: 3 / 10 (+2)'), 'Modal 3:1 debe mostrar cuánto tendrás al sintetizar en tier superior');
+assert.ok(fqBodyEl.innerHTML.includes('Sobrante → +3 al superior'), 'Modal 3:1 debe mostrar cuánto excedente aporta tier inferior al siguiente');
+vm.runInContext('setFarmingMaterialOwned("104308", 8)', ctx);
+assert.ok(fqBodyEl.innerHTML.includes('Si sintetizas: 4 / 10 (+3)'), 'Al subir tier medio, la proyección del tier superior debe avanzar en vivo');
+
+console.log('PASS: edición rápida, orden Genshin en app y 40 fichas, deep-links ?plan=, onboarding y proyección EXP/3:1.');

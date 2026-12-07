@@ -4079,6 +4079,139 @@ function buildCraftableFamilies(matsMaster) {
   return families;
 }
 
+const EXP_POOL_CONFIG = {
+  exp_books: {
+    key: "exp_books",
+    topId: "104003",
+    midId: "104002",
+    lowId: "104001",
+    ids: ["104003", "104002", "104001"],
+    values: { "104003": 20000, "104002": 5000, "104001": 1000 },
+    topValue: 20000,
+    midValue: 5000,
+    lowValue: 1000
+  },
+  weapon_ores: {
+    key: "weapon_ores",
+    topId: "104013",
+    midId: "104012",
+    lowId: "104011",
+    ids: ["104013", "104012", "104011"],
+    values: { "104013": 10000, "104012": 2000, "104011": 400 },
+    topValue: 10000,
+    midValue: 2000,
+    lowValue: 400
+  }
+};
+
+/**
+ * Calcula la equivalencia combinada de EXP entre los tres niveles de Libros de EXP
+ * (104003/104002/104001) o Minerales de Arma (104013/104012/104011).
+ */
+function computeExpPoolSummary(poolKey, totalReqs, ownedMap) {
+  const cfg = EXP_POOL_CONFIG[poolKey];
+  if (!cfg) return null;
+
+  const reqs = totalReqs || {};
+  const owned = ownedMap || {};
+  const { topId, midId, lowId, topValue, midValue, lowValue } = cfg;
+
+  const ownTop = Math.max(0, Number(owned[topId]) || 0);
+  const ownMid = Math.max(0, Number(owned[midId]) || 0);
+  const ownLow = Math.max(0, Number(owned[lowId]) || 0);
+
+  const reqTop = Math.max(0, Number(reqs[topId]) || 0);
+  const reqMid = Math.max(0, Number(reqs[midId]) || 0);
+  const reqLow = Math.max(0, Number(reqs[lowId]) || 0);
+
+  const totalReqExp = (reqTop * topValue) + (reqMid * midValue) + (reqLow * lowValue);
+  const totalOwnExp = (ownTop * topValue) + (ownMid * midValue) + (ownLow * lowValue);
+  const missingExp = Math.max(0, totalReqExp - totalOwnExp);
+  const surplusExp = Math.max(0, totalOwnExp - totalReqExp);
+
+  const equivMidFromLow = Math.floor((Math.max(0, ownLow - reqLow) * lowValue) / midValue);
+  const lowerOwnExp = (ownMid * midValue) + (ownLow * lowValue);
+  const lowerReqExp = (reqMid * midValue) + (reqLow * lowValue);
+  const surplusLowerExp = Math.max(0, lowerOwnExp - lowerReqExp);
+  const equivTopFromLower = Math.floor(surplusLowerExp / topValue);
+
+  const totalTopEquiv = Math.floor(totalOwnExp / topValue);
+  const reqTopEquiv = totalReqExp > 0 ? Math.ceil(totalReqExp / topValue) : 0;
+  const missingTopEquiv = missingExp > 0 ? Math.ceil(missingExp / topValue) : 0;
+  const surplusTopEquiv = Math.floor(surplusExp / topValue);
+
+  const midDirectAsTop = Math.floor((ownMid * midValue) / topValue);
+  const lowDirectAsMid = Math.floor((ownLow * lowValue) / midValue);
+
+  let defTop = 0;
+  let defMid = 0;
+  let defLow = 0;
+
+  if (missingExp > 0) {
+    if (reqTop > 0) {
+      defTop = Math.floor(missingExp / topValue);
+      let rem = missingExp % topValue;
+      if (rem > 0) {
+        if (rem <= lowerReqExp) {
+          defMid = Math.min(reqMid, Math.floor(rem / midValue));
+          rem -= defMid * midValue;
+          defLow = Math.min(reqLow, Math.ceil(rem / lowValue));
+          rem = Math.max(0, rem - defLow * lowValue);
+          if (rem > 0) {
+            defTop += 1;
+            defMid = 0;
+            defLow = 0;
+          }
+        } else {
+          defTop = Math.ceil(missingExp / topValue);
+        }
+      }
+    } else if (reqMid > 0) {
+      defMid = Math.floor(missingExp / midValue);
+      let rem = missingExp % midValue;
+      if (rem > 0) {
+        if (rem <= reqLow * lowValue) {
+          defLow = Math.min(reqLow, Math.ceil(rem / lowValue));
+        } else {
+          defMid = Math.ceil(missingExp / midValue);
+        }
+      }
+    } else if (reqLow > 0) {
+      defLow = Math.ceil(missingExp / lowValue);
+    }
+  }
+
+  return {
+    poolKey,
+    topId,
+    midId,
+    lowId,
+    totalReqExp,
+    totalOwnExp,
+    missingExp,
+    surplusExp,
+    equivTopFromLower,
+    equivMidFromLow,
+    totalTopEquiv,
+    reqTopEquiv,
+    missingTopEquiv,
+    surplusTopEquiv,
+    midDirectAsTop,
+    lowDirectAsMid,
+    deficits: { [topId]: defTop, [midId]: defMid, [lowId]: defLow },
+    effectiveOwned: {
+      [topId]: ownTop + equivTopFromLower,
+      [midId]: ownMid + equivMidFromLow,
+      [lowId]: ownLow
+    },
+    craftable: {
+      [topId]: equivTopFromLower,
+      [midId]: equivMidFromLow,
+      [lowId]: 0
+    }
+  };
+}
+
 /**
  * Calcula el déficit real por material descontando la síntesis en cascada 3:1
  * desde los niveles inferiores hacia los superiores, protegiendo las metas de cada nivel.
@@ -4113,6 +4246,19 @@ function computeEffectiveMaterialDeficits(totalReqs, ownedMap, matsMaster) {
       deficits[mid] = Math.max(0, req - eff);
       const surplus = Math.max(0, eff - req);
       craftedFromBelow = Math.floor(surplus / 3);
+    });
+  });
+
+  ["exp_books", "weapon_ores"].forEach((poolKey) => {
+    const cfg = EXP_POOL_CONFIG[poolKey];
+    if (!cfg || !cfg.ids.some((id) => (Number(reqs[id]) || 0) > 0)) return;
+    const pool = computeExpPoolSummary(poolKey, reqs, owned);
+    cfg.ids.forEach((id) => {
+      if (reqs[id] !== undefined) {
+        deficits[id] = pool.deficits[id];
+        craftable[id] = pool.craftable[id];
+        effectiveOwned[id] = pool.effectiveOwned[id];
+      }
     });
   });
 

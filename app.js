@@ -1609,21 +1609,32 @@ function renderInventoryHeaderTabs() {
 function buildTopCurrencySlot(matId, name, iconUrl, bgStyle, formatDots, reqMap, fallbackImg = null) {
   const owned = getRealOwned(matId);
   const required = (reqMap && reqMap[matId]) || 0;
-  const missing = Math.max(0, required - owned);
+  let missing = Math.max(0, required - owned);
+  let equivAdd = 0;
+  const poolKey = matId === "104003" ? "exp_books" : (matId === "104013" ? "weapon_ores" : null);
+  if (poolKey && typeof computeExpPoolSummary === "function") {
+    const pool = computeExpPoolSummary(poolKey, reqMap, state.realOwned);
+    if (pool) {
+      equivAdd = pool.craftable[matId] || 0;
+      if (required > 0) missing = pool.deficits[matId];
+    }
+  }
   const hasTarget = required > 0;
-  const targetOk = hasTarget && owned >= required;
+  const targetOk = hasTarget && missing <= 0;
 
   const slot = document.createElement("div");
   slot.className = `seelie-top-slot ${hasTarget ? "needed" : ""} ${targetOk ? "complete" : ""}`;
   slot.dataset.topMatId = matId;
 
-  let tooltip = `${name}\nTienes: ${formatDots ? formatNumberDots(owned) : owned}`;
+  const fmt = (v) => (formatDots ? formatNumberDots(v) : v);
+  const equivNote = equivAdd > 0 ? ` (+${fmt(equivAdd)} equiv. en menores)` : "";
+  let tooltip = `${name}\nTienes: ${fmt(owned)}${equivNote}`;
   if (hasTarget) {
-    tooltip += `\nMeta requerida: ${formatDots ? formatNumberDots(required) : required}`;
+    tooltip += `\nMeta requerida: ${fmt(required)}`;
     if (missing > 0) {
-      tooltip += ` (Faltan: ${formatDots ? formatNumberDots(missing) : missing})`;
+      tooltip += ` (Faltan: ${fmt(missing)})`;
     } else {
-      tooltip += " (Meta cubierta)";
+      tooltip += equivAdd > 0 && owned < required ? " (Meta cubierta con menores)" : " (Meta cubierta)";
     }
   } else {
     tooltip += "\nSin meta activa";
@@ -5747,6 +5758,20 @@ const QUICK_INV_I18N = {
     missLbl: "Faltan",
     okBadge: "✓ Meta cubierta",
     craftOkBadge: (n) => `✓ Cubierto con síntesis (+${n})`,
+    withSynthProj: (total, req, add) => (req > 0 ? `Si sintetizas: ${total} / ${req} (+${add})` : `Si sintetizas: ${total} (+${add})`),
+    craftOkSurplus: (total, req, add, over) => (over > 0 ? `✓ Si sintetizas: ${total} / ${req} (+${add} · sobran +${over})` : `✓ Si sintetizas: ${total} / ${req} (+${add})`),
+    surplusToNext: (n) => `Sobrante → +${n} al superior`,
+    expSummaryTitle: "Equivalencia total de EXP (4 Rojos = 1 Morado · 20 Verdes = 1 Morado)",
+    oreSummaryTitle: "Equivalencia total de EXP de Arma (5 Finos = 1 Místico · 25 Normales = 1 Místico)",
+    expTotalEquiv: (total, req) => (req > 0 ? `Total equivalente: ${total} / ${req}` : `Total equivalente: ${total}`),
+    expCoveredBadge: (over) => (over > 0 ? `✓ Meta de EXP cubierta (sobran +${over})` : "✓ Meta de EXP cubierta"),
+    expMissBadge: (n) => `Faltan: ${n}`,
+    expRowEquivTop: (total, req, add) => (req > 0 ? `Con menores: ${total} / ${req} (+${add} equiv.)` : `Con menores: ${total} (+${add} equiv.)`),
+    expRowAsTop: (n) => `= ${n} morados equiv.`,
+    expRowAsMid: (n) => `= ${n} rojos equiv.`,
+    oreRowAsTop: (n) => `= ${n} místicos equiv.`,
+    oreRowAsMid: (n) => `= ${n} finos equiv.`,
+    equivUnitNote: (n) => ` (+${n} equiv.)`,
     synthBtn: (n) => `Sintetizar +${n} (3:1)`,
     tapToEdit: "Clic para editar inventario"
   },
@@ -5765,6 +5790,20 @@ const QUICK_INV_I18N = {
     missLbl: "Missing",
     okBadge: "✓ Goal met",
     craftOkBadge: (n) => `✓ Covered via crafting (+${n})`,
+    withSynthProj: (total, req, add) => (req > 0 ? `If crafted: ${total} / ${req} (+${add})` : `If crafted: ${total} (+${add})`),
+    craftOkSurplus: (total, req, add, over) => (over > 0 ? `✓ If crafted: ${total} / ${req} (+${add} · +${over} extra)` : `✓ If crafted: ${total} / ${req} (+${add})`),
+    surplusToNext: (n) => `Surplus → +${n} to next tier`,
+    expSummaryTitle: "Combined EXP Equivalent (4 Blue = 1 Purple · 20 Green = 1 Purple)",
+    oreSummaryTitle: "Combined Weapon EXP (5 Fine = 1 Mystic · 25 Normal = 1 Mystic)",
+    expTotalEquiv: (total, req) => (req > 0 ? `Equivalent total: ${total} / ${req}` : `Equivalent total: ${total}`),
+    expCoveredBadge: (over) => (over > 0 ? `✓ EXP goal met (+${over} extra)` : "✓ EXP goal met"),
+    expMissBadge: (n) => `Missing: ${n}`,
+    expRowEquivTop: (total, req, add) => (req > 0 ? `With lower tiers: ${total} / ${req} (+${add} equiv.)` : `With lower tiers: ${total} (+${add} equiv.)`),
+    expRowAsTop: (n) => `= ${n} purple equiv.`,
+    expRowAsMid: (n) => `= ${n} blue equiv.`,
+    oreRowAsTop: (n) => `= ${n} mystic equiv.`,
+    oreRowAsMid: (n) => `= ${n} fine equiv.`,
+    equivUnitNote: (n) => ` (+${n} equiv.)`,
     synthBtn: (n) => `Craft +${n} (3:1)`,
     tapToEdit: "Click to edit inventory"
   },
@@ -5783,6 +5822,20 @@ const QUICK_INV_I18N = {
     missLbl: "Faltam",
     okBadge: "✓ Meta concluída",
     craftOkBadge: (n) => `✓ Coberto com síntese (+${n})`,
+    withSynthProj: (total, req, add) => (req > 0 ? `Se sintetizar: ${total} / ${req} (+${add})` : `Se sintetizar: ${total} (+${add})`),
+    craftOkSurplus: (total, req, add, over) => (over > 0 ? `✓ Se sintetizar: ${total} / ${req} (+${add} · sobram +${over})` : `✓ Se sintetizar: ${total} / ${req} (+${add})`),
+    surplusToNext: (n) => `Sobra → +${n} ao superior`,
+    expSummaryTitle: "Equivalência total de EXP (4 Azuis = 1 Roxo · 20 Verdes = 1 Roxo)",
+    oreSummaryTitle: "Equivalência de EXP de Arma (5 Finos = 1 Místico · 25 Normais = 1 Místico)",
+    expTotalEquiv: (total, req) => (req > 0 ? `Total equivalente: ${total} / ${req}` : `Total equivalente: ${total}`),
+    expCoveredBadge: (over) => (over > 0 ? `✓ Meta de EXP coberta (+${over} extra)` : "✓ Meta de EXP coberta"),
+    expMissBadge: (n) => `Faltam: ${n}`,
+    expRowEquivTop: (total, req, add) => (req > 0 ? `Com menores: ${total} / ${req} (+${add} equiv.)` : `Com menores: ${total} (+${add} equiv.)`),
+    expRowAsTop: (n) => `= ${n} roxos equiv.`,
+    expRowAsMid: (n) => `= ${n} azuis equiv.`,
+    oreRowAsTop: (n) => `= ${n} místicos equiv.`,
+    oreRowAsMid: (n) => `= ${n} finos equiv.`,
+    equivUnitNote: (n) => ` (+${n} equiv.)`,
     synthBtn: (n) => `Sintetizar +${n} (3:1)`,
     tapToEdit: "Clique para editar inventário"
   },
@@ -5801,6 +5854,20 @@ const QUICK_INV_I18N = {
     missLbl: "不足",
     okBadge: "✓ 目標達成",
     craftOkBadge: (n) => `✓ 合成で達成 (+${n})`,
+    withSynthProj: (total, req, add) => (req > 0 ? `合成後: ${total} / ${req} (+${add})` : `合成後: ${total} (+${add})`),
+    craftOkSurplus: (total, req, add, over) => (over > 0 ? `✓ 合成後: ${total} / ${req} (+${add} · 余剰 +${over})` : `✓ 合成後: ${total} / ${req} (+${add})`),
+    surplusToNext: (n) => `余剰 → 上位 +${n}`,
+    expSummaryTitle: "経験値本の合計換算 (青4 = 紫1 · 緑20 = 紫1)",
+    oreSummaryTitle: "武器鉱石の合計換算 (良5 = 仕上げ用1 · 鍛造25 = 仕上げ用1)",
+    expTotalEquiv: (total, req) => (req > 0 ? `合計換算: ${total} / ${req}` : `合計換算: ${total}`),
+    expCoveredBadge: (over) => (over > 0 ? `✓ EXP達成 (余剰 +${over})` : "✓ EXP達成"),
+    expMissBadge: (n) => `不足: ${n}`,
+    expRowEquivTop: (total, req, add) => (req > 0 ? `下位含む: ${total} / ${req} (+${add}換算)` : `下位含む: ${total} (+${add}換算)`),
+    expRowAsTop: (n) => `= 紫 ${n} 相当`,
+    expRowAsMid: (n) => `= 青 ${n} 相当`,
+    oreRowAsTop: (n) => `= 仕上げ用 ${n} 相当`,
+    oreRowAsMid: (n) => `= 良鉱 ${n} 相当`,
+    equivUnitNote: (n) => ` (+${n}換算)`,
     synthBtn: (n) => `合成 +${n} (3:1)`,
     tapToEdit: "クリックして所持数を編集"
   },
@@ -5819,6 +5886,20 @@ const QUICK_INV_I18N = {
     missLbl: "부족",
     okBadge: "✓ 목표 달성",
     craftOkBadge: (n) => `✓ 합성으로 충족 (+${n})`,
+    withSynthProj: (total, req, add) => (req > 0 ? `합성 시: ${total} / ${req} (+${add})` : `합성 시: ${total} (+${add})`),
+    craftOkSurplus: (total, req, add, over) => (over > 0 ? `✓ 합성 시: ${total} / ${req} (+${add} · 여유 +${over})` : `✓ 합성 시: ${total} / ${req} (+${add})`),
+    surplusToNext: (n) => `여분 → 상위 +${n}`,
+    expSummaryTitle: "경험치 책 환산 합계 (파랑 4 = 보라 1 · 초록 20 = 보라 1)",
+    oreSummaryTitle: "무기 광물 환산 합계 (정제 5 = 마법 1 · 일반 25 = 마법 1)",
+    expTotalEquiv: (total, req) => (req > 0 ? `환산 합계: ${total} / ${req}` : `환산 합계: ${total}`),
+    expCoveredBadge: (over) => (over > 0 ? `✓ EXP 목표 달성 (+${over} 여유)` : "✓ EXP 목표 달성"),
+    expMissBadge: (n) => `부족: ${n}`,
+    expRowEquivTop: (total, req, add) => (req > 0 ? `하위 포함: ${total} / ${req} (+${add} 환산)` : `하위 포함: ${total} (+${add} 환산)`),
+    expRowAsTop: (n) => `= 보라 ${n}개 환산`,
+    expRowAsMid: (n) => `= 파랑 ${n}개 환산`,
+    oreRowAsTop: (n) => `= 마법광 ${n}개 환산`,
+    oreRowAsMid: (n) => `= 정제광 ${n}개 환산`,
+    equivUnitNote: (n) => ` (+${n} 환산)`,
     synthBtn: (n) => `합성 +${n} (3:1)`,
     tapToEdit: "클릭하여 보유 수량 수정"
   }
@@ -5916,26 +5997,130 @@ function renderFarmingQuickInvModal() {
 
   const items = getQuickInvFamilyItems(activeQuickInvState.matId);
   const reqMap = getRequiredMaterialsMap();
+  const activeIdStr = String(activeQuickInvState.matId);
+  const isExpPool = ["104001", "104002", "104003"].includes(activeIdStr);
+  const isOrePool = ["104011", "104012", "104013"].includes(activeIdStr);
+  const poolKey = isExpPool ? "exp_books" : (isOrePool ? "weapon_ores" : null);
+  const expPool = (poolKey && typeof computeExpPoolSummary === "function")
+    ? computeExpPoolSummary(poolKey, reqMap, state.realOwned)
+    : null;
+  const maxTier = items.reduce((mx, it) => Math.max(mx, it.tier || 0), 1);
 
-  body.innerHTML = items.map((item) => {
+  let expSummaryHtml = "";
+  if (expPool) {
+    const isCovered = expPool.totalReqExp > 0 && expPool.missingExp <= 0;
+    const sumTitle = isExpPool ? qi.expSummaryTitle : qi.oreSummaryTitle;
+    const equivLine = qi.expTotalEquiv(
+      expPool.totalTopEquiv.toLocaleString("es-CL"),
+      expPool.reqTopEquiv > 0 ? expPool.reqTopEquiv.toLocaleString("es-CL") : 0
+    );
+    let poolBadge = "";
+    if (expPool.totalReqExp > 0) {
+      poolBadge = isCovered
+        ? `<span class="fqinv-badge-ok">${escapeHtml(qi.expCoveredBadge(expPool.surplusTopEquiv.toLocaleString("es-CL")))}</span>`
+        : `<span class="fqinv-badge-miss">${escapeHtml(qi.expMissBadge(expPool.missingTopEquiv.toLocaleString("es-CL")))}</span>`;
+    }
+    const expDetailText = expPool.totalReqExp > 0
+      ? `${expPool.totalOwnExp.toLocaleString("es-CL")} / ${expPool.totalReqExp.toLocaleString("es-CL")} EXP`
+      : `${expPool.totalOwnExp.toLocaleString("es-CL")} EXP`;
+    expSummaryHtml = `
+      <div class="fqinv-exp-summary ${isCovered ? "is-covered" : ""}">
+        <div class="fqinv-exp-title">${escapeHtml(sumTitle)}</div>
+        <div class="fqinv-exp-main">
+          <strong>${escapeHtml(equivLine)}</strong>
+          ${poolBadge}
+        </div>
+        <div class="fqinv-exp-sub">${escapeHtml(expDetailText)}</div>
+      </div>
+    `;
+  }
+
+  const rowsHtml = items.map((item) => {
+    const idStr = String(item.id);
     const owned = getRealOwned(item.id);
     const required = (reqMap && reqMap[item.id]) || 0;
-    const safeCraftable = getSafeCraftableCount(item, reqMap);
-    const missing = Math.max(0, required - owned);
-    const effectiveMissing = Math.max(0, required - (owned + safeCraftable));
-    const isComplete = required > 0 && effectiveMissing <= 0;
-    const isSelected = String(item.id) === String(activeQuickInvState.matId);
-    const isMora = String(item.id) === "202";
-    const isExp = ["104001", "104002", "104003"].includes(String(item.id));
+    const isSelected = idStr === activeIdStr;
+    const isMora = idStr === "202";
+    const isExpOrOre = ["104001", "104002", "104003", "104011", "104012", "104013"].includes(idStr);
 
+    let safeCraftable = 0;
+    let isComplete = false;
     let statusHtml = "";
-    if (required > 0) {
-      if (owned >= required) {
-        statusHtml = `<span class="fqinv-badge-ok">${escapeHtml(qi.okBadge)}</span>`;
-      } else if (safeCraftable > 0 && effectiveMissing <= 0) {
-        statusHtml = `<span class="fqinv-badge-ok">${escapeHtml(qi.craftOkBadge(safeCraftable))}</span>`;
-      } else {
-        statusHtml = `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${effectiveMissing.toLocaleString("es-CL")}</span>`;
+
+    if (expPool) {
+      const equivAdd = expPool.craftable[idStr] || 0;
+      const effOwned = expPool.effectiveOwned[idStr] !== undefined ? expPool.effectiveOwned[idStr] : owned;
+      const def = expPool.deficits[idStr] !== undefined ? expPool.deficits[idStr] : Math.max(0, required - owned);
+      isComplete = expPool.totalReqExp > 0 && expPool.missingExp <= 0;
+
+      if (idStr === expPool.topId) {
+        if (required > 0 && owned >= required) {
+          statusHtml = `<span class="fqinv-badge-ok">${escapeHtml(qi.okBadge)}</span>`;
+        } else if (equivAdd > 0) {
+          const text = qi.expRowEquivTop(effOwned.toLocaleString("es-CL"), required > 0 ? required.toLocaleString("es-CL") : 0, equivAdd.toLocaleString("es-CL"));
+          if (required > 0 && def <= 0) {
+            statusHtml = `<span class="fqinv-badge-ok">✓ ${escapeHtml(text)}</span>`;
+          } else {
+            statusHtml = `<span class="fqinv-badge-synth">${escapeHtml(text)}</span>`;
+            if (def > 0) statusHtml += `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${def.toLocaleString("es-CL")}</span>`;
+          }
+        } else if (required > 0 && def > 0) {
+          statusHtml = `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${def.toLocaleString("es-CL")}</span>`;
+        }
+      } else if (idStr === expPool.midId) {
+        if (owned > 0 && expPool.midDirectAsTop > 0) {
+          const asTopTxt = isExpPool
+            ? qi.expRowAsTop(expPool.midDirectAsTop.toLocaleString("es-CL"))
+            : qi.oreRowAsTop(expPool.midDirectAsTop.toLocaleString("es-CL"));
+          statusHtml += `<span class="fqinv-badge-equiv">${escapeHtml(asTopTxt)}</span>`;
+        }
+        if (required > 0 && def <= 0) {
+          statusHtml += `<span class="fqinv-badge-ok">${escapeHtml(qi.okBadge)}</span>`;
+        } else if (required > 0 && def > 0) {
+          statusHtml += `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${def.toLocaleString("es-CL")}</span>`;
+        }
+      } else if (idStr === expPool.lowId) {
+        if (owned > 0 && expPool.lowDirectAsMid > 0) {
+          const asMidTxt = isExpPool
+            ? qi.expRowAsMid(expPool.lowDirectAsMid.toLocaleString("es-CL"))
+            : qi.oreRowAsMid(expPool.lowDirectAsMid.toLocaleString("es-CL"));
+          statusHtml += `<span class="fqinv-badge-equiv">${escapeHtml(asMidTxt)}</span>`;
+        }
+        if (required > 0 && def <= 0) {
+          statusHtml += `<span class="fqinv-badge-ok">${escapeHtml(qi.okBadge)}</span>`;
+        } else if (required > 0 && def > 0) {
+          statusHtml += `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${def.toLocaleString("es-CL")}</span>`;
+        }
+      }
+    } else {
+      safeCraftable = getSafeCraftableCount(item, reqMap);
+      const effectiveTotal = owned + safeCraftable;
+      const effectiveMissing = Math.max(0, required - effectiveTotal);
+      const surplusAfterReq = Math.max(0, effectiveTotal - required);
+      const givesUp = (item.tier < maxTier) ? Math.floor(surplusAfterReq / 3) : 0;
+      isComplete = required > 0 && effectiveMissing <= 0;
+
+      if (required > 0) {
+        if (owned >= required) {
+          statusHtml = `<span class="fqinv-badge-ok">${escapeHtml(qi.okBadge)}</span>`;
+          if (safeCraftable > 0) {
+            statusHtml += `<span class="fqinv-badge-synth">${escapeHtml(qi.withSynthProj(effectiveTotal.toLocaleString("es-CL"), 0, safeCraftable.toLocaleString("es-CL")))}</span>`;
+          }
+        } else if (safeCraftable > 0 && effectiveMissing <= 0) {
+          const over = Math.max(0, effectiveTotal - required);
+          statusHtml = `<span class="fqinv-badge-ok">${escapeHtml(qi.craftOkSurplus(effectiveTotal.toLocaleString("es-CL"), required.toLocaleString("es-CL"), safeCraftable.toLocaleString("es-CL"), over.toLocaleString("es-CL")))}</span>`;
+        } else if (safeCraftable > 0) {
+          statusHtml = `<span class="fqinv-badge-synth">${escapeHtml(qi.withSynthProj(effectiveTotal.toLocaleString("es-CL"), required.toLocaleString("es-CL"), safeCraftable.toLocaleString("es-CL")))}</span>`;
+          statusHtml += `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${effectiveMissing.toLocaleString("es-CL")}</span>`;
+        } else {
+          statusHtml = `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${effectiveMissing.toLocaleString("es-CL")}</span>`;
+        }
+      } else if (safeCraftable > 0) {
+        statusHtml = `<span class="fqinv-badge-synth">${escapeHtml(qi.withSynthProj(effectiveTotal.toLocaleString("es-CL"), 0, safeCraftable.toLocaleString("es-CL")))}</span>`;
+      }
+
+      if (givesUp > 0) {
+        statusHtml += `<span class="fqinv-badge-equiv">${escapeHtml(qi.surplusToNext(givesUp.toLocaleString("es-CL")))}</span>`;
       }
     }
 
@@ -5946,7 +6131,7 @@ function renderFarmingQuickInvModal() {
           { d: 60000, lbl: "+60k", plus: true },
           { d: 120000, lbl: "+120k", plus: true }
         ]
-      : (isExp
+      : (isExpOrOre
         ? [
             { d: -1, lbl: "-1", plus: false },
             { d: 1, lbl: "+1", plus: true },
@@ -5967,7 +6152,7 @@ function renderFarmingQuickInvModal() {
     const plusBtns = deltas.filter((x) => x.plus).map((x) =>
       `<button type="button" class="fqinv-step-btn plus" data-fq-step="${x.d}" data-fq-id="${escapeHtml(item.id)}">${x.lbl}</button>`
     ).join("");
-    const synthHtml = safeCraftable > 0
+    const synthHtml = (!expPool && safeCraftable > 0)
       ? `<button type="button" class="fqinv-synth-btn" data-fq-synth="${escapeHtml(item.id)}"><img src="assets/ui/sparkle.svg" style="width:12px;height:12px;" alt="" /> ${escapeHtml(qi.synthBtn(safeCraftable))}</button>`
       : "";
 
@@ -5996,6 +6181,8 @@ function renderFarmingQuickInvModal() {
       </div>
     `;
   }).join("");
+
+  body.innerHTML = expSummaryHtml + rowsHtml;
 
   body.querySelectorAll("[data-fq-step]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
@@ -6372,10 +6559,13 @@ function renderSeelieSourceCard(card, currentDayIdx, activeFilterDay) {
     const rawQty = isCompleted ? it.required : it.deficit;
     const badgeText = formatFarmingBadgeCount(rawQty, isMora);
     const checkBadge = isCompleted ? `<span class="seelie-mat-check-badge" title="Completado"><img src="assets/ui/check.svg" style="width:11px;height:11px;vertical-align:top;" alt="✓" /></span>` : "";
-    const craftNote = it.craftable > 0 ? ` (+${it.craftable.toLocaleString("es-CL")} sintetizables)` : "";
+    const isExpOrOre = ["104001", "104002", "104003", "104011", "104012", "104013"].includes(String(it.id));
+    const craftNote = it.craftable > 0
+      ? ` (+${it.craftable.toLocaleString("es-CL")} ${isExpOrOre ? "equiv." : "sintetizables"})`
+      : "";
     const statusNote = it.deficit > 0
       ? ` (Faltan ${it.deficit.toLocaleString("es-CL")})`
-      : (it.craftable > 0 ? " (Completo con síntesis)" : " (Completo)");
+      : (it.craftable > 0 ? (isExpOrOre ? " (Completo con equivalencia)" : " (Completo con síntesis)") : " (Completo)");
     const tooltip = `${it.name}\nTienes: ${it.owned.toLocaleString("es-CL")}${craftNote} / Requeridos: ${it.required.toLocaleString("es-CL")}${statusNote}\n${qi.tapToEdit}`;
     const moraSummaryHtml = (isMora && it.deficit > 0)
       ? `<button type="button" class="seelie-mora-summary seelie-mora-editable" data-farm-mat-id="202" data-farm-card-title="${escapeHtml(card.title || "")}" title="${escapeHtml(tooltip)}">
