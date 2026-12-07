@@ -136,11 +136,27 @@ const SEELIE_ORDER_112 = [
   112155, 112017
 ];
 
+function pushFamilyDescending(items, famSlice, cat, famId, extraFn) {
+  const entries = famSlice.map((m, idx) => ({
+    id: m.id,
+    name: m.name,
+    rarity: m.rank,
+    cat: cat,
+    family: famId,
+    tier: idx + 1,
+    icon: m.icon,
+    ...(extraFn ? extraFn(m) : {})
+  }));
+  for (let k = entries.length - 1; k >= 0; k--) {
+    items.push(entries[k]);
+  }
+}
+
 function buildRealInventoryItems() {
   const mats = typeof REAL_MASTER_MATERIALS !== "undefined" ? REAL_MASTER_MATERIALS : {};
   const items = [];
 
-  // 1. Enemigos Comunes y Élite (112) en el orden exacto de Seelie.me
+  // 1. Enemigos Comunes y Élite (112), orden Genshin (mayor a menor rareza)
   SEELIE_ORDER_112.forEach((baseId) => {
     const famSlice = [];
     for (let s = 0; s < 3; s++) {
@@ -150,37 +166,17 @@ function buildRealInventoryItems() {
     if (famSlice.length) {
       const cat = famSlice[0].rank === 1 ? "common" : "elite";
       const famId = "fam_" + baseId;
-      famSlice.forEach((m, idx) => {
-        items.push({
-          id: m.id,
-          name: m.name,
-          rarity: m.rank,
-          cat: cat,
-          family: famId,
-          tier: idx + 1,
-          icon: m.icon
-        });
-      });
+      pushFamilyDescending(items, famSlice, cat, famId);
     }
   });
 
-  // 2. Materiales de Dominio de Armas (114)
+  // 2. Materiales de Dominio de Armas (114), orden Genshin (mayor a menor rareza)
   const m114 = Object.values(mats).filter((m) => parseInt(m.id) >= 114000 && parseInt(m.id) < 115000);
   m114.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   for (let i = 0; i < m114.length; i += 4) {
     const famSlice = m114.slice(i, i + 4);
     const famId = "fam_" + famSlice[0].id;
-    famSlice.forEach((m, idx) => {
-      items.push({
-        id: m.id,
-        name: m.name,
-        rarity: m.rank,
-        cat: "domain",
-        family: famId,
-        tier: idx + 1,
-        icon: m.icon
-      });
-    });
+    pushFamilyDescending(items, famSlice, "domain", famId);
   }
 
   // 3. Jefes de Mundo (113 rank 4)
@@ -215,43 +211,24 @@ function buildRealInventoryItems() {
     });
   });
 
-  // 5. Gemas Elementales (1041)
+  // 5. Gemas Elementales (1041), orden Genshin (mayor a menor rareza)
   const m1041 = Object.values(mats).filter((m) => parseInt(m.id) >= 104100 && parseInt(m.id) < 104200);
   m1041.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   for (let i = 0; i < m1041.length; i += 4) {
     const famSlice = m1041.slice(i, i + 4);
     const famId = "fam_" + famSlice[0].id;
-    famSlice.forEach((m, idx) => {
-      items.push({
-        id: m.id,
-        name: m.name,
-        rarity: m.rank,
-        cat: "gem",
-        family: famId,
-        tier: idx + 1,
-        nonCraftable: ["104101", "104102", "104103", "104104"].includes(String(m.id)),
-        icon: m.icon
-      });
-    });
+    pushFamilyDescending(items, famSlice, "gem", famId, (m) => ({
+      nonCraftable: ["104101", "104102", "104103", "104104"].includes(String(m.id))
+    }));
   }
 
-  // 6. Libros de Talento (1043)
+  // 6. Libros de Talento (1043), orden Genshin (mayor a menor rareza)
   const m1043 = Object.values(mats).filter((m) => parseInt(m.id) >= 104300 && parseInt(m.id) < 104400 && m.id !== "104319");
   m1043.sort((a, b) => parseInt(a.id) - parseInt(b.id));
   for (let i = 0; i < m1043.length; i += 3) {
     const famSlice = m1043.slice(i, i + 3);
     const famId = "fam_" + famSlice[0].id;
-    famSlice.forEach((m, idx) => {
-      items.push({
-        id: m.id,
-        name: m.name,
-        rarity: m.rank,
-        cat: "talent",
-        family: famId,
-        tier: idx + 1,
-        icon: m.icon
-      });
-    });
+    pushFamilyDescending(items, famSlice, "talent", famId);
   }
   // Corona de la Sabiduría
   if (mats["104319"]) {
@@ -313,7 +290,6 @@ const state = {
   selectedElement: "ALL",
   selectedRole: "ALL",
   searchQuery: "",
-  showAds: true,
   autoResolveConflict: true,
   lastSyncTime: getSpiriflyStorage("last_sync", formatNow()),
   driveLinked: getSpiriflyStorage("drive_linked") === "true",
@@ -584,6 +560,12 @@ function synthesizeSingleItem(targetItemId, maxSurplus = false) {
   triggerDriveSyncStamp();
   renderVisualInventory();
   renderCharacterWeaponPlanner();
+  if (state.activeTab === "farming" && typeof renderFarming === "function") {
+    renderFarming();
+  }
+  if (typeof refreshFarmingQuickInvIfOpen === "function") {
+    refreshFarmingQuickInvIfOpen();
+  }
 
   showSynthToast(`<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> <strong>Alquimia Seelie:</strong> Sintetizaste +${amountToCraft} de "${targetItem.name}" ajustando los niveles inferiores para dejar cubiertas tus metas.`);
 }
@@ -649,12 +631,119 @@ function synthesizeAllSafe() {
   triggerDriveSyncStamp();
   renderVisualInventory();
   renderCharacterWeaponPlanner();
+  if (state.activeTab === "farming" && typeof renderFarming === "function") {
+    renderFarming();
+  }
+  if (typeof refreshFarmingQuickInvIfOpen === "function") {
+    refreshFarmingQuickInvIfOpen();
+  }
 
   if (totalCrafted > 0) {
     showSynthToast(`<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> <strong>¡Alquimia completada!</strong> Se sintetizaron ${totalCrafted} materiales de mayor rareza protegiendo todas las metas de tus niveles inferiores.`);
   } else {
     showSynthToast(`<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Todos tus materiales están ajustados a las metas de tus personajes o no hay excedentes combinables disponibles.`);
   }
+}
+
+const GUIDE_SLUGS = new Set([
+  "alhaitham", "arlecchino", "bennett", "chasca", "chevreuse", "citlali", "clorinde",
+  "columbina", "escoffier", "fischl", "flins", "furina", "ineffa", "kazuha", "kinich",
+  "lauma", "linnea", "mavuika", "mitya", "mualani", "nahida", "navia", "nefer",
+  "neuvillette", "nicole", "odette", "raiden", "sandrone", "skirk", "valeriy",
+  "varesa", "varka", "vesna", "xiangling", "xianyun", "xilonen", "xingqiu",
+  "yelan", "zhongli", "zibai"
+]);
+
+const GUIDE_TO_ROSTER_ALIAS = {
+  alhaitham: "Alhacén",
+  alhacen: "Alhacén",
+  columbina: "Colombina",
+  kazuha: "Kaedehara Kazuha",
+  raiden: "Shogun Raiden",
+  raidenshogun: "Shogun Raiden",
+  xingqiu: "Xingchiu",
+  valeri: "Valeri",
+  valeriy: "Valeri",
+  marionette: "Sandrone"
+};
+
+const ROSTER_TO_GUIDE_SLUG = {
+  "alhacen": "alhaitham",
+  "alhacen alhaitham": "alhaitham",
+  "colombina": "columbina",
+  "columbina damselette": "columbina",
+  "kaedehara kazuha": "kazuha",
+  "shogun raiden": "raiden",
+  "raiden shogun": "raiden",
+  "xingchiu": "xingqiu",
+  "valeri": "valeriy",
+  "valeriy": "valeriy",
+  "sandrone marionette": "sandrone",
+  "xianyun preservadora de nubes": "xianyun"
+};
+
+function normalizeCharLookupKey(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[()_]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function getCharacterGuideSlug(ch) {
+  if (!ch) return null;
+  const rawId = normalizeCharLookupKey(ch.id);
+  if (GUIDE_SLUGS.has(rawId)) return rawId;
+  if (ROSTER_TO_GUIDE_SLUG[rawId]) return ROSTER_TO_GUIDE_SLUG[rawId];
+  const candidates = [ch.name && ch.name.es, ch.name && ch.name.en, ch.key];
+  for (const cand of candidates) {
+    const norm = normalizeCharLookupKey(cand);
+    if (!norm) continue;
+    if (GUIDE_SLUGS.has(norm)) return norm;
+    if (ROSTER_TO_GUIDE_SLUG[norm]) return ROSTER_TO_GUIDE_SLUG[norm];
+    const firstWord = norm.split(" ")[0];
+    if (GUIDE_SLUGS.has(firstWord)) return firstWord;
+  }
+  return null;
+}
+
+function resolvePlannerCharKey(rawQuery) {
+  const raw = String(rawQuery || "").trim();
+  if (!raw) return null;
+  const catalog = (typeof REAL_CHAR_BY_NAME !== "undefined" && REAL_CHAR_BY_NAME)
+    ? REAL_CHAR_BY_NAME
+    : ((typeof CHARACTER_CATALOG !== "undefined" && CHARACTER_CATALOG) ? CHARACTER_CATALOG : {});
+  const keys = Object.keys(catalog);
+  if (catalog[raw]) return raw;
+
+  const norm = normalizeCharLookupKey(raw);
+  const compact = norm.replace(/\s+/g, "");
+  if (GUIDE_TO_ROSTER_ALIAS[compact] && catalog[GUIDE_TO_ROSTER_ALIAS[compact]]) {
+    return GUIDE_TO_ROSTER_ALIAS[compact];
+  }
+  if (GUIDE_TO_ROSTER_ALIAS[norm] && catalog[GUIDE_TO_ROSTER_ALIAS[norm]]) {
+    return GUIDE_TO_ROSTER_ALIAS[norm];
+  }
+
+  for (const k of keys) {
+    if (normalizeCharLookupKey(k) === norm) return k;
+  }
+  const firstWord = norm.split(" ")[0];
+  if (firstWord) {
+    for (const k of keys) {
+      if (normalizeCharLookupKey(k).split(" ")[0] === firstWord) return k;
+    }
+  }
+  return null;
+}
+
+if (typeof window !== "undefined") {
+  window.SpiriflyIntegration = {
+    resolvePlannerCharKey,
+    getCharacterGuideSlug
+  };
 }
 
 /* =====================================================================
@@ -730,14 +819,6 @@ function initApp() {
   if (topPill) {
     topPill.addEventListener("click", () => {
       document.querySelector('[data-tab="sync"]').click();
-    });
-  }
-
-  const adsToggleBtn = document.getElementById("adsToggleBtn");
-  if (adsToggleBtn) {
-    adsToggleBtn.addEventListener("click", () => {
-      state.showAds = !state.showAds;
-      renderAdsState();
     });
   }
 
@@ -889,16 +970,11 @@ function initApp() {
   // Wish Counter events
   initWishCounterEvents();
 
-  // Google Drive Sync toggle & AdSense Simulator
+  // Google Drive Sync toggle
   document.getElementById("toggleConflictSwitch").addEventListener("click", () => {
     state.autoResolveConflict = !state.autoResolveConflict;
     document.getElementById("conflictSwitchPill").classList.toggle("off", !state.autoResolveConflict);
     triggerDriveSyncStamp();
-  });
-
-  ["simPageviews", "simMarket"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("input", calculateAdSenseSim);
   });
 
   // Profile Manager events
@@ -918,6 +994,36 @@ function initApp() {
 
   // Inicializar tutorial interactivo
   initInteractiveTutorial();
+
+  // Deep-links desde fichas de /personajes/ (?plan=...#planner o ?build=...#theory)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const planParam = params.get("plan");
+    const buildParam = params.get("build");
+    if (planParam) {
+      const planKey = resolvePlannerCharKey(planParam);
+      if (planKey && typeof openCharConfigModal === "function") {
+        document.querySelector('[data-tab="planner"]')?.click();
+        openCharConfigModal(planKey, false);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", "#planner");
+        }
+      }
+    } else if (buildParam) {
+      const cleanQ = buildParam.replace(/[-_]+/g, " ").trim();
+      const tcSearch = document.getElementById("tcSearch");
+      state.selectedElement = "ALL";
+      state.selectedRole = "ALL";
+      state.searchQuery = cleanQ.toLowerCase();
+      if (tcSearch) tcSearch.value = cleanQ;
+      document.querySelector('[data-tab="theory"]')?.click();
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", "#theory");
+      }
+    }
+  } catch (e) {
+    console.warn("[Spirifly] Error procesando parámetros de enlace:", e);
+  }
 }
 
 function setTextIfPresent(id, text) {
@@ -1358,17 +1464,7 @@ function renderAll() {
 
   applyStaticTranslations(t);
 
-  const adsBtn = document.getElementById("adsToggleBtn");
-  if (adsBtn) {
-    adsBtn.style.display = IS_ADMIN_VIEW ? "" : "none";
-  }
-  const calcLayout = document.querySelector("#sec-sync .calc-layout");
-  if (calcLayout) {
-    calcLayout.style.display = IS_ADMIN_VIEW ? "" : "none";
-  }
-
   updateSyncDisplay();
-  renderAdsState();
   renderTheorycraftFilters();
 
   if (state.activeTab === "inventory") {
@@ -1391,20 +1487,6 @@ function renderAll() {
     renderCharacterWeaponPlanner();
     renderProfileManager();
   }
-  calculateAdSenseSim();
-}
-
-function renderAdsState() {
-  const t = I18N[state.lang] || I18N.es;
-  const btn = document.getElementById("adsToggleBtn");
-  if (btn) {
-    btn.textContent = `${t.adsToggle}: ${state.showAds ? "ON" : "OFF"}`;
-    btn.classList.toggle("off", !state.showAds);
-  }
-
-  document.querySelectorAll(".ad-slot").forEach((slot) => {
-    slot.classList.toggle("hidden", !state.showAds);
-  });
 }
 
 /* =====================================================================
@@ -3276,7 +3358,9 @@ function renderTheorycraft() {
       bmEm: "Maestría (ME)",
       bmEr: "Recarga (RE)",
       recBadge: "Recomendada",
-      optBadge: "Óptimo"
+      optBadge: "Óptimo",
+      planBtn: (n) => `+ Planificar a ${n}`,
+      guideBtn: "Ver guía completa y materiales →"
     },
     en: {
       noMatchTitle: "No characters found matching the selected filters.",
@@ -3298,7 +3382,9 @@ function renderTheorycraft() {
       bmEm: "Elemental Mastery (EM)",
       bmEr: "Energy Recharge (ER)",
       recBadge: "Recommended",
-      optBadge: "Optimal"
+      optBadge: "Optimal",
+      planBtn: (n) => `+ Plan ${n}`,
+      guideBtn: "Full guide & materials →"
     },
     pt: {
       noMatchTitle: "Nenhum personagem encontrado com os filtros selecionados.",
@@ -3320,7 +3406,9 @@ function renderTheorycraft() {
       bmEm: "Proficiência (EM)",
       bmEr: "Recarga (ER)",
       recBadge: "Recomendada",
-      optBadge: "Ideal"
+      optBadge: "Ideal",
+      planBtn: (n) => `+ Planejar ${n}`,
+      guideBtn: "Ver guia completo e materiais →"
     },
     ja: {
       noMatchTitle: "選択した条件に一致するキャラクターが見つかりません。",
@@ -3342,7 +3430,9 @@ function renderTheorycraft() {
       bmEm: "元素熟知",
       bmEr: "元素チャージ効率",
       recBadge: "おすすめ",
-      optBadge: "最適"
+      optBadge: "最適",
+      planBtn: (n) => `+ ${n}を育成計画へ`,
+      guideBtn: "詳細ガイド・素材を見る →"
     },
     ko: {
       noMatchTitle: "선택한 필터와 일치하는 캐릭터가 없습니다.",
@@ -3364,7 +3454,9 @@ function renderTheorycraft() {
       bmEm: "원소 마스터리 (EM)",
       bmEr: "원소 충전 효율 (ER)",
       recBadge: "추천",
-      optBadge: "최적"
+      optBadge: "최적",
+      planBtn: (n) => `+ ${n} 육성 계획하기`,
+      guideBtn: "상세 가이드 & 재료 보기 →"
     }
   };
   const tc = TC_CARD_I18N[state.lang] || TC_CARD_I18N.es;
@@ -3729,7 +3821,27 @@ function renderTheorycraft() {
           </div>
         </div>
       </div>
+      ${(() => {
+        const rosterKey = resolvePlannerCharKey(ch.name && ch.name.es) || resolvePlannerCharKey(ch.id) || resolvePlannerCharKey(cName);
+        const guideSlug = getCharacterGuideSlug(ch);
+        if (!rosterKey && !guideSlug) return "";
+        return `
+          <div class="tc-card-actions">
+            ${rosterKey ? `<button type="button" class="tc-action-btn primary" data-tc-plan-key="${escapeHtml(rosterKey)}">${escapeHtml(tc.planBtn(cName))}</button>` : ""}
+            ${guideSlug ? `<a href="/personajes/${escapeHtml(guideSlug)}" class="tc-action-btn secondary">${escapeHtml(tc.guideBtn)}</a>` : ""}
+          </div>
+        `;
+      })()}
     `;
+
+    const planBtn = card.querySelector("[data-tc-plan-key]");
+    if (planBtn) {
+      planBtn.addEventListener("click", () => {
+        const key = planBtn.dataset.tcPlanKey;
+        document.querySelector('[data-tab="planner"]')?.click();
+        if (typeof openCharConfigModal === "function") openCharConfigModal(key, false);
+      });
+    }
 
     container.appendChild(card);
   });
@@ -5619,6 +5731,366 @@ function renderFarmingCharAvatarBar(activeCharList) {
   });
 }
 
+const QUICK_INV_I18N = {
+  es: {
+    hintBar: "Consejo: haz clic en cualquier icono de material o en la Mora para actualizar tu inventario al instante sin salir de Farmeo.",
+    emptyNoPlanTitle: "Todavía no tienes personajes ni armas en tu plan",
+    emptyNoPlanDesc: "Agrega al menos un personaje o arma en tu planificador para ver aquí exactamente qué dominios, jefes y materiales te faltan farmear hoy.",
+    emptyAddChar: "+ Elegir mi primer personaje",
+    emptyViewSchedule: "Ver Calendario de Dominios",
+    modalTitle: "Actualizar Inventario",
+    modalSubtitleFallback: "Edita tu cantidad actual; Farmeo se recalcula al instante",
+    btnOpenFull: "Abrir en Inventario",
+    btnDone: "Listo",
+    ownedLbl: "Tienes",
+    reqLbl: "Meta",
+    missLbl: "Faltan",
+    okBadge: "✓ Meta cubierta",
+    craftOkBadge: (n) => `✓ Cubierto con síntesis (+${n})`,
+    synthBtn: (n) => `Sintetizar +${n} (3:1)`,
+    tapToEdit: "Clic para editar inventario"
+  },
+  en: {
+    hintBar: "Tip: click any material icon or Mora counter to update your inventory right away without leaving Farming.",
+    emptyNoPlanTitle: "You have no characters or weapons in your plan yet",
+    emptyNoPlanDesc: "Add at least one character or weapon to see exactly which domains, bosses and materials you need to farm today.",
+    emptyAddChar: "+ Choose my first character",
+    emptyViewSchedule: "View Domain Schedule",
+    modalTitle: "Update Inventory",
+    modalSubtitleFallback: "Edit what you own; Farming recalculates immediately",
+    btnOpenFull: "Open in Inventory",
+    btnDone: "Done",
+    ownedLbl: "Owned",
+    reqLbl: "Goal",
+    missLbl: "Missing",
+    okBadge: "✓ Goal met",
+    craftOkBadge: (n) => `✓ Covered via crafting (+${n})`,
+    synthBtn: (n) => `Craft +${n} (3:1)`,
+    tapToEdit: "Click to edit inventory"
+  },
+  pt: {
+    hintBar: "Dica: clique em qualquer ícone de material ou na Mora para atualizar seu inventário na hora sem sair do Farm.",
+    emptyNoPlanTitle: "Você ainda não tem personagens ou armas no seu plano",
+    emptyNoPlanDesc: "Adicione pelo menos um personagem ou arma para ver exatamente quais domínios, chefes e materiais faltam farmar hoje.",
+    emptyAddChar: "+ Escolher meu primeiro personagem",
+    emptyViewSchedule: "Ver Calendário de Domínios",
+    modalTitle: "Atualizar Inventário",
+    modalSubtitleFallback: "Edite a quantidade atual; o Farm recalcula na hora",
+    btnOpenFull: "Abrir no Inventário",
+    btnDone: "Pronto",
+    ownedLbl: "Você tem",
+    reqLbl: "Meta",
+    missLbl: "Faltam",
+    okBadge: "✓ Meta concluída",
+    craftOkBadge: (n) => `✓ Coberto com síntese (+${n})`,
+    synthBtn: (n) => `Sintetizar +${n} (3:1)`,
+    tapToEdit: "Clique para editar inventário"
+  },
+  ja: {
+    hintBar: "ヒント：素材アイコンやモラをクリックすると、周回画面のまま所持数を即座に更新できます。",
+    emptyNoPlanTitle: "育成計画にキャラや武器がまだ登録されていません",
+    emptyNoPlanDesc: "キャラや武器を1つ以上追加すると、今日周回すべき秘境やボス、不足素材がここに表示されます。",
+    emptyAddChar: "+ 最初のキャラを選ぶ",
+    emptyViewSchedule: "週間スケジュールを見る",
+    modalTitle: "所持素材を更新",
+    modalSubtitleFallback: "所持数を編集すると周回予定が即座に再計算されます",
+    btnOpenFull: "所持素材タブで開く",
+    btnDone: "完了",
+    ownedLbl: "所持",
+    reqLbl: "必要",
+    missLbl: "不足",
+    okBadge: "✓ 目標達成",
+    craftOkBadge: (n) => `✓ 合成で達成 (+${n})`,
+    synthBtn: (n) => `合成 +${n} (3:1)`,
+    tapToEdit: "クリックして所持数を編集"
+  },
+  ko: {
+    hintBar: "팁: 재료 아이콘이나 모라를 클릭하면 파밍 탭에서 나가지 않고도 보유 수량을 바로 수정할 수 있습니다.",
+    emptyNoPlanTitle: "아직 계획에 등록된 캐릭터나 무기가 없습니다",
+    emptyNoPlanDesc: "캐릭터나 무기를 하나 이상 추가하면 오늘 돌 비경과 부족한 재료를 바로 확인할 수 있습니다.",
+    emptyAddChar: "+ 첫 캐릭터 선택하기",
+    emptyViewSchedule: "요일별 비경 일정 보기",
+    modalTitle: "보유 재료 수정",
+    modalSubtitleFallback: "수량을 수정하면 파밍 계산이 즉시 반영됩니다",
+    btnOpenFull: "보유 재료에서 열기",
+    btnDone: "완료",
+    ownedLbl: "보유",
+    reqLbl: "목표",
+    missLbl: "부족",
+    okBadge: "✓ 목표 달성",
+    craftOkBadge: (n) => `✓ 합성으로 충족 (+${n})`,
+    synthBtn: (n) => `합성 +${n} (3:1)`,
+    tapToEdit: "클릭하여 보유 수량 수정"
+  }
+};
+
+const QUICK_INV_SPECIAL_META = {
+  "202": { id: "202", name: "Mora", rarity: 3, cat: "all", family: null, tier: 1, icon: "assets/ui/mora.png" },
+  "113021": { id: "113021", name: "Solvente de sueños", rarity: 4, cat: "all", family: null, tier: 1, icon: "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113021.png" },
+  "104001": { id: "104001", name: "Consejo Errante", rarity: 2, cat: "all", family: "exp_books", nonCraftable: true, tier: 1, icon: "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104001.png" },
+  "104002": { id: "104002", name: "EXP Aventurero", rarity: 3, cat: "all", family: "exp_books", nonCraftable: true, tier: 2, icon: "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104002.png" },
+  "104003": { id: "104003", name: "Ingenio del Héroe", rarity: 4, cat: "all", family: "exp_books", nonCraftable: true, tier: 3, icon: "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104003.png" },
+  "104011": { id: "104011", name: "Mineral Normal", rarity: 1, cat: "all", family: "weapon_ores", nonCraftable: true, tier: 1, icon: "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104011.png" },
+  "104012": { id: "104012", name: "Mineral Fino", rarity: 2, cat: "all", family: "weapon_ores", nonCraftable: true, tier: 2, icon: "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104012.png" },
+  "104013": { id: "104013", name: "Mineral Místico", rarity: 3, cat: "all", family: "weapon_ores", nonCraftable: true, tier: 3, icon: "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104013.png" }
+};
+
+let activeQuickInvState = { matId: null, sourceTitle: "" };
+
+function getQuickInvFallbackMeta(matId) {
+  const idStr = String(matId || "");
+  if (QUICK_INV_SPECIAL_META[idStr]) {
+    const special = { ...QUICK_INV_SPECIAL_META[idStr] };
+    if (typeof REAL_MASTER_MATERIALS !== "undefined" && REAL_MASTER_MATERIALS[idStr]) {
+      special.name = REAL_MASTER_MATERIALS[idStr].name || special.name;
+      if (idStr !== "202" && REAL_MASTER_MATERIALS[idStr].icon) {
+        special.icon = REAL_MASTER_MATERIALS[idStr].icon;
+      }
+    }
+    return special;
+  }
+  if (typeof REAL_MASTER_MATERIALS !== "undefined" && REAL_MASTER_MATERIALS[idStr]) {
+    const m = REAL_MASTER_MATERIALS[idStr];
+    return { id: idStr, name: m.name || idStr, rarity: m.rank || 1, cat: "all", family: null, tier: 1, icon: m.icon || "" };
+  }
+  return { id: idStr, name: idStr, rarity: 1, cat: "all", family: null, tier: 1, icon: "" };
+}
+
+function getQuickInvFamilyItems(matId) {
+  const idStr = String(matId || "");
+  if (!idStr) return [];
+
+  if (["104001", "104002", "104003"].includes(idStr)) {
+    return ["104003", "104002", "104001"].map(getQuickInvFallbackMeta);
+  }
+  if (["104011", "104012", "104013"].includes(idStr)) {
+    return ["104013", "104012", "104011"].map(getQuickInvFallbackMeta);
+  }
+
+  const found = REAL_INVENTORY_ITEMS.find((it) => String(it.id) === idStr);
+  if (found) {
+    if (found.family && !found.nonCraftable) {
+      return REAL_INVENTORY_ITEMS
+        .filter((it) => it.family === found.family)
+        .sort((a, b) => (b.tier || 0) - (a.tier || 0));
+    }
+    return [found];
+  }
+  return [getQuickInvFallbackMeta(idStr)];
+}
+
+function setFarmingMaterialOwned(matId, nextQty) {
+  const idStr = String(matId || "");
+  if (!idStr) return 0;
+  const normalized = Math.max(0, Math.floor(Number(nextQty) || 0));
+  state.realOwned[idStr] = normalized;
+  saveRealOwned();
+  if (typeof renderFarming === "function" && document.getElementById("seelieFarmingSectionsContainer")) {
+    renderFarming();
+  }
+  if (typeof renderCharacterWeaponPlanner === "function" && document.getElementById("plannerCardsGrid")) {
+    renderCharacterWeaponPlanner();
+  }
+  if (state.activeTab === "inventory" && typeof renderVisualInventory === "function") {
+    renderVisualInventory();
+  }
+  refreshFarmingQuickInvIfOpen();
+  return normalized;
+}
+
+function renderFarmingQuickInvModal() {
+  const modal = document.getElementById("modalFarmingQuickInv");
+  const body = document.getElementById("fqInvBody");
+  if (!modal || !body || !activeQuickInvState.matId) return;
+
+  const qi = QUICK_INV_I18N[state.lang] || QUICK_INV_I18N.es;
+  const titleEl = document.getElementById("fqInvTitle");
+  const subEl = document.getElementById("fqInvSubtitle");
+  const openFullBtn = document.getElementById("btnFqInvOpenFull");
+  const doneBtn = document.getElementById("btnFqInvDone");
+
+  if (titleEl) titleEl.textContent = qi.modalTitle;
+  if (subEl) subEl.textContent = activeQuickInvState.sourceTitle || qi.modalSubtitleFallback;
+  if (openFullBtn) openFullBtn.textContent = qi.btnOpenFull;
+  if (doneBtn) doneBtn.textContent = qi.btnDone;
+
+  const items = getQuickInvFamilyItems(activeQuickInvState.matId);
+  const reqMap = getRequiredMaterialsMap();
+
+  body.innerHTML = items.map((item) => {
+    const owned = getRealOwned(item.id);
+    const required = (reqMap && reqMap[item.id]) || 0;
+    const safeCraftable = getSafeCraftableCount(item, reqMap);
+    const missing = Math.max(0, required - owned);
+    const effectiveMissing = Math.max(0, required - (owned + safeCraftable));
+    const isComplete = required > 0 && effectiveMissing <= 0;
+    const isSelected = String(item.id) === String(activeQuickInvState.matId);
+    const isMora = String(item.id) === "202";
+    const isExp = ["104001", "104002", "104003"].includes(String(item.id));
+
+    let statusHtml = "";
+    if (required > 0) {
+      if (owned >= required) {
+        statusHtml = `<span class="fqinv-badge-ok">${escapeHtml(qi.okBadge)}</span>`;
+      } else if (safeCraftable > 0 && effectiveMissing <= 0) {
+        statusHtml = `<span class="fqinv-badge-ok">${escapeHtml(qi.craftOkBadge(safeCraftable))}</span>`;
+      } else {
+        statusHtml = `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${effectiveMissing.toLocaleString("es-CL")}</span>`;
+      }
+    }
+
+    const deltas = isMora
+      ? [
+          { d: -10000, lbl: "-10k", plus: false },
+          { d: 10000, lbl: "+10k", plus: true },
+          { d: 60000, lbl: "+60k", plus: true },
+          { d: 120000, lbl: "+120k", plus: true }
+        ]
+      : (isExp
+        ? [
+            { d: -1, lbl: "-1", plus: false },
+            { d: 1, lbl: "+1", plus: true },
+            { d: 5, lbl: "+5", plus: true },
+            { d: 10, lbl: "+10", plus: true },
+            { d: 20, lbl: "+20", plus: true }
+          ]
+        : [
+            { d: -1, lbl: "-1", plus: false },
+            { d: 1, lbl: "+1", plus: true },
+            { d: 5, lbl: "+5", plus: true },
+            { d: 10, lbl: "+10", plus: true }
+          ]);
+
+    const minusBtns = deltas.filter((x) => !x.plus).map((x) =>
+      `<button type="button" class="fqinv-step-btn" data-fq-step="${x.d}" data-fq-id="${escapeHtml(item.id)}">${x.lbl}</button>`
+    ).join("");
+    const plusBtns = deltas.filter((x) => x.plus).map((x) =>
+      `<button type="button" class="fqinv-step-btn plus" data-fq-step="${x.d}" data-fq-id="${escapeHtml(item.id)}">${x.lbl}</button>`
+    ).join("");
+    const synthHtml = safeCraftable > 0
+      ? `<button type="button" class="fqinv-synth-btn" data-fq-synth="${escapeHtml(item.id)}"><img src="assets/ui/sparkle.svg" style="width:12px;height:12px;" alt="" /> ${escapeHtml(qi.synthBtn(safeCraftable))}</button>`
+      : "";
+
+    const rarClass = `rar-${Math.max(1, Math.min(5, item.rarity || 1))}`;
+    return `
+      <div class="fqinv-row ${isSelected ? "is-selected" : ""} ${isComplete ? "is-complete" : ""}">
+        <div class="fqinv-row-top">
+          <div class="fqinv-icon-box ${rarClass}">
+            <img src="${escapeHtml(item.icon || "assets/ui/mora.png")}" alt="${escapeHtml(item.name)}" onerror="this.src='assets/ui/mora.png'" />
+          </div>
+          <div class="fqinv-info">
+            <div class="fqinv-name">${escapeHtml(item.name)}</div>
+            <div class="fqinv-meta">
+              <span>${escapeHtml(qi.ownedLbl)}: <strong>${owned.toLocaleString("es-CL")}</strong></span>
+              ${required > 0 ? `<span>${escapeHtml(qi.reqLbl)}: <strong>${required.toLocaleString("es-CL")}</strong></span>` : ""}
+              ${statusHtml}
+            </div>
+          </div>
+        </div>
+        <div class="fqinv-controls">
+          ${minusBtns}
+          <input type="number" min="0" class="fqinv-input" data-fq-input="${escapeHtml(item.id)}" value="${owned}" aria-label="${escapeHtml(item.name)}" />
+          ${plusBtns}
+          ${synthHtml}
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  body.querySelectorAll("[data-fq-step]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const id = btn.dataset.fqId;
+      const baseStep = parseInt(btn.dataset.fqStep, 10) || 0;
+      const mult = (e.shiftKey && Math.abs(baseStep) === 1) ? 10 : 1;
+      setFarmingMaterialOwned(id, getRealOwned(id) + (baseStep * mult));
+    });
+  });
+
+  body.querySelectorAll("[data-fq-input]").forEach((inp) => {
+    const commit = () => {
+      const id = inp.dataset.fqInput;
+      const val = Math.max(0, parseInt(inp.value || "0", 10) || 0);
+      if (val !== getRealOwned(id)) {
+        setFarmingMaterialOwned(id, val);
+      }
+    };
+    inp.addEventListener("change", commit);
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commit();
+      }
+    });
+  });
+
+  body.querySelectorAll("[data-fq-synth]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      synthesizeSingleItem(btn.dataset.fqSynth, e.shiftKey);
+    });
+  });
+}
+
+function refreshFarmingQuickInvIfOpen() {
+  const modal = document.getElementById("modalFarmingQuickInv");
+  if (modal && modal.classList.contains("open") && activeQuickInvState.matId) {
+    renderFarmingQuickInvModal();
+  }
+}
+
+function closeFarmingQuickInvModal() {
+  const modal = document.getElementById("modalFarmingQuickInv");
+  if (modal) modal.classList.remove("open");
+  activeQuickInvState.matId = null;
+}
+
+function initFarmingQuickInvModalOnce() {
+  const modal = document.getElementById("modalFarmingQuickInv");
+  if (!modal || modal.dataset.bound === "1") return;
+  modal.dataset.bound = "1";
+
+  const closeBtn = document.getElementById("btnCloseFqInv");
+  const doneBtn = document.getElementById("btnFqInvDone");
+  const openFullBtn = document.getElementById("btnFqInvOpenFull");
+
+  if (closeBtn) closeBtn.addEventListener("click", closeFarmingQuickInvModal);
+  if (doneBtn) doneBtn.addEventListener("click", closeFarmingQuickInvModal);
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeFarmingQuickInvModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.classList.contains("open")) {
+      closeFarmingQuickInvModal();
+    }
+  });
+  if (openFullBtn) {
+    openFullBtn.addEventListener("click", () => {
+      const targetId = activeQuickInvState.matId;
+      const item = REAL_INVENTORY_ITEMS.find((x) => String(x.id) === String(targetId));
+      closeFarmingQuickInvModal();
+      if (item && item.cat) state.invCategory = item.cat;
+      const invTab = document.querySelector('[data-tab="inventory"]');
+      if (invTab) invTab.click();
+    });
+  }
+}
+
+function openFarmingQuickInvModal(matId, sourceTitle = "") {
+  initFarmingQuickInvModalOnce();
+  const modal = document.getElementById("modalFarmingQuickInv");
+  if (!modal) return;
+  activeQuickInvState = { matId: String(matId), sourceTitle: sourceTitle || "" };
+  renderFarmingQuickInvModal();
+  modal.classList.add("open");
+}
+
+if (typeof window !== "undefined") {
+  window.SpiriflyQuickInv = {
+    getQuickInvFamilyItems,
+    setFarmingMaterialOwned,
+    openFarmingQuickInvModal
+  };
+}
+
 function renderSeelieFarmingSections(sections, activeFilterDay, currentDayIdx) {
   const container = document.getElementById("seelieFarmingSectionsContainer");
   if (!container) return;
@@ -5627,23 +6099,61 @@ function renderSeelieFarmingSections(sections, activeFilterDay, currentDayIdx) {
     currentDayIdx = getActiveServerDay();
   }
 
+  const qi = QUICK_INV_I18N[state.lang] || QUICK_INV_I18N.es;
+  const hasAnyPlan = Array.isArray(state.activePlans) && state.activePlans.length > 0;
   const totalAllCards = Array.isArray(sections)
     ? sections.reduce((sum, s) => sum + ((s.cards && s.cards.length) || 0), 0)
     : 0;
+
+  if (!hasAnyPlan) {
+    container.innerHTML = `
+      <div class="seelie-farming-empty-box">
+        <img src="assets/ui/resin.png" style="width:48px;height:48px;display:block;margin:0 auto 0.6rem auto;" alt="Farmeo" />
+        <h3 style="color:#ffffff;margin:0.4rem 0 0.35rem 0;">${escapeHtml(qi.emptyNoPlanTitle)}</h3>
+        <p style="color:var(--text-muted);font-size:0.88rem;max-width:540px;margin:0 auto;">${escapeHtml(qi.emptyNoPlanDesc)}</p>
+        <div class="seelie-farming-empty-actions">
+          <button type="button" class="seelie-btn-add" id="btnFarmEmptyAddChar">${escapeHtml(qi.emptyAddChar)}</button>
+          <button type="button" class="action-btn secondary" id="btnFarmEmptySchedule">${escapeHtml(qi.emptyViewSchedule)}</button>
+        </div>
+      </div>
+    `;
+    const btnAdd = container.querySelector("#btnFarmEmptyAddChar");
+    if (btnAdd) {
+      btnAdd.addEventListener("click", () => {
+        const plannerBtn = document.querySelector('[data-tab="planner"]');
+        if (plannerBtn) plannerBtn.click();
+        if (typeof openRosterModal === "function") openRosterModal();
+      });
+    }
+    const btnSched = container.querySelector("#btnFarmEmptySchedule");
+    if (btnSched) {
+      btnSched.addEventListener("click", () => {
+        const schedTab = document.querySelector('#seelieCostTabs [data-seelie-tab="schedule"]');
+        if (schedTab) schedTab.click();
+      });
+    }
+    return;
+  }
+
   if (!sections || sections.length === 0 || totalAllCards === 0) {
     container.innerHTML = `
-      <div style="text-align:center;padding:3rem 1.5rem;background:#141a29;border-radius:12px;border:1px dashed rgba(255,255,255,0.15);margin-top:1rem;">
+      <div class="seelie-farming-empty-box">
         <img src="assets/ui/icon_primogem.png" style="width:48px;height:48px;display:block;margin:0 auto 0.5rem auto;" alt="Completado" />
-        <h3 style="color:var(--gold-bright);margin:0.5rem 0 0.3rem 0;">¡Inventario al 100% o Sin Personajes Activos!</h3>
+        <h3 style="color:var(--gold-bright);margin:0.5rem 0 0.3rem 0;">¡Inventario al 100% para tus metas activas!</h3>
         <p style="color:var(--text-muted);font-size:0.88rem;margin:0;">
-          No tienes déficit de materiales para los personajes seleccionados. Configura metas en la pestaña <strong>Personajes y Armas</strong>.
+          Ya cubriste todos los materiales de los personajes y armas seleccionados. Puedes agregar nuevas metas en <strong>Personajes y Armas</strong>.
         </p>
       </div>
     `;
     return;
   }
 
-  let html = "";
+  let html = `
+    <div class="seelie-farming-hint-bar">
+      <img src="assets/ui/sparkle.svg" class="seelie-inline-icon" alt="" />
+      <span>${escapeHtml(qi.hintBar)}</span>
+    </div>
+  `;
   let totalVisibleCards = 0;
 
   sections.forEach((sec) => {
@@ -5749,6 +6259,16 @@ function renderSeelieFarmingSections(sections, activeFilterDay, currentDayIdx) {
       }
     });
   });
+
+  // Edición rápida de inventario al hacer clic en cualquier material o contador de Mora
+  container.querySelectorAll("[data-farm-mat-id]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const matId = el.dataset.farmMatId;
+      const cardTitle = el.dataset.farmCardTitle || "";
+      if (matId) openFarmingQuickInvModal(matId, cardTitle);
+    });
+  });
 }
 
 function formatFarmingBadgeCount(num, isMora) {
@@ -5843,7 +6363,8 @@ function renderSeelieSourceCard(card, currentDayIdx, activeFilterDay) {
     `
     : "";
 
-  // Grid de materiales
+  // Grid de materiales (cada icono abre el editor rápido de inventario)
+  const qi = QUICK_INV_I18N[state.lang] || QUICK_INV_I18N.es;
   const matsHtml = card.items.map((it) => {
     const isCompleted = it.deficit <= 0;
     const isMora = it.id === "202";
@@ -5855,20 +6376,20 @@ function renderSeelieSourceCard(card, currentDayIdx, activeFilterDay) {
     const statusNote = it.deficit > 0
       ? ` (Faltan ${it.deficit.toLocaleString("es-CL")})`
       : (it.craftable > 0 ? " (Completo con síntesis)" : " (Completo)");
-    const tooltip = `${it.name}\nTienes: ${it.owned.toLocaleString("es-CL")}${craftNote} / Requeridos: ${it.required.toLocaleString("es-CL")}${statusNote}`;
+    const tooltip = `${it.name}\nTienes: ${it.owned.toLocaleString("es-CL")}${craftNote} / Requeridos: ${it.required.toLocaleString("es-CL")}${statusNote}\n${qi.tapToEdit}`;
     const moraSummaryHtml = (isMora && it.deficit > 0)
-      ? `<div class="seelie-mora-summary">
+      ? `<button type="button" class="seelie-mora-summary seelie-mora-editable" data-farm-mat-id="202" data-farm-card-title="${escapeHtml(card.title || "")}" title="${escapeHtml(tooltip)}">
            <span class="seelie-mora-deficit">${escapeHtml(it.deficit.toLocaleString("es-CL"))} Mora</span>
            <span class="seelie-mora-detail">${escapeHtml(it.owned.toLocaleString("es-CL"))} / ${escapeHtml(it.required.toLocaleString("es-CL"))}</span>
-         </div>`
+         </button>`
       : "";
 
     return `
-      <div class="seelie-mat-box ${rarClass}" title="${escapeHtml(tooltip)}">
+      <button type="button" class="seelie-mat-box ${rarClass} seelie-mat-editable" data-farm-mat-id="${escapeHtml(it.id)}" data-farm-card-title="${escapeHtml(card.title || "")}" aria-label="${escapeHtml(it.name)}" title="${escapeHtml(tooltip)}">
         <img src="${it.icon}" alt="${escapeHtml(it.name)}" loading="lazy" decoding="async" onerror="this.src='https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png'" />
         ${checkBadge}
         <span class="seelie-mat-deficit-badge">${escapeHtml(badgeText)}</span>
-      </div>
+      </button>
       ${moraSummaryHtml}
     `;
   }).join("");
@@ -6577,22 +7098,6 @@ async function handleDeleteActiveProfile() {
   await handleSwitchProfile(nextUid);
 }
 
-function calculateAdSenseSim() {
-  const pvEl = document.getElementById("simPageviews");
-  const marketEl = document.getElementById("simMarket");
-  const pvDisplay = document.getElementById("pvDisplay");
-  const valMonthly = document.getElementById("valEstMonthly");
-  const valYearly = document.getElementById("valEstYearly");
-  if (!pvEl || !marketEl || !pvDisplay || !valMonthly || !valYearly) return;
-
-  const pv = Math.max(1000, parseInt(pvEl.value || "50000", 10));
-  const rpm = parseFloat(marketEl.value || "7.5");
-  pvDisplay.textContent = pv.toLocaleString();
-  const monthlyUsd = (pv / 1000) * rpm;
-  valMonthly.textContent = `$${monthlyUsd.toFixed(0)} USD`;
-  valYearly.textContent = `$${(monthlyUsd * 12).toFixed(0)} USD`;
-}
-
 document.addEventListener("DOMContentLoaded", initApp);
 
 
@@ -6699,11 +7204,17 @@ function initInteractiveTutorial() {
     if (e.key === "Escape") closeTutorial();
   });
 
-  // Requisito estricto: solo sale cuando detecte que NO hay una cuenta iniciada en Google
+  // Requisito estricto: solo sale cuando detecte que NO hay una cuenta iniciada en Google ni un enlace directo activo
   const isDriveLinked = getSpiriflyStorage("drive_linked") === "true";
   const dismissedThisSession = sessionStorage.getItem("spirifly_tut_dismissed") === "true";
+  const hasDeepLink = (() => {
+    try {
+      const p = new URLSearchParams(window.location.search);
+      return p.has("plan") || p.has("build");
+    } catch (_) { return false; }
+  })();
 
-  if (!isDriveLinked && !dismissedThisSession) {
+  if (!isDriveLinked && !dismissedThisSession && !hasDeepLink) {
     setTimeout(() => {
       openTutorial();
     }, 450);

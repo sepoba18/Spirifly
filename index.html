@@ -34,7 +34,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32x32.png?v=2" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/ui/favicon-16x16.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/ui/apple-touch-icon.png?v=2" />
-  <link rel="stylesheet" href="styles.css?v=2.10.17" />
+  <link rel="stylesheet" href="styles.css?v=2.10.19" />
   <!-- Script anti-flicker inmediato para evitar parpadeo al recargar pestañas -->
   <script>
     (function () {
@@ -401,6 +401,9 @@
       </nav>
 
       <div class="controls-right">
+        <a href="/personajes/" class="btn-guide-pill btn-builds-catalog-pill" id="linkBuildsCatalog" title="Catálogo de guías y builds">
+          <span>Builds Meta</span>
+        </a>
         <button type="button" class="btn-guide-pill" id="btnOpenTutorialModal" title="Guía rápida de Spirifly">
           <img src="assets/ui/icon_primogem.png" style="width:14px;height:14px;object-fit:contain;" alt="" />
           <span>Guía</span>
@@ -425,9 +428,8 @@
       <h1 id="heroTitle">Ecosistema Integral Genshin Impact: Personajes, Inventario Inteligente y Builds</h1>
     </section>
 
-    <p class="site-intro">Organiza tus metas, descuenta los materiales de tu inventario y decide qué farmear en Genshin Impact.
-      Puedes usar las herramientas sin iniciar sesión; Google Drive es opcional.
-      <a href="/guide">Consulta la guía de uso y los límites de los cálculos</a>.</p>
+    <p class="site-intro">1. Elige tus personajes o armas &rarr; 2. Revisa qué dominios tocan hoy en Farmeo &rarr; 3. Toca cualquier icono de material para actualizar tu inventario al instante. Sin cuenta obligatoria (respaldo opcional en Google Drive).
+      <a href="/guide">Guía completa</a> &middot; <a href="/personajes/">Catálogo de Builds</a>.</p>
 
     <!-- ==========================================================
          PESTAÑA 1: INVENTARIO VISUAL
@@ -1492,12 +1494,13 @@
           <span class="section-drive-text">Sincronizar</span>
         </button>
       </div>
-      <div class="section-header">
+      <div class="section-header" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.85rem;">
         <div>
           <h2>Guías &amp; Builds Meta de Personajes</h2>
           <p>Consulta el equipamiento óptimo (armas BiS y F2P, artefactos recomendados, estadísticas clave), prioridad
             de talentos y mejores equipos.</p>
         </div>
+        <a href="/personajes/" class="tc-header-catalog-link">Explorar las 40 guías detalladas &rarr;</a>
       </div>
 
       <div class="toolbar" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
@@ -2512,23 +2515,41 @@
     </div>
   </div>
 
+  <!-- MODAL: EDICIÓN RÁPIDA DE INVENTARIO DESDE FARMEO -->
+  <div id="modalFarmingQuickInv" class="seelie-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fqInvTitle">
+    <div class="fqinv-dialog">
+      <div class="fqinv-header">
+        <div class="fqinv-header-text">
+          <h3 id="fqInvTitle">Actualizar Inventario</h3>
+          <p id="fqInvSubtitle" class="fqinv-subtitle"></p>
+        </div>
+        <button type="button" class="seelie-modal-close" id="btnCloseFqInv" title="Cerrar" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="fqInvBody" class="fqinv-body"></div>
+      <div class="fqinv-footer">
+        <button type="button" class="action-btn secondary" id="btnFqInvOpenFull">Abrir en Inventario</button>
+        <button type="button" class="action-btn" id="btnFqInvDone">Listo</button>
+      </div>
+    </div>
+  </div>
+
   <script src="data.js?v=2.10.8"></script>
   <script src="data_real_genshin.js?v=2.10.13"></script>
   <script src="assets/data/traveler-planner.js?v=2.10.3"></script>
   <script src="assets/data/simulator-original.js?v=2.10.12"></script>
-  <script src="data_builds.js?v=2.10.12"></script>
+  <script src="data_builds.js?v=2.10.13"></script>
   <script src="i18n_dictionary.js?v=2.10.12"></script>
-  <script src="planner_real.js?v=2.10.18"></script>
-  <script src="farming_engine.js?v=2.10.14"></script>
+  <script src="planner_real.js?v=2.10.20"></script>
+  <script src="farming_engine.js?v=2.10.15"></script>
   <script src="assets/custom-weapons.js?v=4"></script>
   <!-- Google Identity Services (GIS) para OAuth 2.0 y Google Drive API -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="gdrive_sync_engine.js?v=2.9.2"></script>
   <script src="xlsx.full.min.js" defer></script>
   <script src="wish_engine.js?v=2.10.1"></script>
-  <script src="assets/data/tutorial-i18n.js?v=2.10.6"></script>
+  <script src="assets/data/tutorial-i18n.js?v=2.10.7"></script>
   <script src="assets/wish-share.js?v=2.11.0"></script>
-  <script src="app.js?v=2.10.18"></script>
+  <script src="app.js?v=2.10.21"></script>
 
   <!-- ==============================================================
        MODAL: GUÍA RÁPIDA / TUTORIAL INTERACTIVO DE SPIRIFLY
@@ -2645,7 +2666,7 @@
 <span class="tutorial-slide-badge" style="background:rgba(34,197,94,0.15);color:#86efac;">
 <img alt="" src="assets/ui/resin.png"/><span data-tutorial="34">Farmeo Inteligente</span></span>
 <h2 class="tutorial-slide-h2"><span data-tutorial="35">Optimiza tu Resina y Horarios de Dominios</span></h2>
-<p class="tutorial-slide-desc"><span data-tutorial="36">Consulta el calendario semanal de dominios y los materiales de tus planes activos. Filtra por día para organizar tus sesiones.</span></p>
+<p class="tutorial-slide-desc"><span data-tutorial="36">Consulta qué dominios abren hoy y los materiales que faltan en tu plan. Haz clic en cualquier icono de material para actualizar tu inventario al instante sin cambiar de pestaña.</span></p>
 <div class="tutorial-mockup-box">
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem;">
 <span style="font-weight:700;color:#fbbf24;font-size:0.9rem;display:inline-flex;align-items:center;gap:5px;">

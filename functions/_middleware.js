@@ -8,7 +8,8 @@ const BLOCKED_PREFIXES = [
   '/video_temp',
   '/video_temp_b',
   '/.git',
-  '/.codex'
+  '/.codex',
+  '/.agents'
 ];
 
 const BLOCKED_EXACT = new Set([

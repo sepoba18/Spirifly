@@ -18,8 +18,8 @@
   <meta name="twitter:description" content="Consulta las builds, mejores armas, artefactos, talentos y materiales de ascensión para los personajes meta de Genshin Impact 7.2.">
   <meta name="google-adsense-account" content="ca-pub-4245858516736505">
   <link rel="icon" href="../favicon.ico">
-  <link rel="stylesheet" href="../assets/site-info.css?v=3">
-  <link rel="stylesheet" href="../assets/guides.css?v=1">
+  <link rel="stylesheet" href="../assets/site-info.css?v=4">
+  <link rel="stylesheet" href="../assets/guides.css?v=2">
   <link rel="stylesheet" href="../assets/privacy.css?v=1">
   <script src="../assets/privacy.js?v=2"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4245858516736505" crossorigin="anonymous"></script>
@@ -31,7 +31,7 @@
   "description": "Consulta las builds, mejores armas, artefactos, talentos y materiales de ascensión para los personajes meta de Genshin Impact 7.2.",
   "url": "https://spirifly.app/personajes/",
   "inLanguage": "es",
-  "dateModified": "2026-11-19",
+  "dateModified": "2026-12-07",
   "publisher": {
     "@type": "Organization",
     "name": "Spirifly",
@@ -288,13 +288,20 @@
 </head>
 <body>
   <header class="info-header">
-    <a class="info-brand" href="/">Spirifly</a>
-    <nav aria-label="Navegación principal">
-      <a href="/" class="nav-pill">Herramientas</a>
-      <a href="/personajes/" class="nav-pill active">Catálogo de Builds</a>
-      <a href="/guide" class="nav-pill">Guía de uso</a>
-      <a href="/about" class="nav-pill">Proyecto</a>
-    </nav>
+    <div class="info-header-inner">
+      <a class="info-brand" href="/">
+        <img src="../assets/ui/logo_spirifly.jpg" alt="Spirifly" class="info-brand-logo" />
+        <span>Spirifly</span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="/#planner" class="nav-pill">Personajes y Armas</a>
+        <a href="/#farming" class="nav-pill">Farmeo</a>
+        <a href="/#inventory" class="nav-pill">Inventario</a>
+        <a href="/#wishes" class="nav-pill">Deseos</a>
+        <a href="/personajes/" class="nav-pill active">Builds</a>
+        <a href="/guide" class="nav-pill">Guía</a>
+      </nav>
+    </div>
   </header>
 
   <main class="info-main">
@@ -304,12 +311,26 @@
 
     <section class="catalog-intro">
       <h2>Cómo aprovechar estas guías junto con el Planificador</h2>
-      <p>Cada ficha detalla el atributo de escalado principal del personaje, sus mejores opciones de armas de 5 y 4 estrellas, prioridades de subestadísticas, sinergias elementales y el desglose completo de materiales desde nivel 1 hasta ascensión 90 y talentos nivel 10. Una vez que definas tu prioridad de mejora, abre el <a href="/#planner">Planificador de Spirifly</a> para cruzar tus metas con tu inventario actual, calcular la síntesis 3:1 y organizar tus días de dominio según el uso de resina.</p>
+      <p>Cada ficha detalla el atributo de escalado principal del personaje, sus mejores opciones de armas de 5 y 4 estrellas, prioridades de subestadísticas, sinergias elementales y el desglose completo de materiales desde nivel 1 hasta ascensión 90 y talentos nivel 10. Desde cualquier ficha puedes pulsar <strong>+ Planificar</strong> para abrir ese personaje directo en el <a href="/#planner">Planificador de Spirifly</a>, descontar tu inventario y organizar tus días de dominio.</p>
     </section>
 
-    <div class="p-grid">
+    <div class="cat-filter-bar" id="catFilterBar">
+      <div class="cat-el-filters" id="catElFilters">
+        <button type="button" class="cat-el-btn active" data-el-filter="ALL">Todos</button>
+        <button type="button" class="cat-el-btn" data-el-filter="Pyro">Pyro</button>
+        <button type="button" class="cat-el-btn" data-el-filter="Hydro">Hydro</button>
+        <button type="button" class="cat-el-btn" data-el-filter="Cryo">Cryo</button>
+        <button type="button" class="cat-el-btn" data-el-filter="Electro">Electro</button>
+        <button type="button" class="cat-el-btn" data-el-filter="Dendro">Dendro</button>
+        <button type="button" class="cat-el-btn" data-el-filter="Anemo">Anemo</button>
+        <button type="button" class="cat-el-btn" data-el-filter="Geo">Geo</button>
+      </div>
+      <input type="search" id="catSearchInput" class="cat-search-input" placeholder="Buscar personaje o rol..." aria-label="Buscar personaje en el catálogo" />
+    </div>
+
+    <div class="p-grid" id="catGrid">
       
-        <a class="p-card" href="/personajes/mitya" style="border-top: 3px solid #a855f7;">
+        <a class="p-card" href="/personajes/mitya" data-el="Electro" data-search="mitya electro main dps &amp; soporte electro de conducto estelar (baliza de polestar) t0 (ss) main dps" style="border-top: 3px solid #a855f7;">
           <div class="p-card-avatar" style="border-color: #a855f766;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mitya.png" alt="Mitya" loading="lazy" />
           </div>
@@ -322,7 +343,7 @@
             <p class="p-card-role">Main DPS &amp; Soporte Electro de Conducto Estelar (Baliza de Polestar)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/sandrone" style="border-top: 3px solid #06b6d4;">
+        <a class="p-card" href="/personajes/sandrone" data-el="Cryo" data-search="sandrone (marionette) cryo hypercarry cryo de conducto estelar (ataques cargados + autómata) t0 (ss) main dps" style="border-top: 3px solid #06b6d4;">
           <div class="p-card-avatar" style="border-color: #06b6d466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_MarionetteNew.png" alt="Sandrone (Marionette)" loading="lazy" />
           </div>
@@ -335,7 +356,7 @@
             <p class="p-card-role">Hypercarry Cryo de Conducto Estelar (Ataques Cargados + Autómata)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/vesna" style="border-top: 3px solid #14b8a6;">
+        <a class="p-card" href="/personajes/vesna" data-el="Anemo" data-search="vesna anemo hypercarry anemo de torbellino estelar (infusión elemental e) t0 (ss) main dps" style="border-top: 3px solid #14b8a6;">
           <div class="p-card-avatar" style="border-color: #14b8a666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Vesna.png" alt="Vesna" loading="lazy" />
           </div>
@@ -348,7 +369,7 @@
             <p class="p-card-role">Hypercarry Anemo de Torbellino Estelar (Infusión Elemental E)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/mavuika" style="border-top: 3px solid #ef4444;">
+        <a class="p-card" href="/personajes/mavuika" data-el="Pyro" data-search="mavuika pyro arconte pyro • hypercarry melt/vaporize &amp; sub-dps off-field (sin energía) t0 (ss) main dps" style="border-top: 3px solid #ef4444;">
           <div class="p-card-avatar" style="border-color: #ef444466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mavuika.png" alt="Mavuika" loading="lazy" />
           </div>
@@ -361,7 +382,7 @@
             <p class="p-card-role">Arconte Pyro • Hypercarry Melt/Vaporize &amp; Sub-DPS Off-Field (Sin Energía)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/nefer" style="border-top: 3px solid #22c55e;">
+        <a class="p-card" href="/personajes/nefer" data-el="Dendro" data-search="nefer dendro main dps dendro de florecimiento lunar (ataque cargado especial) t0 (ss) main dps" style="border-top: 3px solid #22c55e;">
           <div class="p-card-avatar" style="border-color: #22c55e66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nefer.png" alt="Nefer" loading="lazy" />
           </div>
@@ -374,7 +395,7 @@
             <p class="p-card-role">Main DPS Dendro de Florecimiento Lunar (Ataque Cargado Especial)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/flins" style="border-top: 3px solid #a855f7;">
+        <a class="p-card" href="/personajes/flins" data-el="Electro" data-search="flins electro main dps electro de electrocargado lunar (mini-definitivas) t0 (ss) main dps" style="border-top: 3px solid #a855f7;">
           <div class="p-card-avatar" style="border-color: #a855f766;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Flins.png" alt="Flins" loading="lazy" />
           </div>
@@ -387,7 +408,7 @@
             <p class="p-card-role">Main DPS Electro de Electrocargado Lunar (Mini-Definitivas)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/skirk" style="border-top: 3px solid #06b6d4;">
+        <a class="p-card" href="/personajes/skirk" data-el="Cryo" data-search="skirk cryo main dps cryo de vacío (sin recarga de energía tradicional) t0.5 (s) main dps" style="border-top: 3px solid #06b6d4;">
           <div class="p-card-avatar" style="border-color: #06b6d466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_SkirkNew.png" alt="Skirk" loading="lazy" />
           </div>
@@ -400,7 +421,7 @@
             <p class="p-card-role">Main DPS Cryo de Vacío (Sin Recarga de Energía tradicional)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/zibai" style="border-top: 3px solid #f59e0b;">
+        <a class="p-card" href="/personajes/zibai" data-el="Geo" data-search="zibai geo hypercarry geo de cristalización lunar (escala 100% con def) t0 (ss) main dps" style="border-top: 3px solid #f59e0b;">
           <div class="p-card-avatar" style="border-color: #f59e0b66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Zibai.png" alt="Zibai" loading="lazy" />
           </div>
@@ -413,7 +434,7 @@
             <p class="p-card-role">Hypercarry Geo de Cristalización Lunar (Escala 100% con DEF)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/varka" style="border-top: 3px solid #14b8a6;">
+        <a class="p-card" href="/personajes/varka" data-el="Anemo" data-search="varka anemo main dps anemo / multi-elemental hexerei (mandoble rápido) t0.5 (s) main dps" style="border-top: 3px solid #14b8a6;">
           <div class="p-card-avatar" style="border-color: #14b8a666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Varka.png" alt="Varka" loading="lazy" />
           </div>
@@ -426,7 +447,7 @@
             <p class="p-card-role">Main DPS Anemo / Multi-Elemental Hexerei (Mandoble Rápido)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/varesa" style="border-top: 3px solid #a855f7;">
+        <a class="p-card" href="/personajes/varesa" data-el="Electro" data-search="varesa electro main dps electro de ataque descendente (sobrecarga / hipercarry) t0.5 (s) main dps" style="border-top: 3px solid #a855f7;">
           <div class="p-card-avatar" style="border-color: #a855f766;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Varesa.png" alt="Varesa" loading="lazy" />
           </div>
@@ -434,12 +455,12 @@
             <h3 class="p-card-name">Varesa</h3>
             <div class="p-card-meta">
               <span class="p-badge-el" style="color: #a855f7;">Electro</span>
-              <span class="p-badge-tier">T1 (A+) Main DPS</span>
+              <span class="p-badge-tier">T0.5 (S) Main DPS</span>
             </div>
-            <p class="p-card-role">Hipercarry Electro • Rayos Crepusculares de Alto Impacto</p>
+            <p class="p-card-role">Main DPS Electro de Ataque Descendente (Sobrecarga / Hipercarry)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/columbina" style="border-top: 3px solid #3b82f6;">
+        <a class="p-card" href="/personajes/columbina" data-el="Hydro" data-search="columbina (damselette) hydro habilitadora universal y sub-dps hydro de reacciones lunares (escala hp) t0 (ss) sub-dps" style="border-top: 3px solid #3b82f6;">
           <div class="p-card-avatar" style="border-color: #3b82f666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Columbina.png" alt="Columbina (Damselette)" loading="lazy" />
           </div>
@@ -452,7 +473,7 @@
             <p class="p-card-role">Habilitadora Universal y Sub-DPS Hydro de Reacciones Lunares (Escala HP)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/odette" style="border-top: 3px solid #06b6d4;">
+        <a class="p-card" href="/personajes/odette" data-el="Cryo" data-search="odette cryo sub-dps &amp; soporte cryo universal de fulgor estelar (invocación off-field) t0 (ss) sub-dps" style="border-top: 3px solid #06b6d4;">
           <div class="p-card-avatar" style="border-color: #06b6d466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Odette.png" alt="Odette" loading="lazy" />
           </div>
@@ -465,7 +486,7 @@
             <p class="p-card-role">Sub-DPS &amp; Soporte Cryo Universal de Fulgor Estelar (Invocación Off-Field)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/lauma" style="border-top: 3px solid #22c55e;">
+        <a class="p-card" href="/personajes/lauma" data-el="Dendro" data-search="lauma dendro soporte &amp; sub-dps dendro de florecimiento lunar (meta 1,000 me) t0 (ss) support" style="border-top: 3px solid #22c55e;">
           <div class="p-card-avatar" style="border-color: #22c55e66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Lauma.png" alt="Lauma" loading="lazy" />
           </div>
@@ -478,7 +499,7 @@
             <p class="p-card-role">Soporte &amp; Sub-DPS Dendro de Florecimiento Lunar (Meta 1,000 ME)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/ineffa" style="border-top: 3px solid #a855f7;">
+        <a class="p-card" href="/personajes/ineffa" data-el="Electro" data-search="ineffa electro sub-dps &amp; escudera electro de electrocargado lunar (escala con atq) t0 (ss) sub-dps" style="border-top: 3px solid #a855f7;">
           <div class="p-card-avatar" style="border-color: #a855f766;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Ineffa.png" alt="Ineffa" loading="lazy" />
           </div>
@@ -491,7 +512,7 @@
             <p class="p-card-role">Sub-DPS &amp; Escudera Electro de Electrocargado Lunar (Escala con ATQ)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/xilonen" style="border-top: 3px solid #f59e0b;">
+        <a class="p-card" href="/personajes/xilonen" data-el="Geo" data-search="xilonen geo soporte shredder &amp; healer geo (escala con re y def) t0.5 (s) support" style="border-top: 3px solid #f59e0b;">
           <div class="p-card-avatar" style="border-color: #f59e0b66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xilonen.png" alt="Xilonen" loading="lazy" />
           </div>
@@ -504,7 +525,7 @@
             <p class="p-card-role">Soporte Shredder &amp; Healer Geo (Escala con RE y DEF)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/furina" style="border-top: 3px solid #3b82f6;">
+        <a class="p-card" href="/personajes/furina" data-el="Hydro" data-search="furina hydro sub-dps &amp; buffer universal hydro (fanfarria de daño%) t0.5 (s) sub-dps" style="border-top: 3px solid #3b82f6;">
           <div class="p-card-avatar" style="border-color: #3b82f666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Furina.png" alt="Furina" loading="lazy" />
           </div>
@@ -517,7 +538,7 @@
             <p class="p-card-role">Sub-DPS &amp; Buffer Universal Hydro (Fanfarria de Daño%)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/linnea" style="border-top: 3px solid #f59e0b;">
+        <a class="p-card" href="/personajes/linnea" data-el="Geo" data-search="linnea geo sub-dps &amp; soporte geo de cristalización lunar (escala con def%) t0 (ss) sub-dps" style="border-top: 3px solid #f59e0b;">
           <div class="p-card-avatar" style="border-color: #f59e0b66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Linnea.png" alt="Linnea" loading="lazy" />
           </div>
@@ -530,7 +551,7 @@
             <p class="p-card-role">Sub-DPS &amp; Soporte Geo de Cristalización Lunar (Escala con DEF%)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/escoffier" style="border-top: 3px solid #06b6d4;">
+        <a class="p-card" href="/personajes/escoffier" data-el="Cryo" data-search="escoffier cryo sub-dps &amp; healer cryo especialista en freeze (-55% res hydro/cryo) t0.5 (s) sub-dps" style="border-top: 3px solid #06b6d4;">
           <div class="p-card-avatar" style="border-color: #06b6d466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Escoffier.png" alt="Escoffier" loading="lazy" />
           </div>
@@ -543,7 +564,7 @@
             <p class="p-card-role">Sub-DPS &amp; Healer Cryo Especialista en Freeze (-55% RES Hydro/Cryo)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/nicole" style="border-top: 3px solid #ef4444;">
+        <a class="p-card" href="/personajes/nicole" data-el="Pyro" data-search="nicole pyro soporte &amp; escudera pyro hexerei (meta 3,000–4,000 atq) t0 (ss) support" style="border-top: 3px solid #ef4444;">
           <div class="p-card-avatar" style="border-color: #ef444466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nicole.png" alt="Nicole" loading="lazy" />
           </div>
@@ -556,7 +577,7 @@
             <p class="p-card-role">Soporte &amp; Escudera Pyro Hexerei (Meta 3,000–4,000 ATQ)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/chasca" style="border-top: 3px solid #14b8a6;">
+        <a class="p-card" href="/personajes/chasca" data-el="Anemo" data-search="chasca anemo hypercarry anemo &amp; proyectiles multi-elementales en cañón volador t1 (a+) main dps" style="border-top: 3px solid #14b8a6;">
           <div class="p-card-avatar" style="border-color: #14b8a666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chasca.png" alt="Chasca" loading="lazy" />
           </div>
@@ -569,7 +590,7 @@
             <p class="p-card-role">Hypercarry Anemo &amp; Proyectiles Multi-Elementales en Cañón Volador</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/citlali" style="border-top: 3px solid #06b6d4;">
+        <a class="p-card" href="/personajes/citlali" data-el="Cryo" data-search="citlali cryo soporte / escudo cryo para derretidos &amp; congelados (escala con me) t0 (ss) support" style="border-top: 3px solid #06b6d4;">
           <div class="p-card-avatar" style="border-color: #06b6d466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Citlali.png" alt="Citlali" loading="lazy" />
           </div>
@@ -582,7 +603,7 @@
             <p class="p-card-role">Soporte / Escudo Cryo para Derretidos &amp; Congelados (Escala con ME)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/kinich" style="border-top: 3px solid #22c55e;">
+        <a class="p-card" href="/personajes/kinich" data-el="Dendro" data-search="kinich dendro hypercarry dendro en campo (enganche de gancho &amp; cañonazos de escamas) t1 (a+) main dps" style="border-top: 3px solid #22c55e;">
           <div class="p-card-avatar" style="border-color: #22c55e66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kinich.png" alt="Kinich" loading="lazy" />
           </div>
@@ -595,7 +616,7 @@
             <p class="p-card-role">Hypercarry Dendro en Campo (Enganche de Gancho &amp; Cañonazos de Escamas)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/mualani" style="border-top: 3px solid #3b82f6;">
+        <a class="p-card" href="/personajes/mualani" data-el="Hydro" data-search="mualani hydro hypercarry dps en campo (mordiscos vaporizados masivos) t1 (a+) main dps" style="border-top: 3px solid #3b82f6;">
           <div class="p-card-avatar" style="border-color: #3b82f666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mualani.png" alt="Mualani" loading="lazy" />
           </div>
@@ -608,7 +629,7 @@
             <p class="p-card-role">Hypercarry DPS en Campo (Mordiscos Vaporizados Masivos)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/arlecchino" style="border-top: 3px solid #ef4444;">
+        <a class="p-card" href="/personajes/arlecchino" data-el="Pyro" data-search="arlecchino pyro main dps pyro on-field de pacto vital (tier a en 7.2) t1.5 (a) main dps" style="border-top: 3px solid #ef4444;">
           <div class="p-card-avatar" style="border-color: #ef444466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Arlecchino.png" alt="Arlecchino" loading="lazy" />
           </div>
@@ -621,7 +642,7 @@
             <p class="p-card-role">Main DPS Pyro On-Field de Pacto Vital (Tier A en 7.2)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/clorinde" style="border-top: 3px solid #a855f7;">
+        <a class="p-card" href="/personajes/clorinde" data-el="Electro" data-search="clorinde electro hypercarry electro en campo (disparos de pistola y estocadas de espada) t2 (b) main dps" style="border-top: 3px solid #a855f7;">
           <div class="p-card-avatar" style="border-color: #a855f766;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Clorinde.png" alt="Clorinde" loading="lazy" />
           </div>
@@ -634,7 +655,7 @@
             <p class="p-card-role">Hypercarry Electro en Campo (Disparos de Pistola y Estocadas de Espada)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/navia" style="border-top: 3px solid #f59e0b;">
+        <a class="p-card" href="/personajes/navia" data-el="Geo" data-search="navia geo hypercarry geo de disparos de escopeta paragüas (cristalización) t2 (b) main dps" style="border-top: 3px solid #f59e0b;">
           <div class="p-card-avatar" style="border-color: #f59e0b66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Navia.png" alt="Navia" loading="lazy" />
           </div>
@@ -647,7 +668,7 @@
             <p class="p-card-role">Hypercarry Geo de Disparos de Escopeta Paragüas (Cristalización)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/xianyun" style="border-top: 3px solid #14b8a6;">
+        <a class="p-card" href="/personajes/xianyun" data-el="Anemo" data-search="xianyun (preservadora de nubes) anemo habilitadora universal de ataques descendentes, healer de equipo &amp; buffer de daño plano t1.5 (a) support" style="border-top: 3px solid #14b8a6;">
           <div class="p-card-avatar" style="border-color: #14b8a666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Liuyun.png" alt="Xianyun (Preservadora de Nubes)" loading="lazy" />
           </div>
@@ -660,7 +681,7 @@
             <p class="p-card-role">Habilitadora Universal de Ataques Descendentes, Healer de Equipo &amp; Buffer de Daño Plano</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/chevreuse" style="border-top: 3px solid #ef4444;">
+        <a class="p-card" href="/personajes/chevreuse" data-el="Pyro" data-search="chevreuse pyro buffer de sobrecarga (-40% res pyro/electro, +40% atq) &amp; healer t0.5 (s) support" style="border-top: 3px solid #ef4444;">
           <div class="p-card-avatar" style="border-color: #ef444466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chevreuse.png" alt="Chevreuse" loading="lazy" />
           </div>
@@ -673,7 +694,7 @@
             <p class="p-card-role">Buffer de Sobrecarga (-40% RES Pyro/Electro, +40% ATQ) &amp; Healer</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/kazuha" style="border-top: 3px solid #14b8a6;">
+        <a class="p-card" href="/personajes/kazuha" data-el="Anemo" data-search="kaedehara kazuha anemo buffer de daño elemental (+40% dmg), control de masas (cc) &amp; reductor de resistencias (-40% vv) t1 (a+) support" style="border-top: 3px solid #14b8a6;">
           <div class="p-card-avatar" style="border-color: #14b8a666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kazuha.png" alt="Kaedehara Kazuha" loading="lazy" />
           </div>
@@ -686,7 +707,7 @@
             <p class="p-card-role">Buffer de Daño Elemental (+40% DMG), Control de Masas (CC) &amp; Reductor de Resistencias (-40% VV)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/bennett" style="border-top: 3px solid #ef4444;">
+        <a class="p-card" href="/personajes/bennett" data-el="Pyro" data-search="bennett pyro soporte / healer / buffer universal pyro (solo escala con atq base) t0 (ss) support" style="border-top: 3px solid #ef4444;">
           <div class="p-card-avatar" style="border-color: #ef444466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Bennett.png" alt="Bennett" loading="lazy" />
           </div>
@@ -699,7 +720,7 @@
             <p class="p-card-role">Soporte / Healer / Buffer Universal Pyro (Solo escala con ATQ Base)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/nahida" style="border-top: 3px solid #22c55e;">
+        <a class="p-card" href="/personajes/nahida" data-el="Dendro" data-search="nahida dendro aplicadora dendro suprema, sub-dps off-field (tri-karma) &amp; buffer (+250 em) t1 (a+) sub-dps" style="border-top: 3px solid #22c55e;">
           <div class="p-card-avatar" style="border-color: #22c55e66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nahida.png" alt="Nahida" loading="lazy" />
           </div>
@@ -712,7 +733,7 @@
             <p class="p-card-role">Aplicadora Dendro Suprema, Sub-DPS Off-Field (Tri-Karma) &amp; Buffer (+250 EM)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/xiangling" style="border-top: 3px solid #ef4444;">
+        <a class="p-card" href="/personajes/xiangling" data-el="Pyro" data-search="xiangling pyro reina del sub-dps pyro off-field (pyronado sin icd) t1 (a+) sub-dps" style="border-top: 3px solid #ef4444;">
           <div class="p-card-avatar" style="border-color: #ef444466;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xiangling.png" alt="Xiangling" loading="lazy" />
           </div>
@@ -725,7 +746,7 @@
             <p class="p-card-role">Reina del Sub-DPS Pyro Off-Field (Pyronado Sin ICD)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/alhaitham" style="border-top: 3px solid #22c55e;">
+        <a class="p-card" href="/personajes/alhaitham" data-el="Dendro" data-search="alhacén (alhaitham) dendro hypercarry dendro en campo (lluvia de espadas de espejos chisel-light) t2 (b) main dps" style="border-top: 3px solid #22c55e;">
           <div class="p-card-avatar" style="border-color: #22c55e66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Alhatham.png" alt="Alhacén (Alhaitham)" loading="lazy" />
           </div>
@@ -738,7 +759,7 @@
             <p class="p-card-role">Hypercarry Dendro en Campo (Lluvia de Espadas de Espejos Chisel-Light)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/neuvillette" style="border-top: 3px solid #3b82f6;">
+        <a class="p-card" href="/personajes/neuvillette" data-el="Hydro" data-search="neuvillette hydro main dps / conductor hydro de ataque cargado (tier a en 7.2) t1.5 (a) main dps" style="border-top: 3px solid #3b82f6;">
           <div class="p-card-avatar" style="border-color: #3b82f666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Neuvillette.png" alt="Neuvillette" loading="lazy" />
           </div>
@@ -751,7 +772,7 @@
             <p class="p-card-role">Main DPS / Conductor Hydro de Ataque Cargado (Tier A en 7.2)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/yelan" style="border-top: 3px solid #3b82f6;">
+        <a class="p-card" href="/personajes/yelan" data-el="Hydro" data-search="yelan hydro off-field sub-dps &amp; buffer de daño progresivo t1 (a+) sub-dps" style="border-top: 3px solid #3b82f6;">
           <div class="p-card-avatar" style="border-color: #3b82f666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Yelan.png" alt="Yelan" loading="lazy" />
           </div>
@@ -764,7 +785,7 @@
             <p class="p-card-role">Off-Field Sub-DPS &amp; Buffer de Daño Progresivo</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/fischl" style="border-top: 3px solid #a855f7;">
+        <a class="p-card" href="/personajes/fischl" data-el="Electro" data-search="fischl electro sub-dps electro off-field &amp; buffer hexerei (+atq en sobrecarga / +me en electrocargado lunar) t0.5 (s) sub-dps" style="border-top: 3px solid #a855f7;">
           <div class="p-card-avatar" style="border-color: #a855f766;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Fischl.png" alt="Fischl" loading="lazy" />
           </div>
@@ -774,10 +795,10 @@
               <span class="p-badge-el" style="color: #a855f7;">Electro</span>
               <span class="p-badge-tier">T0.5 (S) Sub-DPS</span>
             </div>
-            <p class="p-card-role">Reina del Sub-DPS Electro (Oz Incesante, Batería &amp; Pasiva A4 en Aggravate)</p>
+            <p class="p-card-role">Sub-DPS Electro Off-Field &amp; Buffer Hexerei (+ATQ en Sobrecarga / +ME en Electrocargado Lunar)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/xingqiu" style="border-top: 3px solid #3b82f6;">
+        <a class="p-card" href="/personajes/xingqiu" data-el="Hydro" data-search="xingqiu hydro off-field sub-dps, aplicador hydro &amp; reductor de daño t1 (a+) sub-dps" style="border-top: 3px solid #3b82f6;">
           <div class="p-card-avatar" style="border-color: #3b82f666;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xingqiu.png" alt="Xingqiu" loading="lazy" />
           </div>
@@ -790,7 +811,7 @@
             <p class="p-card-role">Off-Field Sub-DPS, Aplicador Hydro &amp; Reductor de Daño</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/zhongli" style="border-top: 3px solid #f59e0b;">
+        <a class="p-card" href="/personajes/zhongli" data-el="Geo" data-search="zhongli geo escudo indestructible &amp; reductor de resistencias universal (-20% all res) t1.5 (a) support" style="border-top: 3px solid #f59e0b;">
           <div class="p-card-avatar" style="border-color: #f59e0b66;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Zhongli.png" alt="Zhongli" loading="lazy" />
           </div>
@@ -803,7 +824,7 @@
             <p class="p-card-role">Escudo Indestructible &amp; Reductor de Resistencias Universal (-20% All RES)</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/raiden" style="border-top: 3px solid #a855f7;">
+        <a class="p-card" href="/personajes/raiden" data-el="Electro" data-search="raiden shogun electro batería universal de equipo, buffer de definitivas &amp; burst dps t1.5 (a) sub-dps" style="border-top: 3px solid #a855f7;">
           <div class="p-card-avatar" style="border-color: #a855f766;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Shougun.png" alt="Raiden Shogun" loading="lazy" />
           </div>
@@ -816,7 +837,7 @@
             <p class="p-card-role">Batería Universal de Equipo, Buffer de Definitivas &amp; Burst DPS</p>
           </div>
         </a>
-        <a class="p-card" href="/personajes/valeriy" style="border-top: 3px solid #a855f7;">
+        <a class="p-card" href="/personajes/valeriy" data-el="Electro" data-search="valeri electro escudero y buffer electro de conducto estelar (escala 100% con atq) t0.5 (s) support" style="border-top: 3px solid #a855f7;">
           <div class="p-card-avatar" style="border-color: #a855f766;">
             <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Valeriy.png" alt="Valeri" loading="lazy" />
           </div>
@@ -830,6 +851,42 @@
           </div>
         </a>
     </div>
+    <script>
+      (function () {
+        var activeEl = "ALL";
+        var searchEl = document.getElementById("catSearchInput");
+        var grid = document.getElementById("catGrid");
+        var cards = Array.prototype.slice.call(grid.querySelectorAll(".p-card"));
+        var empty = document.createElement("div");
+        empty.className = "cat-empty-msg";
+        empty.textContent = "Ningún personaje coincide con el filtro actual.";
+        empty.hidden = true;
+        grid.appendChild(empty);
+        function applyFilter() {
+          var q = (searchEl.value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+          var visible = 0;
+          cards.forEach(function (card) {
+            var elOk = activeEl === "ALL" || card.getAttribute("data-el") === activeEl;
+            var txt = (card.getAttribute("data-search") || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            var qOk = !q || txt.indexOf(q) !== -1;
+            var show = elOk && qOk;
+            card.style.display = show ? "" : "none";
+            if (show) visible++;
+          });
+          empty.hidden = visible > 0;
+        }
+        document.querySelectorAll("#catElFilters .cat-el-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            activeEl = btn.getAttribute("data-el-filter") || "ALL";
+            document.querySelectorAll("#catElFilters .cat-el-btn").forEach(function (b) {
+              b.classList.toggle("active", b === btn);
+            });
+            applyFilter();
+          });
+        });
+        if (searchEl) searchEl.addEventListener("input", applyFilter);
+      })();
+    </script>
   </main>
 
   <footer class="info-footer">

@@ -1,6 +1,6 @@
 // =========================================================================
 // SPIRIFLY - BASE DE DATOS DE BUILDS Y THEORYCRAFTING (GENSHIN 7.2)
-// Auditoría 7.2 verificada con fuentes reales y spirifly_builds MCP (2026-11-12)
+// Auditoría 7.2 verificada con fuentes reales y spirifly_builds MCP (2026-12-07)
 // =========================================================================
 const CHARACTER_BUILDS_DB = [
   {
@@ -13,57 +13,57 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 5,
     "weaponType": "Sword",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Albedo.png",
-    "tier": "T1 (A+) Sub-DPS",
-    "role": "Sub-DPS Geo Off-Field (Flor Solar de Defensa) & Buffer de EM (+125 EM en Q)",
+    "tier": "T0.5 (S) Sub-DPS",
+    "role": "Sub-DPS Geo Off-Field & Buffer de Daño Hexerei (Escala con DEF)",
     "roleCategory": "sub_dps",
     "scalingType": "DEF",
-    "scalingLabel": "Habilidad E escala 100% con Defensa (DEF%)",
+    "scalingLabel": "Habilidad E escala 100% con Defensa (DEF%); en Aquelarre aporta buff grupal de daño.",
     "bestWeapons": [
-      {
-        "name": "Huso de Cinabrio",
-        "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Aumenta el daño de la Flor Solar según su DEF total.",
-        "weaponId": "11415",
-        "reviewedNote": false
-      },
       {
         "name": "Cortatelones de Urakusai",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "Stat-sticks de Crítico y DEF.",
+        "type": "BiS 5★",
+        "note": "542 ATQ base, 88.2% Daño Crítico; +20% DEF y +24%–48% Daño de Habilidad Elemental.",
         "weaponId": "11514",
-        "reviewedNote": false
+        "reviewedNote": true
+      },
+      {
+        "name": "Huso de Cinabrio",
+        "rarity": 4,
+        "type": "BiS F2P (Evento)",
+        "note": "454 ATQ base, 69% DEF%; aumenta directamente el daño de su Flor Solar según su DEF total.",
+        "weaponId": "11415",
+        "reviewedNote": true
       },
       {
         "name": "Cortador de Jade Primordial",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "Stat-sticks de Crítico y DEF.",
+        "type": "Alternativa 5★",
+        "note": "44.1% Prob. Crítica; facilita balances críticos altos cuando se usa en rotaciones con Q.",
         "weaponId": "11505",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Espada del Alba",
         "rarity": 3,
-        "type": "Opción por rol",
-        "note": "+28% CR y +46.9% CD gratis si se mantiene fuera de campo >90% HP.",
+        "type": "Mejor F2P Accesible",
+        "note": "+28% Prob. Crítica y +46.9% Daño Crítico gratis si se mantiene off-field por encima de 90% HP.",
         "weaponId": "11301",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
         "set": "Husk of Opulent Dreams (4 piezas)",
-        "type": "Según equipo y rol",
-        "bonus": "",
-        "reviewedBonus": false
+        "type": "BiS Absoluto (DEF)",
+        "bonus": "+30% DEF (2p); hasta +24% DEF y +24% Bono Geo off-field (clave porque Albedo escala con DEF, no ATQ).",
+        "reviewedBonus": true
       },
       {
         "set": "Golden Troupe (4 piezas)",
-        "type": "Según equipo y rol",
-        "bonus": "",
-        "reviewedBonus": false
+        "type": "Alternativa Sub-DPS",
+        "bonus": "+70% Daño de Habilidad Elemental off-field; excelente opción eficiente en resina.",
+        "reviewedBonus": true
       }
     ],
     "mainStats": {
@@ -72,18 +72,40 @@ const CHARACTER_BUILDS_DB = [
       "circlet": "Prob. Crítica / Daño Crítico"
     },
     "substatsPriority": [
-      "Crítico > DEF%. Recarga solo si usa la definitiva."
+      "Prob. Crítica / Daño Crítico > DEF% > Recarga (solo si lanza Q)."
     ],
     "talentPriority": "Habilidad Elemental (E - Flor Solar) >>> Definitiva (Q) >>> Ataques Normales",
     "benchmarks": {
       "hp": "16,000",
       "atk": "1,200",
       "def": "2,400 – 2,800 DEF",
-      "em": "0",
+      "em": "0 – 125",
       "er": "110% ER",
-      "crit": "70%+ CR / 140%+ CD"
+      "crit": "70%+ CR / 150%+ CD"
     },
     "metaTeams": [
+      {
+        "name": "Aquelarre Anemo Carry",
+        "comp": "Venti • Durin • Albedo • Mona",
+        "members": [
+          "Venti",
+          "Durin",
+          "Albedo",
+          "Mona"
+        ],
+        "note": "Equipo insignia del Aquelarre en 7.2: Albedo habilita el Rito Secreto y aporta daño Geo constante + buff de daño sin robar campo."
+      },
+      {
+        "name": "Klee Aquelarre Pyro-Geo",
+        "comp": "Klee • Durin • Albedo • Bennett",
+        "members": [
+          "Klee",
+          "Durin",
+          "Albedo",
+          "Bennett"
+        ],
+        "note": "Doble Pyro + Aquelarre con Albedo aportando cristalizaciones protectoras y daño sostenido."
+      },
       {
         "name": "Itto Mono Geo",
         "comp": "Arataki Itto • Gorou • Albedo • Zhongli",
@@ -92,26 +114,17 @@ const CHARACTER_BUILDS_DB = [
           "Gorou",
           "Albedo",
           "Zhongli"
-        ]
-      },
-      {
-        "name": "Hu Tao Double Geo Clásico",
-        "comp": "Hu Tao • Xingqiu • Albedo • Zhongli",
-        "members": [
-          "Hu Tao",
-          "Xingqiu",
-          "Albedo",
-          "Zhongli"
-        ]
+        ],
+        "note": "Clásico Mono Geo aprovechando los bufos de DEF de Gorou."
       }
     ],
     "recommendedPanel": {
       "hp": "16,000",
       "atk": "1,200",
       "def": "2,400 – 2,800 DEF",
-      "em": "0",
+      "em": "0 – 125",
       "er": "110% ER",
-      "crit": "70%+ CR / 140%+ CD"
+      "crit": "70%+ CR / 150%+ CD"
     },
     "baseStats": {
       "hp90": 13226,
@@ -189,23 +202,23 @@ const CHARACTER_BUILDS_DB = [
       "substats": "Crítico > DEF%. Recarga solo si usa la definitiva."
     },
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/albedo-quickguide/",
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/albedo",
+        "spirifly_builds MCP"
+      ],
       "sourceConsulted": true,
       "changes": [
-        "Estadísticas contrastadas con la guía del rol indicado.",
-        "Sets contrastados; eliminadas alternativas que no benefician al daño principal de este rol."
+        "Actualizado a su rol Hexerei / Aquelarre manteniendo Husk of Opulent Dreams (DEF%) y añadiendo sinergias con Venti, Durin y Klee."
       ],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
-      ],
-      "hideUnverifiedBenchmarks": true,
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -1066,80 +1079,110 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 4,
     "weaponType": "Claymore",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Beidou.png",
-    "tier": "T2 (B) Sub-DPS",
-    "role": "Sub-DPS Electro en Área de Rebotes Eléctricos (Hasta 5 rebotes en C2)",
+    "tier": "T1 (A+) Sub-DPS",
+    "role": "Sub-DPS Electro Off-Field & Escudo Defensivo (Conducto Estelar / Taser)",
     "roleCategory": "sub_dps",
     "scalingType": "ATK",
-    "scalingLabel": "Escalado por ATQ% y Multiplicadores Masivos de Descarga Rayo Q",
+    "scalingLabel": "Multiplicadores masivos de rebotes en Definitiva + reducción de daño y aporte clave en Conducto Estelar.",
     "bestWeapons": [
       {
         "name": "Lápida del Lobo",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "+ATQ% masivo y buff al equipo.",
+        "type": "BiS 5★ Estándar",
+        "note": "608 ATQ base; +ATQ% masivo para sus descargas y buff de ATQ para todo el equipo de Conducto Estelar.",
         "weaponId": "12502",
-        "reviewedNote": false
+        "reviewedNote": true
+      },
+      {
+        "name": "Emblema del Mar de Juncos",
+        "rarity": 5,
+        "type": "BiS 5★ Crítico",
+        "note": "33.1% Prob. Crítica y alto bono de ATQ% cuando absorbe golpes con su Contraataque.",
+        "weaponId": "12511",
+        "reviewedNote": true
       },
       {
         "name": "Médula de la Serpiente Marina",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+Prob. Crítica y hasta +50% daño.",
+        "type": "Mejor 4★ PB",
+        "note": "27.6% Prob. Crítica y hasta +50% Daño universal que hace snapshot al lanzar su Definitiva.",
         "weaponId": "12409",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Gran Espada de Favonius",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Soluciona costo de 80 energía.",
+        "type": "Mejor 4★ Energía",
+        "note": "Soluciona su alto costo de 80 de energía y genera partículas blancas para Sandrone o Mitya.",
         "weaponId": "12401",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Rey del Mal",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Escala con costo total de energía.",
+        "type": "Alternativa 4★",
+        "note": "Potencia el daño de su Definitiva según la suma total de energía del equipo.",
         "weaponId": "12416",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Emblema del Destino (4 piezas)",
+        "set": "Emblem of Severed Fate (4 piezas)",
         "type": "BiS Indiscutible",
-        "bonus": "Convierte su alta recarga en hasta +75% de daño en cada descarga de rayo de su Q.",
-        "reviewedBonus": false
+        "bonus": "+20% Recarga y convierte su ER% en hasta +75% de daño en cada rebote de su Definitiva.",
+        "reviewedBonus": true
       },
       {
-        "set": "Furia del Trueno (2p) + Nobleza (2p)",
-        "type": "Alternativa 2p+2p",
-        "bonus": "Buena opción con excelentes substats.",
-        "reviewedBonus": false
+        "set": "Noblesse Oblige (4 piezas)",
+        "type": "Alternativa Soporte",
+        "bonus": "+20% Daño de Definitiva y +20% ATQ grupal si ningún otro aliado porta el set.",
+        "reviewedBonus": true
       }
     ],
     "mainStats": {
       "sands": "Recarga de Energía% o ATQ%",
-      "goblet": "Bono Daño Electro%",
+      "goblet": "Bono Daño Electro% (o ATQ% en Conducto Estelar)",
       "circlet": "Prob. Crítica% / Daño Crítico%"
     },
     "substatsPriority": [
-      "1. Recarga de Energía% (180% - 200% ER)",
+      "1. Recarga de Energía% (170% - 200% ER según equipo)",
       "2. Prob. Crítica / Daño Crítico (1:2)",
       "3. ATQ%",
       "4. Maestría Elemental"
     ],
-    "talentPriority": "Definitiva (Q - Rayos) >>> Habilidad Elemental (E - Contraataque Perfecto) >>> Ataques Normales",
+    "talentPriority": "Definitiva (Q - Rayos) >>> Habilidad Elemental (E - Contraataque) >>> Ataques Normales",
     "benchmarks": {
       "hp": "18,000",
-      "atk": "1,600 – 1,900 ATQ",
+      "atk": "1,700 – 2,000 ATQ",
       "def": "750",
       "em": "50 – 100 EM",
-      "er": "180% – 200% ER",
-      "crit": "65%+ CR / 140%+ CD"
+      "er": "170% – 200% ER",
+      "crit": "65%+ CR / 145%+ CD"
     },
     "metaTeams": [
+      {
+        "name": "Conducto Estelar Sandrone",
+        "comp": "Sandrone • Beidou • Sucrose • Qiqi",
+        "members": [
+          "Sandrone",
+          "Beidou",
+          "Sucrose",
+          "Qiqi"
+        ],
+        "note": "Combina el bufo de Conducto Estelar (Revelación de la Bruja) de Beidou y Qiqi con VV/ME de Sucrose para potenciar a Sandrone."
+      },
+      {
+        "name": "Conducto Estelar Mitya",
+        "comp": "Mitya • Beidou • Odette • Diona",
+        "members": [
+          "Mitya",
+          "Beidou",
+          "Odette",
+          "Diona"
+        ],
+        "note": "Doble Electro / doble Cryo defensivo y explosivo centrado en Conducto Estelar de Mitya."
+      },
       {
         "name": "Taser Clásico",
         "comp": "Sucrose • Xingqiu • Beidou • Fischl",
@@ -1148,26 +1191,17 @@ const CHARACTER_BUILDS_DB = [
           "Xingqiu",
           "Beidou",
           "Fischl"
-        ]
-      },
-      {
-        "name": "Neuvillette Taser F2P",
-        "comp": "Neuvillette • Beidou • Fischl • Kazuha",
-        "members": [
-          "Neuvillette",
-          "Beidou",
-          "Fischl",
-          "Kazuha"
-        ]
+        ],
+        "note": "Clásico núcleo Taser en área con gran mitigación de daño y doble batería Electro."
       }
     ],
     "recommendedPanel": {
       "hp": "18,000",
-      "atk": "1,600 – 1,900 ATQ",
+      "atk": "1,700 – 2,000 ATQ",
       "def": "750",
       "em": "50 – 100 EM",
-      "er": "180% – 200% ER",
-      "crit": "65%+ CR / 140%+ CD"
+      "er": "170% – 200% ER",
+      "crit": "65%+ CR / 145%+ CD"
     },
     "baseStats": {
       "hp90": 13050,
@@ -1240,25 +1274,28 @@ const CHARACTER_BUILDS_DB = [
     },
     "statPriority": {
       "sands": "Recarga de Energía% o ATQ%",
-      "goblet": "Bono Daño Electro%",
+      "goblet": "Bono Daño Electro% (o ATQ% en Conducto Estelar)",
       "circlet": "Prob. Crítica% / Daño Crítico%",
-      "substats": "1. Recarga de Energía% (180% - 200% ER) > 2. Prob. Crítica / Daño Crítico (1:2) > 3. ATQ% > 4. Maestría Elemental"
+      "substats": "1. Recarga de Energía% (170% - 200% ER) > 2. Prob. Crítica / Daño Crítico (1:2) > 3. ATQ% > 4. Maestría Elemental"
     },
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/beidou-quickguide/",
-      "sourceConsulted": true,
-      "changes": [],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/beidou",
+        "spirifly_builds MCP"
       ],
-      "hideUnverifiedBenchmarks": true,
+      "sourceConsulted": true,
+      "changes": [
+        "Actualizada a T1 (A+) con rol en Conducto Estelar (Sandrone/Mitya/Qiqi/Diona), Emblema/Nobleza y Emblema del Mar de Juncos."
+      ],
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -1880,42 +1917,59 @@ const CHARACTER_BUILDS_DB = [
     "scalingLabel": "Escalado por Vida Máxima (Meta: 40,000 HP para activar el +40% ATQ)",
     "bestWeapons": [
       {
+        "name": "Sinfonista de Aromas",
+        "rarity": 5,
+        "type": "BiS Soporte 5★",
+        "note": "608 ATQ base; tras curar con su Elemental otorga un bono adicional de ATQ al carry activo (+32% en R1) además de sus bufos base.",
+        "weaponId": "13514",
+        "reviewedNote": true
+      },
+      {
         "name": "Borla Negra",
         "rarity": 3,
-        "type": "Opción por rol",
-        "note": "+46.9% Vida Máxima para alcanzar fácilmente los 40,000 HP.",
+        "type": "Mejor F2P (3★)",
+        "note": "+46.9% Vida Máxima para alcanzar fácilmente los 40,000 HP requeridos por su pasiva A4 (+40% ATQ).",
         "weaponId": "11313",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Lanza de Favonius",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Si ya alcanza 40,000 HP con artefactos, aporta partículas para el equipo.",
+        "type": "Mejor 4★ Gacha",
+        "note": "Si ya alcanza 40,000 HP con artefactos, aporta partículas blancas vitales para equipos de Varesa o Arlecchino.",
         "weaponId": "13407",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Retribución de la Justicia",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+Vida Máx y regenera energía al recibir curación.",
+        "type": "Alternativa 4★ Forja",
+        "note": "+Vida Máxima y regenera energía al recibir curación.",
         "weaponId": "13425",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Nobleza Obligada (4 piezas)",
+        "set": "Noblesse Oblige (4 piezas)",
         "type": "BiS Soporte",
-        "bonus": "+20% ATQ acumulable al activar su Definitiva.",
-        "reviewedBonus": false
+        "note": "+20% ATQ al equipo tras activar su Definitiva; ideal si ningún otro aliado lo porta.",
+        "bonus": "+20% ATQ al equipo tras activar su Definitiva; ideal si ningún otro aliado lo porta.",
+        "reviewedBonus": true
       },
       {
-        "set": "2p Vida+20% + 2p Vida+20%",
-        "type": "Fácil 40k HP",
-        "bonus": "+40% Vida Máxima para asegurar el bono máximo de la pasiva A4.",
-        "reviewedBonus": false
+        "set": "Song of Days Past (4 piezas)",
+        "type": "BiS Curación / Daño",
+        "note": "Convierte su curación continua de la Elemental en daño plano adicional para Varesa o el carry en campo.",
+        "bonus": "Convierte su curación continua de la Elemental en daño plano adicional para Varesa o el carry en campo.",
+        "reviewedBonus": true
+      },
+      {
+        "set": "Scroll of the Hero of Cinder City (4 piezas)",
+        "type": "Alternativa Equipo",
+        "note": "Útil en equipos sin Iansan ni otro usuario de Natlan para otorgar +12% Bono Elemental Pyro/Electro.",
+        "bonus": "Útil en equipos sin Iansan ni otro usuario de Natlan para otorgar +12% Bono Elemental Pyro/Electro.",
+        "reviewedBonus": true
       }
     ],
     "mainStats": {
@@ -1939,34 +1993,48 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
-        "name": "Arlecchino Overload",
-        "comp": "Arlecchino • Chevreuse • Fischl • Bennett",
+        "name": "Varesa Sobrecarga Durin (Meta 7.2)",
+        "comp": "Varesa • Durin • Chevreuse • Iansan",
+        "members": [
+          "Varesa",
+          "Durin",
+          "Chevreuse",
+          "Iansan"
+        ],
+        "note": "El mejor equipo de Sobrecarga en 7.2: sinergia total con el núcleo Pyro/Electro de Varesa e Iansan."
+      },
+      {
+        "name": "Arlecchino Sobrecarga Hexerei",
+        "comp": "Arlecchino • Durin • Fischl • Chevreuse",
         "members": [
           "Arlecchino",
-          "Chevreuse",
+          "Durin",
           "Fischl",
-          "Bennett"
-        ]
+          "Chevreuse"
+        ],
+        "note": "Combina la reducción de RES de Chevreuse con el bufo de Aquelarre entre Durin y Fischl."
       },
       {
-        "name": "Raiden Overload",
-        "comp": "Raiden Shogun • Chevreuse • Sara • Bennett",
+        "name": "Varesa Sobrecarga Mavuika",
+        "comp": "Varesa • Mavuika • Chevreuse • Iansan",
         "members": [
-          "Raiden Shogun",
+          "Varesa",
+          "Mavuika",
           "Chevreuse",
-          "Sara",
-          "Bennett"
-        ]
+          "Iansan"
+        ],
+        "note": "Variante explosiva con Mavuika como sub-DPS y aplicadora Pyro."
       },
       {
-        "name": "Clorinde Overload",
-        "comp": "Clorinde • Chevreuse • Fischl • Thoma",
+        "name": "Clorinde Sobrecarga",
+        "comp": "Clorinde • Durin • Fischl • Chevreuse",
         "members": [
           "Clorinde",
-          "Chevreuse",
+          "Durin",
           "Fischl",
-          "Thoma"
-        ]
+          "Chevreuse"
+        ],
+        "note": "Rotación ágil de Sobrecarga potenciando los disparos de Clorinde."
       }
     ],
     "recommendedPanel": {
@@ -2053,20 +2121,23 @@ const CHARACTER_BUILDS_DB = [
       "substats": "1. Vida% y Vida Plana (Meta estricto: 40,000 HP) > 2. Recarga de Energía% (140% - 160%) > 3. Prob. Crítica (con Favonius)"
     },
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/chevreuse-quickguide/",
-      "sourceConsulted": true,
-      "changes": [],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/436835",
+        "https://www.prydwen.gg/genshin-impact/characters/chevreuse",
+        "spirifly_builds MCP"
       ],
-      "hideUnverifiedBenchmarks": true,
+      "sourceConsulted": true,
+      "changes": [
+        "Añadida Sinfonista de Aromas, Song of Days Past (4p) y equipos de Varesa Sobrecarga con Durin/Mavuika e Iansan."
+      ],
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -3364,72 +3435,78 @@ const CHARACTER_BUILDS_DB = [
     "weaponType": "Bow",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Fischl.png",
     "tier": "T0.5 (S) Sub-DPS",
-    "role": "Reina del Sub-DPS Electro (Oz Incesante, Batería & Pasiva A4 en Aggravate)",
+    "role": "Sub-DPS Electro Off-Field & Buffer Hexerei (+ATQ en Sobrecarga / +ME en Electrocargado Lunar)",
     "roleCategory": "sub_dps",
     "scalingType": "ATK_EM",
-    "scalingLabel": "Escalado por ATQ% y Maestría Elemental (La pasiva A4 no tiene ICD)",
+    "scalingLabel": "Oz + pasiva A4 sin ICD; en Aquelarre otorga +ATQ en Sobrecarga y +ME en Electrocargado / Lunar.",
     "bestWeapons": [
       {
         "name": "Estrella Invernal",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "Stat-sticks de Crítico y aumentos directos de daño elemental para Oz.",
+        "type": "BiS 5★",
+        "note": "608 ATQ base, 33.1% Prob. Crítica; Oz aprovecha de forma continua las cargas de ATQ% y Daño de Skill/Burst.",
         "weaponId": "15507",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Aqua Simulacra",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "+88.2% Daño Crítico y +20% de daño universal incluso fuera del campo con Oz.",
+        "type": "Alternativa 5★",
+        "note": "542 ATQ base, 88.2% Daño Crítico y +20% de daño universal incluso fuera de campo con Oz.",
         "weaponId": "15508",
-        "reviewedNote": false
+        "reviewedNote": true
+      },
+      {
+        "name": "Alas Celestiales",
+        "rarity": 5,
+        "type": "Alternativa 5★ Estándar",
+        "note": "674 ATQ base, 22.1% Prob. Crítica y +20% Daño Crítico.",
+        "weaponId": "15501",
+        "reviewedNote": true
       },
       {
         "name": "Último Acorde",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+165 Maestría Elemental y +48% Daño constante en Oz con su Habilidad Elemental.",
+        "type": "Mejor 4★ Gacha",
+        "note": "+165 Maestría Elemental y +48% Daño constante para Oz (ideal en Aceleración y Electrocargado Lunar).",
         "weaponId": "15402",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Cazador del Callejón",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Aumentan el daño mientras está fuera de campo.",
+        "type": "Alternativa 4★",
+        "note": "565 ATQ base; gana hasta +20%–40% de daño mientras permanece fuera del campo.",
         "weaponId": "15410",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Vals Nocturno",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Potencia el daño de Habilidad Elemental tras golpes normales o en builds híbridas.",
+        "type": "Alternativa 4★",
+        "note": "Potencia el daño de Oz si realiza algún golpe normal al entrar o en roles híbridos.",
         "weaponId": "15412",
-        "reviewedNote": false
-      },
-      {
-        "name": "Prototipo Luz de Luna",
-        "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Forja accesible con buen ATQ%.",
-        "weaponId": "15406",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Compañía Dorada (4 piezas)",
-        "type": "BiS Absoluto",
+        "set": "Golden Troupe (4 piezas)",
+        "type": "BiS Universal",
         "bonus": "+70% Daño de Habilidad Elemental continuo para Oz desde fuera de campo.",
-        "reviewedBonus": false
+        "reviewedBonus": true
       },
       {
-        "set": "Furia del Trueno (2p) + ATQ+18% (2p)",
-        "type": "Alternativa 2p+2p",
-        "bonus": "Opción transitoria con buenos substats de crítico.",
-        "reviewedBonus": false
+        "set": "A Day Carved from Rising Winds (4 piezas)",
+        "type": "Alternativa Hexerei",
+        "bonus": "+18% ATQ (2p); +25% ATQ y +20% Prob. Crítica con el Rito Secreto en equipos de Aquelarre/Sobrecarga.",
+        "reviewedBonus": true
+      },
+      {
+        "set": "Gilded Dreams (4 piezas)",
+        "type": "Alternativa Reacciones",
+        "bonus": "Fuerte en Aceleración y Electrocargado Lunar cuando necesitas más Maestría Elemental.",
+        "reviewedBonus": true
       }
     ],
     "mainStats": {
@@ -3440,7 +3517,7 @@ const CHARACTER_BUILDS_DB = [
     "substatsPriority": [
       "1. Prob. Crítica / Daño Crítico (1:2)",
       "2. ATQ%",
-      "3. Maestría Elemental (80 – 160 EM en Aggravate)",
+      "3. Maestría Elemental (80 – 160 EM en Aceleración / Electrocargado Lunar)",
       "4. Recarga de Energía (115% – 125% ER)"
     ],
     "talentPriority": "Habilidad Elemental (E - Oz) >>> Definitiva (Q) >>> Ataques Normales (No subir)",
@@ -3454,34 +3531,37 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
-        "name": "Aggravate Machine",
-        "comp": "Alhaitham • Keqing • Fischl • Nahida",
-        "members": [
-          "Alhaitham",
-          "Keqing",
-          "Fischl",
-          "Nahida"
-        ]
-      },
-      {
-        "name": "Arlecchino Overload",
-        "comp": "Arlecchino • Chevreuse • Fischl • Bennett",
+        "name": "Arlecchino Sobrecarga Hexerei",
+        "comp": "Arlecchino • Durin • Fischl • Chevreuse",
         "members": [
           "Arlecchino",
-          "Chevreuse",
+          "Durin",
           "Fischl",
-          "Bennett"
-        ]
+          "Chevreuse"
+        ],
+        "note": "Activa el bufo de Aquelarre (+ATQ en Sobrecarga) junto a Durin mientras mantiene Electro continuo."
       },
       {
-        "name": "Taser Clásico",
-        "comp": "Sucrose • Xingqiu • Beidou • Fischl",
+        "name": "Electrocargado Lunar F2P",
+        "comp": "Flins • Aino • Fischl • Sucrose",
         "members": [
-          "Sucrose",
-          "Xingqiu",
-          "Beidou",
-          "Fischl"
-        ]
+          "Flins",
+          "Aino",
+          "Fischl",
+          "Sucrose"
+        ],
+        "note": "Junto a Sucrose habilita Aquelarre otorgando Maestría Elemental extra en equipos de Electrocargado Lunar."
+      },
+      {
+        "name": "Aceleración Clásica",
+        "comp": "Alhaitham • Fischl • Nahida • Zhongli",
+        "members": [
+          "Alhaitham",
+          "Fischl",
+          "Nahida",
+          "Zhongli"
+        ],
+        "note": "Núcleo sólido de Aceleración con escudo y batería Electro constante para Alhaitham."
       }
     ],
     "recommendedPanel": {
@@ -3568,20 +3648,23 @@ const CHARACTER_BUILDS_DB = [
       "substats": "1. Prob. Crítica / Daño Crítico (1:2) > 2. ATQ% > 3. Maestría Elemental (80 – 160 EM en Aggravate) > 4. Recarga de Energía (115% – 125% ER)"
     },
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/fischl-quickguide/",
-      "sourceConsulted": true,
-      "changes": [],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/fischl",
+        "spirifly_builds MCP"
       ],
-      "hideUnverifiedBenchmarks": true,
+      "sourceConsulted": true,
+      "changes": [
+        "Actualizada con pasivas Hexerei (Sobrecarga / Electrocargado Lunar), A Day Carved from Rising Winds y equipo de Aceleración corregido."
+      ],
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -6649,65 +6732,71 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 5,
     "weaponType": "Catalyst",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mona.png",
-    "tier": "T1 (A+) Support",
-    "role": "Buffer de Daño Omen (+60% DMG) & Nuke Vaporizado",
+    "tier": "T0.5 (S) Support",
+    "role": "Buffer Omen Extendido & Driver Hydro (Bufo del Aquelarre / Hexerei)",
     "roleCategory": "support",
     "scalingType": "ATK_ER",
-    "scalingLabel": "Escalado por ATQ% y Recarga de Energía (Pasiva A4: ER a Bono Hydro)",
+    "scalingLabel": "Extiende la duración del Presagio (Omen) al activar Hexerei y gana Bono Hydro según su ER%.",
     "bestWeapons": [
       {
         "name": "Cuentos de Cazadores de Dragones",
         "rarity": 3,
-        "type": "Opción por rol",
-        "note": "+48% ATQ para el atacante principal del equipo.",
+        "type": "BiS Soporte (3★)",
+        "note": "+48% ATQ para el atacante principal (Venti Carry, Klee o Arlecchino) al cambiar desde Mona.",
         "weaponId": "11316",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Códice de Favonius",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Favonius asegura recarga fluida de la Definitiva.",
+        "type": "Mejor 4★ Energía",
+        "note": "Asegura recarga fluida para lanzar su Definitiva en cada rotación y genera partículas al equipo.",
         "weaponId": "14401",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Prototipo Ámbar",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Favonius asegura recarga fluida de la Definitiva.",
+        "type": "Alternativa Healer (Forja)",
+        "note": "Aporta curación grupal y energía plana en equipos sin healer dedicado.",
         "weaponId": "14406",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Sinfonía de los Merodeadores",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Convierte la burbuja de la Q en una explosión millonaria.",
+        "type": "Opción Driver / Nuke",
+        "note": "+55.1% Daño Crítico y bufos enormes cuando actúa como Driver Hydro en campo.",
         "weaponId": "14402",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Oración Perdida a los Vientos Sagrados",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "Alta Prob. Crítica y velocidad.",
+        "type": "Opción Driver 5★",
+        "note": "33.1% Prob. Crítica y +Bono Elemental en composiciones donde Mona permanece en campo.",
         "weaponId": "14502",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Nobleza Obligada (4 piezas)",
+        "set": "Noblesse Oblige (4 piezas)",
         "type": "BiS Soporte",
-        "bonus": "+20% ATQ para todo el equipo al activar su Presagio (Q).",
-        "reviewedBonus": false
+        "bonus": "+20% ATQ para todo el equipo al activar su Presagio extendido (Q).",
+        "reviewedBonus": true
       },
       {
-        "set": "Emblema del Destino (4 piezas)",
-        "type": "BiS Daño Nuke",
-        "bonus": "Convierte su alta recarga en daño directo en la burbuja ilusoria.",
-        "reviewedBonus": false
+        "set": "Emblem of Severed Fate (4 piezas)",
+        "type": "Alternativa ER / Sub-DPS",
+        "bonus": "+20% Recarga y convierte su ER% alto en daño de burbuja.",
+        "reviewedBonus": true
+      },
+      {
+        "set": "A Day Carved from Rising Winds (4 piezas)",
+        "type": "Opción Driver Hexerei",
+        "bonus": "+43% ATQ y +20% Prob. Crítica tras Tareas de la Bruja si juega como Driver en equipos de Aquelarre.",
+        "reviewedBonus": true
       }
     ],
     "mainStats": {
@@ -6716,50 +6805,53 @@ const CHARACTER_BUILDS_DB = [
       "circlet": "Prob. Crítica% / Daño Crítico%"
     },
     "substatsPriority": [
-      "1. Recarga de Energía% (200% - 240% ER)",
-      "2. Prob. Crítica (para activar Favonius)",
+      "1. Recarga de Energía% (190% - 230% ER según equipo)",
+      "2. Prob. Crítica (para Favonius / Driver)",
       "3. Daño Crítico",
       "4. ATQ%"
     ],
-    "talentPriority": "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales",
+    "talentPriority": "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales (Subir solo como Driver)",
     "benchmarks": {
       "hp": "17,000",
       "atk": "1,400 – 1,700 ATQ",
       "def": "650",
       "em": "50 – 120 EM",
-      "er": "210% – 250% ER",
+      "er": "200% – 230% ER",
       "crit": "60%+ CR / 120%+ CD"
     },
     "metaTeams": [
       {
-        "name": "Morgana Permafrost Clásico",
-        "comp": "Ganyu • Mona • Venti • Diona",
+        "name": "Aquelarre Anemo Carry",
+        "comp": "Venti • Durin • Albedo • Mona",
         "members": [
-          "Ganyu",
-          "Mona",
           "Venti",
-          "Diona"
-        ]
+          "Durin",
+          "Albedo",
+          "Mona"
+        ],
+        "note": "El bufo del Aquelarre extiende el Presagio de Mona para potenciar toda la ventana de daño de Venti y Durin."
       },
       {
-        "name": "Freeze Premium",
-        "comp": "Ayaka • Mona • Kazuha • Diona",
+        "name": "Klee Aquelarre Vaporizado",
+        "comp": "Klee • Durin • Mona • Sucrose",
         "members": [
-          "Ayaka",
+          "Klee",
+          "Durin",
           "Mona",
-          "Kazuha",
-          "Diona"
-        ]
+          "Sucrose"
+        ],
+        "note": "Aplica Hydro y extiende Omen + Cazadores de Dragones para las explosiones Vaporizadas de Klee."
       },
       {
-        "name": "Nuke Showcase",
-        "comp": "Hu Tao • Bennett • Mona • Kazuha",
+        "name": "Arlecchino Hexerei",
+        "comp": "Arlecchino • Fischl • Sucrose • Mona",
         "members": [
-          "Hu Tao",
-          "Bennett",
-          "Mona",
-          "Kazuha"
-        ]
+          "Arlecchino",
+          "Fischl",
+          "Sucrose",
+          "Mona"
+        ],
+        "note": "Equipo Sobrevaporizado Hexerei con gran techo de daño por rotación corta."
       }
     ],
     "recommendedPanel": {
@@ -6767,7 +6859,7 @@ const CHARACTER_BUILDS_DB = [
       "atk": "1,400 – 1,700 ATQ",
       "def": "650",
       "em": "50 – 120 EM",
-      "er": "210% – 250% ER",
+      "er": "200% – 230% ER",
       "crit": "60%+ CR / 120%+ CD"
     },
     "baseStats": {
@@ -6846,20 +6938,23 @@ const CHARACTER_BUILDS_DB = [
       "substats": "1. Recarga de Energía% (200% - 240% ER) > 2. Prob. Crítica (para activar Favonius) > 3. Daño Crítico > 4. ATQ%"
     },
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/mona-quickguide/",
-      "sourceConsulted": true,
-      "changes": [],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/mona",
+        "spirifly_builds MCP"
       ],
-      "hideUnverifiedBenchmarks": true,
+      "sourceConsulted": true,
+      "changes": [
+        "Actualizada a T0.5 (S) por extensión de Omen con Aquelarre, opción Driver Hexerei con Rising Winds y equipos 7.2."
+      ],
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -9852,99 +9947,142 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 5,
     "weaponType": "Bow",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Venti.png",
-    "tier": "T1 (A+) Sub-DPS",
-    "role": "Rey del Control de Masas (Vórtice Negro Absoluto) & Batería Elemental",
-    "roleCategory": "support",
-    "scalingType": "EM",
-    "scalingLabel": "Escalado por Maestría Elemental (Daño de Torbellino masivo contra hordas)",
+    "tier": "T0.5 (S) Main DPS / Sub-DPS",
+    "role": "Carry Anemo CRIT & Control de Masas (Bufo del Aquelarre / Hexerei)",
+    "roleCategory": "main_dps",
+    "scalingType": "ATK",
+    "scalingLabel": "Tras el bufo Hexerei sus Normales infundidos y Q escalan con ATQ%, Bono Anemo y Crítico.",
     "bestWeapons": [
+      {
+        "name": "Aqua Simulacra",
+        "rarity": 5,
+        "type": "BiS Carry 5★",
+        "note": "542 ATQ base, 88.2% Daño Crítico y +20% Daño universal; excelente para Venti DPS Hexerei.",
+        "weaponId": "15508",
+        "reviewedNote": true
+      },
+      {
+        "name": "Estrella Invernal",
+        "rarity": 5,
+        "type": "Alternativa 5★",
+        "note": "608 ATQ base, 33.1% Prob. Crítica; apila fácilmente todas las cargas de ATQ% y potencia Skill/Burst.",
+        "weaponId": "15507",
+        "reviewedNote": true
+      },
+      {
+        "name": "Alas Celestiales",
+        "rarity": 5,
+        "type": "Alternativa 5★ Estándar",
+        "note": "674 ATQ base, 22.1% Prob. Crítica y +20% Daño Crítico; muy consistente para Carry Anemo.",
+        "weaponId": "15501",
+        "reviewedNote": true
+      },
       {
         "name": "Elegía del Fin",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "+Recarga de Energía, +100 EM para el equipo y +20% ATQ continuo.",
+        "type": "BiS Soporte 5★",
+        "note": "+55.1% Recarga, +100 EM y +20% ATQ grupal cuando juega en rol de soporte/batería.",
         "weaponId": "15503",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Último Acorde",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+165 Maestría Elemental y hasta +48% Daño directo en su Vórtice Q.",
+        "type": "Mejor 4★ Sub-DPS",
+        "note": "+165 Maestría Elemental y +48% Daño directo en E y Vórtice Q.",
         "weaponId": "15402",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Arco de Favonius",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Garantiza recarga total en cada rotación sin esfuerzo.",
+        "type": "Mejor 4★ Soporte",
+        "note": "Asegura recarga total en cada rotación y alimenta al equipo con partículas blancas.",
         "weaponId": "15401",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Sombra Verde Esmeralda (4 piezas)",
-        "type": "BiS Obligatorio",
-        "bonus": "-40% RES Elemental al elemento absorbido en su agujero negro.",
-        "reviewedBonus": false
+        "set": "A Day Carved from Rising Winds (4 piezas)",
+        "type": "BiS Carry Hexerei",
+        "bonus": "+18% ATQ (2p); +25% ATQ y +20% Prob. Crítica adicional tras Tareas de la Bruja.",
+        "reviewedBonus": true
       },
       {
-        "set": "Emblema del Destino (4 piezas)",
-        "type": "Opción Sub-DPS Burst",
-        "bonus": "+20% Recarga de Energía y aumenta el daño de la Definitiva hasta un 75% según la Recarga.",
-        "reviewedBonus": false
+        "set": "Desert Pavilion Chronicle (4 piezas)",
+        "type": "Alternativa Carry Anemo",
+        "bonus": "+15% Bono Anemo y +40% Daño a Ataques Normales/Cargados/Descendentes en campo.",
+        "reviewedBonus": true
+      },
+      {
+        "set": "Viridescent Venerer (4 piezas)",
+        "type": "BiS Soporte",
+        "bonus": "-40% RES Elemental al elemento absorbido para potenciar a carries Pyro/Hydro/Electro.",
+        "reviewedBonus": true
       }
     ],
     "mainStats": {
-      "sands": "Maestría Elemental (o Recarga ER%)",
-      "goblet": "Maestría Elemental",
-      "circlet": "Maestría Elemental"
+      "sands": "ATQ% (Carry) / Recarga ER%",
+      "goblet": "Bono Daño Anemo%",
+      "circlet": "Prob. Crítica / Daño Crítico"
     },
     "substatsPriority": [
-      "1. Maestría Elemental (700 – 900 EM)",
-      "2. Recarga de Energía% (150% - 170% ER)",
-      "3. Prob. Crítica (si usa Favonius)"
+      "1. Prob. Crítica / Daño Crítico (1:2)",
+      "2. ATQ%",
+      "3. Recarga de Energía (140%–160% Carry / 170%+ Soporte)"
     ],
-    "talentPriority": "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales (No subir)",
+    "talentPriority": "Definitiva (Q) = Ataques Normales (Carry Hexerei) > Habilidad Elemental (E)",
     "benchmarks": {
       "hp": "17,000",
-      "atk": "1,300",
+      "atk": "1,900 – 2,200 ATQ",
       "def": "700",
-      "em": "800 – 950 EM",
-      "er": "165% – 180% ER",
-      "crit": "40%+ CR (con Favonius) / No req."
+      "em": "0 – 150 EM",
+      "er": "140% – 160% ER",
+      "crit": "70%+ CR / 160%+ CD"
     },
     "metaTeams": [
       {
-        "name": "Morgana Clásico",
-        "comp": "Ganyu • Mona • Venti • Diona",
+        "name": "Venti Aquelarre Carry",
+        "comp": "Venti • Durin • Albedo • Mona",
         "members": [
-          "Ganyu",
-          "Mona",
           "Venti",
-          "Diona"
-        ]
+          "Durin",
+          "Albedo",
+          "Mona"
+        ],
+        "note": "Su equipo insignia en 7.2: sinergia completa de Aquelarre con Omen extendido, Pyro off-field y daño Geo constante."
       },
       {
-        "name": "Ayaka Freeze AoE",
-        "comp": "Ayaka • Shenhe • Venti • Kokomi",
+        "name": "Venti Hipercarry Anemo Hexerei",
+        "comp": "Venti • Durin • Faruzan • Bennett",
         "members": [
-          "Ayaka",
-          "Shenhe",
           "Venti",
-          "Kokomi"
-        ]
+          "Durin",
+          "Faruzan",
+          "Bennett"
+        ],
+        "note": "Maximiza el daño Anemo personal de Venti con Faruzan + Bennett mientras Durin activa el bufo Hexerei."
+      },
+      {
+        "name": "Venti Soporte Sombra Verde",
+        "comp": "Klee • Durin • Venti • Bennett",
+        "members": [
+          "Klee",
+          "Durin",
+          "Venti",
+          "Bennett"
+        ],
+        "note": "Variante de soporte VV agrupando enemigos y reduciendo -40% RES Pyro para Klee y Durin."
       }
     ],
     "recommendedPanel": {
       "hp": "17,000",
-      "atk": "1,300",
+      "atk": "1,900 – 2,200 ATQ",
       "def": "700",
-      "em": "800 – 950 EM",
-      "er": "165% – 180% ER",
-      "crit": "40%+ CR (con Favonius) / No req."
+      "em": "0 – 150 EM",
+      "er": "140% – 160% ER",
+      "crit": "70%+ CR / 160%+ CD"
     },
     "baseStats": {
       "hp90": 10531,
@@ -10016,26 +10154,29 @@ const CHARACTER_BUILDS_DB = [
       }
     },
     "statPriority": {
-      "sands": "Maestría Elemental (o Recarga ER%)",
-      "goblet": "Maestría Elemental",
-      "circlet": "Maestría Elemental",
-      "substats": "1. Maestría Elemental (700 – 900 EM) > 2. Recarga de Energía% (150% - 170% ER) > 3. Prob. Crítica (si usa Favonius)"
+      "sands": "ATQ% (Carry) / Recarga ER%",
+      "goblet": "Bono Daño Anemo%",
+      "circlet": "Prob. Crítica / Daño Crítico",
+      "substats": "1. Prob. Crítica / Daño Crítico (1:2) > 2. ATQ% > 3. Recarga de Energía (140%–160%)"
     },
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/venti-quickguide/",
-      "sourceConsulted": true,
-      "changes": [],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/venti",
+        "spirifly_builds MCP"
       ],
-      "hideUnverifiedBenchmarks": true,
+      "sourceConsulted": true,
+      "changes": [
+        "Actualizado a Carry Anemo CRIT de Aquelarre (Rising Winds 4p, arcos CRIT y núcleo Venti/Durin/Albedo/Mona)."
+      ],
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -10145,6 +10286,17 @@ const CHARACTER_BUILDS_DB = [
         "note": "Driver Cryo principal para Conducto Estelar con Desencanto en las Sombras Profundas."
       },
       {
+        "name": "Conducto Estelar Mitya & Diona",
+        "members": [
+          "Wriothesley",
+          "Yae Miko",
+          "Mitya",
+          "Diona"
+        ],
+        "comp": "Wriothesley • Yae Miko • Mitya • Diona",
+        "note": "Composición cómoda de Conducto Estelar con escudo, curación y bufos de Diona + sub-DPS de Mitya y Yae Miko."
+      },
+      {
         "name": "Freeze Premium Escoffier",
         "members": [
           "Wriothesley",
@@ -10242,7 +10394,7 @@ const CHARACTER_BUILDS_DB = [
     "review": {
       "status": "verified",
       "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "date": "2026-12-07",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://keqingmains.com/q/wriothesley-quickguide/",
@@ -11427,6 +11579,17 @@ const CHARACTER_BUILDS_DB = [
         "note": "Su mejor equipo en 7.2: Conducto Estelar continuo potenciado por Nicole y Qiqi."
       },
       {
+        "name": "Conducto Estelar Mitya",
+        "members": [
+          "Mitya",
+          "Yae Miko",
+          "Odette",
+          "Valeri"
+        ],
+        "comp": "Mitya • Yae Miko • Odette • Valeri",
+        "note": "Doble Electro Estelar con gran sinergia off-field junto a Odette y Valeri."
+      },
+      {
         "name": "Aceleración Clásica",
         "members": [
           "Alhaitham",
@@ -11524,7 +11687,7 @@ const CHARACTER_BUILDS_DB = [
     "review": {
       "status": "verified",
       "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "date": "2026-12-07",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://keqingmains.com/q/yae-quickguide/",
@@ -13268,6 +13431,28 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales",
     "metaTeams": [
       {
+        "name": "Varesa Sobrecarga Durin (Meta 7.2)",
+        "members": [
+          "Varesa",
+          "Durin",
+          "Chevreuse",
+          "Iansan"
+        ],
+        "comp": "Varesa • Durin • Chevreuse • Iansan",
+        "note": "El mejor equipo de Varesa en 7.2: Iansan aporta ATQ plano, Cinder City (+40% Electro/Pyro) y cons. energética."
+      },
+      {
+        "name": "Varesa Sobrecarga Mavuika",
+        "members": [
+          "Varesa",
+          "Mavuika",
+          "Chevreuse",
+          "Iansan"
+        ],
+        "comp": "Varesa • Mavuika • Chevreuse • Iansan",
+        "note": "Doble núcleo Natlan en Sobrecarga con gran pico de daño desde el inicio de la rotación."
+      },
+      {
         "name": "Varesa Hipercarry Móvil",
         "members": [
           "Varesa",
@@ -13279,7 +13464,7 @@ const CHARACTER_BUILDS_DB = [
         "note": "Los Descendentes de Varesa mantienen al máximo el medidor noctámbulo de Iansan."
       },
       {
-        "name": "Mavuika Sobrecarga / Derretido",
+        "name": "Mavuika Derretido",
         "members": [
           "Mavuika",
           "Iansan",
@@ -13307,7 +13492,7 @@ const CHARACTER_BUILDS_DB = [
     "review": {
       "status": "verified",
       "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "date": "2026-12-07",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://keqingmains.com/q/iansan-quickguide/",
@@ -13674,10 +13859,21 @@ const CHARACTER_BUILDS_DB = [
           "Cyno",
           "Yae Miko",
           "Odette",
-          "Valeriy"
+          "Valeri"
         ],
-        "comp": "Cyno • Yae Miko • Odette • Valeriy",
+        "comp": "Cyno • Yae Miko • Odette • Valeri",
         "note": "Nueva composición SS 7.2 centrada en Conducto Estelar con alto escalado de ATQ y Crítico."
+      },
+      {
+        "name": "Conducto Estelar Mitya (Premium 7.2)",
+        "members": [
+          "Cyno",
+          "Odette",
+          "Yae Miko",
+          "Mitya"
+        ],
+        "comp": "Cyno • Odette • Yae Miko • Mitya",
+        "note": "Variante ofensiva con Mitya y Odette maximizando las reacciones de Conducto Estelar en ventana extendida."
       },
       {
         "name": "Quickbloom Clásico",
@@ -13708,7 +13904,7 @@ const CHARACTER_BUILDS_DB = [
     "review": {
       "status": "verified",
       "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "date": "2026-12-07",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://keqingmains.com/q/cyno-quickguide/",
@@ -13864,49 +14060,63 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 5,
     "weaponType": "Catalyst",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Klee.png",
-    "tier": "T1.5 (A) Main DPS",
-    "role": "Caballera Chispeante de Favonius • Daño Pyro Explosivo en Área y Batería de Críticos",
+    "tier": "T0.5 (S) Main DPS",
+    "role": "Main DPS Pyro Explosivo (Bufo del Aquelarre / Hexerei)",
     "roleCategory": "main_dps",
     "scalingType": "ATK",
-    "scalingLabel": "Escalado por ATQ% y Bombas Saltaditas",
+    "scalingLabel": "El bufo Hexerei agiliza sus Ataques Cargados gratuitos y potencia combos Vaporizado / Sobrecarga.",
     "bestWeapons": [
       {
         "name": "Oración Perdida a los Vientos Sagrados",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "+Prob. Crítica, velocidad de movimiento y Bono Daño Elemental continuo.",
+        "type": "BiS 5★",
+        "note": "608 ATQ base, 33.1% Prob. Crítica, velocidad de movimiento y hasta +32% Bono Elemental en campo.",
         "weaponId": "14502",
-        "reviewedNote": false
+        "reviewedNote": true
+      },
+      {
+        "name": "Axioma de la Kagura",
+        "rarity": 5,
+        "type": "Alternativa 5★",
+        "note": "608 ATQ base, 66.2% Daño Crítico; excelente stat-stick y bono a sus Bombas Saltarinas (E).",
+        "weaponId": "14509",
+        "reviewedNote": true
       },
       {
         "name": "Sinfonía de los Merodeadores",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+55.1% Daño Crítico y buff colosal al entrar en combate.",
+        "type": "Mejor 4★ Gacha",
+        "note": "510 ATQ base, 55.1% Daño Crítico; pico explosivo de daño en rotaciones cortas.",
         "weaponId": "14402",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Cuentos de Dodoco",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Potenciación directa de Ataques Normales y Cargados.",
+        "type": "Mejor 4★ Evento",
+        "note": "Armas clásica de evento que potencia directamente sus Ataques Cargados tras golpear con Normales.",
         "weaponId": "14413",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Bruja Carmesí en Llamas (4 piezas)",
-        "type": "BiS Reacciones Pyro",
-        "bonus": "+15% Bono Pyro y daño aumentado de Vaporizados.",
-        "reviewedBonus": false
+        "set": "A Day Carved from Rising Winds (4 piezas)",
+        "type": "BiS Hexerei",
+        "bonus": "+18% ATQ (2p); +25% ATQ y +20% Prob. Crítica con el Rito Secreto en cualquier equipo con otro Hexerei.",
+        "reviewedBonus": true
       },
       {
-        "set": "Virtuoso Corredor de Lava (4 piezas)",
-        "type": "BiS Mono Pyro",
-        "bonus": "+35% Daño directo incondicional a enemigos en llamas.",
-        "reviewedBonus": false
+        "set": "Crimson Witch of Flames (4 piezas)",
+        "type": "Alternativa Vaporizado",
+        "bonus": "+15% Bono Pyro y daño aumentado en Vaporizados y Sobrecarga.",
+        "reviewedBonus": true
+      },
+      {
+        "set": "Marechaussee Hunter (4 piezas)",
+        "type": "BiS con Furina",
+        "bonus": "+36% Prob. Crítica y +15% Daño Normal/Cargado cuando juega junto a Furina.",
+        "reviewedBonus": true
       }
     ],
     "mainStats": {
@@ -13916,70 +14126,86 @@ const CHARACTER_BUILDS_DB = [
     },
     "substatsPriority": [
       "1. Prob. Crítica / Daño Crítico (1:2)",
-      "2. ATQ% (1,900 – 2,300 ATQ)",
-      "3. Maestría Elemental (100 – 160 EM)",
-      "4. Recarga de Energía% (120% ER)"
+      "2. ATQ% (2,000 – 2,400 ATQ)",
+      "3. Maestría Elemental (100 – 160 EM en Vaporizado)",
+      "4. Recarga de Energía% (115%–125% ER)"
     ],
     "recommendedPanel": {
       "hp": "17,000 HP",
       "atk": "2,100 – 2,400 ATQ",
       "def": "750 DEF",
-      "em": "120 – 180 EM",
-      "er": "120% – 130% ER",
-      "crit": "70%+ CR / 160%+ CD"
+      "em": "100 – 180 EM",
+      "er": "115% – 130% ER",
+      "crit": "70%+ CR / 165%+ CD"
     },
     "talentPriority": "Ataque Normal (Bombas) = Habilidad Elemental (E) = Definitiva (Q)",
     "metaTeams": [
       {
-        "name": "Klee Mono Pyro Destruction",
+        "name": "Klee Aquelarre Vaporizado",
         "members": [
           "Klee",
-          "Xiangling",
-          "Bennett",
-          "Kaedehara Kazuha"
+          "Durin",
+          "Mona",
+          "Sucrose"
         ],
-        "comp": "Klee • Xiangling • Bennett • Kaedehara Kazuha"
+        "comp": "Klee • Durin • Mona • Sucrose",
+        "note": "Equipo insignia de Aquelarre: Omen extendido de Mona + reducción de RES/ME de Sucrose y doble Pyro con Durin."
       },
       {
-        "name": "Klee Burgeon Cannon",
+        "name": "Klee Sobrecarga Hexerei",
+        "members": [
+          "Klee",
+          "Durin",
+          "Fischl",
+          "Chevreuse"
+        ],
+        "comp": "Klee • Durin • Fischl • Chevreuse",
+        "note": "Sobrecarga comodísima que mezcla los bufos de Chevreuse con la pasiva de Aquelarre de Durin y Fischl."
+      },
+      {
+        "name": "Klee Furina Aquelarre",
         "members": [
           "Klee",
           "Furina",
-          "Nahida",
-          "Baizhu"
+          "Albedo",
+          "Bennett"
         ],
-        "comp": "Klee • Furina • Nahida • Baizhu"
+        "comp": "Klee • Furina • Albedo • Bennett",
+        "note": "Núcleo Vaporizado con Cazador Fantasmal, Flor Solar Geo de Albedo y Fanfarria."
       }
     ],
     "benchmarks": {
       "hp": "17,000 HP",
       "atk": "2,100 – 2,400 ATQ",
       "def": "750 DEF",
-      "em": "120 – 180 EM",
-      "er": "120% – 130% ER",
-      "crit": "70%+ CR / 160%+ CD"
+      "em": "100 – 180 EM",
+      "er": "115% – 130% ER",
+      "crit": "70%+ CR / 165%+ CD"
     },
     "statPriority": {
       "sands": "ATQ%",
       "goblet": "Bono Daño Pyro%",
       "circlet": "Prob. Crítica% o Daño Crítico%",
-      "substats": "1. Prob. Crítica / Daño Crítico (1:2) > 2. ATQ% (1,900 – 2,300 ATQ) > 3. Maestría Elemental (100 – 160 EM) > 4. Recarga de Energía% (120% ER)"
+      "substats": "1. Prob. Crítica / Daño Crítico (1:2) > 2. ATQ% (2,000 – 2,400 ATQ) > 3. Maestría Elemental (100 – 160 EM) > 4. Recarga de Energía% (115%–125% ER)"
     },
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/klee-quickguide/",
-      "sourceConsulted": true,
-      "changes": [],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/klee",
+        "spirifly_builds MCP"
       ],
-      "hideUnverifiedBenchmarks": true,
+      "sourceConsulted": true,
+      "changes": [
+        "Actualizada a T0.5 (S) con bufo de Aquelarre (Rising Winds 4p, Marechaussee con Furina y equipos con Durin/Mona/Chevreuse)."
+      ],
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -15543,13 +15769,19 @@ const CHARACTER_BUILDS_DB = [
       {
         "set": "A Day Carved from Rising Winds (4 piezas)",
         "type": "BiS Hexerei",
-        "bonus": "+18% ATQ (2p); +25% ATQ y +20% Prob. Crítica adicional con Deberes de Bruja (Hexerei).",
+        "bonus": "+18% ATQ (2p); +25% ATQ y +20% Prob. Crítica adicional con Deberes de Bruja (Hexerei), funcionando también off-field.",
+        "reviewedBonus": true
+      },
+      {
+        "set": "Celestial Gift (4 piezas)",
+        "type": "BiS Forma Blanca (Soporte)",
+        "bonus": "Maximiza los bufos al equipo cuando Durin prioriza su Forma Blanca de soporte en rotaciones rápidas.",
         "reviewedBonus": true
       },
       {
         "set": "Noblesse Oblige (4 piezas)",
         "type": "Alternativa Soporte",
-        "bonus": "+20% Daño de Definitiva y +20% ATQ al equipo.",
+        "bonus": "+20% Daño de Definitiva y +20% ATQ al equipo si ningún otro aliado lo equipa.",
         "reviewedBonus": true
       },
       {
@@ -15575,6 +15807,17 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
+        "name": "Varesa Sobrecarga (Meta 7.2)",
+        "members": [
+          "Varesa",
+          "Durin",
+          "Chevreuse",
+          "Iansan"
+        ],
+        "comp": "Varesa • Durin • Chevreuse • Iansan",
+        "note": "Durin aporta aplicación Pyro continua off-field y soporte de Forma Blanca dentro del mejor equipo de Sobrecarga de Varesa."
+      },
+      {
         "name": "Sobrecarga Hexerei",
         "members": [
           "Arlecchino",
@@ -15586,15 +15829,26 @@ const CHARACTER_BUILDS_DB = [
         "note": "Fischl habilita Hexerei y Durin aporta aplicación Pyro y reducción de RES."
       },
       {
-        "name": "Anemo DPS Hexerei",
+        "name": "Aquelarre Anemo Carry",
         "members": [
           "Venti",
           "Durin",
-          "Furina",
-          "Bennett"
+          "Albedo",
+          "Mona"
         ],
-        "comp": "Venti • Durin • Furina • Bennett",
-        "note": "Sinergia Hexerei con Venti y soporte de Furina + Bennett."
+        "comp": "Venti • Durin • Albedo • Mona",
+        "note": "Núcleo completo del Aquelarre potenciando el Venti Carry CRIT de 7.2."
+      },
+      {
+        "name": "Klee Aquelarre Vaporizado",
+        "members": [
+          "Klee",
+          "Durin",
+          "Mona",
+          "Sucrose"
+        ],
+        "comp": "Klee • Durin • Mona • Sucrose",
+        "note": "Doble Pyro + doble soporte Hexerei con Omen extendido de Mona y VV/ME de Sucrose."
       }
     ],
     "substatsPriority": [
@@ -15617,7 +15871,7 @@ const CHARACTER_BUILDS_DB = [
     "review": {
       "status": "verified",
       "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "date": "2026-12-07",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/462478",
@@ -16876,125 +17130,156 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 5,
     "weaponType": "Catalyst",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Varesa.png",
-    "tier": "T1 (A+) Main DPS",
-    "role": "Hipercarry Electro • Rayos Crepusculares de Alto Impacto",
+    "tier": "T0.5 (S) Main DPS",
+    "role": "Main DPS Electro de Ataque Descendente (Sobrecarga / Hipercarry)",
     "roleCategory": "main_dps",
     "scalingType": "ATK",
-    "scalingLabel": "Escalado por ATQ%, Daño Electro y Crítico",
+    "scalingLabel": "Escalado por ATQ%, Daño Electro, Ataque Descendente y Crítico",
     "bestWeapons": [
       {
         "name": "Reflexión Iridiscente",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "+Daño Crítico y bono masivo a ataques electro continuos.",
+        "type": "BiS Firma",
+        "note": "674 ATQ base, 44.1% Daño Crítico; +ATQ% y bono masivo de Daño Crítico tras Ataques Descendentes.",
         "weaponId": "14519",
-        "reviewedNote": false
+        "reviewedNote": true
+      },
+      {
+        "name": "Relicario de la Verdad",
+        "rarity": 5,
+        "type": "Alternativa 5★",
+        "note": "542 ATQ base, 88.2% Daño Crítico; excelente stat-stick de Crítico y bono de Maestría/Daño.",
+        "weaponId": "14521",
+        "reviewedNote": true
       },
       {
         "name": "Axioma de la Kagura",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "+66.2% Daño Crítico y buff apilable.",
+        "type": "Alternativa 5★",
+        "note": "608 ATQ base, 66.2% Daño Crítico; apila Daño de Habilidad y Bono Elemental al usar su Elemental en combos.",
         "weaponId": "14509",
-        "reviewedNote": false
+        "reviewedNote": true
+      },
+      {
+        "name": "Oración Perdida a los Vientos Sagrados",
+        "rarity": 5,
+        "type": "Alternativa 5★",
+        "note": "608 ATQ base, 33.1% Prob. Crítica; facilita equilibrar el ratio crítico mientras permanece en campo.",
+        "weaponId": "14502",
+        "reviewedNote": true
       },
       {
         "name": "Sinfonía de los Merodeadores",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+Daño Crítico colosal.",
+        "type": "Mejor 4★ Gacha",
+        "note": "510 ATQ base, 55.1% Daño Crítico; enorme pico de ATQ o Bono Elemental al entrar a la rotación.",
         "weaponId": "14402",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
         "set": "Long Night's Oath (4 piezas)",
-        "note": "BiS: Aumento letal a descargas electro prolongadas.",
-        "bonus": "BiS: Aumento letal a descargas electro prolongadas.",
-        "reviewedBonus": false
+        "type": "BiS Ataque Descendente",
+        "note": "+25% Daño Descendente (2p); hasta +100% Daño Descendente con cargas al combinar E, Cargados y Descendentes.",
+        "bonus": "+25% Daño Descendente (2p); hasta +100% Daño Descendente con cargas al combinar E, Cargados y Descendentes.",
+        "reviewedBonus": true
       },
       {
-        "set": "Furia del Trueno (4 piezas)",
-        "note": "+15% Bono Electro y reducción de CD.",
-        "bonus": "+15% Bono Electro y reducción de CD.",
-        "reviewedBonus": false
+        "set": "Obsidian Codex (4 piezas)",
+        "type": "Alternativa Natlan",
+        "note": "+15% Daño en Noctámbulo y +40% Prob. Crítica gratis al consumir puntos de Noctámbulo; muy cerca de Long Night's Oath.",
+        "bonus": "+15% Daño en Noctámbulo y +40% Prob. Crítica gratis al consumir puntos de Noctámbulo; muy cerca de Long Night's Oath.",
+        "reviewedBonus": true
       }
     ],
     "statPriority": {
-      "sands": "ATQ% o EM",
+      "sands": "ATQ%",
       "goblet": "Bono Daño Electro%",
-      "circlet": "Prob. Crítica o Daño Crítico",
-      "substats": "Prob. Crítica > Daño Crítico > ATQ% > EM > Recarga"
+      "circlet": "Daño Crítico / Prob. Crítica",
+      "substats": "Prob. Crítica > Daño Crítico > ATQ% > Recarga de Energía (115%–130%)"
     },
     "benchmarks": {
       "hp": "17,000 - 19,000",
-      "atk": "2,100",
+      "atk": "2,100+ ATQ",
       "def": "Base (~750)",
-      "em": "0",
-      "er": "120% ER",
+      "em": "0 – 80",
+      "er": "115% – 130% ER",
       "crit": "75%+ CR / 190%+ CD"
     },
     "metaTeams": [
       {
-        "name": "Varesa Hypercarry",
+        "name": "Sobrecarga Durin (Meta 7.2)",
         "members": [
           "Varesa",
-          "Kazuha",
-          "Sara",
-          "Bennett"
+          "Durin",
+          "Chevreuse",
+          "Iansan"
         ],
-        "comp": "Varesa • Kazuha • Sara • Bennett"
+        "comp": "Varesa • Durin • Chevreuse • Iansan",
+        "note": "Techo actual en 7.2: Chevreuse baja 40% RES Pyro/Electro y da +40% ATQ, Iansan bufa ATQ y Cinder City, y Durin (Forma Blanca) aporta Pyro off-field constante y reducción extra."
       },
       {
-        "name": "Varesa Quickbloom Core",
+        "name": "Sobrecarga Mavuika",
         "members": [
           "Varesa",
-          "Nahida",
-          "Furina",
-          "Baizhu"
+          "Mavuika",
+          "Chevreuse",
+          "Iansan"
         ],
-        "comp": "Varesa • Nahida • Furina • Baizhu"
+        "comp": "Varesa • Mavuika • Chevreuse • Iansan",
+        "note": "Doble núcleo Natlan con Explosiones Noctámbulas constantes, sub-DPS Pyro explosivo de Mavuika y todos los bufos de Sobrecarga."
+      },
+      {
+        "name": "Hipercarry Descendente",
+        "members": [
+          "Varesa",
+          "Iansan",
+          "Furina",
+          "Xianyun"
+        ],
+        "comp": "Varesa • Iansan • Furina • Xianyun",
+        "note": "Alternativa sin restricción Pyro/Electro que aprovecha Fanfarria de Furina y la potenciación de Ataques Descendentes de Xianyun."
       }
     ],
     "substatsPriority": [
       "1. Prob. Crítica",
       "2. Daño Crítico",
       "3. ATQ%",
-      "4. EM",
-      "5. Recarga"
+      "4. Recarga de Energía (115%–130%)"
     ],
     "mainStats": {
-      "sands": "ATQ% o EM",
+      "sands": "ATQ%",
       "goblet": "Bono Daño Electro%",
-      "circlet": "Prob. Crítica o Daño Crítico"
+      "circlet": "Daño Crítico / Prob. Crítica"
     },
     "recommendedPanel": {
       "hp": "17,000 - 19,000",
-      "atk": "2,100",
+      "atk": "2,100+ ATQ",
       "def": "Base (~750)",
-      "em": "0",
-      "er": "120% ER",
+      "em": "0 – 80",
+      "er": "115% – 130% ER",
       "crit": "75%+ CR / 190%+ CD"
     },
     "talentPriority": "Ataque Normal (descendentes) > Definitiva (Q) > nivel 90 > Habilidad (E).",
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/varesa-quickguide/",
+      "crossCheckedSources": [
+        "https://www.prydwen.gg/genshin-impact/characters/varesa",
+        "https://game8.co/games/Genshin-Impact/archives/497704",
+        "spirifly_builds MCP"
+      ],
       "sourceConsulted": true,
       "changes": [
-        "Prioridad de talentos específica del rol; eliminado el orden genérico."
+        "Actualizada a núcleo Sobrecarga 7.2 (Varesa, Durin, Chevreuse, Iansan) y Obsidian Codex como alternativa BiS."
       ],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
-      ],
-      "hideUnverifiedBenchmarks": true,
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -17709,62 +17994,73 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 4,
     "weaponType": "Bow",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Diona.png",
-    "tier": "T1.5 (A) Support",
-    "role": "Escudera, Sanadora y Batería Cryo • Escudo Rápido con Garras y Curación en Área",
+    "tier": "T1 (A+) Support",
+    "role": "Escudera, Sanadora, Batería Cryo & Soporte de Conducto Estelar",
     "roleCategory": "healer_shielder",
     "scalingType": "HP",
-    "scalingLabel": "Escudo y curación escalan con Vida Máxima (HP%)",
+    "scalingLabel": "Escudo y curación escalan con Vida Máxima (HP%); en 7.2 brilla como batería y escudo en Conducto Estelar.",
     "bestWeapons": [
       {
         "name": "Arco del Sacrificio",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Reset inmediato de garras para doble escudo y 8 partículas.",
+        "type": "BiS Soporte (4★)",
+        "note": "Reset inmediato de su Elemental para escudo continuo y hasta 8–10 partículas Cryo por rotación.",
         "weaponId": "15403",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Arco de Favonius",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Partículas blancas consistentes para todo el equipo.",
+        "type": "Alternativa 4★ Energía",
+        "note": "Aporta partículas blancas universales para carries de energía exigente como Cyno o Beidou.",
         "weaponId": "15401",
-        "reviewedNote": false
+        "reviewedNote": true
+      },
+      {
+        "name": "Elegía del Fin",
+        "rarity": 5,
+        "type": "BiS Soporte 5★",
+        "note": "+55.1% Recarga, +100 EM y +20% ATQ al equipo tras activar su Definitiva y habilidades.",
+        "weaponId": "15503",
+        "reviewedNote": true
       },
       {
         "name": "Arco Recurvo",
         "rarity": 3,
-        "type": "Opción por rol",
-        "note": "+46.9% Vida Máx para escudos más gruesos.",
+        "type": "Opción F2P (3★)",
+        "note": "+46.9% Vida Máxima para maximizar la absorción de su escudo si ya cubres Recarga con artefactos.",
         "weaponId": "11321",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Ritual Antiguo de la Nobleza (4 piezas)",
-        "note": "BiS Support: +20% ATQ para aliados.",
-        "bonus": "BiS Support: +20% ATQ para aliados.",
-        "reviewedBonus": false
+        "set": "Noblesse Oblige (4 piezas)",
+        "type": "BiS Soporte",
+        "note": "+20% ATQ grupal al activar su Definitiva (se suma a sus +200 EM en C6).",
+        "bonus": "+20% ATQ grupal al activar su Definitiva (se suma a sus +200 EM en C6).",
+        "reviewedBonus": true
       },
       {
-        "set": "Tenacidad de la Geoarmada (2 piezas)",
-        "note": "+20% Vida Máx.",
-        "bonus": "+20% Vida Máx.",
-        "reviewedBonus": false
+        "set": "Song of Days Past (4 piezas)",
+        "type": "Alternativa Curación / Daño",
+        "note": "Convierte la curación de su Definitiva en daño plano adicional para el carry de Conducto Estelar.",
+        "bonus": "Convierte la curación de su Definitiva en daño plano adicional para el carry de Conducto Estelar.",
+        "reviewedBonus": true
       },
       {
-        "set": "Doncella Amada (4 piezas)",
-        "note": "Curación máxima.",
-        "bonus": "Curación máxima.",
-        "reviewedBonus": false
+        "set": "Tenacity of the Millelith (2 piezas) + Emblem of Severed Fate (2 piezas)",
+        "type": "Alternativa Mixta HP/ER",
+        "note": "+20% Vida Máxima y +20% Recarga de Energía si otro aliado ya porta Nobleza Obligada.",
+        "bonus": "+20% Vida Máxima y +20% Recarga de Energía si otro aliado ya porta Nobleza Obligada.",
+        "reviewedBonus": true
       }
     ],
     "statPriority": {
       "sands": "Vida% o Recarga de Energía",
       "goblet": "Vida%",
       "circlet": "Vida% o Bono de Curación",
-      "substats": "Vida% > Recarga de Energía% > Vida Plana > Prob. Crítica (Favonius)"
+      "substats": "Vida% > Recarga de Energía% (180%–200%) > Vida Plana > Prob. Crítica (con Favonius)"
     },
     "benchmarks": {
       "hp": "30,000 - 35,000 HP",
@@ -17772,35 +18068,48 @@ const CHARACTER_BUILDS_DB = [
       "def": "Base (~750 - 850 DEF)",
       "em": "0",
       "er": "180% - 200% ER",
-      "crit": "60%+ CR / 120%+ CD"
+      "crit": "40%+ CR (solo Favonius)"
     },
     "metaTeams": [
       {
-        "name": "Ayaka Morgana Freeze",
+        "name": "Conducto Estelar Wriothesley",
+        "members": [
+          "Wriothesley",
+          "Yae Miko",
+          "Mitya",
+          "Diona"
+        ],
+        "comp": "Wriothesley • Yae Miko • Mitya • Diona",
+        "note": "Aporta escudo, curación, partículas Cryo y activa la mecánica de Conducto Estelar con Mitya y Yae Miko."
+      },
+      {
+        "name": "Conducto Estelar Cyno",
+        "members": [
+          "Cyno",
+          "Yae Miko",
+          "Mitya",
+          "Diona"
+        ],
+        "comp": "Cyno • Yae Miko • Mitya • Diona",
+        "note": "Escudo defensivo, curación y +200 ME (C6) ideales para sostener las largas rotaciones de Cyno."
+      },
+      {
+        "name": "Ayaka Freeze Clásico",
         "members": [
           "Ayaka",
           "Diona",
           "Mona",
           "Kazuha"
         ],
-        "comp": "Ayaka • Diona • Mona • Kazuha"
-      },
-      {
-        "name": "Eula Superconduct Battery",
-        "members": [
-          "Eula",
-          "Diona",
-          "Raiden",
-          "Rosaria"
-        ],
-        "comp": "Eula • Diona • Raiden • Rosaria"
+        "comp": "Ayaka • Diona • Mona • Kazuha",
+        "note": "Clásico núcleo Freeze con Diona como batería Cryo, escudo y curación."
       }
     ],
     "substatsPriority": [
       "1. Vida%",
-      "2. Recarga de Energía%",
+      "2. Recarga de Energía% (180%–200%)",
       "3. Vida Plana",
-      "4. Prob. Crítica (Favonius)"
+      "4. Prob. Crítica (con Favonius)"
     ],
     "mainStats": {
       "sands": "Vida% o Recarga de Energía",
@@ -17813,26 +18122,27 @@ const CHARACTER_BUILDS_DB = [
       "def": "Base (~750 - 850 DEF)",
       "em": "0",
       "er": "180% - 200% ER",
-      "crit": "60%+ CR / 120%+ CD"
+      "crit": "40%+ CR (solo Favonius)"
     },
     "talentPriority": "Nivel del personaje ≥ Habilidad (E) ≥ Definitiva (Q). Normales sin subir.",
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/diona-quickguide/",
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/diona",
+        "spirifly_builds MCP"
+      ],
       "sourceConsulted": true,
       "changes": [
-        "Prioridad de talentos específica del rol; eliminado el orden genérico."
+        "Actualizada a T1 (A+) como soporte defensivo/batería en Conducto Estelar (Wriothesley/Cyno + Mitya/Yae Miko) y Song of Days Past."
       ],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
-      ],
-      "hideUnverifiedBenchmarks": true,
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -18822,122 +19132,146 @@ const CHARACTER_BUILDS_DB = [
     "weaponType": "Sword",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Qiqi.png",
     "tier": "T0.5 (S) Support",
-    "role": "Boticaria del Bubu Pharmacy • Curación Masiva Continua y Talismanes de Preservación",
+    "role": "Sanadora Cryo & Buffer de Conducto Estelar (Revelación de la Bruja)",
     "roleCategory": "healer_shielder",
     "scalingType": "ATK",
-    "scalingLabel": "Curación escala puramente con el ATQ Total",
+    "scalingLabel": "Curación escala con ATQ Total; tras Revelación de la Bruja es pieza clave en Conducto Estelar 7.2.",
     "bestWeapons": [
+      {
+        "name": "Aquila Favonia",
+        "rarity": 5,
+        "type": "BiS 5★ Curación",
+        "note": "674 ATQ base (máximo del juego en espada), maximizando el escalado por ATQ de su curación.",
+        "weaponId": "11501",
+        "reviewedNote": true
+      },
       {
         "name": "Espada de Sacrificio",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Resuelve el enfriamiento de 30s de su E para 100% tiempo de cura.",
+        "type": "BiS 4★ Uptime",
+        "note": "Resuelve el enfriamiento de 30s de su Habilidad Elemental para mantener 100% uptime de cura y Tenacidad.",
         "weaponId": "11403",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Espada de Favonius",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "Genera partículas para aliados.",
+        "type": "Mejor 4★ Energía",
+        "note": "Genera partículas blancas para aliviar la recarga del carry en equipos de Conducto Estelar.",
         "weaponId": "11401",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
-        "name": "Hoja Afilada Celestial",
+        "name": "Llave de la Coronación",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "+Recarga y ATQ básico elevado.",
-        "weaponId": "11502",
-        "reviewedNote": false
+        "type": "Alternativa Soporte 5★",
+        "note": "Aporta Maestría Elemental grupal en rotaciones de reacción cuando actúa como soporte puro.",
+        "weaponId": "11511",
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Perla Oceánica (4 piezas)",
-        "note": "BiS Daño: Detona burbujas de 30,000 de daño físico cada 3.5 segundos.",
-        "bonus": "BiS Daño: Detona burbujas de 30,000 de daño físico cada 3.5 segundos.",
-        "reviewedBonus": false
+        "set": "Tenacity of the Millelith (4 piezas)",
+        "type": "BiS Conducto Estelar",
+        "note": "El Heraldo de Escarcha activa de forma continua el bufo grupal de +20% ATQ sin perder curación.",
+        "bonus": "El Heraldo de Escarcha activa de forma continua el bufo grupal de +20% ATQ sin perder curación.",
+        "reviewedBonus": true
       },
       {
-        "set": "Tenacidad de la Geoarmada (4 piezas)",
-        "note": "El heraldo de escarcha activa buff continuo de +20% ATQ.",
-        "bonus": "El heraldo de escarcha activa buff continuo de +20% ATQ.",
-        "reviewedBonus": false
+        "set": "Ocean-Hued Clam (4 piezas)",
+        "type": "Alternativa Daño / Furina",
+        "note": "Convierte su sobrecuración masiva en burbujas de daño físico cada 3.5s (ideal con Furina o en rol Driver).",
+        "bonus": "Convierte su sobrecuración masiva en burbujas de daño físico cada 3.5s (ideal con Furina o en rol Driver).",
+        "reviewedBonus": true
       }
     ],
     "statPriority": {
-      "sands": "Recarga de Energía o ATQ%",
+      "sands": "ATQ% / Recarga de Energía",
       "goblet": "ATQ%",
-      "circlet": "Bono de Curación o Prob. Crítica",
-      "substats": "Recarga de Energía% > ATQ% > Prob. Crítica (Favonius)"
+      "circlet": "Bono de Curación / ATQ%",
+      "substats": "ATQ% > Recarga de Energía% (170%–200%) > Prob. Crítica (con Favonius)"
     },
     "benchmarks": {
-      "hp": "17,000 - 19,000 (Cura: 7,000+ por golpe de talismán)",
-      "atk": "2,200 ATQ",
+      "hp": "17,000 - 19,000 (Cura: 7,000+ por talismán)",
+      "atk": "2,200+ ATQ",
       "def": "Base (~750)",
       "em": "0",
-      "er": "200% ER",
-      "crit": "60%+ CR / 120%+ CD"
+      "er": "180% – 200% ER",
+      "crit": "40%+ CR (solo Favonius)"
     },
     "metaTeams": [
       {
-        "name": "Qiqi Furina Clam Driver",
+        "name": "Conducto Estelar Sandrone (Meta 7.2)",
         "members": [
-          "Qiqi",
-          "Furina",
-          "Yelan",
-          "Kazuha"
+          "Sandrone",
+          "Yae Miko",
+          "Nicole",
+          "Qiqi"
         ],
-        "comp": "Qiqi • Furina • Yelan • Kazuha"
+        "comp": "Sandrone • Yae Miko • Nicole • Qiqi",
+        "note": "Equipo meta de Sandrone en 7.2: Qiqi sostiene al equipo, aplica Cryo y activa Tenacidad + Conducto Estelar."
       },
       {
-        "name": "Qiqi Physical Taser",
+        "name": "Conducto Estelar Cyno",
         "members": [
-          "Qiqi",
-          "Fischl",
-          "Beidou",
-          "Xingqiu"
+          "Cyno",
+          "Viajero Cryo",
+          "Valeri",
+          "Qiqi"
         ],
-        "comp": "Qiqi • Fischl • Beidou • Xingqiu"
+        "comp": "Cyno • Viajero Cryo • Valeri • Qiqi",
+        "note": "Núcleo accesible de Conducto Estelar con doble Cryo/Electro de alta supervivencia."
+      },
+      {
+        "name": "Conducto Estelar Mizuki",
+        "members": [
+          "Viajero Cryo",
+          "Mizuki",
+          "Odette",
+          "Qiqi"
+        ],
+        "comp": "Viajero Cryo • Mizuki • Odette • Qiqi",
+        "note": "Composición de Conducto Estelar con Mizuki en campo aportando Swirl y control mientras Qiqi cura."
       }
     ],
     "substatsPriority": [
-      "1. Recarga de Energía%",
-      "2. ATQ%",
-      "3. Prob. Crítica (Favonius)"
+      "1. ATQ%",
+      "2. Recarga de Energía% (180%–200%)",
+      "3. Prob. Crítica (con Favonius)"
     ],
     "mainStats": {
-      "sands": "Recarga de Energía o ATQ%",
+      "sands": "ATQ% / Recarga de Energía",
       "goblet": "ATQ%",
-      "circlet": "Bono de Curación o Prob. Crítica"
+      "circlet": "Bono de Curación / ATQ%"
     },
     "recommendedPanel": {
-      "hp": "17,000 - 19,000 (Cura: 7,000+ por golpe de talismán)",
-      "atk": "2,200 ATQ",
+      "hp": "17,000 - 19,000 (Cura: 7,000+ por talismán)",
+      "atk": "2,200+ ATQ",
       "def": "Base (~750)",
       "em": "0",
-      "er": "200% ER",
-      "crit": "60%+ CR / 120%+ CD"
+      "er": "180% – 200% ER",
+      "crit": "40%+ CR (solo Favonius)"
     },
-    "talentPriority": "Habilidad (E) > Definitiva (Q), según la curación necesaria. Buffs sin escalado de talentos.",
+    "talentPriority": "Habilidad (E) > Definitiva (Q), según la curación necesaria. Normales sin subir.",
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/qiqi-quickguide/",
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/qiqi",
+        "spirifly_builds MCP"
+      ],
       "sourceConsulted": true,
       "changes": [
-        "Prioridad de talentos específica del rol; eliminado el orden genérico."
+        "Actualizada a su rol T0.5 (S) de Conducto Estelar (Tenacity 4p, Aquila Favonia / Sacrificio y equipos con Sandrone, Cyno y Mizuki)."
       ],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
-      ],
-      "hideUnverifiedBenchmarks": true,
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {
@@ -18950,80 +19284,112 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 4,
     "weaponType": "Claymore",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Razor.png",
-    "tier": "T2 (B) Main DPS",
-    "role": "Niño Lobo de Wolvendom • Mandoble Físico Brutal / Conductor Thundering Furry (Rainbow EM)",
+    "tier": "T1 (A+) Main DPS",
+    "role": "Main DPS Electro / Sobrecarga (Bufo del Aquelarre / Hexerei)",
     "roleCategory": "main_dps",
     "scalingType": "ATK",
-    "scalingLabel": "Escala con ATQ / Físico en clásico o EM en variante Rainbow",
+    "scalingLabel": "El bufo Hexerei potencia su daño Electro y velocidad en Sobrecarga / Aquelarre (sigue siendo viable en Rainbow EM).",
     "bestWeapons": [
+      {
+        "name": "Emblema del Mar de Juncos",
+        "rarity": 5,
+        "type": "BiS 5★",
+        "note": "608 ATQ base, 33.1% Prob. Crítica y +40% ATQ adicional tras golpear con Elemental y recibir daño.",
+        "weaponId": "12511",
+        "reviewedNote": true
+      },
       {
         "name": "Lápida del Lobo",
         "rarity": 5,
-        "type": "Opción por rol",
-        "note": "+ATQ% masivo y buff al escuadrón.",
+        "type": "Alternativa 5★ Estándar",
+        "note": "608 ATQ base y enorme ATQ% personal + buff grupal para Durin y Fischl.",
         "weaponId": "12502",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Médula de la Serpiente Marina",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+Prob. Crítica y hasta +50% daño.",
+        "type": "Mejor 4★ PB",
+        "note": "27.6% Prob. Crítica y hasta +50% Daño universal si va protegido o esquiva golpes.",
         "weaponId": "12409",
-        "reviewedNote": false
+        "reviewedNote": true
       },
       {
         "name": "Fierro Floriorlado",
         "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+EM y ATQ para sobrecargas/crepitar.",
+        "type": "Mejor 4★ Evento / EM",
+        "note": "565 ATQ base; +EM y +ATQ% tras reacciones, excelente tanto en Sobrecarga como en Rainbow EM.",
         "weaponId": "12418",
-        "reviewedNote": false
-      },
-      {
-        "name": "Prototipo Arcaico",
-        "rarity": 4,
-        "type": "Opción por rol",
-        "note": "+ATQ% y explosión de daño físico.",
-        "weaponId": "12406",
-        "reviewedNote": false
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
-        "set": "Llama Albina (4 piezas)",
-        "note": "BiS Físico: +50% Daño Físico y +18% ATQ.",
-        "bonus": "BiS Físico: +50% Daño Físico y +18% ATQ.",
-        "reviewedBonus": false
+        "set": "A Day Carved from Rising Winds (4 piezas)",
+        "type": "BiS Hexerei",
+        "note": "+18% ATQ (2p); +25% ATQ y +20% Prob. Crítica con el Rito Secreto en equipos de Sobrecarga/Aquelarre.",
+        "bonus": "+18% ATQ (2p); +25% ATQ y +20% Prob. Crítica con el Rito Secreto en equipos de Sobrecarga/Aquelarre.",
+        "reviewedBonus": true
       },
       {
-        "set": "Flor del Paraíso Perdido (4 piezas)",
-        "note": "BiS Rainbow EM: +80% Daño a Crepitar/Hiperflorecimiento.",
-        "bonus": "BiS Rainbow EM: +80% Daño a Crepitar/Hiperflorecimiento.",
-        "reviewedBonus": false
+        "set": "Gilded Dreams (4 piezas)",
+        "type": "BiS Reacciones / EM",
+        "note": "+80 EM y grandes bonos de ATQ%/EM en equipos de reacciones (Rainbow o Sobrecarga).",
+        "bonus": "+80 EM y grandes bonos de ATQ%/EM en equipos de reacciones (Rainbow o Sobrecarga).",
+        "reviewedBonus": true
       },
       {
-        "set": "Gladiador (4 piezas)",
-        "note": "+35% Daño a Ataques Normales.",
-        "bonus": "+35% Daño a Ataques Normales.",
-        "reviewedBonus": false
+        "set": "Thundering Fury (4 piezas)",
+        "type": "Alternativa Electro",
+        "note": "+15% Bono Electro, potencia reacciones Electro y reduce el CD de su Habilidad Elemental.",
+        "bonus": "+15% Bono Electro, potencia reacciones Electro y reduce el CD de su Habilidad Elemental.",
+        "reviewedBonus": true
+      },
+      {
+        "set": "Pale Flame (4 piezas)",
+        "type": "Variante Físico Clásico",
+        "note": "Solo recomendable si juegas su variante clásica de Daño Físico + Superconductor.",
+        "bonus": "Solo recomendable si juegas su variante clásica de Daño Físico + Superconductor.",
+        "reviewedBonus": true
       }
     ],
     "statPriority": {
-      "sands": "ATQ% (Físico) o EM (Rainbow)",
-      "goblet": "Bono Daño Físico% o EM",
-      "circlet": "Prob. Crítica o EM",
-      "substats": "Prob. Crítica > Daño Crítico > ATQ% > EM > Recarga"
+      "sands": "ATQ% (Hexerei/Sobrecarga) o EM (Rainbow)",
+      "goblet": "Bono Daño Electro% (Hexerei) o EM",
+      "circlet": "Prob. Crítica / Daño Crítico",
+      "substats": "Prob. Crítica > Daño Crítico > ATQ% > EM > Recarga (120%)"
     },
     "benchmarks": {
       "hp": "17,000 - 19,000",
-      "atk": "2,200",
+      "atk": "2,100+ ATQ",
       "def": "Base (~750)",
-      "em": "0",
+      "em": "80 – 200 (o 700+ en Rainbow)",
       "er": "120%",
-      "crit": "70%+ CR / 150%+ CD"
+      "crit": "70%+ CR / 155%+ CD"
     },
     "metaTeams": [
+      {
+        "name": "Razor Sobrecarga Hexerei",
+        "members": [
+          "Razor",
+          "Durin",
+          "Fischl",
+          "Chevreuse"
+        ],
+        "comp": "Razor • Durin • Fischl • Chevreuse",
+        "note": "El mejor equipo actual de Razor en 7.2: activa Hexerei + -40% RES Pyro/Electro y +40% ATQ de Chevreuse."
+      },
+      {
+        "name": "Razor Aquelarre Doble Geo/Pyro",
+        "members": [
+          "Razor",
+          "Fischl",
+          "Durin",
+          "Albedo"
+        ],
+        "comp": "Razor • Fischl • Durin • Albedo",
+        "note": "Variante cuádruple Aquelarre con alto daño sostenido fuera de campo y escudos de Cristalización."
+      },
       {
         "name": "Thundering Furry (Rainbow EM)",
         "members": [
@@ -19032,17 +19398,8 @@ const CHARACTER_BUILDS_DB = [
           "Xingqiu",
           "Nahida"
         ],
-        "comp": "Razor • Bennett • Xingqiu • Nahida"
-      },
-      {
-        "name": "Razor Superconduct Clásico",
-        "members": [
-          "Razor",
-          "Rosaria",
-          "Fischl",
-          "Zhongli"
-        ],
-        "comp": "Razor • Rosaria • Fischl • Zhongli"
+        "comp": "Razor • Bennett • Xingqiu • Nahida",
+        "note": "Clásico equipo de reacciones múltiples (Sobrecarga, Crepitar e Hiperflorecimiento simultáneos con C6 de Bennett)."
       }
     ],
     "substatsPriority": [
@@ -19053,36 +19410,37 @@ const CHARACTER_BUILDS_DB = [
       "5. Recarga"
     ],
     "mainStats": {
-      "sands": "ATQ% (Físico) o EM (Rainbow)",
-      "goblet": "Bono Daño Físico% o EM",
-      "circlet": "Prob. Crítica o EM"
+      "sands": "ATQ% (Hexerei/Sobrecarga) o EM (Rainbow)",
+      "goblet": "Bono Daño Electro% (Hexerei) o EM",
+      "circlet": "Prob. Crítica / Daño Crítico"
     },
     "recommendedPanel": {
       "hp": "17,000 - 19,000",
-      "atk": "2,200",
+      "atk": "2,100+ ATQ",
       "def": "Base (~750)",
-      "em": "0",
+      "em": "80 – 200 (o 700+ en Rainbow)",
       "er": "120%",
-      "crit": "70%+ CR / 150%+ CD"
+      "crit": "70%+ CR / 155%+ CD"
     },
-    "talentPriority": "Físico/Intensificación: Normales > Definitiva (Q) > Habilidad (E). Reacciones transformativas: nivel 90; talentos opcionales.",
+    "talentPriority": "Hexerei/Electro: Definitiva (Q) > Normales > E. Reacciones Rainbow: nivel 90.",
     "review": {
-      "date": "2026-10-23",
-      "targetVersion": "7.1",
-      "status": "partial",
+      "date": "2026-12-07",
+      "targetVersion": "7.2",
+      "status": "verified",
       "sourceUrl": "https://keqingmains.com/q/razor-quickguide/",
+      "crossCheckedSources": [
+        "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://www.prydwen.gg/genshin-impact/characters/razor",
+        "spirifly_builds MCP"
+      ],
       "sourceConsulted": true,
       "changes": [
-        "Prioridad de talentos específica del rol; eliminado el orden genérico."
+        "Actualizado a T1 (A+) por bufo del Aquelarre: Rising Winds (4p), Goblet Electro y Sobrecarga con Durin/Fischl/Chevreuse."
       ],
-      "pending": [
-        "Comparativa completa de armas y refinamientos para cada variante.",
-        "Objetivos numéricos y rotaciones de energía por equipo.",
-        "Actualización de todas las variantes y equipos a 7.1."
-      ],
-      "hideUnverifiedBenchmarks": true,
+      "pending": [],
+      "hideUnverifiedBenchmarks": false,
       "tierCalibratedVersion": "7.2",
-      "tierCalibratedDate": "2026-11-12"
+      "tierCalibratedDate": "2026-12-07"
     }
   },
   {

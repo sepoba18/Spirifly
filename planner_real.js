@@ -1097,12 +1097,32 @@ function resinPillHtml(resin, extraCondensed) {
    ===================================================================== */
 const MAT_KIND_ORDER = ["mora", "exp", "boss", "other", "book", "wdomain", "weekly", "crown"];
 
+function getReqGroupAndFamily(matId) {
+  const idStr = String(matId);
+  const n = Number(idStr) || 0;
+  const kindIdx = MAT_KIND_ORDER.indexOf(getMatKind(idStr));
+  if (idStr.startsWith("1041")) return { kindIdx, sub: 0, fam: Math.floor(n / 10) };
+  if (idStr.startsWith("101") || idStr === "113063") return { kindIdx, sub: 1, fam: n };
+  if (idStr.startsWith("112")) return { kindIdx, sub: 2, fam: Math.floor((n - 112002) / 3) };
+  if (idStr.startsWith("1043") && idStr !== "104319") {
+    const fam = n < 104319 ? Math.floor((n - 104301) / 3) : 100 + Math.floor((n - 104320) / 3);
+    return { kindIdx, sub: 0, fam };
+  }
+  if (idStr.startsWith("114")) return { kindIdx, sub: 0, fam: Math.floor((n - 114001) / 4) };
+  return { kindIdx, sub: 0, fam: idStr.startsWith("10400") ? 104000 : n };
+}
+
 function sortedReqEntries(reqs) {
   return Object.entries(reqs).sort((a, b) => {
-    const ka = MAT_KIND_ORDER.indexOf(getMatKind(a[0]));
-    const kb = MAT_KIND_ORDER.indexOf(getMatKind(b[0]));
-    if (ka !== kb) return ka - kb;
-    return Number(a[0]) - Number(b[0]);
+    const ga = getReqGroupAndFamily(a[0]);
+    const gb = getReqGroupAndFamily(b[0]);
+    if (ga.kindIdx !== gb.kindIdx) return ga.kindIdx - gb.kindIdx;
+    if (ga.sub !== gb.sub) return ga.sub - gb.sub;
+    if (ga.fam !== gb.fam) return ga.fam - gb.fam;
+    const ra = (getMat(a[0]) && getMat(a[0]).rank) || 0;
+    const rb = (getMat(b[0]) && getMat(b[0]).rank) || 0;
+    if (rb !== ra) return rb - ra;
+    return Number(b[0]) - Number(a[0]);
   });
 }
 
@@ -3003,7 +3023,203 @@ function renderCharacterWeaponPlanner() {
   });
 
   if (!gridEl.children.length) {
-    gridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:2rem;">${escapeHtml(pm.emptyPlanner)}</div>`;
+    const hasPlans = Array.isArray(state.activePlans) && state.activePlans.length > 0;
+    if (hasPlans) {
+      const noMatchMap = {
+        es: ["Ningún personaje o arma coincide con los filtros activos.", "Limpiar filtros"],
+        en: ["No character or weapon matches the active filters.", "Clear filters"],
+        pt: ["Nenhum personagem ou arma corresponde aos filtros ativos.", "Limpar filtros"],
+        ja: ["現在のフィルターに一致するキャラや武器がありません。", "フィルターを解除"],
+        ko: ["현재 필터와 일치하는 캐릭터나 무기가 없습니다.", "필터 초기화"]
+      };
+      const [msg, clearLbl] = noMatchMap[curLang] || noMatchMap.es;
+      gridEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:2rem;background:#141a29;border-radius:14px;border:1px dashed rgba(255,255,255,0.14);">
+        <p style="margin:0 0 0.85rem 0;">${escapeHtml(msg)}</p>
+        <button type="button" class="onb-btn primary" id="btnOnbClearFilters">${escapeHtml(clearLbl)}</button>
+      </div>`;
+      const clearBtn = gridEl.querySelector("#btnOnbClearFilters");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", () => {
+          const resetBtn = document.getElementById("btnResetMainCharFilters");
+          if (resetBtn) resetBtn.click();
+          else {
+            state.mainCharFilter = { rarity: null, element: null, weapon: null, search: "" };
+            renderCharacterWeaponPlanner();
+          }
+        });
+      }
+    } else {
+      const ONB_I18N = {
+        es: {
+          title: "Empieza a planificar en 3 pasos",
+          sub: "Sin crear cuenta ni contraseña: todo se guarda en tu navegador (y puedes respaldar en Google Drive cuando quieras).",
+          s1Title: "Elige tus objetivos",
+          s1Desc: "Agrega los personajes o armas que quieres subir y define sus niveles y talentos meta.",
+          s1BtnChar: "+ Agregar Personaje",
+          s1BtnWeap: "+ Agregar Arma",
+          s2Title: "Farmea sin cambiar de pestaña",
+          s2Desc: "En Farmeo ves los dominios abiertos hoy. Toca cualquier icono de material ahí mismo para sumar tus drops.",
+          s2BtnFarm: "Ir a Farmeo",
+          s3Title: "Controla inventario, deseos y builds",
+          s3Desc: "Descuenta materiales con síntesis 3:1, calcula tu pity y revisa builds recomendadas.",
+          s3BtnInv: "Inventario",
+          s3BtnWish: "Deseos",
+          s3BtnTut: "Guía Rápida",
+          todayTitle: "Dominios de talentos y armas abiertos hoy (20 Resina)",
+          todayMore: "Ver calendario completo →"
+        },
+        en: {
+          title: "Start planning in 3 simple steps",
+          sub: "No sign-up or password required: everything stays in your browser (with optional Google Drive backup).",
+          s1Title: "Pick your goals",
+          s1Desc: "Add the characters or weapons you want to level up and set their target levels and talents.",
+          s1BtnChar: "+ Add Character",
+          s1BtnWeap: "+ Add Weapon",
+          s2Title: "Farm without switching tabs",
+          s2Desc: "In Farming you see domains open today. Click any material icon right there to update your inventory.",
+          s2BtnFarm: "Go to Farming",
+          s3Title: "Track inventory, wishes & builds",
+          s3Desc: "Subtract owned materials with 3:1 crafting, track your pity and check recommended builds.",
+          s3BtnInv: "Inventory",
+          s3BtnWish: "Wishes",
+          s3BtnTut: "Quick Guide",
+          todayTitle: "Talent & weapon domains open today (20 Resin)",
+          todayMore: "View full schedule →"
+        },
+        pt: {
+          title: "Comece a planejar em 3 passos",
+          sub: "Sem criar conta ou senha: tudo fica salvo no navegador (com backup opcional no Google Drive).",
+          s1Title: "Escolha suas metas",
+          s1Desc: "Adicione personagens ou armas que deseja evoluir e defina níveis e talentos alvo.",
+          s1BtnChar: "+ Adicionar Personagem",
+          s1BtnWeap: "+ Adicionar Arma",
+          s2Title: "Farme sem trocar de aba",
+          s2Desc: "Em Farmeo você vê os domínios abertos hoje. Clique em qualquer material ali mesmo para atualizar seu inventário.",
+          s2BtnFarm: "Ir para Farmeo",
+          s3Title: "Controle inventário, orações e builds",
+          s3Desc: "Desconte materiais com síntese 3:1, acompanhe seu pity e veja builds recomendadas.",
+          s3BtnInv: "Inventário",
+          s3BtnWish: "Orações",
+          s3BtnTut: "Guia Rápido",
+          todayTitle: "Domínios de talentos e armas abertos hoje (20 Resina)",
+          todayMore: "Ver calendário completo →"
+        },
+        ja: {
+          title: "3ステップで育成計画を始めよう",
+          sub: "登録不要：すべてブラウザに保存され、必要に応じてGoogle Driveへバックアップできます。",
+          s1Title: "目標を選ぶ",
+          s1Desc: "育成したいキャラや武器を追加し、目標レベルと天賦を設定します。",
+          s1BtnChar: "+ キャラを追加",
+          s1BtnWeap: "+ 武器を追加",
+          s2Title: "画面を切り替えずに周回管理",
+          s2Desc: "周回タブで本日開放中の秘境を確認し、素材アイコンをクリックしてその場で所持数を更新できます。",
+          s2BtnFarm: "周回タブへ",
+          s3Title: "素材・祈願・ビルドを一括管理",
+          s3Desc: "3:1合成を考慮した不足数、天井カウント、おすすめビルドを確認できます。",
+          s3BtnInv: "所持素材",
+          s3BtnWish: "祈願",
+          s3BtnTut: "クイックガイド",
+          todayTitle: "本日開放中の天賦・武器秘境（樹脂20）",
+          todayMore: "週間スケジュールを見る →"
+        },
+        ko: {
+          title: "3단계로 육성 계획 시작하기",
+          sub: "회원가입 없이 브라우저에 바로 저장되며, 원할 때 Google Drive로 백업할 수 있습니다.",
+          s1Title: "목표 선택하기",
+          s1Desc: "키울 캐릭터나 무기를 추가하고 목표 레벨과 특성을 설정하세요.",
+          s1BtnChar: "+ 캐릭터 추가",
+          s1BtnWeap: "+ 무기 추가",
+          s2Title: "탭 이동 없이 바로 파밍 기록",
+          s2Desc: "파밍 탭에서 오늘 열린 비경을 보고, 재료 아이콘을 눌러 즉시 보유 수량을 수정하세요.",
+          s2BtnFarm: "파밍으로 이동",
+          s3Title: "재료, 기원, 빌드 한눈에 보기",
+          s3Desc: "3:1 합성을 반영한 부족 수량, 천장 계산, 추천 빌드를 확인하세요.",
+          s3BtnInv: "보유 재료",
+          s3BtnWish: "기원",
+          s3BtnTut: "빠른 가이드",
+          todayTitle: "오늘 개방된 특성 · 무기 비경 (레진 20)",
+          todayMore: "전체 일정 보기 →"
+        }
+      };
+      const ob = ONB_I18N[curLang] || ONB_I18N.es;
+
+      let todayDomainsHtml = "";
+      if (typeof FarmingEngine !== "undefined" && typeof FarmingEngine.getDomainsForDay === "function" && typeof getActiveServerDay === "function") {
+        const todayDoms = FarmingEngine.getDomainsForDay(getActiveServerDay(), "20").slice(0, 8);
+        if (todayDoms.length > 0) {
+          todayDomainsHtml = `
+            <div class="onb-today-domains">
+              <div class="onb-today-head">
+                <strong>${escapeHtml(ob.todayTitle)}</strong>
+                <button type="button" class="onb-btn" id="btnOnbViewSchedule">${escapeHtml(ob.todayMore)}</button>
+              </div>
+              <div class="onb-today-grid">
+                ${todayDoms.map((dom) => `
+                  <div class="onb-domain-pill" title="${escapeHtml(`${dom.name} — ${dom.matName}`)}">
+                    <img src="${escapeHtml(dom.icon)}" alt="${escapeHtml(dom.matName)}" loading="lazy" onerror="this.style.display='none'" />
+                    <div class="onb-domain-pill-meta">
+                      <div class="onb-domain-pill-name">${escapeHtml(dom.matName)}</div>
+                      <div class="onb-domain-pill-mat">${escapeHtml(dom.name)}</div>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      gridEl.innerHTML = `
+        <div class="spirifly-onboarding-card">
+          <div class="onb-header">
+            <h3>${escapeHtml(ob.title)}</h3>
+            <p>${escapeHtml(ob.sub)}</p>
+          </div>
+          <div class="onb-steps-grid">
+            <div class="onb-step-box">
+              <div class="onb-step-title"><span class="onb-step-num">1</span> ${escapeHtml(ob.s1Title)}</div>
+              <p class="onb-step-desc">${escapeHtml(ob.s1Desc)}</p>
+              <div class="onb-step-actions">
+                <button type="button" class="onb-btn primary" id="btnOnbAddChar">${escapeHtml(ob.s1BtnChar)}</button>
+                <button type="button" class="onb-btn" id="btnOnbAddWeapon">${escapeHtml(ob.s1BtnWeap)}</button>
+              </div>
+            </div>
+            <div class="onb-step-box">
+              <div class="onb-step-title"><span class="onb-step-num">2</span> ${escapeHtml(ob.s2Title)}</div>
+              <p class="onb-step-desc">${escapeHtml(ob.s2Desc)}</p>
+              <div class="onb-step-actions">
+                <button type="button" class="onb-btn" id="btnOnbGoFarm">${escapeHtml(ob.s2BtnFarm)}</button>
+              </div>
+            </div>
+            <div class="onb-step-box">
+              <div class="onb-step-title"><span class="onb-step-num">3</span> ${escapeHtml(ob.s3Title)}</div>
+              <p class="onb-step-desc">${escapeHtml(ob.s3Desc)}</p>
+              <div class="onb-step-actions">
+                <button type="button" class="onb-btn" id="btnOnbGoInv">${escapeHtml(ob.s3BtnInv)}</button>
+                <button type="button" class="onb-btn" id="btnOnbGoWish">${escapeHtml(ob.s3BtnWish)}</button>
+                <button type="button" class="onb-btn" id="btnOnbTutorial">${escapeHtml(ob.s3BtnTut)}</button>
+              </div>
+            </div>
+          </div>
+          ${todayDomainsHtml}
+        </div>
+      `;
+
+      const bindClick = (sel, fn) => {
+        const el = gridEl.querySelector(sel);
+        if (el) el.addEventListener("click", fn);
+      };
+      bindClick("#btnOnbAddChar", () => { if (typeof openRosterModal === "function") openRosterModal(); });
+      bindClick("#btnOnbAddWeapon", () => { if (typeof openWeaponRosterModal === "function") openWeaponRosterModal(); });
+      bindClick("#btnOnbGoFarm", () => { document.querySelector('[data-tab="farming"]')?.click(); });
+      bindClick("#btnOnbGoInv", () => { document.querySelector('[data-tab="inventory"]')?.click(); });
+      bindClick("#btnOnbGoWish", () => { document.querySelector('[data-tab="wishes"]')?.click(); });
+      bindClick("#btnOnbTutorial", () => { document.getElementById("btnOpenTutorialModal")?.click(); });
+      bindClick("#btnOnbViewSchedule", () => {
+        document.querySelector('[data-tab="farming"]')?.click();
+        document.querySelector('#seelieCostTabs [data-seelie-tab="schedule"]')?.click();
+      });
+    }
   }
 
   const totalMissing = computeGlobalMissingResin();

@@ -93,7 +93,8 @@ async function runTests() {
     '/getlink.ps1',
     '/scripts/update_sitemap.py',
     '/herramientas_parches/revisar.cjs',
-    '/.gitignore'
+    '/.gitignore',
+    '/.agents/skills/spirifly-builds/SKILL.md'
   ]) {
     const ctx = makeContext(blockedPath);
     const res = await mwOnRequest(ctx);
