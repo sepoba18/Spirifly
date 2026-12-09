@@ -1127,20 +1127,41 @@ function sortedReqEntries(reqs) {
 }
 
 function buildMatPillsHtml(reqs, editable) {
+  const canPool = typeof computeExpPoolSummary === "function" && typeof state !== "undefined";
+  const hasBooks = canPool && ["104001", "104002", "104003"].some((id) => (reqs && reqs[id]) > 0);
+  const hasOres = canPool && ["104011", "104012", "104013"].some((id) => (reqs && reqs[id]) > 0);
+  const expPool = hasBooks ? computeExpPoolSummary("exp_books", reqs, state.realOwned) : null;
+  const orePool = hasOres ? computeExpPoolSummary("weapon_ores", reqs, state.realOwned) : null;
+
   return sortedReqEntries(reqs)
     .map(([matId, reqQty]) => {
-      const mat = getMat(matId);
-      const owned = getRealOwned(matId);
-      const done = owned >= reqQty;
-      const name = escapeHtml(mat ? mat.name : matId);
+      const idStr = String(matId);
+      const mat = getMat(idStr);
+      const owned = getRealOwned(idStr);
+      const pool = ["104001", "104002", "104003"].includes(idStr)
+        ? expPool
+        : (["104011", "104012", "104013"].includes(idStr) ? orePool : null);
+      const equivCovered = !!(pool && reqQty > 0 && pool.deficits[idStr] <= 0 && owned < reqQty);
+      const done = owned >= reqQty || equivCovered;
+      const equivAdd = (pool && idStr === pool.topId && pool.craftable[idStr] > 0 && owned < reqQty)
+        ? pool.craftable[idStr]
+        : 0;
+      const name = escapeHtml(mat ? mat.name : idStr);
+      const title = equivCovered
+        ? `${name} — Cubierto por equivalencia de EXP`
+        : (equivAdd > 0 ? `${name} (+${equivAdd.toLocaleString()} equiv. de menores)` : name);
       const ownedHtml = editable
-        ? `<input type="number" min="0" class="mat-owned-input" data-matid="${matId}" value="${owned}" title="Cantidad que tienes de ${name}" />`
+        ? `<input type="number" min="0" class="mat-owned-input" data-matid="${idStr}" value="${owned}" title="Cantidad que tienes de ${name}" />`
         : `<span>${owned.toLocaleString()}</span>`;
+      const eqTag = (!editable && equivAdd > 0)
+        ? `<span class="lvlup-synth-tag" title="Equivalente de niveles menores">+${equivAdd.toLocaleString()} eq.</span>`
+        : "";
       return `
-        <div class="mat-pill ${done ? "done" : "missing"}" title="${name}">
+        <div class="mat-pill ${done ? "done" : "missing"}" title="${title}">
           <img src="${mat ? mat.icon : ""}" alt="${name}" onerror="this.style.visibility='hidden'" />
           ${ownedHtml}
           <span class="mat-pill-req">/ ${reqQty.toLocaleString()}</span>
+          ${eqTag}
         </div>`;
     })
     .join("");

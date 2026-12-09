@@ -4142,44 +4142,52 @@ function computeExpPoolSummary(poolKey, totalReqs, ownedMap) {
 
   const midDirectAsTop = Math.floor((ownMid * midValue) / topValue);
   const lowDirectAsMid = Math.floor((ownLow * lowValue) / midValue);
+  const lowDirectAsTop = Math.floor((ownLow * lowValue) / topValue);
+  const lowerTotalAsTop = Math.floor(lowerOwnExp / topValue);
 
-  let defTop = 0;
-  let defMid = 0;
-  let defLow = 0;
+  let remDefTop = Math.max(0, reqTop - ownTop) * topValue;
+  let remDefMid = Math.max(0, reqMid - ownMid) * midValue;
+  let remDefLow = Math.max(0, reqLow - ownLow) * lowValue;
 
-  if (missingExp > 0) {
-    if (reqTop > 0) {
-      defTop = Math.floor(missingExp / topValue);
-      let rem = missingExp % topValue;
-      if (rem > 0) {
-        if (rem <= lowerReqExp) {
-          defMid = Math.min(reqMid, Math.floor(rem / midValue));
-          rem -= defMid * midValue;
-          defLow = Math.min(reqLow, Math.ceil(rem / lowValue));
-          rem = Math.max(0, rem - defLow * lowValue);
-          if (rem > 0) {
-            defTop += 1;
-            defMid = 0;
-            defLow = 0;
-          }
-        } else {
-          defTop = Math.ceil(missingExp / topValue);
-        }
-      }
-    } else if (reqMid > 0) {
-      defMid = Math.floor(missingExp / midValue);
-      let rem = missingExp % midValue;
-      if (rem > 0) {
-        if (rem <= reqLow * lowValue) {
-          defLow = Math.min(reqLow, Math.ceil(rem / lowValue));
-        } else {
-          defMid = Math.ceil(missingExp / midValue);
-        }
-      }
-    } else if (reqLow > 0) {
-      defLow = Math.ceil(missingExp / lowValue);
-    }
+  let surpTop = Math.max(0, ownTop - reqTop) * topValue;
+  let surpMid = Math.max(0, ownMid - reqMid) * midValue;
+  let surpLow = Math.max(0, ownLow - reqLow) * lowValue;
+
+  // Los excedentes cubren primero los déficits en niveles inferiores y luego suben al superior
+  if (surpMid > 0 && remDefLow > 0) {
+    const used = Math.min(surpMid, remDefLow);
+    surpMid -= used;
+    remDefLow -= used;
   }
+  if (surpMid > 0 && remDefTop > 0) {
+    const used = Math.min(surpMid, remDefTop);
+    surpMid -= used;
+    remDefTop -= used;
+  }
+  if (surpLow > 0 && remDefMid > 0) {
+    const used = Math.min(surpLow, remDefMid);
+    surpLow -= used;
+    remDefMid -= used;
+  }
+  if (surpLow > 0 && remDefTop > 0) {
+    const used = Math.min(surpLow, remDefTop);
+    surpLow -= used;
+    remDefTop -= used;
+  }
+  if (surpTop > 0 && remDefMid > 0) {
+    const used = Math.min(surpTop, remDefMid);
+    surpTop -= used;
+    remDefMid -= used;
+  }
+  if (surpTop > 0 && remDefLow > 0) {
+    const used = Math.min(surpTop, remDefLow);
+    surpTop -= used;
+    remDefLow -= used;
+  }
+
+  const defTop = remDefTop > 0 ? Math.ceil(remDefTop / topValue) : 0;
+  const defMid = remDefMid > 0 ? Math.ceil(remDefMid / midValue) : 0;
+  const defLow = remDefLow > 0 ? Math.ceil(remDefLow / lowValue) : 0;
 
   return {
     poolKey,
@@ -4198,6 +4206,11 @@ function computeExpPoolSummary(poolKey, totalReqs, ownedMap) {
     surplusTopEquiv,
     midDirectAsTop,
     lowDirectAsMid,
+    lowDirectAsTop,
+    lowerTotalAsTop,
+    midRatioToTop: Math.round(topValue / midValue),
+    lowRatioToMid: Math.round(midValue / lowValue),
+    lowRatioToTop: Math.round(topValue / lowValue),
     deficits: { [topId]: defTop, [midId]: defMid, [lowId]: defLow },
     effectiveOwned: {
       [topId]: ownTop + equivTopFromLower,
@@ -5139,11 +5152,9 @@ const FarmingEngine = {
           card.runs = Math.ceil(totalCardDeficit / 60000);
           card.resin = card.runs * 20;
         } else if (card.id === "leyline_exp") {
-          let expDef = 0;
-          card.items.forEach((it) => {
-            const val = (typeof EXP_BOOK_VALUE !== "undefined" && EXP_BOOK_VALUE[it.id]) ? EXP_BOOK_VALUE[it.id] : 20000;
-            expDef += it.deficit * val;
-          });
+          const expPool = computeExpPoolSummary("exp_books", totalReqs, owned);
+          const expDef = expPool ? expPool.missingExp : 0;
+          card.expPoolSummary = expPool;
           card.runs = Math.ceil(expDef / 90000);
           card.resin = card.runs * 20;
         } else if (card.tagType === "talent") {
@@ -5206,6 +5217,9 @@ const FarmingEngine = {
         card.runs = Math.ceil(weekDef / 2.4);
         card.resin = card.runs * 60; // Costo habitual; el descuento depende de las 3 reclamaciones semanales.
       } else {
+        if (card.id === "expedition_ore") {
+          card.expPoolSummary = computeExpPoolSummary("weapon_ores", totalReqs, owned);
+        }
         card.runs = 0;
         card.resin = 0;
       }

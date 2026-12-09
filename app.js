@@ -1620,49 +1620,141 @@ function renderInventoryHeaderTabs() {
   });
 }
 
-function buildTopCurrencySlot(matId, name, iconUrl, bgStyle, formatDots, reqMap, fallbackImg = null) {
-  const owned = getRealOwned(matId);
-  const required = (reqMap && reqMap[matId]) || 0;
-  let missing = Math.max(0, required - owned);
-  let equivAdd = 0;
-  const poolKey = matId === "104003" ? "exp_books" : (matId === "104013" ? "weapon_ores" : null);
-  if (poolKey && typeof computeExpPoolSummary === "function") {
-    const pool = computeExpPoolSummary(poolKey, reqMap, state.realOwned);
-    if (pool) {
-      equivAdd = pool.craftable[matId] || 0;
-      if (required > 0) missing = pool.deficits[matId];
-    }
+function formatCompactExpAmount(expVal) {
+  const n = Math.max(0, Number(expVal) || 0);
+  if (n >= 1000000) {
+    return `${(n / 1000000).toFixed(2).replace(/\.?0+$/, "")}M`;
   }
-  const hasTarget = required > 0;
-  const targetOk = hasTarget && missing <= 0;
+  if (n >= 1000) {
+    return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+  }
+  return String(n);
+}
+
+function getExpPoolSummaryLabels(poolKey) {
+  const lang = state.lang || "es";
+  const isBooks = poolKey === "exp_books";
+  const dict = {
+    es: {
+      unit: isBooks ? "morados equiv." : "místicos equiv.",
+      ratio: isBooks ? "4 rojos = 1 morado" : "5 finos = 1 místico",
+      missingPrefix: "Faltan",
+      covered: (over) => (over > 0 ? `✓ Cubierto (+${over})` : "✓ Cubierto"),
+      title: isBooks ? "Equivalencia total de Libros de EXP" : "Equivalencia total de Minerales de Arma",
+      clickHint: "Clic para editar los 3 niveles"
+    },
+    en: {
+      unit: isBooks ? "purple equiv." : "mystic equiv.",
+      ratio: isBooks ? "4 blue = 1 purple" : "5 fine = 1 mystic",
+      missingPrefix: "Need",
+      covered: (over) => (over > 0 ? `✓ Covered (+${over})` : "✓ Covered"),
+      title: isBooks ? "Combined EXP Book Equivalent" : "Combined Weapon Ore Equivalent",
+      clickHint: "Click to edit all 3 tiers"
+    },
+    pt: {
+      unit: isBooks ? "roxos equiv." : "místicos equiv.",
+      ratio: isBooks ? "4 azuis = 1 roxo" : "5 finos = 1 místico",
+      missingPrefix: "Faltam",
+      covered: (over) => (over > 0 ? `✓ Coberto (+${over})` : "✓ Coberto"),
+      title: isBooks ? "Equivalência total de Livros EXP" : "Equivalência total de Minérios",
+      clickHint: "Clique para editar os 3 níveis"
+    },
+    ja: {
+      unit: isBooks ? "紫本換算" : "仕上げ用換算",
+      ratio: isBooks ? "青4 = 紫1" : "良5 = 仕上げ1",
+      missingPrefix: "不足",
+      covered: (over) => (over > 0 ? `✓ 達成 (+${over})` : "✓ 達成"),
+      title: isBooks ? "経験値本の合計換算" : "武器鉱石の合計換算",
+      clickHint: "クリックして3種類を編集"
+    },
+    ko: {
+      unit: isBooks ? "보라 환산" : "마법광 환산",
+      ratio: isBooks ? "파랑 4 = 보라 1" : "정제 5 = 마법 1",
+      missingPrefix: "부족",
+      covered: (over) => (over > 0 ? `✓ 충족 (+${over})` : "✓ 충족"),
+      title: isBooks ? "경험치 책 환산 합계" : "무기 광물 환산 합계",
+      clickHint: "클릭하여 3단계 수정"
+    }
+  };
+  return dict[lang] || dict.es;
+}
+
+function buildTopCurrencySlot(matId, name, iconUrl, bgStyle, formatDots, reqMap, fallbackImg = null, precomputedPool = null) {
+  const owned = getRealOwned(matId);
+  const rawRequired = (reqMap && reqMap[matId]) || 0;
+  const poolKey = ["104001", "104002", "104003"].includes(matId)
+    ? "exp_books"
+    : (["104011", "104012", "104013"].includes(matId) ? "weapon_ores" : null);
+  const pool = precomputedPool || (poolKey && typeof computeExpPoolSummary === "function"
+    ? computeExpPoolSummary(poolKey, reqMap, state.realOwned)
+    : null);
+
+  const isPoolTop = !!(pool && matId === pool.topId);
+  const isPoolSub = !!(pool && matId !== pool.topId);
+
+  const fmt = (v) => (formatDots ? formatNumberDots(v) : String(v));
+  const fmtInt = (v) => formatNumberDots(v);
+
+  let goalVal = rawRequired;
+  let missingVal = Math.max(0, rawRequired - owned);
+  let pct = rawRequired > 0 ? Math.min(100, (owned / rawRequired) * 100) : 0;
+  let showMetaBlock = rawRequired > 0;
+
+  if (isPoolTop) {
+    goalVal = pool.reqTopEquiv;
+    missingVal = pool.missingTopEquiv;
+    showMetaBlock = pool.totalReqExp > 0;
+    pct = pool.totalReqExp > 0 ? Math.min(100, (pool.totalOwnExp / pool.totalReqExp) * 100) : 0;
+  } else if (isPoolSub) {
+    // En la vista estilo Seelie, la meta combinada y lo que falta viven en la tarjeta del libro/mineral mayor
+    showMetaBlock = false;
+  }
 
   const slot = document.createElement("div");
-  slot.className = `seelie-top-slot ${hasTarget ? "needed" : ""} ${targetOk ? "complete" : ""}`;
+  slot.className = `seelie-top-card ${showMetaBlock ? (missingVal <= 0 ? "is-complete" : "is-needed") : "is-compact"}`;
   slot.dataset.topMatId = matId;
 
-  const fmt = (v) => (formatDots ? formatNumberDots(v) : v);
-  const equivNote = equivAdd > 0 ? ` (+${fmt(equivAdd)} equiv. en menores)` : "";
-  let tooltip = `${name}\nTienes: ${fmt(owned)}${equivNote}`;
-  if (hasTarget) {
-    tooltip += `\nMeta requerida: ${fmt(required)}`;
-    if (missing > 0) {
-      tooltip += ` (Faltan: ${fmt(missing)})`;
+  let tooltip = `${name}\nTienes: ${fmtInt(owned)}`;
+  if (isPoolTop && pool) {
+    const lbl = getExpPoolSummaryLabels(pool.poolKey);
+    const totalEquiv = fmtInt(pool.totalTopEquiv);
+    if (pool.totalReqExp > 0) {
+      tooltip = `${name}\nPropios: ${fmtInt(owned)} · Total equiv.: ${totalEquiv} / ${fmtInt(pool.reqTopEquiv)} ${lbl.unit}\nEXP: ${formatCompactExpAmount(pool.totalOwnExp)} / ${formatCompactExpAmount(pool.totalReqExp)}\n${pool.missingTopEquiv > 0 ? `Faltan: ${fmtInt(pool.missingTopEquiv)}` : `✓ Cubierto (+${fmtInt(pool.surplusTopEquiv)} extra)`}`;
     } else {
-      tooltip += equivAdd > 0 && owned < required ? " (Meta cubierta con menores)" : " (Meta cubierta)";
+      tooltip = `${name}\nPropios: ${fmtInt(owned)} · Total equiv.: ${totalEquiv} ${lbl.unit} (${formatCompactExpAmount(pool.totalOwnExp)} EXP)`;
     }
-  } else {
-    tooltip += "\nSin meta activa";
+  } else if (isPoolSub && pool) {
+    const lbl = getExpPoolSummaryLabels(pool.poolKey);
+    const topUnitWord = pool.poolKey === "exp_books" ? "morados" : "místicos";
+    const eqVal = matId === pool.midId ? pool.midDirectAsTop : pool.lowDirectAsTop;
+    const eqTxt = eqVal > 0 ? ` (= ${fmtInt(eqVal)} ${topUnitWord})` : "";
+    tooltip = `${name}\nTienes: ${fmtInt(owned)}${eqTxt}\n${lbl.ratio}`;
+  } else if (rawRequired > 0) {
+    tooltip += `\nMeta: ${fmtInt(rawRequired)}`;
+    tooltip += missingVal > 0 ? ` (Faltan: ${fmtInt(missingVal)})` : " (✓ Meta cubierta)";
   }
 
-  let targetHtml = "";
-  if (hasTarget) {
-    if (targetOk) {
-      targetHtml = `<div class="seelie-top-target-pill target-ok" title="¡Meta cubierta!"><img src="assets/ui/check.svg" style="width:10px;height:10px;vertical-align:-1px;margin-right:2px;" alt="" /> ${formatDots ? formatNumberDots(required) : required}</div>`;
-    } else {
-      targetHtml = `<div class="seelie-top-target-pill has-target" title="Faltan ${formatDots ? formatNumberDots(missing) : missing}"><img src="assets/ui/sparkle.svg" style="width:10px;height:10px;vertical-align:-1px;margin-right:2px;" alt="" /> ${formatDots ? formatNumberDots(required) : required}</div>`;
-    }
-  } else {
-    targetHtml = `<div class="seelie-top-target-pill no-target" title="Sin meta activa"><img src="assets/ui/check.svg" style="width:10px;height:10px;vertical-align:-1px;margin-right:2px;" alt="" /> 0</div>`;
+  let metaBlockHtml = "";
+  if (showMetaBlock) {
+    const flagSvg = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3 1.75a.75.75 0 0 1 .75.75v.75h8.2a.55.55 0 0 1 .44.88L10.6 6.5l1.79 2.37a.55.55 0 0 1-.44.88H3.75v4.5a.75.75 0 0 1-1.5 0V2.5A.75.75 0 0 1 3 1.75Z"/></svg>`;
+    const alertSvg = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm0 3.25a.75.75 0 0 1 .75.75v3a.75.75 0 0 1-1.5 0V5.5A.75.75 0 0 1 8 4.75Zm0 6.5a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Z"/></svg>`;
+    const checkSvg = `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`;
+
+    const statusPillHtml = missingVal > 0
+      ? `<span class="seelie-top-miss-pill">${alertSvg}<span>${escapeHtml(fmt(missingVal))}</span></span>`
+      : `<span class="seelie-top-ok-pill">${checkSvg}</span>`;
+
+    metaBlockHtml = `
+      <div class="seelie-top-meta-col">
+        <div class="seelie-top-pills-row">
+          <span class="seelie-top-goal-pill">${flagSvg}<span>${escapeHtml(fmt(goalVal))}</span></span>
+          ${statusPillHtml}
+        </div>
+        <div class="seelie-top-progress-track">
+          <div class="seelie-top-progress-fill" style="width:${pct.toFixed(1)}%;"></div>
+        </div>
+      </div>
+    `;
   }
 
   const numId = matId === "202" ? "dispTopMora" : (matId === "113021" ? "dispTopSolvent" : (matId === "104003" ? "dispExpPurple" : (matId === "104002" ? "dispExpBlue" : (matId === "104001" ? "dispExpGreen" : (matId === "104013" ? "dispOrePurple" : (matId === "104012" ? "dispOreBlue" : "dispOreGray"))))));
@@ -1672,9 +1764,9 @@ function buildTopCurrencySlot(matId, name, iconUrl, bgStyle, formatDots, reqMap,
     <div class="seelie-top-icon-box" style="${bgStyle}">
       <img src="${iconUrl}" alt="${escapeHtml(name)}" onerror="this.style.opacity='0.25';" />
     </div>
-    <div class="seelie-top-content">
-      <div class="seelie-top-num-display" id="${numId}" title="${escapeHtml(name)}: Haz clic para editar cantidad">${formatDots ? formatNumberDots(owned) : owned}</div>
-      ${targetHtml}
+    ${metaBlockHtml}
+    <div class="seelie-top-num-box">
+      <div class="seelie-top-num-display" id="${numId}" title="${escapeHtml(name)}: Haz clic para editar">${escapeHtml(fmt(owned))}</div>
     </div>
   `;
 
@@ -1683,7 +1775,7 @@ function buildTopCurrencySlot(matId, name, iconUrl, bgStyle, formatDots, reqMap,
     if (imgEl) imgEl.onerror = () => { imgEl.src = fallbackImg; };
   }
 
-  wireInlineTopInput(slot.querySelector(".seelie-top-content"), matId, formatDots);
+  wireInlineTopInput(slot.querySelector(".seelie-top-num-box"), matId, formatDots);
   return slot;
 }
 
@@ -1697,36 +1789,26 @@ function renderTopCurrencySection() {
   // Renglón 1: Mora y Solvente de sueños
   const row1 = document.createElement("div");
   row1.className = "seelie-top-row";
-  const row1Strip = document.createElement("div");
-  row1Strip.className = "seelie-top-card-strip";
-
-  row1Strip.appendChild(buildTopCurrencySlot("202", "Mora", "assets/ui/mora.png", "background:#4a3b1a;", true, reqMap, "https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png"));
-  row1Strip.appendChild(buildTopCurrencySlot("113021", "Solvente de sueños", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113021.png", "background:#4d3b69;", false, reqMap, "https://enka.network/ui/UI_ItemIcon_113021.png"));
-  row1.appendChild(row1Strip);
+  row1.appendChild(buildTopCurrencySlot("202", "Mora", "assets/ui/mora.png", "background:#4a3b1a;", true, reqMap, "https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png"));
+  row1.appendChild(buildTopCurrencySlot("113021", "Solvente de sueños", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113021.png", "background:#4d3b69;", false, reqMap, "https://enka.network/ui/UI_ItemIcon_113021.png"));
   container.appendChild(row1);
 
   // Renglón 2: Libros de EXP (Ingenio del Héroe, EXP Aventurero, Consejo Errante)
+  const expPool = typeof computeExpPoolSummary === "function" ? computeExpPoolSummary("exp_books", reqMap, state.realOwned) : null;
   const row2 = document.createElement("div");
   row2.className = "seelie-top-row";
-  const expStrip = document.createElement("div");
-  expStrip.className = "seelie-top-card-strip";
-
-  expStrip.appendChild(buildTopCurrencySlot("104003", "Ingenio del Héroe", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104003.png", "background:#4d3b69;", false, reqMap));
-  expStrip.appendChild(buildTopCurrencySlot("104002", "EXP Aventurero", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104002.png", "background:#294c71;", false, reqMap));
-  expStrip.appendChild(buildTopCurrencySlot("104001", "Consejo Errante", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104001.png", "background:#2b5046;", false, reqMap));
-  row2.appendChild(expStrip);
+  row2.appendChild(buildTopCurrencySlot("104003", "Ingenio del Héroe", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104003.png", "background:#4d3b69;", false, reqMap, null, expPool));
+  row2.appendChild(buildTopCurrencySlot("104002", "EXP Aventurero", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104002.png", "background:#294c71;", false, reqMap, null, expPool));
+  row2.appendChild(buildTopCurrencySlot("104001", "Consejo Errante", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104001.png", "background:#2b5046;", false, reqMap, null, expPool));
   container.appendChild(row2);
 
   // Renglón 3: Minerales de Refinamiento (Mineral Místico, Mineral Fino, Mineral Normal)
+  const orePool = typeof computeExpPoolSummary === "function" ? computeExpPoolSummary("weapon_ores", reqMap, state.realOwned) : null;
   const row3 = document.createElement("div");
   row3.className = "seelie-top-row";
-  const oreStrip = document.createElement("div");
-  oreStrip.className = "seelie-top-card-strip";
-
-  oreStrip.appendChild(buildTopCurrencySlot("104013", "Mineral Místico", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104013.png", "background:#4d3b69;", false, reqMap));
-  oreStrip.appendChild(buildTopCurrencySlot("104012", "Mineral Fino", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104012.png", "background:#294c71;", false, reqMap));
-  oreStrip.appendChild(buildTopCurrencySlot("104011", "Mineral Normal", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104011.png", "background:#444c5c;", false, reqMap));
-  row3.appendChild(oreStrip);
+  row3.appendChild(buildTopCurrencySlot("104013", "Mineral Místico", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104013.png", "background:#4d3b69;", false, reqMap, null, orePool));
+  row3.appendChild(buildTopCurrencySlot("104012", "Mineral Fino", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104012.png", "background:#294c71;", false, reqMap, null, orePool));
+  row3.appendChild(buildTopCurrencySlot("104011", "Mineral Normal", "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104011.png", "background:#444c5c;", false, reqMap, null, orePool));
   container.appendChild(row3);
 }
 
@@ -6094,7 +6176,12 @@ function renderFarmingQuickInvModal() {
           statusHtml += `<span class="fqinv-badge-miss">${escapeHtml(qi.missLbl)}: ${def.toLocaleString("es-CL")}</span>`;
         }
       } else if (idStr === expPool.lowId) {
-        if (owned > 0 && expPool.lowDirectAsMid > 0) {
+        if (owned > 0 && expPool.lowDirectAsTop > 0) {
+          const asTopTxt = isExpPool
+            ? qi.expRowAsTop(expPool.lowDirectAsTop.toLocaleString("es-CL"))
+            : qi.oreRowAsTop(expPool.lowDirectAsTop.toLocaleString("es-CL"));
+          statusHtml += `<span class="fqinv-badge-equiv">${escapeHtml(asTopTxt)}</span>`;
+        } else if (owned > 0 && expPool.lowDirectAsMid > 0) {
           const asMidTxt = isExpPool
             ? qi.expRowAsMid(expPool.lowDirectAsMid.toLocaleString("es-CL"))
             : qi.oreRowAsMid(expPool.lowDirectAsMid.toLocaleString("es-CL"));
@@ -6614,6 +6701,25 @@ function renderSeelieSourceCard(card, currentDayIdx, activeFilterDay) {
 
   const regionBadge = card.region ? `<span class="seelie-card-region">${escapeHtml(card.region)}</span>` : "";
 
+  let expPoolHtml = "";
+  if (card.expPoolSummary && card.expPoolSummary.totalReqExp > 0) {
+    const ep = card.expPoolSummary;
+    const epLbl = getExpPoolSummaryLabels(ep.poolKey);
+    const totalFmt = formatNumberDots(ep.totalTopEquiv);
+    const reqFmt = formatNumberDots(ep.reqTopEquiv);
+    const missFmt = formatNumberDots(ep.missingTopEquiv);
+    const overFmt = formatNumberDots(ep.surplusTopEquiv);
+    const stateText = ep.missingExp > 0
+      ? `${epLbl.missingPrefix} ${missFmt}`
+      : epLbl.covered(overFmt);
+    expPoolHtml = `
+      <div class="seelie-card-exp-pool ${ep.missingExp <= 0 ? "is-complete" : ""}">
+        <span>${escapeHtml(totalFmt)} / ${escapeHtml(reqFmt)} ${escapeHtml(epLbl.unit)}</span>
+        <strong>${escapeHtml(stateText)}</strong>
+      </div>
+    `;
+  }
+
   return `
     <div class="seelie-source-card">
       <div class="seelie-card-top">
@@ -6632,6 +6738,8 @@ function renderSeelieSourceCard(card, currentDayIdx, activeFilterDay) {
       <div class="seelie-mat-grid">
         ${matsHtml}
       </div>
+
+      ${expPoolHtml}
 
       ${avatarsHtml}
     </div>

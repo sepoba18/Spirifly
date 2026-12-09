@@ -236,6 +236,20 @@ const oreSummary = vm.runInContext('computeExpPoolSummary("weapon_ores", {"10401
 assert.equal(oreSummary.equivTopFromLower, 100, '500 finos = 100 místicos equivalentes');
 assert.equal(oreSummary.deficits['104013'], 307, 'Déficit de místicos debe quedar en 307');
 
+// Excedentes bidireccionales en EXP: 318 morados + 364 rojos + 0 verdes vs 828/26/44 -> 409/837 equiv., faltan 428 morados, 0 en rojos/verdes
+const seeliePool1 = vm.runInContext('computeExpPoolSummary("exp_books", {"104003": 828, "104002": 26, "104001": 44}, {"104003": 318, "104002": 364, "104001": 0})', ctx);
+assert.equal(seeliePool1.totalTopEquiv, 409);
+assert.equal(seeliePool1.reqTopEquiv, 837);
+assert.equal(seeliePool1.missingTopEquiv, 428);
+assert.deepEqual(JSON.parse(JSON.stringify(seeliePool1.deficits)), { '104003': 428, '104002': 0, '104001': 0 });
+
+// 500 morados + 2000 rojos cubren 100% de 828/26/44 (sobran 163 equiv.)
+const seeliePool2 = vm.runInContext('computeExpPoolSummary("exp_books", {"104003": 828, "104002": 26, "104001": 44}, {"104003": 500, "104002": 2000, "104001": 0})', ctx);
+assert.equal(seeliePool2.missingExp, 0);
+assert.equal(seeliePool2.missingTopEquiv, 0);
+assert.equal(seeliePool2.surplusTopEquiv, 163);
+assert.deepEqual(JSON.parse(JSON.stringify(seeliePool2.deficits)), { '104003': 0, '104002': 0, '104001': 0 });
+
 // Proyección en vivo para síntesis 3:1 en modal rápido
 ctx.computePlanRequirements = () => ({ '104307': 3, '104308': 2, '104309': 10 });
 ctx.state.realOwned = { '104307': 12, '104308': 5, '104309': 1 };
