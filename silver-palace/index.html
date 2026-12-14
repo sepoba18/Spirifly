@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="canonical" href="https://spirifly.app/silver-palace/" />
+  <meta name="google-adsense-account" content="ca-pub-4245858516736505" />
+  <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
+  <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
+  <link rel="preconnect" href="https://accounts.google.com" />
+  <link rel="dns-prefetch" href="https://accounts.google.com" />
+  <title>Spirifly Silver Palace — Builds Meta 1.0, Motives, Ítems y Mecánicas</title>
+  <meta name="description"
+    content="Herramienta en español para Silver Palace v1.0: guías de builds BiS, catálogo completo de Motives, Implements, Epiphanies y Catalysts con descripciones, mecánicas de Resonancia y respaldo en Google Drive." />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Spirifly Silver Palace — Builds 1.0, Motives e Ítems" />
+  <meta property="og:description"
+    content="Builds Meta de lanzamiento, catálogo completo de Motives e ítems con efectos, regla de Identidades y respaldo en tu Google Drive." />
+  <meta property="og:image" content="https://spirifly.app/assets/ui/logo_spirifly.jpg" />
+  <meta property="og:url" content="https://spirifly.app/silver-palace/" />
+  <meta property="og:site_name" content="Spirifly" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Spirifly Silver Palace — Builds 1.0, Motives e Ítems" />
+  <meta name="twitter:description"
+    content="Builds Meta de lanzamiento, catálogo completo de Motives e ítems con efectos, regla de Identidades y respaldo en tu Google Drive." />
+  <meta name="twitter:image" content="https://spirifly.app/assets/ui/logo_spirifly.jpg" />
+
+  <link rel="icon" type="image/x-icon" href="../favicon.ico?v=2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/ui/favicon-32x32.png?v=2" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../assets/ui/favicon-16x16.png?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../assets/ui/apple-touch-icon.png?v=2" />
+  <link rel="stylesheet" href="sp_styles.css?v=1.0.0" />
+  <link rel="stylesheet" href="../assets/privacy.css?v=1" />
+  <script src="../assets/privacy.js?v=2"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4245858516736505"
+    crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Spirifly Silver Palace",
+    "url": "https://spirifly.app/silver-palace/",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "es",
+    "isAccessibleForFree": true,
+    "description": "Hub de herramientas en español para Silver Palace v1.0: builds BiS, catálogo de Motives, Implements, Epiphanies y Catalysts, mecánicas 1.0 y sincronización con Google Drive."
+  }
+  </script>
+</head>
+
+<body>
+  <header class="sp-topbar">
+    <div class="sp-topbar-inner">
+      <div class="sp-brand-group">
+        <a href="/" class="sp-brand" title="Volver a Spirifly">
+          <img src="../assets/ui/logo_spirifly.jpg" alt="Spirifly Logo" />
+          <span>Spirifly</span>
+        </a>
+        <div class="game-switcher" role="navigation" aria-label="Cambiar juego">
+          <a href="/" class="game-switch-link">Genshin Impact</a>
+          <a href="/silver-palace/" class="game-switch-link active">Silver Palace</a>
+        </div>
+      </div>
+
+      <nav class="sp-nav" aria-label="Secciones de Silver Palace">
+        <button type="button" class="sp-nav-btn active" data-tab="builds">Builds y Personajes</button>
+        <button type="button" class="sp-nav-btn" data-tab="items">Motives e Ítems</button>
+        <button type="button" class="sp-nav-btn" data-tab="mechanics">Mecánicas 1.0</button>
+        <button type="button" class="sp-nav-btn" data-tab="sync">Google Drive</button>
+      </nav>
+
+      <div class="sp-topbar-right">
+        <div class="sp-lang-toggle" role="group" aria-label="Idioma / Language">
+          <button type="button" class="sp-lang-btn active" data-sp-lang="es">ES</button>
+          <button type="button" class="sp-lang-btn" data-sp-lang="en">EN</button>
+        </div>
+        <button type="button" class="sp-drive-pill" id="btnSpDrivePill" title="Estado de respaldo en Google Drive">
+          <span class="sp-drive-dot" id="spDriveDot" aria-hidden="true"></span>
+          <span id="spDrivePillText">Solo local</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sp-container">
+    <section class="sp-hero">
+      <div class="sp-hero-main">
+        <span class="sp-hero-kicker" data-i18n="heroKicker">Guía de Lanzamiento · Versión 1.0</span>
+        <h1 data-i18n="heroTitle">Guía de Builds, Motives e Ítems de Silver Palace</h1>
+        <p data-i18n="heroDesc">Todo lo esencial para armar tus personajes y entender el equipamiento sin perder recursos en tus primeros días:</p>
+        <div class="sp-hero-notes">
+          <div class="sp-hero-note">
+            <strong data-i18n="note1Title">1. Regla de Identidad</strong>
+            <span data-i18n="note1Body">La pasiva del Motive solo se activa si coincide con la Identidad del personaje (Hero, Guardian, Outlaw, Saviour, Witness o Victim).</span>
+          </div>
+          <div class="sp-hero-note">
+            <strong data-i18n="note2Title">2. Equipo en 4 Pilares</strong>
+            <span data-i18n="note2Body">Combina 1 Motive, 4 Implements (bono de set), 1 Epiphany y hasta 3 Catalysts en tu Reactor.</span>
+          </div>
+          <div class="sp-hero-note">
+            <strong data-i18n="note3Title">3. Resonancia de Equipo</strong>
+            <span data-i18n="note3Body">Llevar 2 o 3 personajes del mismo Atributo Reactor acelera la carga elemental junto a un Breaker y un Sustain.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: BUILDS Y PERSONAJES -->
+    <section id="panel-builds" class="sp-panel active">
+      <div class="sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <div>
+            <h2>Directorio de Personajes y Builds Meta (v1.0)</h2>
+            <p class="sp-muted">Filtra por atributo Reactor, Identidad de Motive o rol de combate. Toca cualquier ficha para ver su equipo BiS completo.</p>
+          </div>
+          <span id="spRosterCount" class="sp-tag"></span>
+        </div>
+
+        <div class="sp-filters">
+          <div>
+            <label class="sp-label" for="filterSearch">Buscar</label>
+            <input type="search" id="filterSearch" class="sp-input" placeholder="Ej. Cinderella, Tinsley, Doppelganger..." />
+          </div>
+          <div>
+            <label class="sp-label" for="filterRarity" data-i18n="lblRarity">Rareza</label>
+            <select id="filterRarity" class="sp-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todas</option>
+              <option value="5">★ 5 Estrellas (5★)</option>
+              <option value="4">★ 4 Estrellas (4★)</option>
+            </select>
+          </div>
+          <div>
+            <label class="sp-label" for="filterElement" data-i18n="lblAttr">Atributo</label>
+            <select id="filterElement" class="sp-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todos los atributos</option>
+            </select>
+          </div>
+          <div>
+            <label class="sp-label" for="filterIdentity" data-i18n="lblId">Identidad (Motive)</label>
+            <select id="filterIdentity" class="sp-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todas las identidades</option>
+            </select>
+          </div>
+          <div>
+            <label class="sp-label" for="filterRole" data-i18n="lblRole">Rol</label>
+            <select id="filterRole" class="sp-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todos los roles</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" id="btnResetFilters" class="sp-btn sp-btn-secondary" style="width:100%;">Limpiar Filtros</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="spRosterGrid" class="sp-roster-grid"></div>
+    </section>
+
+    <!-- TAB 1B: MOTIVES E ÍTEMS -->
+    <section id="panel-items" class="sp-panel">
+      <div class="sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <div>
+            <h2 id="spItemsTitle">Armería e Ítems de Silver Palace (v1.0)</h2>
+            <p class="sp-muted" id="spItemsSub">Explora los Motives (armas), Implements (sets de 4 piezas), Epiphanies y Catalysts con sus efectos en español e inglés.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+            <div class="sp-lang-toggle" role="group" aria-label="Idioma de descripciones">
+              <button type="button" class="sp-lang-btn active" data-sp-lang="es">Español</button>
+              <button type="button" class="sp-lang-btn" data-sp-lang="en">English</button>
+            </div>
+            <span id="spItemsCount" class="sp-tag"></span>
+          </div>
+        </div>
+
+        <div class="sp-filters">
+          <div>
+            <label class="sp-label" for="filterItemSearch" data-i18n="lblSearchItem">Buscar Ítem</label>
+            <input type="search" id="filterItemSearch" class="sp-input" placeholder="Ej. Doppelganger, Embers, Red Shoes..." />
+          </div>
+          <div>
+            <label class="sp-label" for="filterItemCategory" data-i18n="lblCat">Categoría</label>
+            <select id="filterItemCategory" class="sp-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todas las categorías</option>
+              <option value="motives">Motives (Armas)</option>
+              <option value="implements">Implements (Sets 4 pzs)</option>
+              <option value="epiphanies">Epiphanies</option>
+              <option value="catalysts">Catalysts (Reactor)</option>
+            </select>
+          </div>
+          <div>
+            <label class="sp-label" for="filterItemRarity" data-i18n="lblItemRarity">Rareza</label>
+            <select id="filterItemRarity" class="sp-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todas</option>
+              <option value="5">★ 5★ (Dorado)</option>
+              <option value="4">★ 4★ (Morado)</option>
+              <option value="3">★ 3★ (Azul)</option>
+            </select>
+          </div>
+          <div>
+            <label class="sp-label" for="filterItemIdentity" data-i18n="lblItemId">Identidad (Motives)</label>
+            <select id="filterItemIdentity" class="sp-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todas las identidades</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="button" id="btnResetItemFilters" class="sp-btn sp-btn-secondary" style="width:100%;">Limpiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="spItemsGrid" class="sp-items-grid"></div>
+    </section>
+
+    <!-- TAB 4: MECÁNICAS 1.0 -->
+    <section id="panel-mechanics" class="sp-panel">
+      <div class="sp-card">
+        <h2>Los 4 Pilares de Equipamiento</h2>
+        <p class="sp-muted" style="margin-bottom:0.9rem;">Entender cómo funcionan estas 4 piezas y el bloqueo por Identidad en los Motives evita desperdiciar recursos en el día 1.</p>
+        <div id="spGearPillarsGrid" class="sp-grid-2"></div>
+      </div>
+
+      <div class="sp-card">
+        <h2>7 Atributos Reactor y Reacciones de Resonancia</h2>
+        <p class="sp-muted" style="margin-bottom:0.9rem;">Al llenar el medidor Reactor de un atributo se activa su efecto de Resonancia. Usar 2 o 3 personajes del mismo atributo acelera drásticamente la carga.</p>
+        <div id="spElementsGrid" class="sp-grid-2"></div>
+      </div>
+
+      <div class="sp-card">
+        <h2>Las 6 Identidades de Combate (Regla de Motives)</h2>
+        <div id="spIdentitiesGrid" class="sp-grid-2" style="margin-top:0.75rem;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: CUENTA Y GOOGLE DRIVE -->
+    <section id="panel-sync" class="sp-panel">
+      <div class="sp-card">
+        <h2>Respaldo en tu Google Drive (Privado y Sin Servidor)</h2>
+        <p class="sp-muted" style="margin-bottom:0.9rem;">
+          Funciona igual que la sección de Genshin Impact: Spirifly no guarda tus datos en ningún servidor propio. Al conectar tu cuenta de Google, tu progreso de Silver Palace se respalda directamente en tu carpeta privada <code>appDataFolder</code> bajo el archivo <code>spirifly_silver_palace_backup.json</code>, separado de tu respaldo de Genshin (<code>spirifly_genshin_backup.json</code>).
+        </p>
+
+        <div class="sp-build-box" style="margin-bottom:1rem;">
+          <h4>Estado Actual</h4>
+          <p><strong id="spSyncStatusText">Solo local</strong></p>
+          <p class="sp-muted" id="spDriveEmail" style="margin-top:0.25rem;"></p>
+          <p class="sp-muted" id="spDriveLastSync"></p>
+        </div>
+
+        <div id="spConflictBox" class="sp-build-box" style="display:none;border-color:var(--sp-red);margin-bottom:1rem;">
+          <h4 style="color:var(--sp-red);">Conflicto Detectado entre Navegador y Google Drive</h4>
+          <p class="sp-muted" style="margin-bottom:0.65rem;">Tanto este navegador como tu Google Drive tienen cambios distintos. Elige qué versión conservar:</p>
+          <div class="sp-btn-row">
+            <button type="button" id="btnSpUseDrive" class="sp-btn sp-btn-primary">Usar copia de Google Drive</button>
+            <button type="button" id="btnSpUseLocal" class="sp-btn sp-btn-brass">Mantener copia local y subirla</button>
+          </div>
+        </div>
+
+        <div class="sp-btn-row">
+          <button type="button" id="btnSpConnectDrive" class="sp-btn sp-btn-primary">Conectar Google Drive</button>
+          <button type="button" id="btnSpSyncNow" class="sp-btn sp-btn-brass">Sincronizar Ahora</button>
+          <button type="button" id="btnSpDisconnectDrive" class="sp-btn sp-btn-secondary">Desconectar</button>
+        </div>
+      </div>
+
+      <div class="sp-card">
+        <h3>Respaldo Manual en Archivo JSON</h3>
+        <p class="sp-muted" style="margin-bottom:0.85rem;">También puedes descargar o importar tu progreso de Silver Palace como archivo local.</p>
+        <div class="sp-btn-row">
+          <button type="button" id="btnSpExportJson" class="sp-btn sp-btn-secondary">Exportar JSON</button>
+          <button type="button" id="btnSpImportJson" class="sp-btn sp-btn-secondary">Importar JSON</button>
+          <input type="file" id="fileSpImportJson" accept="application/json" hidden />
+          <button type="button" id="btnSpResetLocal" class="sp-btn sp-btn-danger">Reiniciar datos de Silver Palace</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sp-footer">
+    <p>Spirifly es un proyecto independiente para la comunidad. No está afiliado ni respaldado por Elementa Games, Silver Studio ni HoYoverse.</p>
+    <div class="sp-footer-links">
+      <a href="/">Spirifly Genshin Impact</a>
+      <a href="/personajes/">Guías Genshin</a>
+      <a href="/privacy">Política de Privacidad</a>
+      <a href="/terms">Términos de Uso</a>
+      <a href="/cookies">Política de Cookies</a>
+      <a href="/guide">Guía de uso</a>
+      <a href="/about">Proyecto y contacto</a>
+      <button type="button" class="privacy-link" data-privacy-settings>Preferencias de analítica</button>
+      <button type="button" class="privacy-link" data-ad-privacy hidden>Privacidad de anuncios</button>
+    </div>
+  </footer>
+
+  <!-- MODAL BUILD DETALLADA -->
+  <div id="spBuildModal" class="sp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="spBuildModalTitle">
+    <div class="sp-modal-dialog">
+      <div class="sp-modal-head">
+        <div>
+          <h2 id="spBuildModalTitle" style="color:#ffffff;font-size:1.28rem;">Build</h2>
+          <p id="spBuildModalSub" class="sp-muted"></p>
+        </div>
+        <button type="button" class="sp-modal-close" id="btnCloseBuildModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <div id="spBuildModalBody"></div>
+    </div>
+  </div>
+
+  <div id="spToast" class="sp-toast" role="status" aria-live="polite"></div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="sp_data.js?v=1.0.1"></script>
+  <script src="sp_items_data.js?v=1.0.0"></script>
+  <script src="sp_sync.js?v=1.0.0"></script>
+  <script src="sp_app.js?v=1.0.1"></script>
+</body>
+
+</html>

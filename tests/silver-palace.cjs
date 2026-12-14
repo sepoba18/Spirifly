@@ -1,0 +1,154 @@
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const { webcrypto } = require("node:crypto");
+
+const root = path.resolve(__dirname, "..");
+
+async function run() {
+  // 1. Validar sp_data.js y sp_items_data.js
+  const spData = require(path.join(root, "silver-palace", "sp_data.js"));
+  const spItems = require(path.join(root, "silver-palace", "sp_items_data.js"));
+  assert.equal(spData.SP_CONSTANTS.CRYSTALS_PER_PULL, 160);
+  assert.equal(spData.SP_CONSTANTS.VITALITY_MAX, 240);
+  assert.equal(Object.keys(spData.SP_ELEMENTS).length, 7, "Deben existir los 7 atributos Reactor");
+  assert.equal(Object.keys(spData.SP_IDENTITIES).length, 6, "Deben existir las 6 identidades");
+  assert.equal(Object.keys(spData.SP_ROLES).length, 4, "Deben existir los 4 roles");
+  assert.ok(spData.SP_CHARACTERS.length >= 20, "Debe incluir el roster base de lanzamiento");
+  assert.ok(spItems.motives.length >= 60, "Debe incluir el catálogo de Motives con icono");
+  assert.ok(spItems.implements.length >= 16, "Debe incluir los sets de Implements con icono");
+  assert.ok(spItems.epiphanies.length >= 25, "Debe incluir las Epiphanies con icono");
+  assert.ok(spItems.catalysts.length >= 20, "Debe incluir los Catalysts con icono");
+  for (const listName of ["motives", "implements", "epiphanies", "catalysts"]) {
+    for (const item of spItems[listName]) {
+      assert.ok(item.icon, `Falta icono en ${listName}: ${item.name}`);
+      assert.ok(item.description && item.description.length > 0, `Falta descripción en ${listName}: ${item.name}`);
+      assert.ok(item.descriptionEs && item.descriptionEs.length > 0, `Falta descripción ES en ${listName}: ${item.name}`);
+      assert.ok(item.descriptionEn && item.descriptionEn.length > 0, `Falta descripción EN en ${listName}: ${item.name}`);
+    }
+  }
+
+  for (const el of Object.values(spData.SP_ELEMENTS)) assert.ok(el.icon, `Falta icono en elemento ${el.id}`);
+  for (const idObj of Object.values(spData.SP_IDENTITIES)) assert.ok(idObj.icon, `Falta icono en identidad ${idObj.id}`);
+  for (const role of Object.values(spData.SP_ROLES)) assert.ok(role.icon, `Falta icono en rol ${role.id}`);
+
+  const seenIds = new Set();
+  const validCharIds = new Set(spData.SP_CHARACTERS.map(c => c.id));
+  for (const ch of spData.SP_CHARACTERS) {
+    assert.ok(!seenIds.has(ch.id), `ID duplicado: ${ch.id}`);
+    seenIds.add(ch.id);
+    assert.ok(ch.image, `Falta imagen en ${ch.name}`);
+    assert.ok(spData.SP_ELEMENTS[ch.element], `Elemento inválido en ${ch.name}: ${ch.element}`);
+    assert.ok(spData.SP_IDENTITIES[ch.identity], `Identidad inválida en ${ch.name}: ${ch.identity}`);
+    assert.ok(spData.SP_ROLES[ch.role], `Rol inválido en ${ch.name}: ${ch.role}`);
+    assert.ok(ch.build && ch.build.motiveBis && ch.build.implements && ch.build.epiphany, `Build incompleta en ${ch.name}`);
+    assert.ok(Array.isArray(ch.build.teams) && ch.build.teams.length >= 1, `Faltan equipos recomendados en ${ch.name}`);
+    for (const team of ch.build.teams) {
+      assert.ok(team.label && Array.isArray(team.members) && team.members.length === 4, `Equipo inválido en ${ch.name}`);
+      for (const memberId of team.members) {
+        assert.ok(validCharIds.has(memberId), `Miembro de equipo desconocido en ${ch.name}: ${memberId}`);
+      }
+    }
+  }
+
+  // 2. Validar sp_sync.js (cálculos, aislamiento localStorage y Google Drive)
+  const store = new Map();
+  const mockStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: k => store.delete(k)
+  };
+  const driveFiles = new Map();
+  const mockFetch = async (url, opts = {}) => {
+    if (opts.method === "POST" || opts.method === "PATCH") {
+      const boundary = opts.headers["Content-Type"].split("boundary=")[1];
+      const sections = opts.body.split("--" + boundary).filter(s => s.includes("Content-Type:"));
+      const meta = JSON.parse(sections[0].split("\r\n\r\n")[1].trim());
+      const payload = JSON.parse(sections[1].split("\r\n\r\n")[1].trim());
+      driveFiles.set(meta.name, { id: "sp_file_1", name: meta.name, payload, version: "1" });
+      return new Response(JSON.stringify({ id: "sp_file_1" }));
+    }
+    if (url.includes("spaces=appDataFolder")) {
+      const entry = driveFiles.get("spirifly_silver_palace_backup.json");
+      return new Response(JSON.stringify({ files: entry ? [{ id: entry.id, name: entry.name, version: entry.version }] : [] }));
+    }
+    if (url.includes("alt=media")) {
+      const entry = driveFiles.get("spirifly_silver_palace_backup.json");
+      return new Response(JSON.stringify(entry ? entry.payload : null));
+    }
+    return new Response("{}");
+  };
+
+  const ctx = {
+    console,
+    localStorage: mockStorage,
+    crypto: webcrypto,
+    TextEncoder,
+    fetch: mockFetch,
+    setTimeout,
+    clearTimeout
+  };
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(root, "silver-palace", "sp_sync.js"), "utf8"), ctx);
+  const { SP_SYNC } = ctx;
+
+  assert.equal(SP_SYNC.DRIVE_CONFIG.fileName, "spirifly_silver_palace_backup.json");
+  const budget = SP_SYNC.computePullBudget({ reactorCrystals: 3300, repertoirePasses: 5, deductionShots: 2 });
+  assert.equal(budget.pullsFromCrystals, 20);
+  assert.equal(budget.remainderCrystals, 100);
+  assert.equal(budget.crystalsForNextPull, 60);
+  assert.equal(budget.repertoireTotalPulls, 25);
+  assert.equal(budget.monologueTotalPulls, 22);
+
+  const rep5050 = SP_SYNC.computePitySummary({ pity: 35, guaranteed: false }, "repertoire");
+  assert.equal(rep5050.toNext5Star, 45);
+  assert.equal(rep5050.toGuaranteedFeatured, 65);
+
+  const repGuar = SP_SYNC.computePitySummary({ pity: 35, guaranteed: true }, "repertoire");
+  assert.equal(repGuar.toNext5Star, 45);
+  assert.equal(repGuar.toGuaranteedFeatured, 45);
+
+  const mono = SP_SYNC.computePitySummary({ pity: 50, guaranteed: false }, "monologue");
+  assert.equal(mono.toNext5Star, 30);
+  assert.equal(mono.toGuaranteedFeatured, 30);
+
+  // Guardado local y respaldo en Google Drive aislado
+  mockStorage.setItem("gdrive_access_token", "token_ok");
+  mockStorage.setItem("gdrive_token_timestamp", String(Date.now()));
+  mockStorage.setItem("spirifly_sp_drive_linked", "true");
+  const s0 = SP_SYNC.createDefaultState();
+  s0.resources.reactorCrystals = 1600;
+  s0.banners.repertoire.pity = 42;
+  SP_SYNC.saveState(s0);
+  assert.ok(store.has("spirifly_sp_state_v1"));
+  assert.ok(!store.has("main-inventory"), "No debe tocar almacenamiento de Genshin");
+
+  await SP_SYNC.SPDriveSync.syncWithDrive(true);
+  assert.ok(driveFiles.has("spirifly_silver_palace_backup.json"));
+  assert.ok(!driveFiles.has("spirifly_genshin_backup.json"), "No debe escribir en el archivo de Genshin");
+  assert.equal(driveFiles.get("spirifly_silver_palace_backup.json").payload.banners.repertoire.pity, 42);
+
+  // 3. Validar HTML/SEO de silver-palace/index.html
+  const html = fs.readFileSync(path.join(root, "silver-palace", "index.html"), "utf8");
+  assert.ok(!/sin\s+rng/i.test(html), "index.html no debe contener copy 'sin RNG'");
+  assert.ok(!html.includes('id="panel-planner"') && !html.includes('id="panel-wishes"'), "Planificador y Deseos deben quedar fuera por ahora");
+  assert.match(html, /<html lang="es">/i);
+  assert.ok(html.includes('rel="canonical" href="https://spirifly.app/silver-palace/"'));
+  assert.ok(html.includes('src="../assets/privacy.js?v=2"'));
+  assert.ok(html.includes('https://accounts.google.com/gsi/client'));
+  const localHtmlLinks = [...html.matchAll(/href=["']([^"']+\.html(?:[?#][^"']*)?)["']/gi)]
+    .map(m => m[1])
+    .filter(href => !href.startsWith("http://") && !href.startsWith("https://"));
+  assert.equal(localHtmlLinks.length, 0, "No debe contener enlaces internos .html");
+  const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+  assert.ok(ldMatch, "Debe incluir JSON-LD");
+  JSON.parse(ldMatch[1]);
+
+  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, cálculos 80/100, Drive aislado y SEO HTML).`);
+}
+
+run().catch(err => {
+  console.error(err);
+  process.exit(1);
+});
