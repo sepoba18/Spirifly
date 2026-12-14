@@ -235,6 +235,7 @@
       identity: "Guardian",
       role: "Breaker",
       tier: "SS",
+      tierTag: "Sub-DPS (Expert)",
       bannerType: "Permanente (v1.0)",
       summary: "Mejor Breaker / Stunner de la 1.0. Sus ataques cargados rompen postura rápidamente y facilitan rotaciones quick-swap para activar Tactical Assaults.",
       build: {
@@ -261,7 +262,7 @@
       element: "Gravitas",
       identity: "Hero",
       role: "Striker",
-      tier: "S",
+      tier: "S+",
       bannerType: "Protagonista Gratis (v1.0)",
       summary: "Protagonista gratuito (Hugin o Munin comparten kit y build). Alterna bastón, espada doble y revólver para encadenar combos de habilidad Gravitas.",
       build: {
@@ -288,7 +289,7 @@
       element: "Alba",
       identity: "Guardian",
       role: "Sustain",
-      tier: "S",
+      tier: "SS",
       bannerType: "Permanente (v1.0)",
       summary: "Sustain defensivo estrella con escudos escalados en HP máximo, curación y buff de ATK + carga de Ultimate para el equipo con poquísimo tiempo en campo.",
       build: {
@@ -314,7 +315,7 @@
       element: "Glacies",
       identity: "Witness",
       role: "Support",
-      tier: "S",
+      tier: "S+",
       bannerType: "Permanente / Gratis (v1.0)",
       summary: "Soporte gratuita muy valiosa: agrupa enemigos, amplifica el daño del equipo tras lanzar su Ultimate y acelera composiciones Glacies o mixtas.",
       build: {
@@ -341,7 +342,7 @@
       element: "Fulmen",
       identity: "Hero",
       role: "Striker",
-      tier: "S",
+      tier: "S+",
       bannerType: "Permanente (v1.0)",
       summary: "DPS Fulmen especializado en Resonancia y Amplitude Coefficient. Su techo de daño escala muchísimo en equipos enfocados en Superconductivity.",
       build: {
@@ -393,7 +394,7 @@
       element: "Ferrugo",
       identity: "Victim",
       role: "Support",
-      tier: "S",
+      tier: "A",
       bannerType: "Permanente (v1.0)",
       summary: "Soporte de Resonancia Ferrugo. Acumula Agony/Torment para potenciar el daño de Resonancia y CRIT de Resonancia de todo el equipo.",
       build: {
@@ -419,7 +420,7 @@
       element: "Radiatio",
       identity: "Guardian",
       role: "Sustain",
-      tier: "S",
+      tier: "S+",
       bannerType: "4★ Lanzamiento (v1.0)",
       summary: "Mejor sanador 4★ universal. Reduce el daño recibido del equipo en 20% y necesita poquísimo tiempo en campo, encajando en casi cualquier composición.",
       build: {
@@ -445,7 +446,7 @@
       element: "Glacies",
       identity: "Witness",
       role: "Support",
-      tier: "A",
+      tier: "B",
       bannerType: "4★ Lanzamiento (v1.0)",
       summary: "Soporte universal 4★ muy eficiente: otorga buffs estables de ATK a todo el equipo sin depender de un solo elemento.",
       build: {
@@ -471,7 +472,8 @@
       element: "Radiatio",
       identity: "Saviour",
       role: "Breaker",
-      tier: "A",
+      tier: "S+",
+      tierTag: "Expert -1",
       bannerType: "4★ Lanzamiento (v1.0)",
       summary: "Alternativa 4★ directa a Tinsley. Aporta fuerte presión de aturdimiento AoE y rotaciones rápidas para abrir ventanas de Tactical Assault.",
       build: {
@@ -549,7 +551,7 @@
       element: "Gravitas",
       identity: "Guardian",
       role: "Support",
-      tier: "A",
+      tier: "S",
       bannerType: "4★ Lanzamiento (v1.0)",
       summary: "Amplificadora de daño universal 4★ con afinidad Gravitas, gran compañera económica para el Detective (Hugin/Munin).",
       build: {
@@ -575,7 +577,7 @@
       element: "Fulmen",
       identity: "Witness",
       role: "Support",
-      tier: "A",
+      tier: "S",
       bannerType: "4★ Lanzamiento (v1.0)",
       summary: "Soporte de combate versátil orientado a equipos Fulmen (especialmente con Rex) para activar Resonancia Superconductivity.",
       build: {
@@ -701,7 +703,7 @@
       element: "Radiatio",
       identity: "Outlaw",
       role: "Support",
-      tier: "B",
+      tier: "C",
       bannerType: "4★ Lanzamiento (v1.0)",
       summary: "Soporte especializado en composiciones Radiatio (Decay). Su valor crecerá cuando lleguen carries limitados de este atributo.",
       build: {
@@ -744,6 +746,75 @@
     }
   ];
 
+  const SP_META_TEAMS = [
+    {
+      id: "cinderella_meta",
+      nameEs: "Meta Top · Cinderella Hypercarry",
+      nameEn: "Top Meta · Cinderella Hypercarry",
+      badge: "Meta Top v1.0",
+      synergy: "Extreme Heat + Doble Alba",
+      members: ["cinderella", "cynthia_ii", "tinsley", "gratia"],
+      descEs: "El equipo más fuerte de lanzamiento. Tinsley rompe postura rápidamente, Cynthia II amplifica el daño tras su Ultimate, Gratia protege y carga energía y Cinderella detona ventanas Quenched.",
+      descEn: "Strongest launch lineup. Tinsley breaks poise rapidly, Cynthia II amplifies team damage post-Ultimate, Gratia shields & fuels energy, and Cinderella bursts during Quenched windows.",
+      alts: "Gratia ↔ Firtho · Cynthia II ↔ Red Rose (Fase 2)"
+    },
+    {
+      id: "rex_fulmen",
+      nameEs: "Meta Fulmen · Rex Resonancia",
+      nameEn: "Fulmen Meta · Rex Resonance",
+      badge: "Meta Fulmen",
+      synergy: "Superconductivity (Fulmen)",
+      members: ["rex", "grimm", "tinsley", "gratia"],
+      descEs: "Maximiza el techo de daño de Resonancia Fulmen de Rex. Grimm amplifica el atributo eléctrico, Tinsley genera ventanas rápidas de aturdimiento y Gratia sostiene al equipo.",
+      descEn: "Maximizes Rex's Fulmen Resonance ceiling. Grimm boosts electric damage, Tinsley opens rapid stun windows, and Gratia sustains and fuels Ultimates.",
+      alts: "Tinsley ↔ Lorin · Gratia ↔ Firtho"
+    },
+    {
+      id: "detective_meta",
+      nameEs: "Meta Detective · Gravitas Estándar",
+      nameEn: "Detective Meta · Standard Gravitas",
+      badge: "Protagonista S+",
+      synergy: "Dark Star (Doble Gravitas)",
+      members: ["detective", "tinsley", "susan", "gratia"],
+      descEs: "Equipo estelar alrededor del Detective gratuito. Susan potencia daño y habilidad con mínimo tiempo en campo mientras Tinsley acelera Tactical Assaults.",
+      descEn: "Premier lineup built around the free Detective. Susan provides low-field-time amplification while Tinsley enables frequent Tactical Assaults.",
+      alts: "Tinsley ↔ Captain Kaboom · Gratia ↔ Firtho / Feys"
+    },
+    {
+      id: "f2p_starter",
+      nameEs: "100% F2P · Quick-Swap Inicial",
+      nameEn: "100% F2P · Starter Quick-Swap",
+      badge: "F2P / Accesible",
+      synergy: "Doble Gravitas + Doble Radiatio",
+      members: ["detective", "captain_kaboom", "susan", "firtho"],
+      descEs: "Sin 5★ promocionales de gacha. Captain Kaboom cubre la ruptura rápida, Susan amplifica al Detective y Firtho aporta curación universal con 20% de reducción de daño.",
+      descEn: "Zero gacha 5★ required. Captain Kaboom handles fast breaking, Susan buffs Detective, and Firtho provides universal healing with 20% incoming DMG reduction.",
+      alts: "Detective ↔ Alf · Susan ↔ Argos"
+    },
+    {
+      id: "alba_resonance",
+      nameEs: "Resonancia Alba · Triple Pureza",
+      nameEn: "Alba Resonance · Triple Purity",
+      badge: "Resonancia Alba",
+      synergy: "Purification (Triple Alba)",
+      members: ["tinsley", "cynthia_ii", "gucia", "gratia"],
+      descEs: "Tres personajes Alba cargan Purification a toda velocidad. Gucia potencia la Resonancia Alba de Tinsley y Gratia mientras Cynthia II sube el daño general.",
+      descEn: "Three Alba units charge Purification at top speed. Gucia amplifies Alba Resonance for Tinsley and Gratia while Cynthia II boosts teamwide damage.",
+      alts: "Gratia ↔ Firtho"
+    },
+    {
+      id: "ignis_phase2",
+      nameEs: "Doble / Triple Ignis (Fase 2)",
+      nameEn: "Double / Triple Ignis (Phase 2)",
+      badge: "Ignis Fase 2",
+      synergy: "Extreme Heat (Ignis)",
+      members: ["cinderella", "cordelia", "red_rose", "firtho"],
+      descEs: "Llena el medidor Reactor Ignis casi al instante combinando a Cinderella (o Alf) con Cordelia en quick-swap y los buffs masivos de CRIT DMG de Red Rose.",
+      descEn: "Fills the Ignis Reactor gauge near-instantly by pairing Cinderella (or Alf) with Cordelia quick-swap breaking and Red Rose's CRIT DMG buffs.",
+      alts: "Cinderella ↔ Alf · Firtho ↔ Gratia"
+    }
+  ];
+
   const DEFAULT_DAILIES = [
     { id: "d_vitality", label: "Gastar Vitalidad diaria (máx. 240) en Implement Overhaul / Jefes", done: false },
     { id: "d_commissions", label: "Completar encargos diarios de detective (Reactor Crystals)", done: false },
@@ -758,6 +829,7 @@
     SP_ROLES,
     SP_GEAR_PILLARS,
     SP_CHARACTERS,
+    SP_META_TEAMS,
     DEFAULT_DAILIES
   };
 

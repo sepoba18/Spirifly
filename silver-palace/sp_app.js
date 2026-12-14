@@ -16,6 +16,7 @@
     SP_ROLES,
     SP_GEAR_PILLARS,
     SP_CHARACTERS,
+    SP_META_TEAMS,
     DEFAULT_DAILIES
   } = DATA;
 
@@ -35,6 +36,7 @@
     const savedLang = localStorage.getItem("spirifly_sp_lang");
     if (savedLang === "en" || savedLang === "es") spLang = savedLang;
   } catch (_) {}
+  let activeTierRole = "all";
   let activeBanner = "repertoire";
   let modalCharId = null;
   let toastTimer = null;
@@ -51,9 +53,15 @@
       note3Title: "3. Resonancia de Equipo",
       note3Body: "Llevar 2 o 3 personajes del mismo Atributo Reactor acelera la carga elemental junto a un Breaker y un Sustain.",
       tabBuilds: "Builds y Personajes",
+      tabTierlist: "Tier List y Equipos",
       tabItems: "Motives e Ítems",
       tabMechanics: "Mecánicas 1.0",
       tabSync: "Google Drive",
+      tierTitle: "Tier List de Lanzamiento (v1.0)",
+      tierSub: "Clasificación basada en el rendimiento en endgame (Thought Experiment) a P0. Toca cualquier personaje para ver su build completa.",
+      tierAllRole: "Todos",
+      metaTeamsTitle: "Mejores Equipos Meta 1.0",
+      metaTeamsSub: "Composiciones probadas de lanzamiento (Mobalytics, Prydwen, Silver Palace Meta) con opciones F2P y reemplazos recomendados. Toca cualquier retrato para abrir su build.",
       itemsTitle: "Armería e Ítems de Silver Palace (v1.0)",
       itemsSub: "Explora los Motives (armas), Implements (sets de 4 piezas), Epiphanies y Catalysts con sus efectos en español e inglés.",
       lblRarity: "Rareza",
@@ -76,9 +84,15 @@
       note3Title: "3. Team Resonance",
       note3Body: "Running 2–3 teammates of the same Reactor Attribute speeds up Resonance gauge generation alongside a Breaker and Sustain.",
       tabBuilds: "Builds & Characters",
+      tabTierlist: "Tier List & Teams",
       tabItems: "Motives & Items",
       tabMechanics: "Mechanics 1.0",
       tabSync: "Google Drive",
+      tierTitle: "Launch Tier List (v1.0)",
+      tierSub: "Ranked by endgame performance (Thought Experiment) at P0. Click any character to view their full build.",
+      tierAllRole: "All",
+      metaTeamsTitle: "Best Meta Teams (v1.0)",
+      metaTeamsSub: "Proven launch lineups (Mobalytics, Prydwen, Silver Palace Meta) with F2P options and recommended substitutes. Click any portrait to open their build.",
       itemsTitle: "Silver Palace Armory & Items (v1.0)",
       itemsSub: "Browse Motives (weapons), Implements (4-piece sets), Epiphanies, and Catalysts with full effects in English & Spanish.",
       lblRarity: "Rarity",
@@ -97,7 +111,7 @@
     document.querySelectorAll("[data-sp-lang]").forEach(btn => {
       btn.classList.toggle("active", btn.dataset.spLang === spLang);
     });
-    const navMap = { builds: copy.tabBuilds, items: copy.tabItems, mechanics: copy.tabMechanics, sync: copy.tabSync };
+    const navMap = { builds: copy.tabBuilds, tierlist: copy.tabTierlist, items: copy.tabItems, mechanics: copy.tabMechanics, sync: copy.tabSync };
     document.querySelectorAll(".sp-nav-btn").forEach(btn => {
       if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab];
     });
@@ -105,6 +119,8 @@
     const sEl = document.getElementById("spItemsSub");
     if (tEl) tEl.textContent = copy.itemsTitle;
     if (sEl) sEl.textContent = copy.itemsSub;
+    const allRoleBtn = document.querySelector('[data-tier-role="all"]');
+    if (allRoleBtn) allRoleBtn.textContent = copy.tierAllRole;
     document.querySelectorAll("[data-i18n]").forEach(el => {
       const k = el.dataset.i18n;
       if (copy[k]) el.textContent = copy[k];
@@ -155,7 +171,7 @@
   }
 
   function switchTab(tabId) {
-    const valid = ["builds", "items", "mechanics", "sync"];
+    const valid = ["builds", "tierlist", "items", "mechanics", "sync"];
     activeTab = valid.includes(tabId) ? tabId : "builds";
     try { localStorage.setItem(SP_STORAGE_KEYS.ACTIVE_TAB, activeTab); } catch (_) {}
     document.querySelectorAll(".sp-nav-btn").forEach(btn => {
@@ -189,15 +205,18 @@
   // --- TAB 1: BUILDS Y PERSONAJES ---
   function populateFilterSelects() {
     const elSelect = document.getElementById("filterElement");
+    const tierElSelect = document.getElementById("filterTierElement");
     const idSelect = document.getElementById("filterIdentity");
     const itemIdSelect = document.getElementById("filterItemIdentity");
     const roleSelect = document.getElementById("filterRole");
 
-    if (elSelect && elSelect.options.length <= 1) {
-      Object.values(SP_ELEMENTS).forEach(el => {
-        elSelect.appendChild(createRichOption(el.id, `${el.label} (${el.tagEs})`, el.icon));
-      });
-    }
+    [elSelect, tierElSelect].forEach(sel => {
+      if (sel && sel.options.length <= 1) {
+        Object.values(SP_ELEMENTS).forEach(el => {
+          sel.appendChild(createRichOption(el.id, `${el.label} (${el.tagEs})`, el.icon));
+        });
+      }
+    });
     [idSelect, itemIdSelect].forEach(sel => {
       if (sel && sel.options.length <= 1) {
         Object.values(SP_IDENTITIES).forEach(idObj => {
@@ -805,6 +824,135 @@
     }).join("");
   }
 
+  // --- TAB: TIER LIST Y MEJORES EQUIPOS ---
+  function renderTierList() {
+    const matrixEl = document.getElementById("spTierMatrix");
+    if (!matrixEl) return;
+
+    const elFilter = document.getElementById("filterTierElement")?.value || "all";
+    const tiers = [
+      { key: "SS", sub: "T0 · Meta", cls: "tier-ss" },
+      { key: "S+", sub: "T0.5 · Top", cls: "tier-splus" },
+      { key: "S", sub: spLang === "en" ? "T1 · Strong" : "T1 · Fuerte", cls: "tier-s" },
+      { key: "A", sub: spLang === "en" ? "T1.5 · Solid" : "T1.5 · Sólido", cls: "tier-a" },
+      { key: "B", sub: spLang === "en" ? "T2 · Niche" : "T2 · Nicho", cls: "tier-b" },
+      { key: "C", sub: spLang === "en" ? "T3 · Situational" : "T3 · Situacional", cls: "tier-c" }
+    ];
+
+    const roleCols = [
+      { key: "Striker", title: "DPS", sub: "Striker", icon: SP_ROLES.Striker?.icon || "" },
+      { key: "Breaker", title: "Breaker", sub: "Stunner", icon: SP_ROLES.Breaker?.icon || "" },
+      { key: "Support", title: "Support", sub: "Amplifier", icon: SP_ROLES.Support?.icon || "" },
+      { key: "Sustain", title: "Sustain", sub: "Healer", icon: SP_ROLES.Sustain?.icon || "" }
+    ].filter(r => activeTierRole === "all" || r.key === activeTierRole);
+
+    matrixEl.style.setProperty("--role-cols", String(roleCols.length));
+
+    const pool = SP_CHARACTERS.filter(c => {
+      if (c.tier === "Próximo") return false;
+      if (elFilter !== "all" && c.element !== elFilter) return false;
+      return true;
+    });
+
+    const headHtml = `
+      <div class="sp-tier-grid-head">
+        <div class="sp-tier-corner">${spLang === "en" ? "Tier \\ Role" : "Tier \\ Rol"}</div>
+        ${roleCols.map(r => `
+          <div class="sp-tier-role-head">
+            ${renderImgTag(r.icon, r.title, "")}
+            <div>
+              <strong>${escapeHtml(r.title)}</strong>
+              <span> (${escapeHtml(r.sub)})</span>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    const rowsHtml = tiers.map(t => {
+      const tierChars = pool.filter(c => c.tier === t.key && roleCols.some(r => r.key === c.role));
+      if (!tierChars.length && elFilter !== "all") return "";
+      return `
+        <div class="sp-tier-row-grid">
+          <div class="sp-tier-label-cell ${t.cls}">
+            <strong>${escapeHtml(t.key)}</strong>
+            <span>${escapeHtml(t.sub)}</span>
+          </div>
+          ${roleCols.map(r => {
+            const chars = tierChars.filter(c => c.role === r.key);
+            return `
+              <div class="sp-tier-cell ${chars.length ? "" : "is-empty"}">
+                <span class="sp-tier-mobile-badge">${renderImgTag(r.icon, r.title, "sp-inline-icon")} ${escapeHtml(r.title)} (${escapeHtml(r.sub)})</span>
+                ${chars.length ? chars.map(c => {
+                  const elInfo = SP_ELEMENTS[c.element] || { icon: "" };
+                  return `
+                    <button type="button" class="sp-tier-char rar-${c.rarity}" data-tier-char="${escapeHtml(c.id)}" title="${escapeHtml(c.name)} — ${escapeHtml(r.title)}">
+                      ${renderImgTag(c.image, c.name, "sp-tier-portrait")}
+                      <span class="sp-tier-char-name">${escapeHtml(c.name)}</span>
+                      <span class="sp-tier-char-meta">
+                        ${renderImgTag(elInfo.icon, c.element, "sp-inline-icon")}
+                        <span>${c.rarity}★</span>
+                      </span>
+                      ${c.tierTag ? `<span class="sp-tier-tag">${escapeHtml(c.tierTag)}</span>` : ""}
+                    </button>
+                  `;
+                }).join("") : `<span class="sp-tier-empty-dash">—</span>`}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }).join("");
+
+    matrixEl.innerHTML = (rowsHtml ? headHtml + rowsHtml : `<div class="sp-card"><p class="sp-muted">${spLang === "en" ? "No characters match the selected role/attribute." : "No hay personajes para este filtro de rol/atributo."}</p></div>`);
+
+    matrixEl.querySelectorAll("[data-tier-char]").forEach(btn => {
+      btn.addEventListener("click", () => openBuildModal(btn.dataset.tierChar));
+    });
+  }
+
+  function renderMetaTeams() {
+    const grid = document.getElementById("spMetaTeamsGrid");
+    if (!grid) return;
+    const teams = Array.isArray(SP_META_TEAMS) ? SP_META_TEAMS : [];
+    grid.innerHTML = teams.map(team => {
+      const title = spLang === "en" ? team.nameEn : team.nameEs;
+      const desc = spLang === "en" ? team.descEn : team.descEs;
+      const altsLabel = spLang === "en" ? "Substitutes" : "Reemplazos";
+      return `
+        <article class="sp-meta-team-card">
+          <div class="sp-meta-team-head">
+            <div>
+              <h3>${escapeHtml(title)}</h3>
+              <span class="sp-muted" style="font-size:0.78rem;">${escapeHtml(team.synergy)}</span>
+            </div>
+            <span class="sp-tier-badge tier-s">${escapeHtml(team.badge)}</span>
+          </div>
+          <div class="sp-team-members">
+            ${team.members.map(mid => {
+              const mate = SP_CHARACTERS.find(x => x.id === mid);
+              if (!mate) return "";
+              const mateEl = SP_ELEMENTS[mate.element] || { color: "#94a3b8" };
+              return `
+                <button type="button" class="sp-team-member-btn" data-meta-char="${escapeHtml(mate.id)}" title="${escapeHtml(mate.name)}">
+                  ${renderImgTag(mate.image, mate.name, `sp-team-avatar rar-${mate.rarity}`)}
+                  <span class="sp-team-member-name">${escapeHtml(mate.name)}</span>
+                  <span class="sp-team-member-role" style="color:${escapeHtml(mateEl.color)};">${escapeHtml(mate.element)} · ${escapeHtml(mate.role)}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          <p class="sp-muted" style="font-size:0.83rem;line-height:1.48;">${escapeHtml(desc)}</p>
+          <div class="sp-meta-team-alts"><strong>${escapeHtml(altsLabel)}:</strong> ${escapeHtml(team.alts)}</div>
+        </article>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("[data-meta-char]").forEach(btn => {
+      btn.addEventListener("click", () => openBuildModal(btn.dataset.metaChar));
+    });
+  }
+
   // --- TAB 4: MECÁNICAS 1.0 ---
   function renderMechanics() {
     const gearWrap = document.getElementById("spGearPillarsGrid");
@@ -896,6 +1044,8 @@
   function renderAll() {
     renderHeroStats();
     renderRoster();
+    renderTierList();
+    renderMetaTeams();
     renderItemsGallery();
     renderPlanner();
     renderWishes();
@@ -915,9 +1065,23 @@
         spLang = btn.dataset.spLang === "en" ? "en" : "es";
         try { localStorage.setItem("spirifly_sp_lang", spLang); } catch (_) {}
         applyLanguage();
+        renderTierList();
+        renderMetaTeams();
         renderItemsGallery();
       });
     });
+
+    // Tier List filters
+    document.querySelectorAll("[data-tier-role]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeTierRole = btn.dataset.tierRole || "all";
+        document.querySelectorAll("[data-tier-role]").forEach(b => {
+          b.classList.toggle("active", b.dataset.tierRole === activeTierRole);
+        });
+        renderTierList();
+      });
+    });
+    document.getElementById("filterTierElement")?.addEventListener("change", renderTierList);
 
     // Quick Drive Pill
     document.getElementById("btnSpDrivePill")?.addEventListener("click", () => {

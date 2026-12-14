@@ -52,6 +52,15 @@ async function run() {
     }
   }
 
+  assert.ok(Array.isArray(spData.SP_META_TEAMS) && spData.SP_META_TEAMS.length >= 5, "Debe incluir equipos meta 1.0");
+  for (const team of spData.SP_META_TEAMS) {
+    assert.ok(team.nameEs && team.nameEn && team.descEs && team.descEn, `Falta texto ES/EN en equipo ${team.id}`);
+    assert.equal(team.members.length, 4, `El equipo ${team.id} debe tener 4 personajes`);
+    for (const memberId of team.members) {
+      assert.ok(validCharIds.has(memberId), `Miembro inválido en SP_META_TEAMS (${team.id}): ${memberId}`);
+    }
+  }
+
   // 2. Validar sp_sync.js (cálculos, aislamiento localStorage y Google Drive)
   const store = new Map();
   const mockStorage = {

@@ -33,7 +33,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/ui/favicon-32x32.png?v=2" />
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/ui/favicon-16x16.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/ui/apple-touch-icon.png?v=2" />
-  <link rel="stylesheet" href="sp_styles.css?v=1.0.0" />
+  <link rel="stylesheet" href="sp_styles.css?v=1.0.1" />
   <link rel="stylesheet" href="../assets/privacy.css?v=1" />
   <script src="../assets/privacy.js?v=2"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4245858516736505"
@@ -69,6 +69,7 @@
 
       <nav class="sp-nav" aria-label="Secciones de Silver Palace">
         <button type="button" class="sp-nav-btn active" data-tab="builds">Builds y Personajes</button>
+        <button type="button" class="sp-nav-btn" data-tab="tierlist">Tier List y Equipos</button>
         <button type="button" class="sp-nav-btn" data-tab="items">Motives e Ítems</button>
         <button type="button" class="sp-nav-btn" data-tab="mechanics">Mecánicas 1.0</button>
         <button type="button" class="sp-nav-btn" data-tab="sync">Google Drive</button>
@@ -222,6 +223,42 @@
       </div>
 
       <div id="spItemsGrid" class="sp-items-grid"></div>
+    </section>
+
+    <!-- TAB: TIER LIST Y EQUIPOS -->
+    <section id="panel-tierlist" class="sp-panel">
+      <div class="sp-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
+          <div>
+            <h2 data-i18n="tierTitle">Tier List de Lanzamiento (v1.0)</h2>
+            <p class="sp-muted" data-i18n="tierSub">Clasificación basada en el rendimiento en endgame (Thought Experiment) a P0. Toca cualquier personaje para ver su build completa.</p>
+          </div>
+          <div style="min-width:210px;">
+            <select id="filterTierElement" class="sp-select" aria-label="Filtrar Tier List por Atributo">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todos los atributos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sp-role-pills" id="tierRolePills" role="group" aria-label="Filtrar por rol">
+          <button type="button" class="sp-role-pill active" data-tier-role="all">Todos</button>
+          <button type="button" class="sp-role-pill" data-tier-role="Striker">Striker (DPS)</button>
+          <button type="button" class="sp-role-pill" data-tier-role="Breaker">Breaker (Stun)</button>
+          <button type="button" class="sp-role-pill" data-tier-role="Support">Support (Buffer)</button>
+          <button type="button" class="sp-role-pill" data-tier-role="Sustain">Sustain (Healer)</button>
+        </div>
+
+        <div id="spTierMatrix" class="sp-tier-matrix"></div>
+      </div>
+
+      <div class="sp-card">
+        <div style="margin-bottom:0.9rem;">
+          <h2 data-i18n="metaTeamsTitle">Mejores Equipos Meta 1.0</h2>
+          <p class="sp-muted" data-i18n="metaTeamsSub">Composiciones probadas de lanzamiento (Mobalytics, Prydwen, Silver Palace Meta) con opciones F2P y reemplazos recomendados. Toca cualquier retrato para abrir su build.</p>
+        </div>
+        <div id="spMetaTeamsGrid" class="sp-meta-teams-grid"></div>
+      </div>
     </section>
 
     <!-- TAB 4: MECÁNICAS 1.0 -->
