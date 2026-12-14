@@ -35,7 +35,8 @@
 
   // Google Drive appDataFolder Constants
   const DRIVE_CONFIG = {
-    fileName: "seelie_genshin_backup.json",
+    fileName: "spirifly_genshin_backup.json",
+    legacyFileName: "seelie_genshin_backup.json",
     appDataScope: "https://www.googleapis.com/auth/drive.appdata email",
     defaultClientId: localStorage.getItem("gdrive_client_id") || "862973166451-jemrhst4kj0fnr9ik1b4s51kvdjc8koi.apps.googleusercontent.com"
   };
@@ -979,8 +980,8 @@
       return response;
     }
 
-    static async _readRemote(token) {
-      const query = encodeURIComponent(`name='${DRIVE_CONFIG.fileName}' and trashed=false`);
+    static async _readRemoteByName(token, fileName) {
+      const query = encodeURIComponent(`name='${fileName}' and trashed=false`);
       const search = await this._request(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${query}&fields=nextPageToken,files(id,name,version)&pageSize=100`, token);
       const found = await search.json();
       if (!Array.isArray(found.files) || found.nextPageToken || found.files.length > 1) {
@@ -993,7 +994,39 @@
       if (!metadata.id || !metadata.version) throw new Error('No se pudo comprobar la revisión de Drive.');
       const media = await this._request(`https://www.googleapis.com/drive/v3/files/${id}?alt=media`, token);
       const payload = this._validate(await media.json());
-      return { id, version: metadata.version, etag: metadataResponse.headers.get('ETag'), payload, fingerprint: await this._fingerprint(payload) };
+      return { id, name: fileName, version: metadata.version, etag: metadataResponse.headers.get('ETag'), payload, fingerprint: await this._fingerprint(payload) };
+    }
+
+    static async _readRemote(token) {
+      const primary = await this._readRemoteByName(token, DRIVE_CONFIG.fileName);
+      if (primary) return primary;
+      if (DRIVE_CONFIG.legacyFileName && DRIVE_CONFIG.legacyFileName !== DRIVE_CONFIG.fileName) {
+        const legacy = await this._readRemoteByName(token, DRIVE_CONFIG.legacyFileName);
+        if (legacy) {
+          return { ...legacy, id: null, etag: null, legacyId: legacy.id, isLegacy: true };
+        }
+      }
+      return null;
+    }
+
+    static async _cleanupLegacyRemoteIfEqual(token, primaryRemote) {
+      if (!token || !primaryRemote || primaryRemote.isLegacy || !DRIVE_CONFIG.legacyFileName) return;
+      if (localStorage.getItem('spirifly_legacy_backup_cleaned') === 'true') return;
+      try {
+        const legacy = await this._readRemoteByName(token, DRIVE_CONFIG.legacyFileName);
+        if (!legacy) {
+          localStorage.setItem('spirifly_legacy_backup_cleaned', 'true');
+          return;
+        }
+        const primaryTime = Date.parse(primaryRemote.payload && primaryRemote.payload.lastUpdate) || 0;
+        const legacyTime = Date.parse(legacy.payload && legacy.payload.lastUpdate) || 0;
+        if (legacy.fingerprint === primaryRemote.fingerprint || primaryTime >= legacyTime) {
+          await this._request(`https://www.googleapis.com/drive/v3/files/${legacy.id}`, token, { method: 'DELETE' });
+          localStorage.setItem('spirifly_legacy_backup_cleaned', 'true');
+        }
+      } catch (_) {
+        // Si no se pudo verificar o borrar ahora, se reintentará en la próxima sincronización sin afectar el respaldo principal.
+      }
     }
 
     static async _localSnapshot(payload, label) {
@@ -1065,12 +1098,13 @@
           throw new Error('Otro dispositivo cambió Drive durante la subida. Tus cambios quedaron preservados; vuelve a sincronizar para resolver el conflicto.');
         }
         const boundary = `spirifly_${globalThis.crypto.randomUUID()}`;
-        const metadata = remote ? { name: DRIVE_CONFIG.fileName } : { name: DRIVE_CONFIG.fileName, parents: ['appDataFolder'] };
+        const hasPrimaryTarget = Boolean(remote && remote.id && !remote.isLegacy);
+        const metadata = hasPrimaryTarget ? { name: DRIVE_CONFIG.fileName } : { name: DRIVE_CONFIG.fileName, parents: ['appDataFolder'] };
         const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(next)}\r\n--${boundary}--`;
         const headers = { 'Content-Type': `multipart/related; boundary=${boundary}` };
-        if (remote && remote.etag) headers['If-Match'] = remote.etag;
-        const endpoint = remote ? `https://www.googleapis.com/upload/drive/v3/files/${remote.id}?uploadType=multipart` : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
-        await this._request(endpoint, accessToken, { method: remote ? 'PATCH' : 'POST', headers, body });
+        if (hasPrimaryTarget && remote.etag) headers['If-Match'] = remote.etag;
+        const endpoint = hasPrimaryTarget ? `https://www.googleapis.com/upload/drive/v3/files/${remote.id}?uploadType=multipart` : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+        await this._request(endpoint, accessToken, { method: hasPrimaryTarget ? 'PATCH' : 'POST', headers, body });
         const verified = await this._readRemote(accessToken);
         if (!verified || verified.fingerprint !== localHash) throw new Error('Drive cambió antes de confirmar. Las versiones se conservaron para recuperación.');
         await this.rememberBaseline(localHash, payload);
@@ -1166,6 +1200,10 @@
         const localBase = localStorage.getItem('spirifly_sync_local_hash') || base;
         if (!remote) return this.uploadLocalPayloadToDrive(token, null);
         if (remote.fingerprint === localHash) {
+          if (remote.isLegacy) {
+            return this.uploadLocalPayloadToDrive(token, remote.fingerprint);
+          }
+          await this._cleanupLegacyRemoteIfEqual(token, remote);
           await this.rememberBaseline(remote.fingerprint, local);
           if (isUserTriggered) {
             showDriveToast("✅ Todo al día: Tu información ya está sincronizada con Google Drive.", "success");
@@ -1185,6 +1223,10 @@
           await this._localSnapshot(local, 'Antes de descargar');
           if (initialHash !== await this._fingerprint(this.getLocalPayload())) { this._syncAgain = true; return; }
           await this.applyRemotePayload(remote.payload);
+          if (remote.isLegacy) {
+            return this.uploadLocalPayloadToDrive(token, remote.fingerprint);
+          }
+          await this._cleanupLegacyRemoteIfEqual(token, remote);
           await this.rememberBaseline(remote.fingerprint);
           if (isUserTriggered) {
             showDriveToast("✅ Sincronizado: Datos actualizados exitosamente desde Google Drive.", "success");

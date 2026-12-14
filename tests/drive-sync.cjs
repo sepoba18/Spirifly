@@ -6,22 +6,50 @@ const root = require('node:path').resolve(__dirname, '..');
 const source = fs.readFileSync(root + '/gdrive_sync_engine.js', 'utf8');
 const clone = x => JSON.parse(JSON.stringify(x));
 class Drive {
-  constructor() { this.payload = null; this.version = 0; this.writes = 0; this.requests = 0; this.duplicates = false; this.fail = 0; }
+  constructor() { this.files = new Map(); this.version = 0; this.writes = 0; this.requests = 0; this.duplicates = false; this.fail = 0; this.deleted = []; }
+  get payload() { return this.files.get('spirifly_genshin_backup.json')?.payload ?? null; }
+  set payload(v) {
+    if (v === null) { this.files.delete('spirifly_genshin_backup.json'); return; }
+    this.files.set('spirifly_genshin_backup.json', { id: 'file_spirifly', name: 'spirifly_genshin_backup.json', payload: v, version: this.version });
+  }
+  _fileById(id) {
+    for (const f of this.files.values()) if (f.id === id) return f;
+    return null;
+  }
   async fetch(url, opts = {}) {
     this.requests++;
     if (this.hook) await this.hook(url, opts);
     if (this.fail) return new Response('{}', {status: this.fail});
     let data;
-    if (opts.method === 'POST' || opts.method === 'PATCH') {
+    if (opts.method === 'DELETE') {
+      const id = url.split('/files/')[1].split('?')[0];
+      const target = this._fileById(id);
+      if (target) { this.files.delete(target.name); this.deleted.push(target.name); }
+      return new Response('{}', {status: 204});
+    } else if (opts.method === 'POST' || opts.method === 'PATCH') {
       const boundary = opts.headers['Content-Type'].split('boundary=')[1];
       const sections = opts.body.split('--' + boundary).filter(s => s.includes('Content-Type:'));
       const meta = JSON.parse(sections[0].split('\r\n\r\n')[1].trim());
       const payload = JSON.parse(sections[1].split('\r\n\r\n')[1].trim());
-      if (meta.name === 'seelie_genshin_backup.json') { this.payload = payload; this.version++; this.writes++; }
-      data = {id:'file'};
-    } else if (url.includes('spaces=')) data = {files: this.payload ? Array.from({length:this.duplicates ? 2 : 1}, () => ({id:'file', version:String(this.version)})) : []};
-    else if (url.includes('alt=media')) data = this.payload;
-    else data = {id:'file', version:String(this.version)};
+      if (meta.name === 'spirifly_genshin_backup.json') {
+        this.version++; this.writes++;
+        this.files.set(meta.name, { id: 'file_spirifly', name: meta.name, payload, version: this.version });
+      }
+      data = {id:'file_spirifly'};
+    } else if (url.includes('spaces=')) {
+      const qParam = decodeURIComponent((url.split('q=')[1] || '').split('&')[0]);
+      const nameMatch = qParam.match(/name='([^']+)'/);
+      const targetName = nameMatch ? nameMatch[1] : 'spirifly_genshin_backup.json';
+      const entry = this.files.get(targetName);
+      data = {files: entry ? Array.from({length:this.duplicates ? 2 : 1}, () => ({id:entry.id, name:entry.name, version:String(entry.version)})) : []};
+    } else if (url.includes('alt=media')) {
+      const id = url.split('/files/')[1].split('?')[0];
+      data = this._fileById(id)?.payload ?? null;
+    } else {
+      const id = url.split('/files/')[1].split('?')[0];
+      const entry = this._fileById(id);
+      data = entry ? {id:entry.id, version:String(entry.version)} : {id:'file_spirifly', version:String(this.version)};
+    }
     return new Response(JSON.stringify(data), {headers:{ETag:'version-' + this.version}});
   }
 }
@@ -73,7 +101,7 @@ async function test(name,fn) { await fn(); passed++; console.log('PASS '+name); 
    const d=new Drive(),c=device(d);edit(c,4);await Promise.all([c.GoogleDriveSyncEngine.syncWithDrive(),c.GoogleDriveSyncEngine.syncWithDrive()]);assert.equal(d.writes,1);
  });
  await test('edits during upload stay pending and are uploaded in next pass',async()=>{
-   const d=new Drive(),c=device(d);edit(c,4);let edited=false;d.hook=async(url,opts)=>{if(!edited && opts.method==='POST' && opts.body.includes('seelie_genshin_backup.json')){edited=true;edit(c,5);}};await c.GoogleDriveSyncEngine.syncWithDrive();assert.equal(d.payload.data['main-inventory'].mora,5);assert.equal(c.GoogleDriveSyncEngine.status,'synced');assert.equal(d.writes,2);
+   const d=new Drive(),c=device(d);edit(c,4);let edited=false;d.hook=async(url,opts)=>{if(!edited && opts.method==='POST' && opts.body.includes('spirifly_genshin_backup.json')){edited=true;edit(c,5);}};await c.GoogleDriveSyncEngine.syncWithDrive();assert.equal(d.payload.data['main-inventory'].mora,5);assert.equal(c.GoogleDriveSyncEngine.status,'synced');assert.equal(d.writes,2);
  });
  await test('new edits during remote read do not get overwritten by download',async()=>{
    const d=new Drive(),a=device(d),b=device(d);edit(a,10);await a.GoogleDriveSyncEngine.syncWithDrive();await b.GoogleDriveSyncEngine.syncWithDrive();edit(a,20);await a.GoogleDriveSyncEngine.syncWithDrive();let edited=false;d.hook=async()=>{if(!edited){edited=true;edit(b,30);}};await b.GoogleDriveSyncEngine.syncWithDrive();assert.equal(b.state.realOwned.mora,30);assert.equal(d.payload.data['main-inventory'].mora,20);assert.equal(b.GoogleDriveSyncEngine.status,'conflict');
@@ -136,5 +164,23 @@ async function test(name,fn) { await fn(); passed++; console.log('PASS '+name); 
      assert.equal(d.writes,1);
    });
  }
+ await test('legacy seelie_genshin_backup.json migrates gradually to spirifly_genshin_backup.json and cleans up once equal',async()=>{
+   const d=new Drive(),legacyDev=device(d),newDev=device(d);
+   const legacyPayload={version:2,accounts:['main'],accountNames:{main:'Principal'},data:{'main-inventory':{mora:777},'main-goals':[{key:'Hu Tao'}]},lastUpdate:'2026-01-01T00:00:00.000Z'};
+   d.files.set('seelie_genshin_backup.json',{id:'file_legacy',name:'seelie_genshin_backup.json',payload:legacyPayload,version:1});
+   // Paso 1: descarga desde legacy y genera spirifly_genshin_backup.json manteniendo legacy intacto durante la migración
+   await newDev.GoogleDriveSyncEngine.syncWithDrive();
+   assert.equal(newDev.state.realOwned.mora,777);
+   assert.ok(d.files.has('spirifly_genshin_backup.json'),'Debe haberse generado spirifly_genshin_backup.json');
+   assert.equal(d.payload.data['main-inventory'].mora,777);
+   assert.ok(d.files.has('seelie_genshin_backup.json'),'El archivo legacy se conserva en el paso 1 hasta confirmar igualdad');
+   // Paso 2: en la siguiente sincronización trabajan solo con spirifly_genshin_backup.json y se limpia el anterior
+   await newDev.GoogleDriveSyncEngine.syncWithDrive();
+   assert.ok(!d.files.has('seelie_genshin_backup.json'),'Una vez iguales, debe borrarse seelie_genshin_backup.json');
+   assert.ok(d.files.has('spirifly_genshin_backup.json'));
+   // Un segundo dispositivo ahora sincroniza directo desde spirifly_genshin_backup.json
+   await legacyDev.GoogleDriveSyncEngine.syncWithDrive();
+   assert.equal(legacyDev.state.realOwned.mora,777);
+ });
  console.log(`${passed} integration scenarios passed.`);
 })().catch(error=>{console.error(error);process.exitCode=1});
