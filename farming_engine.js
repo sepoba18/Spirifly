@@ -880,6 +880,56 @@ const FARMING_ADDITIONAL_SOURCES = [
     "source": "https://seelie.me/"
   },
   {
+    "id": "weekly_metatron",
+    "name": "Matriz de Eternidad Trascendental Algorítmica",
+    "region": "Snezhnaya",
+    "type": "weekly",
+    "resinCost": 60,
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "matName": "Corona de la ilusión refulgente",
+    "matIds": [
+      "113094",
+      "113095",
+      "113096"
+    ],
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png",
+    "characters": [],
+    "sourceKey": "29170101",
+    "source": "https://gi.yatta.moe/api/v2/"
+  },
+  {
+    "id": "source_boss_113097",
+    "name": "Equinodermo Quimérico Marino",
+    "region": "Snezhnaya",
+    "type": "boss",
+    "resinCost": 40,
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "matName": "Sílex dañado",
+    "matIds": [
+      "113097"
+    ],
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png",
+    "characters": [],
+    "sourceKey": "113097",
+    "source": "https://gi.yatta.moe/api/v2/"
+  },
+  {
     "id": "snezhnaya_talent_charity",
     "name": "Ruinas sagradas del desamparo",
     "region": "Snezhnaya",
@@ -1859,7 +1909,8 @@ const FARMING_DOMAINS_REGISTRY = [
       "Nicole",
       "Odette",
       "Vesna",
-      "Valeri"
+      "Valeri",
+      "Dánica"
     ],
     "sourceKey": "il_dottore",
     "source": "https://seelie.me/"
@@ -1945,6 +1996,60 @@ const FARMING_DOMAINS_REGISTRY = [
     "source": "https://seelie.me/"
   },
   {
+    "id": "weekly_metatron",
+    "name": "Matriz de Eternidad Trascendental Algorítmica",
+    "region": "Snezhnaya",
+    "type": "weekly",
+    "resinCost": 60,
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "matName": "Corona de la ilusión refulgente",
+    "matIds": [
+      "113094",
+      "113095",
+      "113096"
+    ],
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png",
+    "characters": [
+      "Anastasia"
+    ],
+    "sourceKey": "29170101",
+    "source": "https://gi.yatta.moe/api/v2/"
+  },
+  {
+    "id": "source_boss_113097",
+    "name": "Equinodermo Quimérico Marino",
+    "region": "Snezhnaya",
+    "type": "boss",
+    "resinCost": 40,
+    "days": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "matName": "Sílex dañado",
+    "matIds": [
+      "113097"
+    ],
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png",
+    "characters": [
+      "Dánica"
+    ],
+    "sourceKey": "113097",
+    "source": "https://gi.yatta.moe/api/v2/"
+  },
+  {
     "id": "snezhnaya_talent_charity",
     "name": "Ruinas sagradas del desamparo",
     "region": "Snezhnaya",
@@ -1965,7 +2070,8 @@ const FARMING_DOMAINS_REGISTRY = [
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104367.png",
     "characters": [
       "Odette",
-      "Mitya"
+      "Mitya",
+      "Anastasia"
     ],
     "sourceKey": "fallen_grace",
     "source": "https://genshindb.com/es/dominios/snezhnaya"
@@ -2017,7 +2123,8 @@ const FARMING_DOMAINS_REGISTRY = [
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104373.png",
     "characters": [
       "Vesna",
-      "Valeri"
+      "Valeri",
+      "Dánica"
     ],
     "sourceKey": "fallen_grace",
     "source": "https://genshindb.com/es/dominios/snezhnaya"
@@ -2994,7 +3101,9 @@ const FARMING_DOMAINS_REGISTRY = [
     ],
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114064.png",
     "weaponsDesc": "Mil Soles Abrasadores (Mavuika), Flauta de Ezpitzal, Huella del Arco Iris",
-    "characters": []
+    "characters": [
+      "Colmillo Leoardiente"
+    ]
   },
   {
     "id": "natlan_weap_sacred_flower",
@@ -3128,7 +3237,9 @@ const FARMING_DOMAINS_REGISTRY = [
       "114088"
     ],
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114088.png",
-    "characters": []
+    "characters": [
+      "Marea de la Primavera"
+    ]
   },
   {
     "id": "snezhnaya_weap_spiritual_nectar",
@@ -3173,7 +3284,7 @@ const FARMING_DOMAINS_REGISTRY = [
     ],
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114096.png",
     "characters": [
-      "Edicto Selloastral"
+      "Alba Argéntea"
     ]
   },
   {
@@ -3198,9 +3309,11 @@ const FARMING_DOMAINS_REGISTRY = [
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png",
     "note": "Aporta ~60,000 Mora por 20 ✦ de Resina (o 120,000 por Resina Concentrada).",
     "characters": [
-      "Mitya",
-      "Valeri",
-      "Edicto Selloastral"
+      "Dánica",
+      "Anastasia",
+      "Colmillo Leoardiente",
+      "Marea de la Primavera",
+      "Alba Argéntea"
     ]
   },
   {
@@ -4023,7 +4136,8 @@ const FARMING_DOMAINS_REGISTRY = [
     ],
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113093.png",
     "characters": [
-      "Mitya"
+      "Mitya",
+      "Anastasia"
     ],
     "sourceKey": "113093",
     "source": "https://gi.yatta.moe/api/v2/"

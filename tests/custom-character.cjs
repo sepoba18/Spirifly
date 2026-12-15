@@ -65,4 +65,35 @@ assert.equal(run('state.activePlans[0].weaponKey'),'none');
 assert.equal(run('state.starredChars[0]'),'Futuro editado');
 assert.equal(run(`computePlanRequirements(state.activePlans[0])['101257']`),undefined);
 assert.equal(run(`computePlanRequirements(state.activePlans[0])['101269']`),168);
-console.log(JSON.stringify({checks:'PASS',regions:counts,selectors:Object.fromEntries(Object.entries(catalogs).map(([key,list])=>[key,list.length])),scenarios:'Cobertura, costos 90/10-10-10, materiales pendientes, pausa, compatibilidad y nombres duplicados'},null,2));
+// Orden cronológico de lanzamiento para jefes semanales
+const weeklyIds = plain(run(`getAllWeeklyBossMaterials().map(m => Number(m.id))`));
+const weeklyBossIds = weeklyIds.filter((id) => id !== 113063);
+assert.ok(weeklyBossIds.every((id, i) => i === 0 || id > weeklyBossIds[i - 1]), 'Jefes semanales ordenados cronológicamente por lanzamiento');
+assert.ok(weeklyIds.includes(113063));
+assert.ok(weeklyBossIds.indexOf(113068) < weeklyBossIds.indexOf(113073) && weeklyBossIds.indexOf(113081) < weeklyBossIds.indexOf(113087) && weeklyBossIds.indexOf(113087) < weeklyBossIds.indexOf(113094));
+// Reemplazar personaje personalizado por oficial conservando progreso, favoritos e inventario
+run(`
+  state.realOwned = { '101273': 50, '113093': 10, '113095': 4 };
+  state.starredChars = ['Azarina'];
+  state.activePlans = [{
+    kind: 'character', key: 'Azarina', isCustom: true,
+    customConfig: { ...getDefaultCustomConfig(), name: 'Azarina', element: 'Cryo', weapon: 'Sword', bossMatId: '113093', localMatId: '101273', commonMatId: '112149', talentBookId: '104365', weeklyMatId: '113095' },
+    active: true, constellation: 1, notes: 'Pre-farmeo 7.3', curState: 4, tarState: 13, incLevel: true,
+    talCur: [1, 6, 6], talTar: [1, 10, 10], talInc: [true, true, true],
+    weaponKey: 'Espada del Alba', weapRefine: 1, weapCurState: 0, weapTarState: 13, incWeapon: true
+  }];
+`);
+const promo = plain(run(`promoteCustomPlanToOfficial('Azarina', 'Anastasia')`));
+assert.equal(promo.ok, true);
+assert.equal(promo.comparison.matches, 5);
+assert.equal(run('state.activePlans[0].key'), 'Anastasia');
+assert.equal(run('Boolean(state.activePlans[0].isCustom)'), false);
+assert.equal(run('state.activePlans[0].curState'), 4);
+assert.deepEqual(plain(run('state.activePlans[0].talTar')), [1, 10, 10]);
+assert.equal(run('state.activePlans[0].weaponKey'), 'none');
+assert.deepEqual(plain(run('state.starredChars')), ['Anastasia']);
+assert.equal(run(`state.realOwned['101273']`), 50);
+assert.equal(run(`state.realOwned['113095']`), 4);
+run(`state.activePlans.push({ kind: 'character', key: 'Otro', isCustom: true, customConfig: { ...getDefaultCustomConfig(), name: 'Otro' } });`);
+assert.equal(run(`promoteCustomPlanToOfficial('Otro', 'Anastasia').reason`), 'already-in-plans');
+console.log(JSON.stringify({checks:'PASS',regions:counts,selectors:Object.fromEntries(Object.entries(catalogs).map(([key,list])=>[key,list.length])),scenarios:'Cobertura, costos 90/10-10-10, materiales pendientes, pausa, compatibilidad, nombres duplicados, orden regional semanal y reemplazo a oficial'},null,2));

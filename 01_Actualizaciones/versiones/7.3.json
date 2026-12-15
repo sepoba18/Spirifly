@@ -1,14 +1,19 @@
 {
   "version": "7.3",
   "expectedCharacters": ["Anastasya", "Danica"],
+  "expectedWeapons": ["Silverdawn", "Torrents of Spring", "Blazing Lionfang"],
   "officialReferences": [
-    "https://genshin.hoyoverse.com/"
+    "https://genshin.hoyoverse.com/es/news/detail/167646",
+    "https://genshin.hoyoverse.com/es/news/detail/167566",
+    "https://genshin.hoyoverse.com/es/news/detail/167656"
   ],
   "manualChecks": [
-    "Confirmar materiales, cantidades, fuentes y disponibilidad dentro del juego.",
-    "Verificar armas nuevas, jefes, especialidades locales y nuevos dominios.",
-    "Validar traducciones e imagenes en es/en/pt/ja/ko.",
-    "Revisar constelaciones que aumentan niveles de talentos.",
-    "Completar builds con referencias KQM y distinguir recomendaciones preliminares."
+    "Confirmar IDs, materiales, cantidades y curvas de stats en predescarga/lanzamiento para Anastasia (5★ Cryo, Arco) y Dánica (5★ Electro, Mandoble).",
+    "Verificar las 3 armas nuevas (Silverdawn arco 5★, Torrents of Spring mandoble 5★, Blazing Lionfang mandoble 4★ de evento) y sus materiales de ascensión.",
+    "Verificar los 2 nuevos sets de artefactos (Epochal Advent y Empyrean Sojourn), sus nombres oficiales en español, sus íconos locales y alias en ARTIFACT_SETS_ICONS (app.js).",
+    "Confirmar el nuevo jefe de mundo, el nuevo jefe semanal 7.3, especialidades locales, libros de talentos y enemigos comunes en FARMING_DOMAINS_REGISTRY y FARMING_ADDITIONAL_SOURCES (farming_engine.js).",
+    "Validar traducciones e imágenes en es/en/pt/ja/ko y constelaciones que aumentan niveles de talentos.",
+    "Promover 7.3.builds.draft.json a 7.3.builds.json con los IDs oficiales de predescarga y validar builds con guías KQM/Prydwen/Mobalytics.",
+    "Revisar impacto de Anastasia y Dánica en equipos de personajes ya publicados (ej. Mitya, Odette, Sandrone, Wriothesley, Varka, Nicole) y generar nuevas guías SEO en personajes/."
   ]
 }

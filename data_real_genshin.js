@@ -2802,6 +2802,30 @@ const REAL_MASTER_MATERIALS = {
     "rank": 4,
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113093.png"
   },
+  "113094": {
+    "id": "113094",
+    "name": "Armadura de la ilusión refulgente",
+    "rank": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113094.png"
+  },
+  "113095": {
+    "id": "113095",
+    "name": "Corona de la ilusión refulgente",
+    "rank": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png"
+  },
+  "113096": {
+    "id": "113096",
+    "name": "Esencia de la ilusión refulgente",
+    "rank": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113096.png"
+  },
+  "113097": {
+    "id": "113097",
+    "name": "Sílex dañado",
+    "rank": 4,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png"
+  },
   "114001": {
     "id": "114001",
     "name": "Fragmento de azulejo de Decarabian",
@@ -3378,11 +3402,29 @@ const REAL_MASTER_MATERIALS = {
     "rank": 5,
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114096.png"
   },
+  "129004": {
+    "id": "129004",
+    "name": "Recuerdo de antes del “alba”",
+    "rank": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_129004.png"
+  },
+  "129005": {
+    "id": "129005",
+    "name": "Orbe de los deseos cumplidos",
+    "rank": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_129005.png"
+  },
   "220141": {
     "id": "220141",
     "name": "Estuche de accesorios de Mitya",
     "rank": 4,
     "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_121736.png"
+  },
+  "220142": {
+    "id": "220142",
+    "name": "Pequeño regalo para Dánica",
+    "rank": 4,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_220142.png"
   }
 };
 
@@ -52893,6 +52935,804 @@ const REAL_CHARACTERS_DB = [
         }
       }
     ]
+  },
+  {
+    "id": "10000147",
+    "name": "Dánica",
+    "rarity": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Danica.png",
+    "ascensionCosts": {
+      "1": {
+        "coinCost": 20000,
+        "costItems": {
+          "101276": 3,
+          "104141": 1,
+          "112146": 3
+        }
+      },
+      "2": {
+        "coinCost": 40000,
+        "costItems": {
+          "101276": 10,
+          "104142": 3,
+          "112146": 15,
+          "113097": 2
+        }
+      },
+      "3": {
+        "coinCost": 60000,
+        "costItems": {
+          "101276": 20,
+          "104142": 6,
+          "112147": 12,
+          "113097": 4
+        }
+      },
+      "4": {
+        "coinCost": 80000,
+        "costItems": {
+          "101276": 30,
+          "104143": 3,
+          "112147": 18,
+          "113097": 8
+        }
+      },
+      "5": {
+        "coinCost": 100000,
+        "costItems": {
+          "101276": 45,
+          "104143": 6,
+          "112148": 12,
+          "113097": 12
+        }
+      },
+      "6": {
+        "coinCost": 120000,
+        "costItems": {
+          "101276": 60,
+          "104144": 6,
+          "112148": 24,
+          "113097": 20
+        }
+      }
+    },
+    "items": {
+      "202": {
+        "id": "202",
+        "name": "Mora",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png"
+      },
+      "101276": {
+        "id": "101276",
+        "name": "Hierbalana",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_101276.png"
+      },
+      "104001": {
+        "id": "104001",
+        "name": "Consejo del errante",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104001.png"
+      },
+      "104002": {
+        "id": "104002",
+        "name": "Experiencia del aventurero",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104002.png"
+      },
+      "104003": {
+        "id": "104003",
+        "name": "Ingenio del héroe",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104003.png"
+      },
+      "104141": {
+        "id": "104141",
+        "name": "Pedacito de amatista vajrada",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104141.png"
+      },
+      "104142": {
+        "id": "104142",
+        "name": "Fragmento de amatista vajrada",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104142.png"
+      },
+      "104143": {
+        "id": "104143",
+        "name": "Trozo de amatista vajrada",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104143.png"
+      },
+      "104144": {
+        "id": "104144",
+        "name": "Amatista vajrada",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104144.png"
+      },
+      "104319": {
+        "id": "104319",
+        "name": "Corona de la sabiduría",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png"
+      },
+      "104371": {
+        "id": "104371",
+        "name": "Enseñanzas de la gloria",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104371.png"
+      },
+      "104372": {
+        "id": "104372",
+        "name": "Guía de la gloria",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104372.png"
+      },
+      "104373": {
+        "id": "104373",
+        "name": "Filosofía de la gloria",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104373.png"
+      },
+      "112146": {
+        "id": "112146",
+        "name": "Lumiesquirla etérea",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112146.png"
+      },
+      "112147": {
+        "id": "112147",
+        "name": "Quiebracristal etéreo",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112147.png"
+      },
+      "112148": {
+        "id": "112148",
+        "name": "Petreoescama etérea",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112148.png"
+      },
+      "113088": {
+        "id": "113088",
+        "name": "Rama marchita retorcida",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113088.png"
+      },
+      "113097": {
+        "id": "113097",
+        "name": "Sílex dañado",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113097.png"
+      }
+    },
+    "element": "Electro",
+    "weapon": "Claymore",
+    "region": "SNEZHNAYA_STAR",
+    "namecard": null,
+    "talents": [
+      {
+        "name": "Canon de limpieza",
+        "icon": "https://gi.yatta.moe/assets/UI/Skill_A_04.png",
+        "costs": {
+          "2": {
+            "coinCost": 12500,
+            "costItems": {
+              "104371": 3,
+              "112146": 6
+            }
+          },
+          "3": {
+            "coinCost": 17500,
+            "costItems": {
+              "104372": 2,
+              "112147": 3
+            }
+          },
+          "4": {
+            "coinCost": 25000,
+            "costItems": {
+              "104372": 4,
+              "112147": 4
+            }
+          },
+          "5": {
+            "coinCost": 30000,
+            "costItems": {
+              "104372": 6,
+              "112147": 6
+            }
+          },
+          "6": {
+            "coinCost": 37500,
+            "costItems": {
+              "104372": 9,
+              "112147": 9
+            }
+          },
+          "7": {
+            "coinCost": 120000,
+            "costItems": {
+              "104373": 4,
+              "112148": 4,
+              "113088": 1
+            }
+          },
+          "8": {
+            "coinCost": 260000,
+            "costItems": {
+              "104373": 6,
+              "112148": 6,
+              "113088": 1
+            }
+          },
+          "9": {
+            "coinCost": 450000,
+            "costItems": {
+              "104373": 12,
+              "112148": 9,
+              "113088": 2
+            }
+          },
+          "10": {
+            "coinCost": 700000,
+            "costItems": {
+              "104319": 1,
+              "104373": 16,
+              "112148": 12,
+              "113088": 2
+            }
+          }
+        }
+      },
+      {
+        "name": "Ancla purificadora",
+        "icon": "https://gi.yatta.moe/assets/UI/Skill_S_Danica_01.png",
+        "costs": {
+          "2": {
+            "coinCost": 12500,
+            "costItems": {
+              "104371": 3,
+              "112146": 6
+            }
+          },
+          "3": {
+            "coinCost": 17500,
+            "costItems": {
+              "104372": 2,
+              "112147": 3
+            }
+          },
+          "4": {
+            "coinCost": 25000,
+            "costItems": {
+              "104372": 4,
+              "112147": 4
+            }
+          },
+          "5": {
+            "coinCost": 30000,
+            "costItems": {
+              "104372": 6,
+              "112147": 6
+            }
+          },
+          "6": {
+            "coinCost": 37500,
+            "costItems": {
+              "104372": 9,
+              "112147": 9
+            }
+          },
+          "7": {
+            "coinCost": 120000,
+            "costItems": {
+              "104373": 4,
+              "112148": 4,
+              "113088": 1
+            }
+          },
+          "8": {
+            "coinCost": 260000,
+            "costItems": {
+              "104373": 6,
+              "112148": 6,
+              "113088": 1
+            }
+          },
+          "9": {
+            "coinCost": 450000,
+            "costItems": {
+              "104373": 12,
+              "112148": 9,
+              "113088": 2
+            }
+          },
+          "10": {
+            "coinCost": 700000,
+            "costItems": {
+              "104319": 1,
+              "104373": 16,
+              "112148": 12,
+              "113088": 2
+            }
+          }
+        }
+      },
+      {
+        "name": "Ceremonia purgadora",
+        "icon": "https://gi.yatta.moe/assets/UI/Skill_E_Danica_01.png",
+        "costs": {
+          "2": {
+            "coinCost": 12500,
+            "costItems": {
+              "104371": 3,
+              "112146": 6
+            }
+          },
+          "3": {
+            "coinCost": 17500,
+            "costItems": {
+              "104372": 2,
+              "112147": 3
+            }
+          },
+          "4": {
+            "coinCost": 25000,
+            "costItems": {
+              "104372": 4,
+              "112147": 4
+            }
+          },
+          "5": {
+            "coinCost": 30000,
+            "costItems": {
+              "104372": 6,
+              "112147": 6
+            }
+          },
+          "6": {
+            "coinCost": 37500,
+            "costItems": {
+              "104372": 9,
+              "112147": 9
+            }
+          },
+          "7": {
+            "coinCost": 120000,
+            "costItems": {
+              "104373": 4,
+              "112148": 4,
+              "113088": 1
+            }
+          },
+          "8": {
+            "coinCost": 260000,
+            "costItems": {
+              "104373": 6,
+              "112148": 6,
+              "113088": 1
+            }
+          },
+          "9": {
+            "coinCost": 450000,
+            "costItems": {
+              "104373": 12,
+              "112148": 9,
+              "113088": 2
+            }
+          },
+          "10": {
+            "coinCost": 700000,
+            "costItems": {
+              "104319": 1,
+              "104373": 16,
+              "112148": 12,
+              "113088": 2
+            }
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "10000149",
+    "name": "Anastasia",
+    "rarity": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Anastasya.png",
+    "ascensionCosts": {
+      "1": {
+        "coinCost": 20000,
+        "costItems": {
+          "101273": 3,
+          "104161": 1,
+          "112149": 3
+        }
+      },
+      "2": {
+        "coinCost": 40000,
+        "costItems": {
+          "101273": 10,
+          "104162": 3,
+          "112149": 15,
+          "113093": 2
+        }
+      },
+      "3": {
+        "coinCost": 60000,
+        "costItems": {
+          "101273": 20,
+          "104162": 6,
+          "112150": 12,
+          "113093": 4
+        }
+      },
+      "4": {
+        "coinCost": 80000,
+        "costItems": {
+          "101273": 30,
+          "104163": 3,
+          "112150": 18,
+          "113093": 8
+        }
+      },
+      "5": {
+        "coinCost": 100000,
+        "costItems": {
+          "101273": 45,
+          "104163": 6,
+          "112151": 12,
+          "113093": 12
+        }
+      },
+      "6": {
+        "coinCost": 120000,
+        "costItems": {
+          "101273": 60,
+          "104164": 6,
+          "112151": 24,
+          "113093": 20
+        }
+      }
+    },
+    "items": {
+      "202": {
+        "id": "202",
+        "name": "Mora",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png"
+      },
+      "101273": {
+        "id": "101273",
+        "name": "Artemisia feérica",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_101273.png"
+      },
+      "104001": {
+        "id": "104001",
+        "name": "Consejo del errante",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104001.png"
+      },
+      "104002": {
+        "id": "104002",
+        "name": "Experiencia del aventurero",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104002.png"
+      },
+      "104003": {
+        "id": "104003",
+        "name": "Ingenio del héroe",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104003.png"
+      },
+      "104161": {
+        "id": "104161",
+        "name": "Pedacito de jade shivada",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104161.png"
+      },
+      "104162": {
+        "id": "104162",
+        "name": "Fragmento de jade shivada",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104162.png"
+      },
+      "104163": {
+        "id": "104163",
+        "name": "Trozo de jade shivada",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104163.png"
+      },
+      "104164": {
+        "id": "104164",
+        "name": "Jade shivada",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104164.png"
+      },
+      "104319": {
+        "id": "104319",
+        "name": "Corona de la sabiduría",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104319.png"
+      },
+      "104365": {
+        "id": "104365",
+        "name": "Enseñanzas del amor",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104365.png"
+      },
+      "104366": {
+        "id": "104366",
+        "name": "Guía del amor",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104366.png"
+      },
+      "104367": {
+        "id": "104367",
+        "name": "Filosofía del amor",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104367.png"
+      },
+      "112149": {
+        "id": "112149",
+        "name": "Semilla quimérica",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112149.png"
+      },
+      "112150": {
+        "id": "112150",
+        "name": "Célula quimérica simbiótica",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112150.png"
+      },
+      "112151": {
+        "id": "112151",
+        "name": "Organismo quimérico primigenio",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112151.png"
+      },
+      "113093": {
+        "id": "113093",
+        "name": "Ancla estabilizadora rota",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113093.png"
+      },
+      "113095": {
+        "id": "113095",
+        "name": "Corona de la ilusión refulgente",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_113095.png"
+      }
+    },
+    "element": "Cryo",
+    "weapon": "Bow",
+    "region": "SNEZHNAYA_STAR",
+    "namecard": null,
+    "talents": [
+      {
+        "name": "Alba del largo invierno",
+        "icon": "https://gi.yatta.moe/assets/UI/Skill_A_02.png",
+        "costs": {
+          "2": {
+            "coinCost": 12500,
+            "costItems": {
+              "104365": 3,
+              "112149": 6
+            }
+          },
+          "3": {
+            "coinCost": 17500,
+            "costItems": {
+              "104366": 2,
+              "112150": 3
+            }
+          },
+          "4": {
+            "coinCost": 25000,
+            "costItems": {
+              "104366": 4,
+              "112150": 4
+            }
+          },
+          "5": {
+            "coinCost": 30000,
+            "costItems": {
+              "104366": 6,
+              "112150": 6
+            }
+          },
+          "6": {
+            "coinCost": 37500,
+            "costItems": {
+              "104366": 9,
+              "112150": 9
+            }
+          },
+          "7": {
+            "coinCost": 120000,
+            "costItems": {
+              "104367": 4,
+              "112151": 4,
+              "113095": 1
+            }
+          },
+          "8": {
+            "coinCost": 260000,
+            "costItems": {
+              "104367": 6,
+              "112151": 6,
+              "113095": 1
+            }
+          },
+          "9": {
+            "coinCost": 450000,
+            "costItems": {
+              "104367": 12,
+              "112151": 9,
+              "113095": 2
+            }
+          },
+          "10": {
+            "coinCost": 700000,
+            "costItems": {
+              "104319": 1,
+              "104367": 16,
+              "112151": 12,
+              "113095": 2
+            }
+          }
+        }
+      },
+      {
+        "name": "Juicio sagrado de la estrella polar",
+        "icon": "https://gi.yatta.moe/assets/UI/Skill_S_Anastasya_01.png",
+        "costs": {
+          "2": {
+            "coinCost": 12500,
+            "costItems": {
+              "104365": 3,
+              "112149": 6
+            }
+          },
+          "3": {
+            "coinCost": 17500,
+            "costItems": {
+              "104366": 2,
+              "112150": 3
+            }
+          },
+          "4": {
+            "coinCost": 25000,
+            "costItems": {
+              "104366": 4,
+              "112150": 4
+            }
+          },
+          "5": {
+            "coinCost": 30000,
+            "costItems": {
+              "104366": 6,
+              "112150": 6
+            }
+          },
+          "6": {
+            "coinCost": 37500,
+            "costItems": {
+              "104366": 9,
+              "112150": 9
+            }
+          },
+          "7": {
+            "coinCost": 120000,
+            "costItems": {
+              "104367": 4,
+              "112151": 4,
+              "113095": 1
+            }
+          },
+          "8": {
+            "coinCost": 260000,
+            "costItems": {
+              "104367": 6,
+              "112151": 6,
+              "113095": 1
+            }
+          },
+          "9": {
+            "coinCost": 450000,
+            "costItems": {
+              "104367": 12,
+              "112151": 9,
+              "113095": 2
+            }
+          },
+          "10": {
+            "coinCost": 700000,
+            "costItems": {
+              "104319": 1,
+              "104367": 16,
+              "112151": 12,
+              "113095": 2
+            }
+          }
+        }
+      },
+      {
+        "name": "Para el nuevo mundo",
+        "icon": "https://gi.yatta.moe/assets/UI/Skill_E_Anastasya_01.png",
+        "costs": {
+          "2": {
+            "coinCost": 12500,
+            "costItems": {
+              "104365": 3,
+              "112149": 6
+            }
+          },
+          "3": {
+            "coinCost": 17500,
+            "costItems": {
+              "104366": 2,
+              "112150": 3
+            }
+          },
+          "4": {
+            "coinCost": 25000,
+            "costItems": {
+              "104366": 4,
+              "112150": 4
+            }
+          },
+          "5": {
+            "coinCost": 30000,
+            "costItems": {
+              "104366": 6,
+              "112150": 6
+            }
+          },
+          "6": {
+            "coinCost": 37500,
+            "costItems": {
+              "104366": 9,
+              "112150": 9
+            }
+          },
+          "7": {
+            "coinCost": 120000,
+            "costItems": {
+              "104367": 4,
+              "112151": 4,
+              "113095": 1
+            }
+          },
+          "8": {
+            "coinCost": 260000,
+            "costItems": {
+              "104367": 6,
+              "112151": 6,
+              "113095": 1
+            }
+          },
+          "9": {
+            "coinCost": 450000,
+            "costItems": {
+              "104367": 12,
+              "112151": 9,
+              "113095": 2
+            }
+          },
+          "10": {
+            "coinCost": 700000,
+            "costItems": {
+              "104319": 1,
+              "104367": 16,
+              "112151": 12,
+              "113095": 2
+            }
+          }
+        }
+      }
+    ]
   }
 ];
 
@@ -85713,6 +86553,435 @@ const REAL_WEAPONS_DB = [
       }
     },
     "type": "Catalyst"
+  },
+  {
+    "id": "12438",
+    "name": "Colmillo Leoardiente",
+    "rarity": 4,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_NatlanEventVennessa.png",
+    "ascensionCosts": {
+      "1": {
+        "coinCost": 5000,
+        "costItems": {
+          "112149": 2,
+          "112158": 3,
+          "114061": 3
+        }
+      },
+      "2": {
+        "coinCost": 15000,
+        "costItems": {
+          "112149": 8,
+          "112158": 12,
+          "114062": 3
+        }
+      },
+      "3": {
+        "coinCost": 20000,
+        "costItems": {
+          "112150": 6,
+          "112159": 6,
+          "114062": 6
+        }
+      },
+      "4": {
+        "coinCost": 30000,
+        "costItems": {
+          "112150": 9,
+          "112159": 12,
+          "114063": 3
+        }
+      },
+      "5": {
+        "coinCost": 35000,
+        "costItems": {
+          "112151": 6,
+          "112160": 9,
+          "114063": 6
+        }
+      },
+      "6": {
+        "coinCost": 45000,
+        "costItems": {
+          "112151": 12,
+          "112160": 18,
+          "114064": 4
+        }
+      }
+    },
+    "items": {
+      "202": {
+        "id": "202",
+        "name": "Mora",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png"
+      },
+      "104011": {
+        "id": "104011",
+        "name": "Mineral de refinamiento",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104011.png"
+      },
+      "104012": {
+        "id": "104012",
+        "name": "Mineral de refinamiento fino",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104012.png"
+      },
+      "104013": {
+        "id": "104013",
+        "name": "Mineral de refinamiento místico",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104013.png"
+      },
+      "112149": {
+        "id": "112149",
+        "name": "Semilla quimérica",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112149.png"
+      },
+      "112150": {
+        "id": "112150",
+        "name": "Célula quimérica simbiótica",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112150.png"
+      },
+      "112151": {
+        "id": "112151",
+        "name": "Organismo quimérico primigenio",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112151.png"
+      },
+      "112158": {
+        "id": "112158",
+        "name": "Corazón fragmentado níveo",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112158.png"
+      },
+      "112159": {
+        "id": "112159",
+        "name": "Corazón especular níveo",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112159.png"
+      },
+      "112160": {
+        "id": "112160",
+        "name": "Corazón de la ignorancia níveo",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112160.png"
+      },
+      "114061": {
+        "id": "114061",
+        "name": "Terror del corazón sacrificial ardiente",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114061.png"
+      },
+      "114062": {
+        "id": "114062",
+        "name": "Indecisión del corazón sacrificial ardiente",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114062.png"
+      },
+      "114063": {
+        "id": "114063",
+        "name": "Determinación del corazón sacrificial ardiente",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114063.png"
+      },
+      "114064": {
+        "id": "114064",
+        "name": "Honor del corazón sacrificial ardiente",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114064.png"
+      }
+    },
+    "type": "Claymore"
+  },
+  {
+    "id": "12517",
+    "name": "Marea de la Primavera",
+    "rarity": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Anchor.png",
+    "ascensionCosts": {
+      "1": {
+        "coinCost": 10000,
+        "costItems": {
+          "112149": 3,
+          "112152": 5,
+          "114085": 5
+        }
+      },
+      "2": {
+        "coinCost": 20000,
+        "costItems": {
+          "112149": 12,
+          "112152": 18,
+          "114086": 5
+        }
+      },
+      "3": {
+        "coinCost": 30000,
+        "costItems": {
+          "112150": 9,
+          "112153": 9,
+          "114086": 9
+        }
+      },
+      "4": {
+        "coinCost": 45000,
+        "costItems": {
+          "112150": 14,
+          "112153": 18,
+          "114087": 5
+        }
+      },
+      "5": {
+        "coinCost": 55000,
+        "costItems": {
+          "112151": 9,
+          "112154": 14,
+          "114087": 9
+        }
+      },
+      "6": {
+        "coinCost": 65000,
+        "costItems": {
+          "112151": 18,
+          "112154": 27,
+          "114088": 6
+        }
+      }
+    },
+    "items": {
+      "202": {
+        "id": "202",
+        "name": "Mora",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png"
+      },
+      "104011": {
+        "id": "104011",
+        "name": "Mineral de refinamiento",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104011.png"
+      },
+      "104012": {
+        "id": "104012",
+        "name": "Mineral de refinamiento fino",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104012.png"
+      },
+      "104013": {
+        "id": "104013",
+        "name": "Mineral de refinamiento místico",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104013.png"
+      },
+      "112149": {
+        "id": "112149",
+        "name": "Semilla quimérica",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112149.png"
+      },
+      "112150": {
+        "id": "112150",
+        "name": "Célula quimérica simbiótica",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112150.png"
+      },
+      "112151": {
+        "id": "112151",
+        "name": "Organismo quimérico primigenio",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112151.png"
+      },
+      "112152": {
+        "id": "112152",
+        "name": "Fragmento sedimentado",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112152.png"
+      },
+      "112153": {
+        "id": "112153",
+        "name": "Masa sedimentada",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112153.png"
+      },
+      "112154": {
+        "id": "112154",
+        "name": "Acreción sedimentada",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112154.png"
+      },
+      "114085": {
+        "id": "114085",
+        "name": "Ascenso del ejército de la Estrella Albina",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114085.png"
+      },
+      "114086": {
+        "id": "114086",
+        "name": "Congregación del ejército de la Estrella Albina",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114086.png"
+      },
+      "114087": {
+        "id": "114087",
+        "name": "Mandato del ejército de la Estrella Albina",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114087.png"
+      },
+      "114088": {
+        "id": "114088",
+        "name": "Triunfo del ejército de la Estrella Albina",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114088.png"
+      }
+    },
+    "type": "Claymore"
+  },
+  {
+    "id": "15517",
+    "name": "Alba Argéntea",
+    "rarity": 5,
+    "icon": "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ullr.png",
+    "ascensionCosts": {
+      "1": {
+        "coinCost": 10000,
+        "costItems": {
+          "112146": 3,
+          "112158": 5,
+          "114093": 5
+        }
+      },
+      "2": {
+        "coinCost": 20000,
+        "costItems": {
+          "112146": 12,
+          "112158": 18,
+          "114094": 5
+        }
+      },
+      "3": {
+        "coinCost": 30000,
+        "costItems": {
+          "112147": 9,
+          "112159": 9,
+          "114094": 9
+        }
+      },
+      "4": {
+        "coinCost": 45000,
+        "costItems": {
+          "112147": 14,
+          "112159": 18,
+          "114095": 5
+        }
+      },
+      "5": {
+        "coinCost": 55000,
+        "costItems": {
+          "112148": 9,
+          "112160": 14,
+          "114095": 9
+        }
+      },
+      "6": {
+        "coinCost": 65000,
+        "costItems": {
+          "112148": 18,
+          "112160": 27,
+          "114096": 6
+        }
+      }
+    },
+    "items": {
+      "202": {
+        "id": "202",
+        "name": "Mora",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_202.png"
+      },
+      "104011": {
+        "id": "104011",
+        "name": "Mineral de refinamiento",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104011.png"
+      },
+      "104012": {
+        "id": "104012",
+        "name": "Mineral de refinamiento fino",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104012.png"
+      },
+      "104013": {
+        "id": "104013",
+        "name": "Mineral de refinamiento místico",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_104013.png"
+      },
+      "112146": {
+        "id": "112146",
+        "name": "Lumiesquirla etérea",
+        "rank": 1,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112146.png"
+      },
+      "112147": {
+        "id": "112147",
+        "name": "Quiebracristal etéreo",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112147.png"
+      },
+      "112148": {
+        "id": "112148",
+        "name": "Petreoescama etérea",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112148.png"
+      },
+      "112158": {
+        "id": "112158",
+        "name": "Corazón fragmentado níveo",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112158.png"
+      },
+      "112159": {
+        "id": "112159",
+        "name": "Corazón especular níveo",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112159.png"
+      },
+      "112160": {
+        "id": "112160",
+        "name": "Corazón de la ignorancia níveo",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_112160.png"
+      },
+      "114093": {
+        "id": "114093",
+        "name": "Renacimiento del emperador de la escarcha",
+        "rank": 2,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114093.png"
+      },
+      "114094": {
+        "id": "114094",
+        "name": "Ceremonia del emperador de la escarcha",
+        "rank": 3,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114094.png"
+      },
+      "114095": {
+        "id": "114095",
+        "name": "Compasión del emperador de la escarcha",
+        "rank": 4,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114095.png"
+      },
+      "114096": {
+        "id": "114096",
+        "name": "Adiós del emperador de la escarcha",
+        "rank": 5,
+        "icon": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_114096.png"
+      }
+    },
+    "type": "Bow"
   }
 ];
 
@@ -86204,6 +87473,14 @@ const REAL_CHAR_TALENT_BOOSTS = {
   },
   "Valeri": {
     "C3": 0,
+    "C5": 1
+  },
+  "Dánica": {
+    "C3": 2,
+    "C5": 1
+  },
+  "Anastasia": {
+    "C3": 2,
     "C5": 1
   }
 };

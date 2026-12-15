@@ -1,0 +1,286 @@
+{
+  "schemaVersion": 1,
+  "version": "7.3",
+  "status": "draft-pre-preload",
+  "note": "Borrador previo a la predescarga (~14 dic 2026). No renombrar a 7.3.builds.json hasta reemplazar los IDs TBD_PRELOAD_* por los IDs oficiales del paquete de predescarga.",
+  "entries": [
+    {
+      "characterId": "TBD_PRELOAD_ANASTASYA",
+      "character": "Anastasia",
+      "source": {
+        "url": "https://mobalytics.gg/genshin-impact/characters/anastasya",
+        "guideVersion": "7.3",
+        "reviewedAt": "2026-12-07",
+        "preliminary": true
+      },
+      "build": {
+        "id": "anastasya",
+        "name": {
+          "es": "Anastasia",
+          "en": "Anastasya"
+        },
+        "element": "Cryo",
+        "rarity": 5,
+        "weaponType": "Bow",
+        "icon": "TBD_PRELOAD_ICON_ANASTASYA",
+        "tier": "Preliminar 7.3",
+        "role": "DPS en campo (Honor) / Soporte Estelar fuera de campo (Amor) · Preliminar 7.3",
+        "roleCategory": "main_dps",
+        "scalingType": "ATK_CRIT",
+        "scalingLabel": "ATQ% y Daño Crítico (Reacciones Estelares)",
+        "bestWeapons": [
+          {
+            "weaponId": "TBD_PRELOAD_SILVERDAWN",
+            "name": "Silverdawn",
+            "rarity": 5,
+            "type": "Arma característica",
+            "note": "Arco 5★ insignia anunciado para v7.3; validar nombre oficial en español e ID en predescarga.",
+            "reviewedNote": true
+          },
+          {
+            "weaponId": "15508",
+            "name": "Aqua Simulacra",
+            "rarity": 5,
+            "type": "Alternativa 5★ CRIT",
+            "note": "Opción preliminar por alto Daño Crítico; confirmar interacción con escala y pasiva al salir la ficha oficial.",
+            "reviewedNote": true
+          },
+          {
+            "weaponId": "15512",
+            "name": "El Primer Gran Número de Magia",
+            "rarity": 5,
+            "type": "Alternativa 5★ ATQ / CRIT",
+            "note": "Alternativa preliminar de Daño Crítico y ATQ%.",
+            "reviewedNote": true
+          },
+          {
+            "weaponId": "15507",
+            "name": "Estrella Invernal",
+            "rarity": 5,
+            "type": "Alternativa 5★ Prob. Crítica",
+            "note": "Vigilar no sobrepasar 100% de Prob. Crítica al combinar con sets de artefactos Cryo/Estelar.",
+            "reviewedNote": true
+          },
+          {
+            "weaponId": "15401",
+            "name": "Arco de Favonius",
+            "rarity": 4,
+            "type": "Alternativa 4★ Soporte (Modo Amor)",
+            "note": "Útil en rol fuera de campo si el equipo necesita energía adicional.",
+            "reviewedNote": true
+          }
+        ],
+        "bestArtifacts": [
+          {
+            "set": "Epochal Advent (4 piezas)",
+            "type": "Principal preliminar (Set nuevo 7.3)",
+            "bonus": "ATQ +18% (2p) y hasta +20%/+40% Prob. Crítica en golpes Cryo / Destello Estelar según guías preliminares; confirmar traducción oficial e ícono en predescarga.",
+            "reviewedBonus": true
+          },
+          {
+            "set": "Desencanto en las Sombras Profundas (4 piezas)",
+            "type": "Alternativa / Sub-DPS Estelar",
+            "bonus": "Set ya existente en Spirifly (15046); recomendado por guías preliminares cuando se juega Conducto Estelar.",
+            "reviewedBonus": true
+          }
+        ],
+        "mainStats": {
+          "sands": "ATQ%",
+          "goblet": "ATQ% / Bono de Daño Cryo",
+          "circlet": "Daño Crítico / Prob. Crítica"
+        },
+        "substatsPriority": [
+          "Prob. Crítica / Daño Crítico (cuidar tope de Prob. Crítica si usa Epochal Advent 4p)",
+          "ATQ% > Recarga de Energía% > Maestría Elemental"
+        ],
+        "talentPriority": "Habilidad Elemental (E) > Habilidad Definitiva (Q) > Ataques Normales",
+        "metaTeams": [
+          {
+            "name": "Conducto Estelar Snezhnaya (Preliminar)",
+            "members": [
+              "Anastasia",
+              "Dánica",
+              "Mitya",
+              "Odette"
+            ],
+            "comp": "Anastasia • Dánica • Mitya • Odette",
+            "note": "Núcleo preliminar de Conducto Estelar con Dánica aportando escudo, Electro fuera de campo y reducción de RES Cryo/Electro."
+          },
+          {
+            "name": "Carry Dual Estelar (Preliminar)",
+            "members": [
+              "Anastasia",
+              "Dánica",
+              "Yae Miko",
+              "Odette"
+            ],
+            "comp": "Anastasia • Dánica • Yae Miko • Odette",
+            "note": "Enfocado en Anastasia modo Honor en campo con aplicación Electro constante."
+          }
+        ],
+        "review": {
+          "status": "preliminary",
+          "targetVersion": "7.3",
+          "date": "2026-12-07",
+          "sourceConsulted": true,
+          "hideUnverifiedBenchmarks": true,
+          "crossCheckedSources": [
+            "https://genshin.hoyoverse.com/es/news/detail/167566",
+            "https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds"
+          ],
+          "pending": [
+            "Reemplazar TBD_PRELOAD_ANASTASYA y TBD_PRELOAD_SILVERDAWN tras la predescarga (~14 dic 2026).",
+            "Confirmar nombre oficial en español e ícono del set Epochal Advent.",
+            "Validar requisitos exactos de Recarga de Energía y tope de Prob. Crítica tras el lanzamiento."
+          ],
+          "decisions": [
+            "La demo oficial (167566) confirma rol dual Cryo Arco (modo Honor en campo y modo Amor fuera de campo) alrededor de reacciones Estelares.",
+            "Las guías preliminares divergen entre Epochal Advent (4p) y Desencanto en las Sombras Profundas (4p) según rol en campo vs sub-DPS; se mantienen ambas como preliminares."
+          ]
+        }
+      }
+    },
+    {
+      "characterId": "TBD_PRELOAD_DANICA",
+      "character": "Dánica",
+      "source": {
+        "url": "https://mobalytics.gg/genshin-impact/characters/danica",
+        "guideVersion": "7.3",
+        "reviewedAt": "2026-12-07",
+        "preliminary": true
+      },
+      "build": {
+        "id": "danica",
+        "name": {
+          "es": "Dánica",
+          "en": "Danica"
+        },
+        "element": "Electro",
+        "rarity": 5,
+        "weaponType": "Claymore",
+        "icon": "TBD_PRELOAD_ICON_DANICA",
+        "tier": "Preliminar 7.3",
+        "role": "Soporte con escudo y reducción de RES / Sub-DPS Conducto Estelar · Preliminar 7.3",
+        "roleCategory": "support",
+        "scalingType": "ATK",
+        "scalingLabel": "ATQ% y Recarga de Energía",
+        "bestWeapons": [
+          {
+            "weaponId": "TBD_PRELOAD_TORRENTS_OF_SPRING",
+            "name": "Torrents of Spring",
+            "rarity": 5,
+            "type": "Arma característica",
+            "note": "Mandoble 5★ insignia anunciado para v7.3; validar nombre oficial en español e ID en predescarga.",
+            "reviewedNote": true
+          },
+          {
+            "weaponId": "12401",
+            "name": "Gran Espada de Favonius",
+            "rarity": 4,
+            "type": "Soporte / Energía del equipo",
+            "note": "Opción 4★ más consistente en guías preliminares para cubrir 160–250% de Recarga.",
+            "reviewedNote": true
+          },
+          {
+            "weaponId": "TBD_PRELOAD_BLAZING_LIONFANG",
+            "name": "Blazing Lionfang",
+            "rarity": 4,
+            "type": "Arma de evento 7.3 (F2P)",
+            "note": "Mandoble 4★ gratuito del evento principal 7.3 con subestadística de Recarga y bono de ATQ fuera de campo.",
+            "reviewedNote": true
+          },
+          {
+            "weaponId": "12426",
+            "name": "Superespada Mágica Suprema",
+            "rarity": 4,
+            "type": "Alternativa 4★ ATQ% y Recarga",
+            "note": "Alternativa F2P ya disponible en Spirifly.",
+            "reviewedNote": true
+          },
+          {
+            "weaponId": "12502",
+            "name": "Lápida del Lobo",
+            "rarity": 5,
+            "type": "Alternativa 5★ ATQ%",
+            "note": "Útil para acercarse al umbral alto de ATQ si la Recarga queda cubierta en artefactos.",
+            "reviewedNote": true
+          }
+        ],
+        "bestArtifacts": [
+          {
+            "set": "Heart of the Furnace (4 piezas)",
+            "type": "Soporte Conducto Estelar",
+            "bonus": "Set ya existente en Spirifly (15048); opción prioritaria de soporte en guías preliminares si ningún aliado lo lleva.",
+            "reviewedBonus": true
+          },
+          {
+            "set": "Tenacidad de la Geoarmada (4 piezas)",
+            "type": "Alternativa Soporte (ATQ y Escudo)",
+            "bonus": "Alternativa cuando otro compañero ya porta Heart of the Furnace.",
+            "reviewedBonus": true
+          },
+          {
+            "set": "Desencanto en las Sombras Profundas (4 piezas)",
+            "type": "Sub-DPS / Limpieza en campo",
+            "bonus": "Opción preliminar enfocada en daño personal de Conducto Estelar.",
+            "reviewedBonus": true
+          }
+        ],
+        "mainStats": {
+          "sands": "ATQ% / Recarga de Energía%",
+          "goblet": "ATQ%",
+          "circlet": "ATQ% (o Prob. Crítica con Favonius)"
+        },
+        "substatsPriority": [
+          "Recarga de Energía%: 160%–250% según equipo y arma",
+          "ATQ% (meta preliminar alta para maximizar escudo y bono de ATQ)",
+          "Prob. Crítica si porta Gran Espada de Favonius"
+        ],
+        "talentPriority": "Habilidad Elemental (E) > Habilidad Definitiva (Q) > Ataques Normales",
+        "metaTeams": [
+          {
+            "name": "Soporte de Anastasia (Conducto Estelar)",
+            "members": [
+              "Anastasia",
+              "Dánica",
+              "Mitya",
+              "Odette"
+            ],
+            "comp": "Anastasia • Dánica • Mitya • Odette",
+            "note": "Dánica provee escudo, aplicación Electro fuera de campo y reducción de RES Cryo/Electro."
+          },
+          {
+            "name": "Conducto Estelar con Wriothesley",
+            "members": [
+              "Wriothesley",
+              "Dánica",
+              "Yae Miko",
+              "Odette"
+            ],
+            "comp": "Wriothesley • Dánica • Yae Miko • Odette",
+            "note": "Alternativa sin Anastasia aprovechando la sinergia de Conducto Estelar."
+          }
+        ],
+        "review": {
+          "status": "preliminary",
+          "targetVersion": "7.3",
+          "date": "2026-12-07",
+          "sourceConsulted": true,
+          "hideUnverifiedBenchmarks": true,
+          "crossCheckedSources": [
+            "https://genshin.hoyoverse.com/es/news/detail/167656",
+            "https://www.icy-veins.com/genshin-impact/danica-guide-best-builds"
+          ],
+          "pending": [
+            "Reemplazar TBD_PRELOAD_DANICA, TBD_PRELOAD_TORRENTS_OF_SPRING y TBD_PRELOAD_BLAZING_LIONFANG tras la predescarga (~14 dic 2026).",
+            "Validar si Empyrean Sojourn (4p) entra como opción secundaria frente a Heart of the Furnace / Tenacity."
+          ],
+          "decisions": [
+            "La demo oficial (167656) la presenta como jefa de las sirvientas del Palacio Invernal, Electro Mandoble con rol defensivo/soporte y ofensivo en momentos críticos.",
+            "Las guías preliminares coinciden en priorizar E > Q > Normales, acumulación de ATQ% y 160–250% de Recarga; se mantiene el contraste de artefactos como preliminar."
+          ]
+        }
+      }
+    }
+  ]
+}
