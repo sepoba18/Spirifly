@@ -179,7 +179,7 @@ assert.ok(gridEl.innerHTML.includes('onb-today-domains'), 'Debe mostrar dominios
 
 // 5. Validar integración bidireccional y orden Genshin en las 40 fichas de /personajes/
 const charFiles = fs.readdirSync(path.join(root, 'personajes')).filter((f) => f.endsWith('.html') && f !== 'index.html');
-assert.equal(charFiles.length, 40, 'Deben existir 40 fichas estáticas en personajes/');
+assert.equal(charFiles.length, 42, 'Deben existir 42 fichas estáticas en personajes/');
 for (const file of charFiles) {
   const slug = file.replace(/\.html$/, '');
   const html = fs.readFileSync(path.join(root, 'personajes', file), 'utf8');

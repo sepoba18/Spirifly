@@ -61,6 +61,13 @@ function fromWeapon(raw, version, indexType) {
     costs: costsFromPromotes(raw.upgrade.promote, 'ascend', 'promoteLevel'), images: { filename_icon: raw.icon }, version, _provider: BASE };
 }
 
+function fromArtifact(raw, version) {
+  if (!raw.id || !raw.name) throw Error('Ficha Yatta de artefacto incompleta.');
+  const affixes = Object.entries(raw.affixList || {}).sort(([a], [b]) => Number(a) - Number(b)).map(([, text]) => clean(text));
+  return { id: Number(raw.id), name: raw.name, rarityList: raw.levelList || [4, 5], effect2Pc: affixes[0] || '', effect4Pc: affixes[1] || '',
+    images: { filename_flower: raw.suit?.EQUIP_BRACER?.icon || raw.icon }, version, _provider: BASE };
+}
+
 function stats90(raw, curves, character) {
   const phase = Object.values(raw.upgrade?.promote || {}).find(step => step.promoteLevel === 6);
   if (!phase) return null;
@@ -110,8 +117,10 @@ async function collect(snapshot, manifest, local, options, requestJson, fetcher 
   snapshot.preloadSources = { stage: 'preload', provider: BASE, checkedAt: new Date().toISOString(), advertisedVersions: [], raw: {}, conflicts: [], warnings: [], conversionErrors: [], targetIdentified: false, targetIds: { characters: [], weapons: [], materials: [], artifacts: [] } };
   const state = snapshot.preloadSources;
   if (options.cachedReplay) { state.reprocessedAt = state.checkedAt; state.checkedAt = options.cachedAt || snapshot.collectedAt; }
+  let versionHash = null;
   async function get(route, required = false) {
-    const request = { key: `preload/${route}`, url: `${BASE}${route}`, checkedAt: new Date().toISOString(), required };
+    const query = versionHash && route !== 'static/version' && !options.cachedReplay ? `?vh=${encodeURIComponent(versionHash)}` : '';
+    const request = { key: `preload/${route}`, url: `${BASE}${route}${query}`, checkedAt: new Date().toISOString(), required };
     if (options.cachedReplay) { request.mode = 'cached'; request.checkedAt = options.cachedAt || snapshot.collectedAt; }
     try {
       const payload = await requestJson(request.url, options, fetcher);
@@ -122,7 +131,9 @@ async function collect(snapshot, manifest, local, options, requestJson, fetcher 
     } catch (error) { request.status = 'error'; request.error = error.message; log(`ERROR ${request.key}: ${error.message}`); return null; }
     finally { snapshot.requests.push(request); }
   }
-  const [versionData, avatars, weapons, changelog] = await Promise.all([get('static/version'), get('en/avatar'), get('en/weapon'), get('static/changelog')]);
+  const versionData = await get('static/version');
+  if (typeof versionData?.vh === 'string' && /^[A-Za-z0-9_-]+$/.test(versionData.vh)) versionHash = versionData.vh;
+  const [avatars, weapons, changelog] = await Promise.all([get('en/avatar'), get('en/weapon'), get('static/changelog')]);
   const aliases = { avatar: 'characters', character: 'characters', characters: 'characters', weapon: 'weapons', weapons: 'weapons', material: 'materials', materials: 'materials', reliquary: 'artifacts', artifact: 'artifacts', artifacts: 'artifacts' };
   for (const entry of Object.values(changelog || {})) {
     if (typeof entry?.version !== 'string' || entry.version.split('.').slice(0, 2).join('.') !== options.version || !entry.items || typeof entry.items !== 'object') continue;
@@ -188,6 +199,15 @@ async function collect(snapshot, manifest, local, options, requestJson, fetcher 
         merge(snapshot, 'materials', lang, { id: Number(id), name: raw.name, rarity: raw.rank, typeText: raw.type, sources: (raw.source || []).map(item => item.name), _farmingSources: sources, _droppedBy: droppedBy, images: { filename_icon: raw.icon }, _provider: BASE });
       }
   });
+  const artifactsToFetch = state.targetIds.artifacts.filter(id => !options.languages.every(lang => (snapshot.datasets[`artifacts/${lang}`] || []).some(item => String(item.id) === id)));
+  await pool(artifactsToFetch.flatMap(id => options.languages.map(lang => ({ id, lang }))), async ({ id, lang }) => {
+      const raw = await get(`${LANG[lang]}/reliquary/${id}`);
+      if (!raw) return;
+      try {
+        if (String(raw.id) !== String(id)) throw Error('El ID de la respuesta no coincide con el solicitado.');
+        merge(snapshot, 'artifacts', lang, fromArtifact(raw, options.version));
+      } catch (error) { state.conversionErrors.push(`artifacts/${id}/${lang}: ${error.message}`); }
+  });
   // Conservar los detalles crudos permite resolver discrepancias sin otra descarga.
   if (jobs.length) {
     const [avatarCurves, weaponCurves] = await Promise.all([chars.length ? get('static/avatarCurve') : null, arms.length ? get('static/weaponCurve') : null]);
@@ -223,4 +243,4 @@ async function replay(snapshot, manifest, local, options, log = console.log) {
   }
 }
 
-module.exports = { BASE, costsFromPromotes, fromCharacter, fromWeapon, stats90, collect, costsConflict, replay };
+module.exports = { BASE, costsFromPromotes, fromCharacter, fromWeapon, fromArtifact, stats90, collect, costsConflict, replay };

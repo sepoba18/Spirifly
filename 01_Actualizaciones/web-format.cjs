@@ -109,14 +109,19 @@ function convertDossier(dossier, local, quantityAudit = []) {
 function boostsFor(dossier) {
   const result = {};
   const english = dossier.related.constellations?.en;
+  const talents = dossier.related.talents?.en || {};
+  const matchesTalent = (slot, text) => {
+    const name = talents[`combat${slot + 1}`]?.name;
+    return name && norm(text).includes(norm(name));
+  };
   for (const key of ['C3', 'C5']) {
     const data = english?.[key.toLowerCase()];
     if (data?._talentIndex != null) { result[key] = data._talentIndex; continue; }
     const text = data?.description || '';
     if (!/by\s+3\b/i.test(text)) throw Error(`No se pudo verificar el aumento de 3 niveles de ${key} de ${dossier.name}.`);
-    if (/Increases the Level of the Elemental Skill\b/i.test(text)) result[key] = 1;
-    else if (/Increases the Level of the Elemental Burst\b/i.test(text)) result[key] = 2;
-    else if (/Increases the Level of (the )?Normal Attack\b/i.test(text)) result[key] = 0;
+    if (/Increases the Level of (?:the )?Elemental Skill\b/i.test(text) || matchesTalent(1, text)) result[key] = 1;
+    else if (/Increases the Level of (?:the )?Elemental Burst\b/i.test(text) || matchesTalent(2, text)) result[key] = 2;
+    else if (/Increases the Level of (?:the )?Normal Attack\b/i.test(text) || matchesTalent(0, text)) result[key] = 0;
     else throw Error(`No se pudo identificar ${key} de ${dossier.name}; requiere revision.`);
   }
   return result;
@@ -358,7 +363,10 @@ function stageFiles(root, output, local) {
     dictionary = replaceConstant(dictionary, constant, original);
   }
   files['i18n_dictionary.js'] = dictionary;
-  const simulator = JSON.parse(source('assets/data/simulator-original.json'));
+  const simJsonPath = path.join(root, 'assets/data/simulator-original.json');
+  const simulator = fs.existsSync(simJsonPath)
+    ? JSON.parse(source('assets/data/simulator-original.json'))
+    : vm.runInContext(`${source('assets/data/simulator-original.js')}\nJSON.parse(JSON.stringify(ORIGINAL_SIMULATOR_DATA))`, vm.createContext({ console }));
   for (const row of output.characters) {
     const existingBuild = [...local.builds, ...output.builds].find(build => Object.values(build.name || {}).some(name => norm(name) === norm(row.name)));
     if (existingBuild && output.baseStats[row.id]) {
@@ -371,7 +379,8 @@ function stageFiles(root, output, local) {
   files['data_builds.js'] = files['data_builds.js'].replace('build.originalSource = ORIGINAL_SIMULATOR_DATA.source;', 'build.originalSource = original.source || ORIGINAL_SIMULATOR_DATA.source;');
   files['char_talent_boosts.json'] = JSON.stringify({ ...JSON.parse(source('char_talent_boosts.json')), ...output.talentBoosts }, null, 2);
   for (const [file, content] of Object.entries(files)) {
-    baseHashes[file] = hash(source(file));
+    const filePath = path.join(root, file);
+    baseHashes[file] = fs.existsSync(filePath) ? hash(source(file)) : null;
     if (file.endsWith('.js')) new vm.Script(content, { filename: file });
     else JSON.parse(content);
   }

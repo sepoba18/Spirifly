@@ -87,6 +87,8 @@ function openCustomWeaponModal(key) {
   document.getElementById("customWeaponType").value = cfg.type;
   document.getElementById("customWeaponRarity").value = cfg.rarity;
   document.getElementById("customWeaponMaterialPanel").hidden = true;
+  const promoteBtn = document.getElementById("btnPromoteCustomWeaponBase");
+  if (promoteBtn) promoteBtn.hidden = !existing;
   updateCustomWeaponSlots();
   document.getElementById("seelieCustomWeaponModal").classList.add("open");
 }
@@ -197,4 +199,83 @@ function initCustomWeaponEvents() {
     b.onclick = () => { document.getElementById("customWeaponMaterialSearch").value = ""; renderCustomWeaponMaterials(b.dataset.customWeaponMaterial); };
   });
   document.getElementById("customWeaponMaterialSearch").oninput = (e) => renderCustomWeaponMaterials(document.getElementById("customWeaponMaterialPanel").dataset.field, e.target.value);
+  const promoteBtn = document.getElementById("btnPromoteCustomWeaponBase");
+  if (promoteBtn) promoteBtn.onclick = () => {
+    if (customWeaponDraft?.originalKey && typeof openPromoteOfficialModal === "function") {
+      openPromoteOfficialModal(customWeaponDraft.originalKey, "weapon");
+    }
+  };
+}
+
+function extractOfficialWeaponProfile(w) {
+  if (!w || !w.ascensionCosts || !w.ascensionCosts["1"]) return {};
+  const first = Object.keys(w.ascensionCosts["1"].costItems || {});
+  return {
+    domainMatId: first.find((id) => id.startsWith("114")) || null,
+    commonMatId: first.find((id) => id.startsWith("112") && getMat(id)?.rank === 1) || null,
+    eliteMatId: first.find((id) => id.startsWith("112") && getMat(id)?.rank === 2) || null
+  };
+}
+
+function compareCustomWeaponWithOfficial(customCfg, officialWeapon) {
+  const officialProfile = extractOfficialWeaponProfile(officialWeapon);
+  const fields = [
+    ["domainMatId", "Material de dominio"],
+    ["commonMatId", "Enemigos comunes"],
+    ["eliteMatId", "Enemigos de élite"]
+  ];
+  let matches = 0;
+  const rows = fields.map(([field, label]) => {
+    const customId = customCfg && customCfg[field] ? String(customCfg[field]) : "unknown";
+    const officialId = officialProfile[field];
+    const isUnknown = !customId || customId === "unknown";
+    const isSame = !isUnknown && officialId && customId === String(officialId);
+    if (isSame) matches++;
+    return {
+      field,
+      label,
+      customId,
+      officialId,
+      status: isSame ? "same" : (isUnknown ? "pending" : "changed"),
+      customName: typeof getSlotDisplayName === "function" ? getSlotDisplayName(field, customId) : String(customId),
+      officialName: typeof getSlotDisplayName === "function" ? getSlotDisplayName(field, officialId) : String(officialId || "Desconocido"),
+      ownedCount: typeof getOwnedMaterialCountForSlot === "function" ? getOwnedMaterialCountForSlot(field, officialId) : 0
+    };
+  });
+  return {
+    matches,
+    totalComparable: fields.length,
+    rows,
+    sameType: !!(customCfg && customCfg.type === officialWeapon.type),
+    sameRarity: !!(customCfg && Number(customCfg.rarity) === Number(officialWeapon.rarity))
+  };
+}
+
+function promoteCustomWeaponToOfficial(customKey, officialName) {
+  const planIdx = (state.activePlans || []).findIndex(
+    (p) => p && p.kind === "weapon" && p.isCustom && p.key === customKey
+  );
+  if (planIdx === -1) return { ok: false, reason: "not-found" };
+  const officialWeapon = REAL_WEAP_BY_NAME[officialName];
+  if (!officialWeapon || !isUpgradableWeapon(officialWeapon)) return { ok: false, reason: "official-not-found" };
+  if (state.activePlans.some((p, i) => i !== planIdx && p.kind === "weapon" && !p.isCustom && (p.key === officialWeapon.name || p.weaponKey === officialWeapon.name))) {
+    return { ok: false, reason: "already-in-plans" };
+  }
+
+  const plan = state.activePlans[planIdx];
+  const oldCfg = plan.customConfig || {};
+  const comparison = compareCustomWeaponWithOfficial(oldCfg, officialWeapon);
+
+  plan.key = officialWeapon.name;
+  plan.weaponKey = officialWeapon.name;
+  delete plan.isCustom;
+  delete plan.customConfig;
+
+  state.activePlans.filter((p) => p.kind === "character" && p.weaponKey === customKey).forEach((p) => {
+    const charInfo = typeof getRosterCharInfo === "function" ? getRosterCharInfo(p.key) : null;
+    p.weaponKey = charInfo && charInfo.weapon === officialWeapon.type ? officialWeapon.name : "none";
+  });
+
+  if (typeof savePlansToStorage === "function") savePlansToStorage();
+  return { ok: true, plan, comparison };
 }

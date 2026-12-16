@@ -660,8 +660,8 @@ function synthesizeAllSafe() {
 }
 
 const GUIDE_SLUGS = new Set([
-  "alhaitham", "arlecchino", "bennett", "chasca", "chevreuse", "citlali", "clorinde",
-  "columbina", "escoffier", "fischl", "flins", "furina", "ineffa", "kazuha", "kinich",
+  "alhaitham", "anastasya", "arlecchino", "bennett", "chasca", "chevreuse", "citlali", "clorinde",
+  "columbina", "danica", "escoffier", "fischl", "flins", "furina", "ineffa", "kazuha", "kinich",
   "lauma", "linnea", "mavuika", "mitya", "mualani", "nahida", "navia", "nefer",
   "neuvillette", "nicole", "odette", "raiden", "sandrone", "skirk", "valeriy",
   "varesa", "varka", "vesna", "xiangling", "xianyun", "xilonen", "xingqiu",
@@ -671,7 +671,10 @@ const GUIDE_SLUGS = new Set([
 const GUIDE_TO_ROSTER_ALIAS = {
   alhaitham: "Alhacén",
   alhacen: "Alhacén",
+  anastasia: "Anastasia",
+  anastasya: "Anastasia",
   columbina: "Colombina",
+  danica: "Dánica",
   kazuha: "Kaedehara Kazuha",
   raiden: "Shogun Raiden",
   raidenshogun: "Shogun Raiden",
@@ -686,6 +689,9 @@ const ROSTER_TO_GUIDE_SLUG = {
   "alhacen alhaitham": "alhaitham",
   "colombina": "columbina",
   "columbina damselette": "columbina",
+  "anastasia": "anastasya",
+  "anastasya": "anastasya",
+  "danica": "danica",
   "kaedehara kazuha": "kazuha",
   "shogun raiden": "raiden",
   "raiden shogun": "raiden",
@@ -1467,7 +1473,7 @@ function applyStaticTranslations(t) {
   if (ftMap) ftMap.textContent = ex.ftMap;
   const ftGuides = document.querySelector('.site-footer .footer-links a[href="/personajes/"]');
   if (ftGuides) {
-    const guidesMap = { es: "Guías y Builds Meta 7.2", en: "Meta 7.2 Guides & Builds", pt: "Guias e Builds Meta 7.2", ja: "Meta 7.2 ビルドガイド", ko: "메타 7.2 캐릭터 가이드" };
+    const guidesMap = { es: "Guías y Builds Meta 7.3", en: "Meta 7.3 Guides & Builds", pt: "Guias e Builds Meta 7.3", ja: "Meta 7.3 ビルドガイド", ko: "메타 7.3 캐릭터 가이드" };
     ftGuides.textContent = guidesMap[state.lang] || guidesMap.es;
   }
 }
@@ -2944,7 +2950,13 @@ const EXTRA_WEAPONS_DIRECT = {
   "fluente pureza": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Vorpal.png", rarity: 4, type: "Catalyst" },
   "fluencia impoluta": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Vorpal.png", rarity: 4, type: "Catalyst" },
   "mil soles flotantes": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Ayus.png", rarity: 5, type: "Catalyst" },
-  "atlas del cielo": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Dvalin.png", rarity: 5, type: "Catalyst" }
+  "atlas del cielo": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Catalyst_Dvalin.png", rarity: 5, type: "Catalyst" },
+  "alba argentea": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ullr.png", rarity: 5, type: "Bow" },
+  "silverdawn": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Bow_Ullr.png", rarity: 5, type: "Bow" },
+  "marea de la primavera": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Anchor.png", rarity: 5, type: "Claymore" },
+  "torrents of spring": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_Anchor.png", rarity: 5, type: "Claymore" },
+  "colmillo leoardiente": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_NatlanEventVennessa.png", rarity: 4, type: "Claymore" },
+  "blazing lionfang": { icon: "https://gi.yatta.moe/assets/UI/UI_EquipIcon_Claymore_NatlanEventVennessa.png", rarity: 4, type: "Claymore" }
 };
 
 const WEAPON_NAME_ALIASES = {
@@ -3188,6 +3200,10 @@ const ARTIFACT_SETS_ICONS = {
   "testimonio escarlata": "assets/artifacts/UI_RelicIcon_15047_4.png",
   "heart of the furnace": "assets/artifacts/UI_RelicIcon_15048_4.png",
   "corazon forjado": "assets/artifacts/UI_RelicIcon_15048_4.png",
+  "advenimiento de una epoca": "assets/artifacts/UI_RelicIcon_15049_4.png",
+  "epochal advent": "assets/artifacts/UI_RelicIcon_15049_4.png",
+  "travesia empirea": "assets/artifacts/UI_RelicIcon_15050_4.png",
+  "empyrean sojourn": "assets/artifacts/UI_RelicIcon_15050_4.png",
 
   // Sets 4★ Esenciales
   "instructor": "assets/artifacts/UI_RelicIcon_10007_4.png",
@@ -3237,7 +3253,9 @@ const ARTIFACT_TWO_PIECE_SETS = {
   "15025": {name:"Recuerdos del Bosque", stat:"Bono Dendro", amount:"15%"},
   "15026": {name:"Sueños Áureos", stat:"Maestría Elemental", amount:"80"},
   "15030": {name:"Fulgor de Vurukasha", stat:"Vida", amount:"20%"},
-  "15032": {name:"Compañía Dorada", stat:"skill", amount:"20%"}
+  "15032": {name:"Compañía Dorada", stat:"skill", amount:"20%"},
+  "15049": {name:"Advenimiento de una Época", stat:"ATQ", amount:"18%"},
+  "15050": {name:"Travesía Empírea", stat:"Recarga de Energía", amount:"20%"}
 };
 
 function getArtifactPieceGroups(setName) {

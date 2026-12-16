@@ -77,4 +77,34 @@ run(`customWeaponDraft={...state.activePlans[0].customConfig,originalKey:'Arco p
 elements.customWeaponType.value = 'Sword';
 run('saveCustomWeaponModal()');
 assert.equal(run('state.activePlans[1].weaponKey'), 'none');
-console.log('PASS: familias completas y ordenadas; costos 3/4/5 estrellas; pendientes; pausa; persistencia; creación; edición; duplicados.');
+// Reemplazar arma personalizada por oficial conservando progreso, inventario y personaje equipado
+run(`
+  state.realOwned = { '114093': 5, '112146': 15, '112158': 18 };
+  state.activePlans = [
+    { kind: 'weapon', key: 'Arco futuro', weaponKey: 'Arco futuro', isCustom: true,
+      customConfig: { ...getDefaultCustomWeaponConfig(), name: 'Arco futuro', type: 'Bow', rarity: 5, domainMatId: '114093', commonMatId: '112146', eliteMatId: '112158' },
+      curState: 3, tarState: 13, weapRefine: 2, notes: 'Pre-farmeo 7.3', active: true },
+    { kind: 'character', key: 'Anastasia', weaponKey: 'Arco futuro' }
+  ];
+`);
+const promoW = plain(run(`promoteCustomWeaponToOfficial('Arco futuro', 'Alba Argéntea')`));
+assert.equal(promoW.ok, true);
+assert.equal(promoW.comparison.matches, 3);
+assert.equal(run('state.activePlans[0].key'), 'Alba Argéntea');
+assert.equal(run('state.activePlans[0].weaponKey'), 'Alba Argéntea');
+assert.equal(run('Boolean(state.activePlans[0].isCustom)'), false);
+assert.equal(run('state.activePlans[0].curState'), 3);
+assert.equal(run('state.activePlans[0].weapRefine'), 2);
+assert.equal(run('state.activePlans[1].weaponKey'), 'Alba Argéntea');
+assert.equal(run(`state.realOwned['114093']`), 5);
+run(`state.activePlans.push({ kind: 'weapon', key: 'Otra', weaponKey: 'Otra', isCustom: true, customConfig: getDefaultCustomWeaponConfig() });`);
+assert.equal(run(`promoteCustomWeaponToOfficial('Otra', 'Alba Argéntea').reason`), 'already-in-plans');
+run(`
+  state.activePlans = [
+    { kind: 'weapon', key: 'Espada futura', weaponKey: 'Espada futura', isCustom: true, customConfig: { ...getDefaultCustomWeaponConfig(), name: 'Espada futura', type: 'Bow' }, curState: 0, tarState: 13 },
+    { kind: 'character', key: 'Amber', weaponKey: 'Espada futura' }
+  ];
+  promoteCustomWeaponToOfficial('Espada futura', 'Espada del Alba');
+`);
+assert.equal(run('state.activePlans[1].weaponKey'), 'none');
+console.log('PASS: familias completas y ordenadas; costos 3/4/5 estrellas; pendientes; pausa; persistencia; creación; edición; duplicados y reemplazo a oficial.');

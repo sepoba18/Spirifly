@@ -135,7 +135,7 @@ for (const name of ['index.html','app.js','planner_real.js','farming_engine.js',
 audit.missingLocalAssets = [...missingAssets];
 assert.equal(audit.missingLocalAssets.length,0,'Recursos locales existentes');
 const weeklyFilter = vm.runInContext('FarmingEngine.getDomainsForDay(1,"60")',context);
-assert.equal(weeklyFilter.length,14,'Calendario de los catorce jefes semanales');
+assert.equal(weeklyFilter.length,15,'Calendario de los quince jefes semanales');
 assert.ok(weeklyFilter.every(d=>d.type==='weekly'&&d.resinCost===60));
 const nativeAudit = vm.runInContext(`CHARACTER_BUILDS_DB.filter(b=>b.originalSource).map(build=>({id:build.id,stats:build.baseStats,talents:Object.values(build.talentsData)}))`,context);
 assert.ok(nativeAudit.length >= 70, 'Conservar las fichas completadas con parámetros específicos');

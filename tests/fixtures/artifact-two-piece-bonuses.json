@@ -100,5 +100,17 @@
     "name": "Nómada del Invierno",
     "effect2Pc": "Bono de Daño Cryo +15%.",
     "source": "https://raw.githubusercontent.com/theBowja/genshin-db/main/src/data/Spanish/artifacts/blizzardstrayer.json"
+  },
+  "epochaladvent": {
+    "id": 15049,
+    "name": "Advenimiento de una Época",
+    "effect2Pc": "ATQ +18%.",
+    "source": "https://gi.yatta.moe/api/v2/es/reliquary/15049?vh=73F0"
+  },
+  "empyreansojourn": {
+    "id": 15050,
+    "name": "Travesía Empírea",
+    "effect2Pc": "Recarga de Energía +20%.",
+    "source": "https://gi.yatta.moe/api/v2/es/reliquary/15050?vh=73F0"
   }
 }

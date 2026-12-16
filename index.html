@@ -775,6 +775,11 @@
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                   <span>Editar base</span>
                 </button>
+                <button type="button" class="chip-btn" id="btnCfgPromoteOfficial" title="Reemplazar este personaje personalizado por un personaje oficial conservando tu progreso e inventario"
+                  style="display:none;font-size:0.75rem;padding:0.25rem 0.65rem;background:rgba(59,130,246,0.18);color:#93c5fd;border:1px solid rgba(59,130,246,0.45);border-radius:6px;align-items:center;gap:0.3rem;">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg>
+                  <span>Reemplazar por oficial</span>
+                </button>
               </div>
             </div>
 
@@ -1045,7 +1050,10 @@
               </div>
               <div class="seelie-config-char-title">
                 <h3 id="soloWeapModalName">ARMA</h3>
-                <button type="button" class="chip-btn" id="btnEditCustomWeapon" hidden>Editar arma personalizada</button>
+                <div style="display:flex;align-items:center;gap:0.4rem;flex-wrap:wrap;">
+                  <button type="button" class="chip-btn" id="btnEditCustomWeapon" hidden>Editar arma personalizada</button>
+                  <button type="button" class="chip-btn" id="btnPromoteCustomWeapon" hidden style="font-size:0.75rem;padding:0.25rem 0.65rem;background:rgba(59,130,246,0.18);color:#93c5fd;border:1px solid rgba(59,130,246,0.45);border-radius:6px;">Reemplazar por oficial</button>
+                </div>
                 <span id="soloWeapModalRarityBadge" style="font-size:0.75rem;font-weight:800;color:#fcd34d;"></span>
               </div>
               <button class="seelie-circle-icon-btn" id="btnSoloWeapDelete" title="Eliminar arma del planificador">
@@ -1253,6 +1261,7 @@
             </div>
           </div>
           <div class="seelie-custom-footer">
+            <button type="button" class="chip-btn" id="btnPromoteCustomWeaponBase" hidden style="margin-right:auto;background:rgba(59,130,246,0.18);color:#93c5fd;border:1px solid rgba(59,130,246,0.45);">Reemplazar por oficial</button>
             <button type="button" class="chip-btn" data-close-custom-weapon>Cancelar</button>
             <button type="button" class="seelie-btn-add" id="btnSaveCustomWeapon">Guardar y configurar</button>
           </div>
@@ -1480,11 +1489,36 @@
 
           <!-- Pie del Modal: Acciones -->
           <div class="seelie-custom-footer">
+            <button type="button" class="chip-btn" id="btnPromoteCustomToOfficial" style="display:none;margin-right:auto;padding:0.48rem 0.95rem;font-size:0.82rem;background:rgba(59,130,246,0.18);color:#93c5fd;border:1px solid rgba(59,130,246,0.45);">Reemplazar por oficial</button>
             <button type="button" class="chip-btn" id="btnCancelCustomChar" style="padding:0.5rem 1.15rem;font-size:0.86rem;">Cancelar</button>
             <button type="button" class="seelie-btn-add" id="btnSaveCustomChar" style="padding:0.52rem 1.4rem;font-size:0.9rem;background:linear-gradient(135deg,#059669 0%,#0d9488 100%);">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
               <span>Guardar y Configurar</span>
             </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal: Reemplazar Personaje Personalizado por Oficial -->
+      <div class="seelie-modal-backdrop" id="seeliePromoteOfficialModal" style="z-index:1200;">
+        <div class="seelie-custom-dialog" role="dialog" aria-modal="true" aria-label="Reemplazar por personaje oficial" style="max-width:680px;">
+          <div class="seelie-custom-header">
+            <div>
+              <h3 style="margin:0;font-size:1.08rem;font-weight:800;color:#ffffff;">Reemplazar por personaje oficial</h3>
+              <p id="promoteOfficialSubtitle" style="margin:0;font-size:0.78rem;color:#94a3b8;">Conserva niveles, talentos, arma e inventario ya farmeado.</p>
+            </div>
+            <button type="button" class="seelie-modal-close" id="btnClosePromoteOfficial" title="Cerrar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="seelie-custom-body" style="display:flex;flex-direction:column;gap:0.75rem;">
+            <input type="search" id="promoteOfficialSearch" class="seelie-custom-input" placeholder="Buscar personaje oficial (ej. Anastasia, Dánica, Mitya)..." aria-label="Buscar personaje oficial" />
+            <div id="promoteOfficialList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:0.55rem;max-height:260px;overflow-y:auto;padding-right:0.2rem;"></div>
+            <div id="promoteOfficialPreview" style="background:rgba(15,23,42,0.55);border:1px solid rgba(148,163,184,0.22);border-radius:10px;padding:0.75rem 0.9rem;font-size:0.82rem;color:#cbd5e1;"></div>
+          </div>
+          <div class="seelie-custom-footer">
+            <button type="button" class="chip-btn" id="btnCancelPromoteOfficial" style="padding:0.5rem 1.1rem;">Cancelar</button>
+            <button type="button" class="seelie-btn-add" id="btnConfirmPromoteOfficial" disabled style="padding:0.52rem 1.3rem;opacity:0.55;">Confirmar reemplazo a oficial</button>
           </div>
         </div>
       </div>
@@ -2252,7 +2286,7 @@
       <div style="max-width: 1100px; margin: auto;">
         <p style="text-transform: uppercase; letter-spacing: 0.12em; color: #f5d996; font-size: 0.78rem; font-weight: 800; margin: 0 0 0.5rem;">Documentación Oficial del Hub</p>
         <h2 style="font-size: 1.85rem; color: #ffffff; margin: 0 0 1rem; line-height: 1.3;">Mecánicas de Juego, Probabilidades y Optimización de Farmeo en Spirifly</h2>
-        <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.65; margin-bottom: 2rem;">Spirifly reúne herramientas de cálculo determinista para planificar tu progreso en Genshin Impact. A continuación se desglosan las fórmulas matemáticas de probabilidad, la economía de resina y las mecánicas del meta actual (hasta la Versión 7.2) implementadas en nuestro motor.</p>
+        <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.65; margin-bottom: 2rem;">Spirifly reúne herramientas de cálculo determinista para planificar tu progreso en Genshin Impact. A continuación se desglosan las fórmulas matemáticas de probabilidad, la economía de resina y las mecánicas del meta actual (hasta la Versión 7.3) implementadas en nuestro motor.</p>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem; margin-bottom: 2.2rem;">
           
@@ -2269,7 +2303,7 @@
           </article>
 
           <article style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1.4rem;">
-            <h3 style="color: #f59e0b; font-size: 1.15rem; margin-top: 0; margin-bottom: 0.6rem;">El Meta Actual: Reacciones Lunares y Estelares (v7.2)</h3>
+            <h3 style="color: #f59e0b; font-size: 1.15rem; margin-top: 0; margin-bottom: 0.6rem;">El Meta Actual: Reacciones Lunares y Estelares (v7.3)</h3>
             <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0 0 0.8rem;">Con la llegada de Nod-Krai y Snezhnaya, el combate ha evolucionado más allá de las reacciones elementales tradicionales hacia sistemas de alto techo de daño: <em>Lunar-Bloom</em> (Néfer, Lauma), <em>Lunar-Charged</em> (Flins, Ineffa) y <em>Stellar-Conduct</em> (Mitya, Sandrone, Odette).</p>
             <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0;">Soportes universales como <strong>Xilonen</strong>, <strong>Columbina</strong> y <strong>Furina</strong> mantienen su posición Tier 0 gracias a su capacidad de amplificación global y reducción de resistencias.</p>
           </article>
@@ -2285,7 +2319,7 @@
         <div style="text-align: center; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08);">
           <p style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1rem;">¿Buscas guías detalladas de equipamiento, artefactos y materiales para personajes específicos?</p>
           <a href="/personajes/" style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(59,130,246,0.15); border: 1px solid #3b82f6; color: #93c5fd; padding: 0.65rem 1.4rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-            <span>Explorar el Catálogo de 40 Guías y Builds del Meta 7.2 →</span>
+            <span>Explorar el Catálogo de 42 Guías y Builds del Meta 7.3 →</span>
           </a>
         </div>
       </div>
@@ -2298,7 +2332,7 @@
       juego son propiedad de sus respectivos dueños.</p>
       <div class="footer-links">
         <a href="/silver-palace/">Silver Palace Hub</a>
-        <a href="/personajes/">Guías y Builds Meta 7.2</a>
+        <a href="/personajes/">Guías y Builds Meta 7.3</a>
         <a href="/privacy">Política de Privacidad</a>
         <a href="/terms">Términos de Uso</a>
         <a href="/cookies">Política de Cookies</a>
@@ -2542,14 +2576,14 @@
   </div>
 
   <script src="data.js?v=2.10.8"></script>
-  <script src="data_real_genshin.js?v=2.10.13"></script>
+  <script src="data_real_genshin.js?v=2.10.14"></script>
   <script src="assets/data/traveler-planner.js?v=2.10.3"></script>
-  <script src="assets/data/simulator-original.js?v=2.10.12"></script>
-  <script src="data_builds.js?v=2.10.13"></script>
-  <script src="i18n_dictionary.js?v=2.10.12"></script>
-  <script src="planner_real.js?v=2.10.21"></script>
-  <script src="farming_engine.js?v=2.10.17"></script>
-  <script src="assets/custom-weapons.js?v=4"></script>
+  <script src="assets/data/simulator-original.js?v=2.10.13"></script>
+  <script src="data_builds.js?v=2.10.14"></script>
+  <script src="i18n_dictionary.js?v=2.10.13"></script>
+  <script src="planner_real.js?v=2.10.22"></script>
+  <script src="farming_engine.js?v=2.10.18"></script>
+  <script src="assets/custom-weapons.js?v=5"></script>
   <!-- Google Identity Services (GIS) para OAuth 2.0 y Google Drive API -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="gdrive_sync_engine.js?v=2.9.2"></script>
@@ -2557,7 +2591,7 @@
   <script src="wish_engine.js?v=2.10.1"></script>
   <script src="assets/data/tutorial-i18n.js?v=2.10.7"></script>
   <script src="assets/wish-share.js?v=2.11.0"></script>
-  <script src="app.js?v=2.10.24"></script>
+  <script src="app.js?v=2.10.25"></script>
 
   <!-- ==============================================================
        MODAL: GUÍA RÁPIDA / TUTORIAL INTERACTIVO DE SPIRIFLY

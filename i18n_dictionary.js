@@ -655,6 +655,13 @@ const I18N_WEAPONS_RAW = {
     "ja": "救済の剣",
     "ko": "구원의 대검"
   },
+  "12438": {
+    "es": "Colmillo Leoardiente",
+    "en": "Blazing Lionfang",
+    "pt": "Presa do Leão Ardente",
+    "ja": "炎烈獅牙",
+    "ko": "라이언의 열정"
+  },
   "12501": {
     "es": "Orgullo Celestial",
     "en": "Skyward Pride",
@@ -731,6 +738,13 @@ const I18N_WEAPONS_RAW = {
     "pt": "Chave da Transcendência",
     "ja": "超越の鍵",
     "ko": "초월의 열쇠"
+  },
+  "12517": {
+    "es": "Marea de la Primavera",
+    "en": "Torrents of Spring",
+    "pt": "Maré da Primavera",
+    "ja": "春の水",
+    "ko": "봄의 파도"
   },
   "13101": {
     "es": "Lanza del Principiante",
@@ -1774,6 +1788,13 @@ const I18N_WEAPONS_RAW = {
     "pt": "Ramo Dourado do Juramento Gelado",
     "ja": "霜契の金枝",
     "ko": "서리 맺힌 금빛 가지"
+  },
+  "15517": {
+    "es": "Alba Argéntea",
+    "en": "Silverdawn",
+    "pt": "Aurora Prateada",
+    "ja": "白銀の夜明け",
+    "ko": "은빛 백야"
   },
   "310001": {
     "es": "Devoraserpientes",
@@ -7857,6 +7878,48 @@ const I18N_WEAPONS_RAW = {
     "pt": "Ordens Canônicas Estelares",
     "ja": "秘星の聖典",
     "ko": "별빛 계시"
+  },
+  "colmillo leoardiente": {
+    "es": "Colmillo Leoardiente",
+    "en": "Blazing Lionfang",
+    "pt": "Presa do Leão Ardente",
+    "ja": "炎烈獅牙",
+    "ko": "라이언의 열정"
+  },
+  "blazing lionfang": {
+    "es": "Colmillo Leoardiente",
+    "en": "Blazing Lionfang",
+    "pt": "Presa do Leão Ardente",
+    "ja": "炎烈獅牙",
+    "ko": "라이언의 열정"
+  },
+  "marea de la primavera": {
+    "es": "Marea de la Primavera",
+    "en": "Torrents of Spring",
+    "pt": "Maré da Primavera",
+    "ja": "春の水",
+    "ko": "봄의 파도"
+  },
+  "torrents of spring": {
+    "es": "Marea de la Primavera",
+    "en": "Torrents of Spring",
+    "pt": "Maré da Primavera",
+    "ja": "春の水",
+    "ko": "봄의 파도"
+  },
+  "alba argéntea": {
+    "es": "Alba Argéntea",
+    "en": "Silverdawn",
+    "pt": "Aurora Prateada",
+    "ja": "白銀の夜明け",
+    "ko": "은빛 백야"
+  },
+  "silverdawn": {
+    "es": "Alba Argéntea",
+    "en": "Silverdawn",
+    "pt": "Aurora Prateada",
+    "ja": "白銀の夜明け",
+    "ko": "은빛 백야"
   }
 };
 
@@ -8715,12 +8778,26 @@ const I18N_CHARACTERS_RAW = {
     "ja": "ヴェスナ",
     "ko": "베스나"
   },
+  "10000147": {
+    "es": "Dánica",
+    "en": "Danica",
+    "pt": "Danica",
+    "ja": "ダニカ",
+    "ko": "다니카"
+  },
   "10000148": {
     "es": "Aliosha",
     "en": "Alyosha",
     "pt": "Alyosha",
     "ja": "アリョーシャ",
     "ko": "알료샤"
+  },
+  "10000149": {
+    "es": "Anastasia",
+    "en": "Anastasya",
+    "pt": "Anastasya",
+    "ja": "アナスターシャ",
+    "ko": "아나스타샤"
   },
   "10000150": {
     "es": "Odette",
@@ -9918,6 +9995,34 @@ const I18N_CHARACTERS_RAW = {
     "pt": "Valeriy",
     "ja": "バレリー",
     "ko": "발레리"
+  },
+  "dánica": {
+    "es": "Dánica",
+    "en": "Danica",
+    "pt": "Danica",
+    "ja": "ダニカ",
+    "ko": "다니카"
+  },
+  "danica": {
+    "es": "Dánica",
+    "en": "Danica",
+    "pt": "Danica",
+    "ja": "ダニカ",
+    "ko": "다니카"
+  },
+  "anastasia": {
+    "es": "Anastasia",
+    "en": "Anastasya",
+    "pt": "Anastasya",
+    "ja": "アナスターシャ",
+    "ko": "아나스타샤"
+  },
+  "anastasya": {
+    "es": "Anastasia",
+    "en": "Anastasya",
+    "pt": "Anastasya",
+    "ja": "アナスターシャ",
+    "ko": "아나스타샤"
   }
 };
 

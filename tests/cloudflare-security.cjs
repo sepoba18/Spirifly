@@ -158,7 +158,7 @@ async function runTests() {
 
   const charFiles = fs.readdirSync(path.join(root, 'personajes'))
     .filter(f => f.endsWith('.html') && f !== 'index.html');
-  assert.equal(charFiles.length, 40, 'Deben existir exactamente 40 fichas de personajes');
+  assert.equal(charFiles.length, 42, 'Deben existir exactamente 42 fichas de personajes');
 
   for (const file of charFiles) {
     const content = fs.readFileSync(path.join(root, 'personajes', file), 'utf8');

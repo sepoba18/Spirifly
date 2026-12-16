@@ -648,9 +648,20 @@ function getAllWorldBossMaterials() {
 
 function getAllWeeklyBossMaterials() {
   if (typeof REAL_MASTER_MATERIALS === "undefined") return [];
+  const weeklyMeta = new Map();
+  if (typeof FARMING_DOMAINS_REGISTRY !== "undefined") {
+    FARMING_DOMAINS_REGISTRY.filter((source) => source.type === "weekly" || source.type === "quest").forEach((source) => {
+      const region = REGION_ORDER.find((name) => source.region === name || source.region?.startsWith(`${name} (`)) || "Otras";
+      (source.matIds || []).forEach((id) => weeklyMeta.set(String(id), { region, bossName: source.name || "" }));
+    });
+  }
   return Object.values(REAL_MASTER_MATERIALS)
     .filter((m) => String(m.id).startsWith("113") && m.rank === 5)
-    .sort((a, b) => a.name.localeCompare(b.name, "es"));
+    .map((m) => {
+      const meta = weeklyMeta.get(String(m.id)) || { region: "Otras", bossName: "" };
+      return { ...m, region: meta.region, bossName: meta.bossName };
+    })
+    .sort((a, b) => Number(a.id === "113063") - Number(b.id === "113063") || Number(a.id) - Number(b.id));
 }
 
 const LOCAL_SPECIALTY_REGIONS = {
@@ -1469,6 +1480,21 @@ function updateCharConfigModalUI() {
     } else {
       editBaseBtn.style.display = "none";
       editBaseBtn.onclick = null;
+    }
+  }
+  const promoteBtn = document.getElementById("btnCfgPromoteOfficial");
+  if (promoteBtn) {
+    if (d.isCustom) {
+      promoteBtn.style.display = "inline-flex";
+      promoteBtn.onclick = (e) => {
+        e.stopPropagation();
+        const key = d.key;
+        closeCharConfigModal(true);
+        openPromoteOfficialModal(key);
+      };
+    } else {
+      promoteBtn.style.display = "none";
+      promoteBtn.onclick = null;
     }
   }
 
@@ -2698,6 +2724,15 @@ function updateSoloWeaponConfigModalUI() {
     editBase.hidden = !d.isCustom;
     editBase.onclick = () => { closeSoloWeaponConfigModal(true); openCustomWeaponModal(d.key); };
   }
+  const promoteWeapon = document.getElementById("btnPromoteCustomWeapon");
+  if (promoteWeapon) {
+    promoteWeapon.hidden = !d.isCustom;
+    promoteWeapon.onclick = () => {
+      const key = d.key;
+      closeSoloWeaponConfigModal(true);
+      openPromoteOfficialModal(key, "weapon");
+    };
+  }
   const pm = getPlannerModalI18n();
 
   const limits = getArProgressionLimits();
@@ -3396,6 +3431,11 @@ function updateCustomCharModalUI() {
 
 
 
+  const promoteFooterBtn = document.getElementById("btnPromoteCustomToOfficial");
+  if (promoteFooterBtn) {
+    promoteFooterBtn.style.display = cfg.originalKey ? "inline-flex" : "none";
+  }
+
   // 1. Previsualización en banner
 
   const namePreview = document.getElementById("customPreviewName");
@@ -3880,8 +3920,7 @@ function renderMaterialPickerGrid(type, filterText) {
   } else if (type === "weekly") {
     const list = getAllWeeklyBossMaterials().filter((m) => {
       if (!search) return true;
-      const plain = m.name.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
-      return plain.includes(search);
+      return normalizeMaterialSearch(`${m.name} ${m.region} ${m.bossName || ""}`).includes(search);
     });
     list.forEach((m) => {
       const card = document.createElement("div");
@@ -4214,4 +4253,350 @@ function initCustomCharEvents() {
 
   }
 
+  const promoteFromBaseBtn = document.getElementById("btnPromoteCustomToOfficial");
+  if (promoteFromBaseBtn) {
+    promoteFromBaseBtn.addEventListener("click", () => {
+      if (!customCharDraft || !customCharDraft.originalKey) return;
+      const key = customCharDraft.originalKey;
+      openPromoteOfficialModal(key);
+    });
+  }
+
+  initPromoteOfficialEvents();
+
+}
+
+let promoteOfficialTargetState = { kind: "character", customKey: null, selectedOfficial: null };
+
+function extractOfficialMaterialProfile(ch) {
+  if (!ch) return {};
+  const ascIds = new Set();
+  Object.values(ch.ascensionCosts || {}).forEach((step) => {
+    Object.keys(step.costItems || {}).forEach((id) => ascIds.add(String(id)));
+  });
+  const talIds = new Set();
+  (ch.talents || []).forEach((talent) => {
+    Object.values(talent.costs || {}).forEach((step) => {
+      Object.keys(step.costItems || {}).forEach((id) => talIds.add(String(id)));
+    });
+  });
+  const allIds = new Set([...ascIds, ...talIds]);
+  const bossMatId = [...ascIds].find((id) => {
+    const m = getMat(id);
+    return id.startsWith("113") && m && m.rank === 4;
+  }) || null;
+  const localMatId = [...ascIds].find((id) => Object.hasOwn(LOCAL_SPECIALTY_REGIONS, id)) || null;
+  const commonMatId = COMMON_DROP_BASE_IDS.find((baseId) => {
+    const n = Number(baseId);
+    return allIds.has(baseId) || allIds.has(String(n + 1)) || allIds.has(String(n + 2));
+  }) || null;
+  const talentBookId = TALENT_BOOK_BASE_IDS.find((baseId) => {
+    const n = Number(baseId);
+    return talIds.has(baseId) || talIds.has(String(n + 1)) || talIds.has(String(n + 2));
+  }) || null;
+  const weeklyMatId = [...talIds].find((id) => {
+    const m = getMat(id);
+    return id.startsWith("113") && m && m.rank === 5;
+  }) || null;
+  return { bossMatId, localMatId, commonMatId, talentBookId, weeklyMatId };
+}
+
+function getOwnedMaterialCountForSlot(field, id) {
+  if (!id || id === "unknown" || typeof state === "undefined" || !state.realOwned) return 0;
+  if (field === "domainMatId") {
+    const base = Number(id);
+    return [base, base + 1, base + 2, base + 3].reduce((sum, cur) => sum + (Number(state.realOwned[String(cur)]) || 0), 0);
+  }
+  if (field === "commonMatId" || field === "eliteMatId" || field === "talentBookId") {
+    const base = Number(id);
+    return [base, base + 1, base + 2].reduce((sum, cur) => sum + (Number(state.realOwned[String(cur)]) || 0), 0);
+  }
+  return Number(state.realOwned[String(id)]) || 0;
+}
+
+function getSlotDisplayName(field, id) {
+  if (!id || id === "unknown") return "Por confirmar";
+  if (field === "domainMatId") {
+    const m1 = getMat(id);
+    const m4 = getMat(String(Number(id) + 3));
+    return m4 ? m4.name : (m1 ? m1.name : String(id));
+  }
+  if (field === "commonMatId" || field === "eliteMatId" || field === "talentBookId") {
+    const m1 = getMat(id);
+    const m3 = getMat(String(Number(id) + 2));
+    return m3 ? m3.name : (m1 ? m1.name : String(id));
+  }
+  const m = getMat(id);
+  return m ? m.name : String(id);
+}
+
+function compareCustomWithOfficial(customCfg, officialChar) {
+  const officialProfile = extractOfficialMaterialProfile(officialChar);
+  const fields = [
+    ["bossMatId", "Jefe de mundo"],
+    ["localMatId", "Especialidad local"],
+    ["commonMatId", "Enemigo común"],
+    ["talentBookId", "Libros de talento"],
+    ["weeklyMatId", "Jefe semanal"]
+  ];
+  let matches = 0;
+  let configured = 0;
+  const rows = fields.map(([field, label]) => {
+    const customId = customCfg && customCfg[field] ? String(customCfg[field]) : "unknown";
+    const officialId = officialProfile[field];
+    const isUnknown = !customId || customId === "unknown";
+    if (!isUnknown) configured++;
+    const isSame = !isUnknown && officialId && customId === String(officialId);
+    if (isSame) matches++;
+    return {
+      field,
+      label,
+      customId,
+      officialId,
+      status: isSame ? "same" : (isUnknown ? "pending" : "changed"),
+      customName: getSlotDisplayName(field, customId),
+      officialName: getSlotDisplayName(field, officialId),
+      ownedCount: getOwnedMaterialCountForSlot(field, officialId)
+    };
+  });
+  const sameElement = !!(customCfg && customCfg.element === officialChar.element);
+  const sameWeapon = !!(customCfg && customCfg.weapon === officialChar.weapon);
+  return { matches, configured, totalComparable: fields.length, rows, sameElement, sameWeapon };
+}
+
+function promoteCustomPlanToOfficial(customKey, officialName) {
+  const planIdx = (state.activePlans || []).findIndex(
+    (p) => p && p.kind === "character" && p.isCustom && p.key === customKey
+  );
+  if (planIdx === -1) return { ok: false, reason: "not-found" };
+  const officialChar = REAL_CHAR_BY_NAME[officialName];
+  if (!officialChar) return { ok: false, reason: "official-not-found" };
+  if (state.activePlans.some((p, i) => i !== planIdx && p.kind === "character" && !p.isCustom && p.key === officialChar.name)) {
+    return { ok: false, reason: "already-in-plans" };
+  }
+
+  const plan = state.activePlans[planIdx];
+  const oldCfg = plan.customConfig || {};
+  const comparison = compareCustomWithOfficial(oldCfg, officialChar);
+  const oldWeapon = oldCfg.weapon || null;
+
+  plan.key = officialChar.name;
+  delete plan.isCustom;
+  delete plan.customConfig;
+  if (oldWeapon && oldWeapon !== officialChar.weapon) {
+    plan.weaponKey = "none";
+  }
+
+  if (Array.isArray(state.starredChars) && state.starredChars.includes(customKey)) {
+    state.starredChars = [...new Set(state.starredChars.map((k) => (k === customKey ? officialChar.name : k)))];
+    if (typeof setSpiriflyStorage === "function") {
+      setSpiriflyStorage("starred", JSON.stringify(state.starredChars));
+    }
+  }
+
+  if (typeof savePlansToStorage === "function") savePlansToStorage();
+  return { ok: true, plan, comparison };
+}
+
+function findCustomPlanByKind(kind, customKey) {
+  return (state.activePlans || []).find((p) => p && p.kind === kind && p.isCustom && p.key === customKey) || null;
+}
+
+function openPromoteOfficialModal(customKey, kind = "character") {
+  const customPlan = findCustomPlanByKind(kind, customKey);
+  if (!customPlan) return;
+  promoteOfficialTargetState = { kind, customKey, selectedOfficial: null };
+  const modal = document.getElementById("seeliePromoteOfficialModal");
+  const subtitle = document.getElementById("promoteOfficialSubtitle");
+  const search = document.getElementById("promoteOfficialSearch");
+  if (subtitle) {
+    subtitle.textContent = kind === "weapon"
+      ? `Reemplazar "${customPlan.key}" conservando nivel, refinamiento, personaje equipado e inventario.`
+      : `Reemplazar "${customPlan.key}" conservando niveles, talentos, arma e inventario.`;
+  }
+  if (search) {
+    search.value = "";
+    search.placeholder = kind === "weapon"
+      ? "Buscar arma oficial (ej. Alba Argéntea, Marea de la Primavera)..."
+      : "Buscar personaje oficial (ej. Anastasia, Dánica, Mitya)...";
+  }
+  if (modal) modal.classList.add("open");
+  renderPromoteOfficialList();
+  renderPromoteOfficialPreview();
+  if (search) search.focus();
+}
+
+function closePromoteOfficialModal() {
+  promoteOfficialTargetState = { kind: "character", customKey: null, selectedOfficial: null };
+  const modal = document.getElementById("seeliePromoteOfficialModal");
+  if (modal) modal.classList.remove("open");
+}
+
+function renderPromoteOfficialList() {
+  const listEl = document.getElementById("promoteOfficialList");
+  if (!listEl) return;
+  const { kind, customKey, selectedOfficial } = promoteOfficialTargetState;
+  const customPlan = findCustomPlanByKind(kind, customKey);
+  const customCfg = customPlan ? customPlan.customConfig : null;
+  const searchEl = document.getElementById("promoteOfficialSearch");
+  const query = normalizeMaterialSearch(searchEl ? searchEl.value : "");
+  const isWeapon = kind === "weapon";
+
+  const activeOfficialNames = new Set(
+    (state.activePlans || [])
+      .filter((p) => p.kind === kind && !p.isCustom)
+      .flatMap((p) => (isWeapon ? [p.key, p.weaponKey] : [p.key]))
+      .filter(Boolean)
+  );
+
+  const sourceList = isWeapon ? REAL_UPGRADABLE_WEAPONS : REAL_CHAR_LIST;
+  const candidates = sourceList
+    .map((item) => {
+      const comp = isWeapon
+        ? (typeof compareCustomWeaponWithOfficial === "function" ? compareCustomWeaponWithOfficial(customCfg, item) : { matches: 0, totalComparable: 3, rows: [] })
+        : compareCustomWithOfficial(customCfg, item);
+      const score = comp.matches * 10 + (isWeapon ? (comp.sameType ? 4 : 0) + (comp.sameRarity ? 2 : 0) : (comp.sameElement ? 3 : 0) + (comp.sameWeapon ? 2 : 0));
+      return { item, comp, score, alreadyAdded: activeOfficialNames.has(item.name) };
+    })
+    .filter(({ item }) => {
+      if (!query) return true;
+      const curLang = (typeof state !== "undefined" && state.lang) || "es";
+      const disp = isWeapon
+        ? (typeof getWeaponTranslatedName === "function" ? getWeaponTranslatedName(item.name, curLang) : item.name)
+        : (typeof getCharacterTranslatedName === "function" ? getCharacterTranslatedName(item.name, curLang) : item.name);
+      const meta = isWeapon ? `${item.type} ${item.rarity}` : `${item.element} ${item.weapon}`;
+      return normalizeMaterialSearch(`${item.name} ${disp} ${meta}`).includes(query);
+    })
+    .sort((a, b) => Number(a.alreadyAdded) - Number(b.alreadyAdded) || b.score - a.score || a.item.name.localeCompare(b.item.name, "es"));
+
+  listEl.innerHTML = "";
+  if (!candidates.length) {
+    listEl.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#94a3b8;padding:1rem;">No hay ${isWeapon ? "armas oficiales" : "personajes oficiales"} que coincidan con la búsqueda.</div>`;
+    return;
+  }
+
+  candidates.forEach(({ item, comp, alreadyAdded }) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const isSelected = selectedOfficial === item.name;
+    btn.className = `seelie-picker-item-card ${isSelected ? "selected" : ""}`;
+    btn.style.textAlign = "left";
+    btn.style.opacity = alreadyAdded ? "0.48" : "1";
+    btn.disabled = alreadyAdded;
+    const subFallback = isWeapon
+      ? `${item.rarity}★ · ${getWeaponTypeLabel(item.type)}`
+      : `${item.element} · ${getWeaponTypeLabel(item.weapon)}`;
+    const matchBadge = alreadyAdded
+      ? `<span style="color:#fbbf24;">Ya en tu lista</span>`
+      : (comp.matches > 0
+        ? `<span style="color:#34d399;font-weight:700;">✓ ${comp.matches}/${comp.totalComparable} materiales coinciden</span>`
+        : `<span style="color:#94a3b8;">${escapeHtml(subFallback)}</span>`);
+    btn.innerHTML = `
+      <img class="seelie-picker-item-img rar-bg-${item.rarity || 5}" src="${item.icon}" alt="${escapeHtml(item.name)}" loading="lazy" />
+      <div style="display:flex;flex-direction:column;min-width:0;gap:1px;">
+        <span class="seelie-picker-item-name">${escapeHtml(item.name)}</span>
+        <small style="font-size:0.7rem;">${matchBadge}</small>
+      </div>
+    `;
+    btn.addEventListener("click", () => {
+      promoteOfficialTargetState.selectedOfficial = item.name;
+      renderPromoteOfficialList();
+      renderPromoteOfficialPreview();
+    });
+    listEl.appendChild(btn);
+  });
+}
+
+function renderPromoteOfficialPreview() {
+  const previewEl = document.getElementById("promoteOfficialPreview");
+  const confirmBtn = document.getElementById("btnConfirmPromoteOfficial");
+  if (!previewEl || !confirmBtn) return;
+  const { kind, customKey, selectedOfficial } = promoteOfficialTargetState;
+  const isWeapon = kind === "weapon";
+  const customPlan = findCustomPlanByKind(kind, customKey);
+  const officialItem = selectedOfficial ? (isWeapon ? REAL_WEAP_BY_NAME[selectedOfficial] : REAL_CHAR_BY_NAME[selectedOfficial]) : null;
+  if (!customPlan || !officialItem) {
+    confirmBtn.disabled = true;
+    confirmBtn.style.opacity = "0.55";
+    previewEl.innerHTML = `<span style="color:#94a3b8;">Selecciona ${isWeapon ? "un arma oficial" : "un personaje oficial"} arriba para ver qué materiales coinciden con tu inventario antes de reemplazar.</span>`;
+    return;
+  }
+
+  const comp = isWeapon
+    ? compareCustomWeaponWithOfficial(customPlan.customConfig, officialItem)
+    : compareCustomWithOfficial(customPlan.customConfig, officialItem);
+  const rowsHtml = comp.rows.map((r) => {
+    const icon = r.status === "same" ? "✓" : (r.status === "pending" ? "•" : "↻");
+    const color = r.status === "same" ? "#34d399" : (r.status === "pending" ? "#93c5fd" : "#fbbf24");
+    const detail = r.status === "same"
+      ? `Mismo material (${escapeHtml(r.officialName)})`
+      : (r.status === "pending"
+        ? `Se completa con ${escapeHtml(r.officialName)}`
+        : `${escapeHtml(r.customName)} → ${escapeHtml(r.officialName)}`);
+    const ownedBadge = r.ownedCount > 0 ? ` · <strong style="color:#e2e8f0;">Tienes ${r.ownedCount}</strong>` : "";
+    return `<div style="display:flex;justify-content:space-between;gap:0.5rem;padding:2px 0;">
+      <span style="color:${color};">${icon} <strong>${escapeHtml(r.label)}:</strong> ${detail}${ownedBadge}</span>
+    </div>`;
+  }).join("");
+
+  let warnHtml = "";
+  if (!isWeapon && !comp.sameWeapon && customPlan.weaponKey && customPlan.weaponKey !== "none") {
+    warnHtml = `<div style="margin-top:0.35rem;color:#fbbf24;">⚠ El tipo de arma cambia a ${escapeHtml(getWeaponTypeLabel(officialItem.weapon))}; se desequipará el arma anterior para elegir una compatible.</div>`;
+  } else if (isWeapon && !comp.sameType) {
+    const equippedChars = (state.activePlans || []).filter((p) => p.kind === "character" && p.weaponKey === customKey);
+    if (equippedChars.length) {
+      warnHtml = `<div style="margin-top:0.35rem;color:#fbbf24;">⚠ El tipo cambia a ${escapeHtml(getWeaponTypeLabel(officialItem.type))}; se desequipará de los personajes incompatibles.</div>`;
+    }
+  }
+
+  previewEl.innerHTML = `
+    <div style="font-weight:800;color:#ffffff;margin-bottom:0.35rem;">
+      ${escapeHtml(customPlan.key)} → ${escapeHtml(officialItem.name)} (${comp.matches}/${comp.totalComparable} materiales coinciden)
+    </div>
+    ${rowsHtml}
+    ${warnHtml}
+    <div style="margin-top:0.4rem;color:#94a3b8;font-size:0.75rem;">Tu inventario guardado se conserva íntegro; los materiales coincidentes se descuentan automáticamente del déficit oficial.</div>
+  `;
+  confirmBtn.disabled = false;
+  confirmBtn.style.opacity = "1";
+}
+
+function initPromoteOfficialEvents() {
+  const modal = document.getElementById("seeliePromoteOfficialModal");
+  const closeBtn = document.getElementById("btnClosePromoteOfficial");
+  const cancelBtn = document.getElementById("btnCancelPromoteOfficial");
+  const searchEl = document.getElementById("promoteOfficialSearch");
+  const confirmBtn = document.getElementById("btnConfirmPromoteOfficial");
+
+  if (closeBtn) closeBtn.addEventListener("click", closePromoteOfficialModal);
+  if (cancelBtn) cancelBtn.addEventListener("click", closePromoteOfficialModal);
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target.id === "seeliePromoteOfficialModal") closePromoteOfficialModal();
+    });
+  }
+  if (searchEl) searchEl.addEventListener("input", renderPromoteOfficialList);
+  if (confirmBtn) {
+    confirmBtn.addEventListener("click", () => {
+      const { kind, customKey, selectedOfficial } = promoteOfficialTargetState;
+      if (!customKey || !selectedOfficial) return;
+      const result = kind === "weapon"
+        ? (typeof promoteCustomWeaponToOfficial === "function" ? promoteCustomWeaponToOfficial(customKey, selectedOfficial) : { ok: false })
+        : promoteCustomPlanToOfficial(customKey, selectedOfficial);
+      if (!result.ok) {
+        if (result.reason === "already-in-plans") {
+          alert(`Ya tienes un plan activo para "${selectedOfficial}".`);
+        }
+        return;
+      }
+      closePromoteOfficialModal();
+      if (kind === "weapon") {
+        if (typeof closeCustomWeaponModal === "function") closeCustomWeaponModal();
+        openSoloWeaponConfigModal(selectedOfficial, false);
+      } else {
+        closeCustomCharModal();
+        openCharConfigModal(selectedOfficial, false);
+      }
+    });
+  }
 }
