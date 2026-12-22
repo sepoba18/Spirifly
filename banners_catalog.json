@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T06:42:10Z",
+  "generated_at": "2026-12-22T06:57:39Z",
   "source": "HoYoverse Official In-Game API (Spirifly Historical Archive)",
   "games": {
     "genshin": {
@@ -32,6 +32,92 @@
           ]
         }
       },
+      "display_banners": [
+        {
+          "ann_id": 22037,
+          "banner_id": "gi_char_7_3_p1",
+          "category": "character",
+          "version": "7.3",
+          "phase": 1,
+          "title_es": "Gachapón «Amanecer sobre la oscura noche»",
+          "title_en": "Darkest Night Turns to Dawn",
+          "image_es": "https://sdk.hoyoverse.com/upload/ann/2026/12/03/492bc23f15af8e186a57d0b9ae6a9766_7785175386009038323_transformed.jpg",
+          "image_en": "https://sdk.hoyoverse.com/upload/ann/2026/12/03/b6853f032fb09cb2b643964c18e80467_3774562794291537879_transformed.jpg",
+          "servers": {
+            "america": {
+              "utc_offset": -5,
+              "start": "2026-12-15 17:00:00",
+              "end": "2027-01-05 17:59:59"
+            },
+            "europe": {
+              "utc_offset": 1,
+              "start": "2026-12-15 23:00:00",
+              "end": "2027-01-05 17:59:59"
+            },
+            "asia": {
+              "utc_offset": 8,
+              "start": "2026-12-16 06:00:00",
+              "end": "2027-01-05 17:59:59"
+            }
+          }
+        },
+        {
+          "ann_id": 22038,
+          "banner_id": "gi_char_7_3_p1",
+          "category": "character",
+          "version": "7.3",
+          "phase": 1,
+          "title_es": "Gachapón «Al servicio de la Estrella Albina»",
+          "title_en": "In the Pale Star's Service",
+          "image_es": "https://sdk.hoyoverse.com/upload/ann/2026/12/03/adde67303c570aefad8aefd229ecb785_8287722729443903084_transformed.jpg",
+          "image_en": "https://sdk.hoyoverse.com/upload/ann/2026/12/03/21950242dbca340cba011181ad3c433a_272234883063065089_transformed.jpg",
+          "servers": {
+            "america": {
+              "utc_offset": -5,
+              "start": "2026-12-15 17:00:00",
+              "end": "2027-01-05 17:59:59"
+            },
+            "europe": {
+              "utc_offset": 1,
+              "start": "2026-12-15 23:00:00",
+              "end": "2027-01-05 17:59:59"
+            },
+            "asia": {
+              "utc_offset": 8,
+              "start": "2026-12-16 06:00:00",
+              "end": "2027-01-05 17:59:59"
+            }
+          }
+        },
+        {
+          "ann_id": 22043,
+          "banner_id": "gi_weap_7_3_p1",
+          "category": "weapon",
+          "version": "7.3",
+          "phase": 1,
+          "title_es": "Gachapón «Encarnación divina»",
+          "title_en": "Epitome Invocation",
+          "image_es": "https://sdk.hoyoverse.com/upload/ann/2026/12/09/30eff4fe17eb63fdb52c4de017107b32_1369538692758115145_transformed.jpg",
+          "image_en": "https://sdk.hoyoverse.com/upload/ann/2026/12/09/6a4b2f5dda237ccec23fa888d4057c94_3102694493107309613_transformed.jpg",
+          "servers": {
+            "america": {
+              "utc_offset": -5,
+              "start": "2026-12-15 17:00:00",
+              "end": "2027-01-05 17:59:59"
+            },
+            "europe": {
+              "utc_offset": 1,
+              "start": "2026-12-15 23:00:00",
+              "end": "2027-01-05 17:59:59"
+            },
+            "asia": {
+              "utc_offset": 8,
+              "start": "2026-12-16 06:00:00",
+              "end": "2027-01-05 17:59:59"
+            }
+          }
+        }
+      ],
       "banners": [
         {
           "banner_id": "gi_novice_beginners",

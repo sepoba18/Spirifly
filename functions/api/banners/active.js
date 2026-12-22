@@ -257,7 +257,7 @@ function buildServersWindow(starts, endMap) {
   return servers;
 }
 
-function parseHoYoActiveBanners(listByServer, contentData) {
+function parseHoYoActiveBanners(listByServer, contentData, esListData) {
   const contentList = contentData && contentData.data && Array.isArray(contentData.data.list)
     ? contentData.data.list
     : [];
@@ -267,6 +267,19 @@ function parseHoYoActiveBanners(listByServer, contentData) {
     if (c && c.ann_id !== undefined) {
       contentMap.set(Number(c.ann_id), stripHtml(c.content || ''));
     }
+  }
+
+  const esByAnnId = new Map();
+  const esItems = flattenAnnList(esListData);
+  for (let i = 0; i < esItems.length; i++) {
+    const it = esItems[i];
+    const id = Number(it.ann_id);
+    if (!Number.isFinite(id)) continue;
+    esByAnnId.set(id, {
+      title: String(it.title || ''),
+      subtitle: String(it.subtitle || ''),
+      banner: String(it.banner || '')
+    });
   }
 
   const byAnnId = new Map();
@@ -285,9 +298,12 @@ function parseHoYoActiveBanners(listByServer, contentData) {
           ann_id: id,
           title: String(it.title || ''),
           subtitle: String(it.subtitle || ''),
+          banner: String(it.banner || ''),
           ends: {}
         };
         byAnnId.set(id, entry);
+      } else if (!entry.banner && it.banner) {
+        entry.banner = String(it.banner);
       }
       if (it.end_time) entry.ends[srv] = normalizeEndTs(it.end_time);
     }
@@ -296,7 +312,7 @@ function parseHoYoActiveBanners(listByServer, contentData) {
   const wishEntries = [];
   byAnnId.forEach(entry => {
     const combined = `${entry.title} ${entry.subtitle}`;
-    if (!/(event wish|chronicled wish)/i.test(combined)) return;
+    if (!/(event wish|chronicled wish|recopilatorio)/i.test(combined)) return;
     if (/(wanderlust invocation|beginners' wish)/i.test(combined)) return;
     wishEntries.push(entry);
   });
@@ -306,6 +322,29 @@ function parseHoYoActiveBanners(listByServer, contentData) {
 
   const charGroups = new Map();
   const outBanners = [];
+  const displayBanners = [];
+
+  const pushDisplayBanner = (entry, bannerId, category, bVer, phase, servers) => {
+    const esEntry = esByAnnId.get(entry.ann_id) || null;
+    const titleEn = extractWishName(entry.title, entry.subtitle);
+    const titleEs = esEntry
+      ? (extractWishName(esEntry.title, esEntry.subtitle) || titleEn)
+      : titleEn;
+    const imageEn = entry.banner || (esEntry ? esEntry.banner : '');
+    const imageEs = (esEntry && esEntry.banner) ? esEntry.banner : entry.banner;
+    displayBanners.push({
+      ann_id: entry.ann_id,
+      banner_id: bannerId,
+      category,
+      version: bVer,
+      phase,
+      title_es: titleEs,
+      title_en: titleEn,
+      image_es: imageEs,
+      image_en: imageEn,
+      servers
+    });
+  };
 
   for (let i = 0; i < wishEntries.length; i++) {
     const entry = wishEntries[i];
@@ -320,8 +359,9 @@ function parseHoYoActiveBanners(listByServer, contentData) {
       const feat4 = extractWeaponFeatured4(plain, feat5);
       const servers = buildServersWindow(dur.starts, entry.ends);
       if (servers.america && servers.europe && servers.asia) {
+        const bid = `gi_weap_${bVerSlug}_p${dur.phase}`;
         outBanners.push({
-          banner_id: `gi_weap_${bVerSlug}_p${dur.phase}`,
+          banner_id: bid,
           game_id: 'genshin',
           category: 'weapon',
           gacha_types: ['302'],
@@ -336,18 +376,20 @@ function parseHoYoActiveBanners(listByServer, contentData) {
           servers,
           is_active: true
         });
+        pushDisplayBanner(entry, bid, 'weapon', bVer, dur.phase, servers);
       }
       continue;
     }
 
-    if (/chronicled wish/i.test(combined)) {
+    if (/(chronicled wish|recopilatorio)/i.test(combined)) {
       const dur = parseDurationMeta(plain, version, entry.ends);
       const bVer = dur.version || version || '0.0';
       const bVerSlug = bVer.replace(/\./g, '_');
       const servers = buildServersWindow(dur.starts, entry.ends);
       if (servers.america && servers.europe && servers.asia) {
+        const bid = `gi_chron_${bVerSlug}_p${dur.phase}`;
         outBanners.push({
-          banner_id: `gi_chron_${bVerSlug}_p${dur.phase}`,
+          banner_id: bid,
           game_id: 'genshin',
           category: 'chronicled',
           gacha_types: ['500'],
@@ -362,6 +404,7 @@ function parseHoYoActiveBanners(listByServer, contentData) {
           servers,
           is_active: true
         });
+        pushDisplayBanner(entry, bid, 'chronicled', bVer, dur.phase, servers);
       }
       continue;
     }
@@ -399,8 +442,9 @@ function parseHoYoActiveBanners(listByServer, contentData) {
     const bVerSlug = bVer.replace(/\./g, '_') || verSlug;
     const servers = buildServersWindow(dur.starts, grp.ends);
     if (!servers.america || !servers.europe || !servers.asia) return;
+    const bid = `gi_char_${bVerSlug}_p${dur.phase}`;
     outBanners.push({
-      banner_id: `gi_char_${bVerSlug}_p${dur.phase}`,
+      banner_id: bid,
       game_id: 'genshin',
       category: 'character',
       gacha_types: ['301', '400'],
@@ -415,11 +459,22 @@ function parseHoYoActiveBanners(listByServer, contentData) {
       servers,
       is_active: true
     });
+    grp.entries.forEach(e => {
+      pushDisplayBanner(e, bid, 'character', bVer, dur.phase, servers);
+    });
+  });
+
+  const catRank = { character: 0, weapon: 1, chronicled: 2 };
+  displayBanners.sort((a, b) => {
+    const rDiff = (catRank[a.category] ?? 9) - (catRank[b.category] ?? 9);
+    if (rDiff !== 0) return rDiff;
+    return a.ann_id - b.ann_id;
   });
 
   return {
     version,
-    banners: outBanners
+    banners: outBanners,
+    display_banners: displayBanners
   };
 }
 
@@ -485,16 +540,19 @@ export async function onRequest(context) {
   } catch {}
 
   try {
-    const [usList, euList, asList, usContent] = await Promise.all([
+    const esQuery = COMMON_QUERY.replace('lang=en', 'lang=es');
+    const [usList, euList, asList, usContent, esList] = await Promise.all([
       fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_usa`, UPSTREAM_TIMEOUT_MS),
       fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_euro`, UPSTREAM_TIMEOUT_MS),
       fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_asia`, UPSTREAM_TIMEOUT_MS),
-      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnContent?${COMMON_QUERY}&region=os_usa`, UPSTREAM_TIMEOUT_MS)
+      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnContent?${COMMON_QUERY}&region=os_usa`, UPSTREAM_TIMEOUT_MS),
+      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${esQuery}&region=os_usa`, UPSTREAM_TIMEOUT_MS).catch(() => null)
     ]);
 
     const parsed = parseHoYoActiveBanners(
       { america: usList, europe: euList, asia: asList },
-      usContent
+      usContent,
+      esList
     );
 
     const payload = {
@@ -502,7 +560,8 @@ export async function onRequest(context) {
       source: 'hoyoverse_official_ann_api',
       fetched_at: new Date().toISOString(),
       version: parsed.version,
-      banners: parsed.banners
+      banners: parsed.banners,
+      display_banners: parsed.display_banners
     };
 
     const res = jsonResponse(payload, 200, corsHeaders, EDGE_CACHE_HEADER);

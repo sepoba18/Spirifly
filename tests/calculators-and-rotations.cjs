@@ -341,9 +341,7 @@ function runTests() {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('rotation_engine.js'), 'index.html debe cargar rotation_engine.js');
   const secWishesStart = html.indexOf('id="sec-wishes"');
-  const secFarmingStart = html.indexOf('id="sec-farming"');
-  const wishCalcPos = html.indexOf('id="wishCalcSection"');
-  assert.ok(wishCalcPos > secWishesStart && wishCalcPos < secFarmingStart, '#wishCalcSection debe estar dentro de #sec-wishes');
+  assert.ok(!html.includes('id="wishCalcSection"'), '#wishCalcSection debe haber sido eliminado');
   assert.ok(!html.includes('id="wishSavingsCalcCard"'), '#wishSavingsCalcCard debe haber sido eliminado');
   assert.ok(!html.includes('id="calcWeaponTargetMode"'), '#calcWeaponTargetMode debe haber sido eliminado');
 

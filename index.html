@@ -34,7 +34,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32x32.png?v=2" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/ui/favicon-16x16.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/ui/apple-touch-icon.png?v=2" />
-  <link rel="stylesheet" href="styles.css?v=2.10.23" />
+  <link rel="stylesheet" href="styles.css?v=2.10.25" />
   <!-- Script anti-flicker inmediato para evitar parpadeo al recargar pestañas -->
   <script>
     (function () {
@@ -1828,6 +1828,12 @@
         </div>
       </div>
 
+      <!-- Banners Activos Oficiales (HoYoverse en vivo) -->
+      <div id="wishActiveBannersShowcase" class="wish-active-banners-showcase" style="display:none;" aria-label="Banners activos actuales">
+        <div class="wish-active-banners-grid" id="wishActiveBannersGrid"></div>
+        <div class="wish-active-banners-footer" id="wishActiveBannersFooter"></div>
+      </div>
+
       <!-- Drawer de Importación Simplificado (PC + Archivo + Manual) -->
       <div id="importDrawer" class="import-drawer">
         <div class="import-drawer-tabs" role="tablist" aria-label="Métodos de importación de deseos">
@@ -2078,101 +2084,6 @@
           <div id="wishMonthlyChartContainer"></div>
         </div>
       </div>
-
-      <!-- Módulo 3.1: Calculadora Exacta (DP) sincronizada con el banner activo -->
-      <section id="wishCalcSection" class="paimon-card wish-calc-section" aria-labelledby="wishCalcHeading">
-        <div class="paimon-card-header wish-calc-header">
-          <div>
-            <h3 id="wishCalcHeading" style="margin:0;font-size:1.05rem;">Calculadora Exacta de Deseos</h3>
-            <span id="weaponBannerExpiryBadge" class="wish-expiry-badge">Sincronizando banner activo...</span>
-          </div>
-          <button type="button" class="action-btn secondary btn-sm" id="btnSyncCalcFromHistory">Cargar mi pity actual</button>
-        </div>
-
-        <div class="wish-calc-card" id="wishProbCalcCard" style="margin-top:0.85rem;">
-          <h4 class="wish-calc-subtitle">Probabilidad exacta (C0–C6 / R1–R5)</h4>
-          <div class="wish-calc-single-layout">
-            <div class="wish-calc-controls-col">
-              <div class="wish-calc-fields">
-                <div class="form-group">
-                  <label for="calcBannerType">Banner</label>
-                  <select id="calcBannerType" class="input-field">
-                    <option value="character">Personaje Promocional (C0–C6)</option>
-                    <option value="weapon">Armas Promocionales (R1–R5)</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="calcPity">Pity actual</label>
-                  <input type="number" id="calcPity" class="input-field" min="0" max="89" value="0" />
-                </div>
-                <div class="form-group">
-                  <label for="calcPulls">Tiradas disponibles</label>
-                  <input type="number" id="calcPulls" class="input-field" min="0" max="1260" value="90" />
-                </div>
-                <div class="form-group">
-                  <label for="calcTargetCopies">Meta</label>
-                  <select id="calcTargetCopies" class="input-field">
-                    <option value="1">C0 (1 copia)</option>
-                    <option value="2">C1 (2 copias)</option>
-                    <option value="3">C2 (3 copias)</option>
-                    <option value="4">C3 (4 copias)</option>
-                    <option value="5">C4 (5 copias)</option>
-                    <option value="6">C5 (6 copias)</option>
-                    <option value="7">C6 (7 copias)</option>
-                  </select>
-                </div>
-
-                <!-- Opciones exclusivas Personaje -->
-                <div class="form-group" id="calcCharGuarGroup">
-                  <label for="calcGuaranteed">¿Promocional garantizado?</label>
-                  <select id="calcGuaranteed" class="input-field">
-                    <option value="false">No (50/50)</option>
-                    <option value="true">Sí (100% garantizado)</option>
-                  </select>
-                </div>
-                <div class="form-group" id="calcRadianceGroup">
-                  <label for="calcRadianceCounter">Racha Esplendor Capturado (0–3)</label>
-                  <select id="calcRadianceCounter" class="input-field">
-                    <option value="0">0 (Base 50/50)</option>
-                    <option value="1" selected>1 (Inicio 5.0+)</option>
-                    <option value="2">2 (~55/45 tras 1–2 pérdidas)</option>
-                    <option value="3">3 (100% Luz Capturada)</option>
-                  </select>
-                </div>
-
-                <!-- Opciones exclusivas Armas -->
-                <div class="form-group" id="calcFateGroup" style="display:none;">
-                  <label for="calcFatePoints">Senda Divina (banner actual)</label>
-                  <select id="calcFatePoints" class="input-field">
-                    <option value="0">0 / 1 punto</option>
-                    <option value="1">1 / 1 punto (garantizada)</option>
-                  </select>
-                </div>
-                <div class="form-group" id="calcWeaponGuarGroup" style="display:none;">
-                  <label for="calcWeaponFeaturedGuar">¿Promocional garantizado (75/25, se hereda)?</label>
-                  <select id="calcWeaponFeaturedGuar" class="input-field">
-                    <option value="false">No (75/25)</option>
-                    <option value="true">Sí (100% promocional)</option>
-                  </select>
-                </div>
-              </div>
-
-              <p id="calcFateStatusNote" class="rot-warning-note" style="display:none;"></p>
-            </div>
-
-            <div class="wish-calc-output-col">
-              <div class="wish-calc-result-box">
-                <div class="wish-calc-kpi-main">
-                  <span class="wish-calc-kpi-label">Probabilidad exacta</span>
-                  <strong id="calcProbResult" class="wish-calc-kpi-val">--%</strong>
-                </div>
-                <div id="calcMilestones" class="wish-calc-milestones"></div>
-              </div>
-              <div id="calcProbChart" class="wish-prob-chart" aria-label="Curva de probabilidad acumulada"></div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <!-- Vitrina de 5★ Obtenidos (Showcase) -->
       <div class="paimon-card" style="margin-bottom:1.1rem;">
@@ -2937,13 +2848,14 @@
   <script src="assets/custom-weapons.js?v=5"></script>
   <!-- Google Identity Services (GIS) para OAuth 2.0 y Google Drive API -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="gdrive_sync_engine.js?v=2.9.3"></script>
+  <script src="assets/spirifly_core.js?v=1.0.0"></script>
+  <script src="gdrive_sync_engine.js?v=2.10.0"></script>
   <script src="xlsx.full.min.js" defer></script>
-  <script src="wish_engine.js?v=2.12.1"></script>
+  <script src="wish_engine.js?v=2.13.1"></script>
   <script src="rotation_engine.js?v=1.0.0"></script>
   <script src="assets/data/tutorial-i18n.js?v=2.10.7"></script>
   <script src="assets/wish-share.js?v=2.11.0"></script>
-  <script src="app.js?v=2.11.1"></script>
+  <script src="app.js?v=2.11.3"></script>
 
   <!-- ==============================================================
        MODAL: GUÍA RÁPIDA / TUTORIAL INTERACTIVO DE SPIRIFLY

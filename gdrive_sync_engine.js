@@ -7,17 +7,23 @@
 (function (global) {
   "use strict";
 
+  const Core = global.SpiriflyCore || null;
+  const GAME_ID = "genshin";
+  const GAME_CONFIG = Core ? Core.getGameConfig(GAME_ID) : null;
+
   // Fallback seguro de almacenamiento para entornos Node o sin localStorage global
-  const localStorage = (typeof globalThis !== "undefined" && typeof globalThis.localStorage !== "undefined")
-    ? globalThis.localStorage
-    : (typeof window !== "undefined" && window.localStorage)
-      ? window.localStorage
-      : {
-          _d: {},
-          getItem(k) { return this._d[k] !== undefined ? this._d[k] : null; },
-          setItem(k, v) { this._d[k] = String(v); },
-          removeItem(k) { delete this._d[k]; }
-        };
+  const localStorage = Core
+    ? Core.createSafeStorage()
+    : (typeof globalThis !== "undefined" && typeof globalThis.localStorage !== "undefined")
+      ? globalThis.localStorage
+      : (typeof window !== "undefined" && window.localStorage)
+        ? window.localStorage
+        : {
+            _d: {},
+            getItem(k) { return this._d[k] !== undefined ? this._d[k] : null; },
+            setItem(k, v) { this._d[k] = String(v); },
+            removeItem(k) { delete this._d[k]; }
+          };
 
   // --- 1. CONSTANTES Y CONFIGURACIONES HORARIAS ---
   const SERVER_OFFSETS = {
@@ -35,10 +41,12 @@
 
   // Google Drive appDataFolder Constants
   const DRIVE_CONFIG = {
-    fileName: "spirifly_genshin_backup.json",
-    legacyFileName: "seelie_genshin_backup.json",
-    appDataScope: "https://www.googleapis.com/auth/drive.appdata email",
-    defaultClientId: localStorage.getItem("gdrive_client_id") || "862973166451-jemrhst4kj0fnr9ik1b4s51kvdjc8koi.apps.googleusercontent.com"
+    fileName: GAME_CONFIG ? GAME_CONFIG.backupFileName : "spirifly_genshin_backup.json",
+    legacyFileName: GAME_CONFIG ? GAME_CONFIG.legacyBackupFileName : "seelie_genshin_backup.json",
+    appDataScope: Core ? Core.OAUTH_CONFIG.appDataScope : "https://www.googleapis.com/auth/drive.appdata email",
+    defaultClientId: Core
+      ? Core.getDefaultClientId(localStorage)
+      : (localStorage.getItem("gdrive_client_id") || "862973166451-jemrhst4kj0fnr9ik1b4s51kvdjc8koi.apps.googleusercontent.com")
   };
 
   // --- 2. CÁLCULO DE RESET DIARIO DE SERVIDOR (04:00 AM) ---
@@ -1151,6 +1159,7 @@
     }
 
     static tokenIsFresh() {
+      if (Core) return Core.isDriveTokenFresh(localStorage);
       const expires = Number(localStorage.getItem('gdrive_token_expires_at')) || (Number(localStorage.getItem('gdrive_token_timestamp')) + 58 * 60 * 1000);
       return !!localStorage.getItem('gdrive_access_token') && Date.now() < expires;
     }
@@ -1363,6 +1372,7 @@
   }
 
   function escapeHtmlStr(str) {
+    if (Core) return Core.escapeHtml(str);
     return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -1884,6 +1894,15 @@
   initEngine();
 
   // Exposición pública al entorno global
+  if (Core && typeof Core.registerGameAdapter === "function") {
+    Core.registerGameAdapter(GAME_ID, {
+      game_id: GAME_ID,
+      AccountManager,
+      sync: GoogleDriveSyncEngine,
+      getActiveAccountSettings,
+      saveActiveAccountSettings
+    });
+  }
   global.AccountManager = AccountManager;
   global.ConflictDetector = ConflictDetector;
   global.GoogleDriveSyncEngine = GoogleDriveSyncEngine;

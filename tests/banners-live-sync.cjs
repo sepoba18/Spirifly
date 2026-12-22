@@ -39,6 +39,42 @@ function makePhase1Mocks() {
   return async (url) => {
     const u = new URL(url);
     const region = u.searchParams.get('region');
+    const lang = u.searchParams.get('lang');
+    if (u.pathname.endsWith('getAnnList') && lang === 'es') {
+      return Response.json({
+        retcode: 0,
+        data: {
+          timezone: -5,
+          list: [
+            {
+              list: [
+                {
+                  ann_id: 22037,
+                  title: 'Gachapón «Amanecer sobre la oscura noche»',
+                  subtitle: 'Gachapón «Amanecer sobre la oscura noche»',
+                  banner: 'https://sdk.hoyoverse.com/upload/ann/es_char1.jpg',
+                  end_time: '2027-01-05 17:59:00'
+                },
+                {
+                  ann_id: 22038,
+                  title: 'Gachapón «Al servicio de la Estrella Albina»',
+                  subtitle: 'Gachapón «Al servicio de la Estrella Albina»',
+                  banner: 'https://sdk.hoyoverse.com/upload/ann/es_char2.jpg',
+                  end_time: '2027-01-05 17:59:00'
+                },
+                {
+                  ann_id: 22043,
+                  title: 'Gachapón «Encarnación divina»',
+                  subtitle: 'Gachapón «Encarnación divina»',
+                  banner: 'https://sdk.hoyoverse.com/upload/ann/es_weap.jpg',
+                  end_time: '2027-01-05 17:59:00'
+                }
+              ]
+            }
+          ]
+        }
+      });
+    }
     if (u.pathname.endsWith('getAnnList')) {
       const tz = region === 'os_usa' ? -5 : (region === 'os_euro' ? 1 : 8);
       return Response.json({
@@ -59,6 +95,7 @@ function makePhase1Mocks() {
                   ann_id: 22037,
                   title: 'Event Wish "Darkest Night Turns to Dawn" - Boosted Drop Rate for "Frostcrown Revival" Anastasya (Cryo)!',
                   subtitle: 'Event Wish "Darkest Night Turns to Dawn"',
+                  banner: 'https://sdk.hoyoverse.com/upload/ann/en_char1.jpg',
                   start_time: '2026-12-14 12:00:00',
                   end_time: '2027-01-05 17:59:00'
                 },
@@ -66,6 +103,7 @@ function makePhase1Mocks() {
                   ann_id: 22038,
                   title: 'Event Wish "In the Pale Star\'s Service" - Boosted Drop Rate for "Winter Palace\'s Attendant Shadow" Danica (Electro)!',
                   subtitle: 'Event Wish "In the Pale Star\'s Service"',
+                  banner: 'https://sdk.hoyoverse.com/upload/ann/en_char2.jpg',
                   start_time: '2026-12-14 12:00:00',
                   end_time: '2027-01-05 17:59:00'
                 },
@@ -73,6 +111,7 @@ function makePhase1Mocks() {
                   ann_id: 22043,
                   title: 'Event Wish "Epitome Invocation" - Boosted Drop Rate for Silverdawn (Bow) and Torrents of Spring (Claymore)!',
                   subtitle: 'Event Wish "Epitome Invocation"',
+                  banner: 'https://sdk.hoyoverse.com/upload/ann/en_weap.jpg',
                   start_time: '2026-12-14 12:00:00',
                   end_time: '2027-01-05 17:59:00'
                 }
@@ -175,6 +214,38 @@ async function runTests() {
   assert.equal(weapP1.banner_id, 'gi_weap_7_3_p1');
   assert.deepEqual(weapP1.featured_5star, ['silverdawn', 'torrents_of_spring']);
   assert.equal(weapP1.servers.america.end, '2027-01-05 17:59:59');
+  assert.ok(Array.isArray(dataP1.display_banners) && dataP1.display_banners.length === 3, 'Debe devolver 3 display_banners (2 char + 1 weapon)');
+  assert.equal(dataP1.display_banners[0].image_es, 'https://sdk.hoyoverse.com/upload/ann/es_char1.jpg');
+  assert.equal(dataP1.display_banners[0].image_en, 'https://sdk.hoyoverse.com/upload/ann/en_char1.jpg');
+  assert.equal(dataP1.display_banners[2].category, 'weapon');
+  assert.equal(dataP1.display_banners[2].image_es, 'https://sdk.hoyoverse.com/upload/ann/es_weap.jpg');
+
+  // 1b. Caso con Recopilatorio (Chronicled Wish) activo -> 4 display_banners
+  const handlerChron = loadActiveBannersHandler(async (url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith('getAnnList')) {
+      return Response.json({
+        retcode: 0,
+        data: {
+          list: [
+            {
+              list: [
+                { ann_id: 1, title: 'Event Wish "Char A" - Boosted Drop Rate for "T" Alpha (Pyro)!', subtitle: 'Event Wish "Char A"', banner: 'https://sdk.hoyoverse.com/c1.jpg', end_time: '2027-01-05 17:59:00' },
+                { ann_id: 2, title: 'Event Wish "Char B" - Boosted Drop Rate for "T" Beta (Cryo)!', subtitle: 'Event Wish "Char B"', banner: 'https://sdk.hoyoverse.com/c2.jpg', end_time: '2027-01-05 17:59:00' },
+                { ann_id: 3, title: 'Event Wish "Epitome Invocation" - Boosted Drop Rate for W1 (Bow) and W2 (Sword)!', subtitle: 'Event Wish "Epitome Invocation"', banner: 'https://sdk.hoyoverse.com/w.jpg', end_time: '2027-01-05 17:59:00' },
+                { ann_id: 4, title: 'Chronicled Wish "Ode to Snow"', subtitle: 'Chronicled Wish "Ode to Snow"', banner: 'https://sdk.hoyoverse.com/ch.jpg', end_time: '2027-01-05 17:59:00' }
+              ]
+            }
+          ]
+        }
+      });
+    }
+    return Response.json({ retcode: 0, data: { list: [] } });
+  });
+  const resChron = await handlerChron({ request: new Request('https://spirifly.app/api/banners/active', { method: 'GET' }) });
+  const dataChron = await resChron.json();
+  assert.equal(dataChron.display_banners.length, 4);
+  assert.deepEqual(dataChron.display_banners.map(b => b.category), ['character', 'character', 'weapon', 'chronicled']);
 
   // 2. Fase 2 con rango explícito
   const handlerP2 = loadActiveBannersHandler(makePhase2Mocks());
@@ -257,7 +328,27 @@ async function runTests() {
   assert.equal(stateInP2.fatePoints, 0, 'Senda Divina de 7.3 p1 debe reiniciarse a 0/1 en 7.3 p2');
   assert.equal(stateInP2.isFeaturedGuaranteed, true, '75/25 promocional debe conservarse');
 
-  console.log('PASS: /api/banners/active (HoYoverse oficial F1/F2/CORS/502) + mergeLiveBannersIntoCatalog + reset automático Senda Divina OK.');
+  // 5. Showcase visual getActiveDisplayBannersForServer + posición en index.html
+  const mergedWithDisplay = WishEngine.mergeLiveBannersIntoCatalog(baseCatalog, {
+    ok: true,
+    source: 'hoyoverse_official_ann_api',
+    fetched_at: '2026-12-22T06:00:00Z',
+    banners: dataP1.banners,
+    display_banners: dataP1.display_banners
+  });
+  const dispActive = WishEngine.getActiveDisplayBannersForServer(mergedWithDisplay, 'america', Date.parse('2026-12-22T06:00:00Z'), 'genshin');
+  assert.equal(dispActive.banners.length, 3);
+  assert.ok(dispActive.banners.every(b => b.remainingMs > 0));
+  const dispExpired = WishEngine.getActiveDisplayBannersForServer(mergedWithDisplay, 'america', Date.parse('2027-01-06T00:00:00Z'), 'genshin');
+  assert.equal(dispExpired.banners.length, 0);
+
+  const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const secWishesPos = indexHtml.indexOf('id="sec-wishes"');
+  const showcasePos = indexHtml.indexOf('id="wishActiveBannersShowcase"');
+  const navPos = indexHtml.indexOf('id="wishBannerNav"');
+  assert.ok(showcasePos > secWishesPos && showcasePos < navPos, '#wishActiveBannersShowcase debe estar dentro de #sec-wishes antes de #wishBannerNav');
+
+  console.log('PASS: /api/banners/active (HoYoverse oficial F1/F2/Recopilatorio/ES+EN/CORS/502) + display_banners + reset Senda Divina OK.');
 }
 
 runTests().catch(err => {

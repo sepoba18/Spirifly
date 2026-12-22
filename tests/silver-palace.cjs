@@ -99,9 +99,12 @@ async function run() {
     clearTimeout
   };
   vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(path.join(root, "assets", "spirifly_core.js"), "utf8"), ctx);
   vm.runInContext(fs.readFileSync(path.join(root, "silver-palace", "sp_sync.js"), "utf8"), ctx);
-  const { SP_SYNC } = ctx;
+  const { SP_SYNC, SpiriflyCore } = ctx;
 
+  assert.equal(SP_SYNC.GAME_ID, "silver_palace");
+  assert.ok(SpiriflyCore.getGameAdapter("silver_palace"), "Debe registrar el adaptador silver_palace en SpiriflyCore");
   assert.equal(SP_SYNC.DRIVE_CONFIG.fileName, "spirifly_silver_palace_backup.json");
   const budget = SP_SYNC.computePullBudget({ reactorCrystals: 3300, repertoirePasses: 5, deductionShots: 2 });
   assert.equal(budget.pullsFromCrystals, 20);
@@ -127,6 +130,8 @@ async function run() {
   mockStorage.setItem("gdrive_token_timestamp", String(Date.now()));
   mockStorage.setItem("spirifly_sp_drive_linked", "true");
   const s0 = SP_SYNC.createDefaultState();
+  assert.equal(s0.game_id, "silver_palace");
+  assert.equal(s0.game, "silver-palace");
   s0.resources.reactorCrystals = 1600;
   s0.banners.repertoire.pity = 42;
   SP_SYNC.saveState(s0);
@@ -145,6 +150,7 @@ async function run() {
   assert.match(html, /<html lang="es">/i);
   assert.ok(html.includes('rel="canonical" href="https://spirifly.app/silver-palace/"'));
   assert.ok(html.includes('src="../assets/privacy.js?v=2"'));
+  assert.ok(html.includes('src="../assets/spirifly_core.js?v=1.0.0"'), "Debe cargar el núcleo compartido spirifly_core.js");
   assert.ok(html.includes('https://accounts.google.com/gsi/client'));
   const localHtmlLinks = [...html.matchAll(/href=["']([^"']+\.html(?:[?#][^"']*)?)["']/gi)]
     .map(m => m[1])

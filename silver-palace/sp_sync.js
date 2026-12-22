@@ -8,37 +8,36 @@
 (function (global) {
   "use strict";
 
-  const storage = (typeof globalThis !== "undefined" && typeof globalThis.localStorage !== "undefined")
-    ? globalThis.localStorage
-    : (typeof window !== "undefined" && window.localStorage)
-      ? window.localStorage
-      : {
-          _d: {},
-          getItem(k) { return this._d[k] !== undefined ? this._d[k] : null; },
-          setItem(k, v) { this._d[k] = String(v); },
-          removeItem(k) { delete this._d[k]; }
-        };
+  const Core = global.SpiriflyCore || (typeof require === "function" ? require("../assets/spirifly_core.js") : null);
+  if (!Core) {
+    throw new Error("SpiriflyCore no está cargado. Incluye assets/spirifly_core.js antes de sp_sync.js.");
+  }
+
+  const GAME_ID = "silver_palace";
+  const GAME_CONFIG = Core.getGameConfig(GAME_ID);
+  const storage = Core.createSafeStorage();
 
   const SP_STORAGE_KEYS = {
-    STATE: "spirifly_sp_state_v1",
-    LAST_MODIFIED: "spirifly_sp_last_modified",
-    BASE_HASH: "spirifly_sp_sync_base_hash",
-    PENDING: "spirifly_sp_sync_pending",
-    LAST_SYNC: "spirifly_sp_last_sync",
-    DRIVE_LINKED: "spirifly_sp_drive_linked",
-    ACTIVE_TAB: "spirifly_sp_active_tab"
+    STATE: GAME_CONFIG.storagePrefix + "state_v1",
+    LAST_MODIFIED: GAME_CONFIG.storagePrefix + "last_modified",
+    BASE_HASH: GAME_CONFIG.storagePrefix + "sync_base_hash",
+    PENDING: GAME_CONFIG.storagePrefix + "sync_pending",
+    LAST_SYNC: GAME_CONFIG.storagePrefix + "last_sync",
+    DRIVE_LINKED: GAME_CONFIG.storagePrefix + "drive_linked",
+    ACTIVE_TAB: GAME_CONFIG.storagePrefix + "active_tab"
   };
 
   const DRIVE_CONFIG = {
-    fileName: "spirifly_silver_palace_backup.json",
-    appDataScope: "https://www.googleapis.com/auth/drive.appdata email",
-    defaultClientId: storage.getItem("gdrive_client_id") || "862973166451-jemrhst4kj0fnr9ik1b4s51kvdjc8koi.apps.googleusercontent.com"
+    fileName: GAME_CONFIG.backupFileName,
+    appDataScope: Core.OAUTH_CONFIG.appDataScope,
+    defaultClientId: Core.getDefaultClientId(storage)
   };
 
   function createDefaultState() {
     return {
       version: 1,
-      game: "silver-palace",
+      game_id: GAME_ID,
+      game: GAME_CONFIG.slug,
       vitality: {
         val: 240,
         max: 240,
@@ -132,7 +131,8 @@
 
     return {
       version: 1,
-      game: "silver-palace",
+      game_id: GAME_ID,
+      game: GAME_CONFIG.slug,
       vitality: {
         val: Math.max(0, Math.min(240, Number.isFinite(Number(vit.val)) ? Math.round(Number(vit.val)) : 240)),
         max: 240,
@@ -165,51 +165,41 @@
 
   function computePullBudget(resources) {
     const r = resources || {};
-    const crystals = Math.max(0, parseInt(r.reactorCrystals, 10) || 0);
-    const repertoirePasses = Math.max(0, parseInt(r.repertoirePasses, 10) || 0);
-    const deductionShots = Math.max(0, parseInt(r.deductionShots, 10) || 0);
-    const pullsFromCrystals = Math.floor(crystals / 160);
-    const remainderCrystals = crystals % 160;
+    const res = Core.computeCurrencyPullBudget({
+      currency: r.reactorCrystals,
+      costPerPull: GAME_CONFIG.currencyPerPull,
+      extraPools: {
+        repertoireTotalPulls: r.repertoirePasses,
+        monologueTotalPulls: r.deductionShots
+      }
+    });
     return {
-      crystals,
-      pullsFromCrystals,
-      remainderCrystals,
-      crystalsForNextPull: remainderCrystals === 0 ? 160 : 160 - remainderCrystals,
-      repertoireTotalPulls: pullsFromCrystals + repertoirePasses,
-      monologueTotalPulls: pullsFromCrystals + deductionShots
+      crystals: res.currency,
+      pullsFromCrystals: res.pullsFromCurrency,
+      remainderCrystals: res.remainderCurrency,
+      crystalsForNextPull: res.currencyForNextPull,
+      repertoireTotalPulls: res.poolTotals.repertoireTotalPulls,
+      monologueTotalPulls: res.poolTotals.monologueTotalPulls
     };
   }
 
   function computePitySummary(bannerState, bannerType) {
     const b = bannerState || { pity: 0, guaranteed: false, totalPulls: 0, history: [] };
-    const pity = Math.max(0, parseInt(b.pity, 10) || 0);
     if (bannerType === "repertoire") {
-      const toNext5Star = Math.max(0, 80 - pity);
-      // Si ya está garantizado, el próximo 5★ (máx 80) es promocional;
-      // si está en 50/50, el peor caso duro oficial es 100 tiradas acumuladas.
-      const toGuaranteedFeatured = b.guaranteed
-        ? toNext5Star
-        : Math.max(0, 100 - pity);
-      return {
-        pity,
+      // Si está garantizado, próximo 5★ (máx 80); si 50/50, peor caso duro oficial 100.
+      return Core.computeLinearPitySummary({
+        pity: b.pity,
+        guaranteed: b.guaranteed,
         pityCap: 80,
-        hardGuaranteeCap: 100,
-        guaranteed: Boolean(b.guaranteed),
-        toNext5Star,
-        toGuaranteedFeatured,
-        progressPct: Math.min(100, Math.round((pity / 80) * 100))
-      };
+        hardGuaranteeCap: 100
+      });
     }
-    const toNext5Star = Math.max(0, 80 - pity);
-    return {
-      pity,
+    return Core.computeLinearPitySummary({
+      pity: b.pity,
       pityCap: 80,
       hardGuaranteeCap: 80,
-      guaranteed: true,
-      toNext5Star,
-      toGuaranteedFeatured: toNext5Star,
-      progressPct: Math.min(100, Math.round((pity / 80) * 100))
-    };
+      alwaysGuaranteed: true
+    });
   }
 
   function loadState() {
@@ -237,31 +227,8 @@
     return clean;
   }
 
-  function stableSort(obj) {
-    if (Array.isArray(obj)) return obj.map(stableSort);
-    if (obj && typeof obj === "object") {
-      return Object.keys(obj).sort().reduce((acc, k) => {
-        if (k === "_sync" || k === "lastUpdate") return acc;
-        acc[k] = stableSort(obj[k]);
-        return acc;
-      }, {});
-    }
-    return obj;
-  }
-
-  async function fingerprint(payload) {
-    const json = JSON.stringify(stableSort(payload));
-    const cryptoObj = globalThis.crypto;
-    if (cryptoObj && cryptoObj.subtle && typeof TextEncoder !== "undefined") {
-      const bytes = new TextEncoder().encode(json);
-      const digest = await cryptoObj.subtle.digest("SHA-256", bytes);
-      return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, "0")).join("");
-    }
-    let hash = 0;
-    for (let i = 0; i < json.length; i++) {
-      hash = ((hash << 5) - hash + json.charCodeAt(i)) | 0;
-    }
-    return `fallback_${hash}`;
+  function fingerprint(payload) {
+    return Core.sha256Fingerprint(payload);
   }
 
   let tokenClient = null;
@@ -287,11 +254,7 @@
     }
 
     static tokenIsFresh() {
-      const token = storage.getItem("gdrive_access_token");
-      if (!token) return false;
-      const expires = Number(storage.getItem("gdrive_token_expires_at")) ||
-        (Number(storage.getItem("gdrive_token_timestamp")) + 58 * 60 * 1000);
-      return Date.now() < expires;
+      return Core.isDriveTokenFresh(storage);
     }
 
     static connectGoogleDrive() {
@@ -308,10 +271,7 @@
               this.setStatus("auth", (tokenResponse && tokenResponse.error) || "Autorización cancelada");
               return;
             }
-            const expiresInSec = Number(tokenResponse.expires_in) || 3599;
-            storage.setItem("gdrive_access_token", tokenResponse.access_token);
-            storage.setItem("gdrive_token_timestamp", String(Date.now()));
-            storage.setItem("gdrive_token_expires_at", String(Date.now() + Math.max(60, expiresInSec - 120) * 1000));
+            Core.saveDriveToken(storage, tokenResponse);
             storage.setItem(SP_STORAGE_KEYS.DRIVE_LINKED, "true");
             storage.setItem("teyvat_drive_linked", "true");
             try {
@@ -335,10 +295,7 @@
       storage.removeItem(SP_STORAGE_KEYS.DRIVE_LINKED);
       storage.removeItem(SP_STORAGE_KEYS.BASE_HASH);
       storage.removeItem(SP_STORAGE_KEYS.PENDING);
-      storage.removeItem("gdrive_access_token");
-      storage.removeItem("gdrive_token_timestamp");
-      storage.removeItem("gdrive_token_expires_at");
-      storage.removeItem("gdrive_user_email");
+      Core.clearDriveToken(storage);
       this.setStatus("local", "Desconectado de Google Drive");
     }
 
@@ -354,46 +311,18 @@
       }
     }
 
-    static async _request(url, token, options) {
-      const opts = options || {};
-      const res = await fetch(url, {
-        ...opts,
-        headers: {
-          Authorization: `Bearer ${token}`,
-          ...(opts.headers || {})
-        }
-      });
-      if (res.status === 401) {
-        storage.removeItem("gdrive_access_token");
-        storage.removeItem("gdrive_token_expires_at");
-        const err = new Error("La sesión de Google expiró (401). Conecta nuevamente.");
-        err.status = 401;
-        throw err;
-      }
-      if (!res.ok) {
-        const err = new Error(`Error de Google Drive (${res.status})`);
-        err.status = res.status;
-        throw err;
-      }
-      return res.json();
+    static _request(url, token, options) {
+      return Core.driveRequest(url, token, options, storage);
     }
 
     static async _readRemote(token) {
-      const q = encodeURIComponent(`name = '${DRIVE_CONFIG.fileName}' and trashed = false`);
-      const list = await this._request(
-        `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=${q}&fields=files(id,name,modifiedTime,version)`,
-        token
-      );
-      const files = Array.isArray(list.files) ? list.files : [];
+      const files = await Core.findDriveFilesByName(DRIVE_CONFIG.fileName, token, storage);
       if (!files.length) return null;
       if (files.length > 1) {
         throw new Error("Se detectaron múltiples archivos de respaldo de Silver Palace en appDataFolder.");
       }
       const file = files[0];
-      const rawPayload = await this._request(
-        `https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`,
-        token
-      );
+      const rawPayload = await Core.downloadDriveFileJson(file.id, token, storage);
       const clean = sanitizeState(rawPayload);
       return {
         id: file.id,
@@ -402,20 +331,8 @@
       };
     }
 
-    static async _uploadRemote(token, remoteId, payload) {
-      const boundary = `spirifly_sp_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      const metadata = remoteId
-        ? { name: DRIVE_CONFIG.fileName }
-        : { name: DRIVE_CONFIG.fileName, parents: ["appDataFolder"] };
-      const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(payload)}\r\n--${boundary}--`;
-      const endpoint = remoteId
-        ? `https://www.googleapis.com/upload/drive/v3/files/${remoteId}?uploadType=multipart`
-        : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
-      await this._request(endpoint, token, {
-        method: remoteId ? "PATCH" : "POST",
-        headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
-        body
-      });
+    static _uploadRemote(token, remoteId, payload) {
+      return Core.uploadDriveFileJson(DRIVE_CONFIG.fileName, payload, token, remoteId, storage);
     }
 
     static hasMeaningfulData(stateObj) {
@@ -540,6 +457,7 @@
   }
 
   const api = {
+    GAME_ID,
     SP_STORAGE_KEYS,
     DRIVE_CONFIG,
     createDefaultState,
@@ -551,6 +469,16 @@
     fingerprint,
     SPDriveSync
   };
+
+  Core.registerGameAdapter(GAME_ID, {
+    game_id: GAME_ID,
+    loadState,
+    saveState,
+    sanitizeState,
+    computePullBudget,
+    computePitySummary,
+    sync: SPDriveSync
+  });
 
   global.SP_SYNC = api;
   if (typeof module !== "undefined" && module.exports) {

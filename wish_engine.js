@@ -1984,17 +1984,26 @@
     return 0;
   }
 
+  function resolveBannerCatalogGameId(gameId) {
+    if (typeof globalThis !== 'undefined' && globalThis.SpiriflyCore && typeof globalThis.SpiriflyCore.normalizeGameId === 'function') {
+      return globalThis.SpiriflyCore.normalizeGameId(gameId);
+    }
+    const clean = String(gameId || 'genshin').trim().toLowerCase().replace(/[\s\-]+/g, '_');
+    return clean || 'genshin';
+  }
+
   /**
    * Fusiona los banners vigentes oficiales de HoYoverse (/api/banners/active)
    * sobre el archivo histórico local banners_catalog.json sin perder historia.
    */
-  function mergeLiveBannersIntoCatalog(baseCatalog, livePayload) {
-    if (!baseCatalog || !baseCatalog.games || !baseCatalog.games.genshin) return baseCatalog;
+  function mergeLiveBannersIntoCatalog(baseCatalog, livePayload, gameId) {
+    const gId = resolveBannerCatalogGameId(gameId);
+    if (!baseCatalog || !baseCatalog.games || !baseCatalog.games[gId]) return baseCatalog;
     if (!livePayload || !Array.isArray(livePayload.banners) || livePayload.banners.length === 0) {
       return baseCatalog;
     }
 
-    const gs = baseCatalog.games.genshin;
+    const gs = baseCatalog.games[gId];
     const baseBanners = Array.isArray(gs.banners) ? gs.banners : [];
     const mergedBanners = baseBanners.map(function (b) {
       const clonedServers = {};
@@ -2046,12 +2055,17 @@
       }
     }
 
+    const nextDisplayBanners = (Array.isArray(livePayload.display_banners) && livePayload.display_banners.length > 0)
+      ? livePayload.display_banners.slice()
+      : (Array.isArray(gs.display_banners) ? gs.display_banners.slice() : []);
+
     return Object.assign({}, baseCatalog, {
       live_synced_at: livePayload.fetched_at || null,
       live_source: livePayload.source || 'hoyoverse_official_ann_api',
       games: Object.assign({}, baseCatalog.games, {
-        genshin: Object.assign({}, gs, {
+        [gId]: Object.assign({}, gs, {
           latest_version: latestVer,
+          display_banners: nextDisplayBanners,
           banners: mergedBanners
         })
       })
@@ -2059,16 +2073,70 @@
   }
 
   /**
+   * Devuelve los banners visuales activos (2 personaje + 1 arma + recopilatorio si hay)
+   * para el servidor indicado y la hora actual, con su tiempo restante exacto.
+   */
+  function getActiveDisplayBannersForServer(catalog, serverKey, nowMs, gameId) {
+    const gId = resolveBannerCatalogGameId(gameId);
+    const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+    const server = normalizeServerChoice(serverKey) || 'america';
+    const offset = SERVER_UTC_OFFSETS[server];
+    const list = (catalog && catalog.games && catalog.games[gId] && Array.isArray(catalog.games[gId].display_banners))
+      ? catalog.games[gId].display_banners
+      : [];
+
+    const active = [];
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i];
+      if (!b || !b.servers) continue;
+      const win = b.servers[server] || b.servers.america;
+      if (!win) continue;
+      const winOffset = Number.isFinite(Number(win.utc_offset)) ? Number(win.utc_offset) : offset;
+      const startUtc = serverTimestampToUtcMs(win.start, winOffset);
+      const endUtc = serverTimestampToUtcMs(win.end, winOffset);
+      if (Number.isNaN(startUtc) || Number.isNaN(endUtc)) continue;
+      if (startUtc <= now && now <= endUtc) {
+        const remainingMs = Math.max(0, endUtc - now);
+        active.push(Object.assign({}, b, {
+          server: server,
+          utcOffset: winOffset,
+          startServerTime: win.start,
+          endServerTime: win.end,
+          startUtcMs: startUtc,
+          endUtcMs: endUtc,
+          remainingMs: remainingMs,
+          remainingParts: decomposeRemainingMs(remainingMs)
+        }));
+      }
+    }
+
+    const catRank = { character: 0, weapon: 1, chronicled: 2 };
+    active.sort(function (a, b) {
+      const ra = catRank[a.category] !== undefined ? catRank[a.category] : 9;
+      const rb = catRank[b.category] !== undefined ? catRank[b.category] : 9;
+      if (ra !== rb) return ra - rb;
+      return (Number(a.ann_id) || 0) - (Number(b.ann_id) || 0);
+    });
+
+    return {
+      server: server,
+      utcOffset: offset,
+      banners: active
+    };
+  }
+
+  /**
    * Determina el banner activo EN VIVO para una categoría y servidor usando
    * Date.now() (o nowMs) y las ventanas exactas start/end de banners_catalog.json.
    * Nunca confía en el booleano estático is_active del archivo JSON.
    */
-  function getActiveBannerForServer(catalog, category, serverKey, nowMs) {
+  function getActiveBannerForServer(catalog, category, serverKey, nowMs, gameId) {
+    const gId = resolveBannerCatalogGameId(gameId);
     const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
     const server = normalizeServerChoice(serverKey) || 'america';
     const offset = SERVER_UTC_OFFSETS[server];
-    const allBanners = (catalog && catalog.games && catalog.games.genshin && Array.isArray(catalog.games.genshin.banners))
-      ? catalog.games.genshin.banners
+    const allBanners = (catalog && catalog.games && catalog.games[gId] && Array.isArray(catalog.games[gId].banners))
+      ? catalog.games[gId].banners
       : [];
     const catBanners = allBanners.filter(function (b) { return b && b.category === category; });
 
@@ -2462,6 +2530,7 @@
     serverTimestampToUtcMs: serverTimestampToUtcMs,
     formatServerTimestamp: formatServerTimestamp,
     getActiveBannerForServer: getActiveBannerForServer,
+    getActiveDisplayBannersForServer: getActiveDisplayBannersForServer,
     mergeLiveBannersIntoCatalog: mergeLiveBannersIntoCatalog,
     evaluateWeaponBannerState: evaluateWeaponBannerState,
     slugifyItemKey: slugifyItemKey,

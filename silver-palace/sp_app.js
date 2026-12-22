@@ -128,6 +128,9 @@
   }
 
   function escapeHtml(text) {
+    if (window.SpiriflyCore && typeof window.SpiriflyCore.escapeHtml === "function") {
+      return window.SpiriflyCore.escapeHtml(text);
+    }
     if (text === null || text === undefined) return "";
     return String(text)
       .replace(/&/g, "&amp;")

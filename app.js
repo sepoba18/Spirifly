@@ -989,7 +989,7 @@ function initApp() {
 
   // Wish Counter events
   initWishCounterEvents();
-  initWishCalculators();
+  initWishBannerSync();
   initTheoryRotations();
 
   // Google Drive Sync toggle
@@ -4729,7 +4729,8 @@ async function renderWishesDashboard() {
   // 10. Tabla de Historial Paginada
   renderWishHistoryTable();
 
-  // 11. Mantener sincronizada la calculadora exacta y cuenta regresiva del banner de armas
+  // 11. Renderizar showcase visual de banners activos y mantener sync de Senda Divina
+  renderActiveBannersShowcase();
   if (typeof window.refreshWishBannerSync === "function") {
     window.refreshWishBannerSync(true);
   }
@@ -7794,9 +7795,9 @@ async function handleDeleteActiveProfile() {
 document.addEventListener("DOMContentLoaded", initApp);
 
 // =====================================================================
-// PASO 3: CALCULADORA EXACTA (3.1) SINCRONIZADA + ROTACIONES (3.3)
+// SINCRONIZACIÓN DE BANNERS (SENDA DIVINA) Y ROTACIONES (3.3)
 // =====================================================================
-let wishCalculatorsInitialized = false;
+let wishBannerSyncInitialized = false;
 let theoryRotationsInitialized = false;
 let bannersCatalogFetchStarted = false;
 let wishBannerSyncTimerId = null;
@@ -7887,14 +7888,6 @@ function formatBannerEndShort(serverTs) {
   return `${m[3]}/${m[2]} ${m[4]}:${m[5]}`;
 }
 
-function formatFeaturedItemName(slug) {
-  return String(slug || "")
-    .split("_")
-    .filter(Boolean)
-    .map((w) => (w === "of" || w === "the" || w === "and" ? w : w.charAt(0).toUpperCase() + w.slice(1)))
-    .join(" ");
-}
-
 function getWeaponFateStorageKey(uid) {
   const clean = String(uid || "default").trim() || "default";
   return `spirifly_weapon_fate_${clean}`;
@@ -7914,17 +7907,6 @@ function loadSavedWeaponFate(uid) {
   } catch (e) {
     return null;
   }
-}
-
-function saveWeaponFate(uid, bannerId, fatePoints) {
-  if (!bannerId) return;
-  try {
-    localStorage.setItem(getWeaponFateStorageKey(uid), JSON.stringify({
-      bannerId: bannerId,
-      fatePoints: Number(fatePoints) === 1 ? 1 : 0,
-      savedAtMs: Date.now()
-    }));
-  } catch (e) {}
 }
 
 function clearSavedWeaponFate(uid) {
@@ -7947,303 +7929,122 @@ function ensureBannersCatalogLoaded() {
   });
 }
 
-function renderWishProbCurveSvg(curve, requestedPulls) {
-  const container = document.getElementById("calcProbChart");
-  if (!container || !Array.isArray(curve) || curve.length < 2) return;
-  const width = 460;
-  const height = 118;
-  const padL = 34;
-  const padR = 12;
-  const padT = 10;
-  const padB = 22;
-  const plotW = width - padL - padR;
-  const plotH = height - padT - padB;
-  const maxX = Math.max(1, curve[curve.length - 1].pulls);
+function renderActiveBannersShowcase() {
+  const wrapper = document.getElementById("wishActiveBannersShowcase");
+  const grid = document.getElementById("wishActiveBannersGrid");
+  const footer = document.getElementById("wishActiveBannersFooter");
+  if (!wrapper || !grid || !footer) return;
+  if (typeof WishEngine === "undefined" || typeof WishEngine.getActiveDisplayBannersForServer !== "function") {
+    wrapper.style.display = "none";
+    return;
+  }
 
-  const toX = (x) => padL + (x / maxX) * plotW;
-  const toY = (y) => padT + plotH - y * plotH;
+  const serverKey = resolveActiveServerKey();
+  const data = WishEngine.getActiveDisplayBannersForServer(cachedBannersCatalog, serverKey, Date.now(), "genshin");
+  const list = data && Array.isArray(data.banners) ? data.banners : [];
+  if (list.length === 0) {
+    wrapper.style.display = "none";
+    return;
+  }
 
-  const points = curve.map((pt) => `${toX(pt.pulls).toFixed(1)},${toY(pt.prob).toFixed(1)}`).join(" ");
-  const areaPoints = `${toX(curve[0].pulls).toFixed(1)},${toY(0).toFixed(1)} ${points} ${toX(curve[curve.length - 1].pulls).toFixed(1)},${toY(0).toFixed(1)}`;
-  const reqClamped = Math.max(0, Math.min(maxX, requestedPulls));
-  const markerX = toX(reqClamped).toFixed(1);
+  const isEn = state.lang === "en";
+  const catLabels = {
+    character: isEn ? "Character" : "Personaje",
+    weapon: isEn ? "Weapon" : "Armas",
+    chronicled: isEn ? "Chronicled" : "Recopilatorio"
+  };
 
-  container.innerHTML = `
-    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Curva de probabilidad acumulada">
-      <line x1="${padL}" y1="${toY(0.5).toFixed(1)}" x2="${width - padR}" y2="${toY(0.5).toFixed(1)}" stroke="rgba(148,163,184,0.25)" stroke-dasharray="3 3" />
-      <line x1="${padL}" y1="${toY(0.9).toFixed(1)}" x2="${width - padR}" y2="${toY(0.9).toFixed(1)}" stroke="rgba(148,163,184,0.25)" stroke-dasharray="3 3" />
-      <text x="4" y="${(toY(1) + 4).toFixed(1)}" fill="#94a3b8" font-size="9">100%</text>
-      <text x="8" y="${(toY(0.5) + 3).toFixed(1)}" fill="#94a3b8" font-size="9">50%</text>
-      <text x="16" y="${(toY(0) + 2).toFixed(1)}" fill="#94a3b8" font-size="9">0%</text>
-      <polygon points="${areaPoints}" fill="rgba(59,130,246,0.16)" />
-      <polyline fill="none" stroke="#60a5fa" stroke-width="2" points="${points}" />
-      <line x1="${markerX}" y1="${padT}" x2="${markerX}" y2="${padT + plotH}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2" />
-      <text x="${padL}" y="${height - 5}" fill="#94a3b8" font-size="9">0</text>
-      <text x="${width - padR - 28}" y="${height - 5}" fill="#94a3b8" font-size="9">${maxX} tir.</text>
-    </svg>
-  `;
+  const uniqueEnds = new Set(list.map((b) => b.endServerTime));
+  const sameEndForAll = uniqueEnds.size === 1;
+
+  wrapper.style.display = "block";
+  grid.classList.toggle("has-4", list.length >= 4);
+  grid.innerHTML = list.map((b) => {
+    const imgUrl = (isEn ? b.image_en : b.image_es) || b.image_es || b.image_en || "";
+    const title = (isEn ? b.title_en : b.title_es) || b.title_es || b.title_en || "";
+    const catLbl = catLabels[b.category] || catLabels.character;
+    const subTime = sameEndForAll
+      ? ""
+      : `<span class="wish-banner-art-sub">${isEn ? "Ends in" : "Quedan"} ${escapeHtml(formatBannerRemaining(b.remainingParts))}</span>`;
+    return `
+      <button type="button" class="wish-banner-art-card" data-banner-jump="${escapeHtml(b.category)}" title="${escapeHtml(title)}">
+        <div class="wish-banner-art-media">
+          ${imgUrl ? `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(title)}" loading="lazy" referrerpolicy="no-referrer" />` : ""}
+          <span class="wish-banner-art-tag cat-${escapeHtml(b.category)}">${escapeHtml(catLbl)}</span>
+        </div>
+        <div class="wish-banner-art-caption">
+          <span class="wish-banner-art-title">${escapeHtml(title)}</span>
+          ${subTime}
+        </div>
+      </button>
+    `;
+  }).join("");
+
+  grid.querySelectorAll("[data-banner-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.getAttribute("data-banner-jump");
+      if (!target) return;
+      state.activeWishBanner = target;
+      document.querySelectorAll("#wishBannerNav .wish-banner-tab").forEach((t) => {
+        t.classList.toggle("active", t.getAttribute("data-banner") === target);
+      });
+      renderWishesDashboard();
+    });
+  });
+
+  const srvLabel = getServerDisplayLabel(serverKey);
+  if (sameEndForAll) {
+    const first = list[0];
+    const verTxt = first.version ? `v${first.version} ${isEn ? "Phase" : "Fase"} ${first.phase}` : "";
+    const remTxt = formatBannerRemaining(first.remainingParts);
+    const endTxt = formatBannerEndShort(first.endServerTime);
+    footer.innerHTML = isEn
+      ? `<span>${escapeHtml(verTxt)}</span> · <span>Time left: <strong>${escapeHtml(remTxt)}</strong></span> · <span>Ends ${escapeHtml(endTxt)} (${escapeHtml(srvLabel)})</span>`
+      : `<span>${escapeHtml(verTxt)}</span> · <span>Tiempo restante: <strong>${escapeHtml(remTxt)}</strong></span> · <span>Terminan ${escapeHtml(endTxt)} (${escapeHtml(srvLabel)})</span>`;
+  } else {
+    footer.innerHTML = isEn
+      ? `<span>Showing ${list.length} active banners · Server: <strong>${escapeHtml(srvLabel)}</strong></span>`
+      : `<span>Mostrando ${list.length} banners activos · Servidor: <strong>${escapeHtml(srvLabel)}</strong></span>`;
+  }
 }
 
-function initWishCalculators() {
-  if (wishCalculatorsInitialized) return;
-  const section = document.getElementById("wishCalcSection");
-  if (!section || typeof WishEngine === "undefined") return;
-  wishCalculatorsInitialized = true;
+function initWishBannerSync() {
+  if (wishBannerSyncInitialized || typeof WishEngine === "undefined") return;
+  wishBannerSyncInitialized = true;
 
-  const bannerTypeEl = document.getElementById("calcBannerType");
-  const pityEl = document.getElementById("calcPity");
-  const pullsEl = document.getElementById("calcPulls");
-  const targetCopiesEl = document.getElementById("calcTargetCopies");
-  const charGuarGroup = document.getElementById("calcCharGuarGroup");
-  const guarEl = document.getElementById("calcGuaranteed");
-  const radGroup = document.getElementById("calcRadianceGroup");
-  const radEl = document.getElementById("calcRadianceCounter");
-  const fateGroup = document.getElementById("calcFateGroup");
-  const fateEl = document.getElementById("calcFatePoints");
-  const weapGuarGroup = document.getElementById("calcWeaponGuarGroup");
-  const weapGuarEl = document.getElementById("calcWeaponFeaturedGuar");
-  const fateNoteEl = document.getElementById("calcFateStatusNote");
-  const expiryBadge = document.getElementById("weaponBannerExpiryBadge");
-
-  let latestWeaponState = null;
-
-  const computeWeaponState = () => {
+  const refreshWishBannerSync = (skipDashboard = false) => {
     const serverKey = resolveActiveServerKey();
     const weapWishes = (typeof WishEngine.categorizeWishes === "function" && Array.isArray(state.rawWishes))
       ? WishEngine.categorizeWishes(state.rawWishes).weapon
       : [];
-    if (typeof WishEngine.evaluateWeaponBannerState !== "function") {
-      return {
-        server: serverKey,
-        activeBannerInfo: { status: "unavailable" },
-        hasActiveBanner: false,
-        currentPity5: 0,
-        isFeaturedGuaranteed: false,
-        fatePoints: 0,
-        fateSource: "unavailable",
-        lastActive5IsAmbiguousFeatured: false,
-        remainingParts: null
-      };
-    }
-    return WishEngine.evaluateWeaponBannerState(weapWishes, cachedBannersCatalog, {
-      serverKey: serverKey,
-      nowMs: Date.now(),
-      manualFateState: loadSavedWeaponFate(state.activeWishUid)
-    });
-  };
+    const ws = (typeof WishEngine.evaluateWeaponBannerState === "function")
+      ? WishEngine.evaluateWeaponBannerState(weapWishes, cachedBannersCatalog, {
+          serverKey: serverKey,
+          nowMs: Date.now(),
+          manualFateState: loadSavedWeaponFate(state.activeWishUid)
+        })
+      : { server: serverKey, activeBannerInfo: { status: "unavailable" }, hasActiveBanner: false };
 
-  const updateFateStatusNote = (ws) => {
-    if (!fateNoteEl) return;
-    if (bannerTypeEl.value !== "weapon") {
-      fateNoteEl.style.display = "none";
-      return;
-    }
-    const srvLabel = getServerDisplayLabel(ws.server);
-    if (!ws.hasActiveBanner) {
-      fateNoteEl.style.display = "block";
-      if (ws.activeBannerInfo.status === "between_banners") {
-        fateNoteEl.textContent = `Actualmente hay transición entre banners de armas en ${srvLabel}. La Senda Divina está reiniciada a 0/1 hasta que comience el próximo banner.`;
-      } else if (ws.activeBannerInfo.status === "catalog_outdated") {
-        fateNoteEl.textContent = `El último banner registrado ya finalizó en ${srvLabel}. La Senda Divina se reinició automáticamente a 0/1 (el 75/25 promocional sí se conserva).`;
-      } else {
-        fateNoteEl.textContent = "Sin sincronización de banner activo: la Senda Divina se mantiene en 0/1 por seguridad (el 75/25 promocional sí se conserva).";
-      }
-      return;
-    }
-
-    const remTxt = formatBannerRemaining(ws.remainingParts);
-    const verLabel = `v${ws.activeBannerInfo.version} Fase ${ws.activeBannerInfo.phase}`;
-    if (Number(fateEl.value) === 1) {
-      fateNoteEl.style.display = "block";
-      fateNoteEl.textContent = `Senda Divina 1/1 activa solo en ${verLabel} (${srvLabel}). Vence en ${remTxt} (${formatBannerEndShort(ws.expiresAtServerTime)} hora servidor); al cambiar el banner vuelve a 0/1 automáticamente.`;
-    } else if (ws.lastActive5IsAmbiguousFeatured) {
-      fateNoteEl.style.display = "block";
-      fateNoteEl.textContent = `Tu último 5★ en ${verLabel} fue un arma promocional: el historial no indica cuál de las 2 elegiste. Si no fue tu objetivo, marca Senda Divina 1/1 manualmente (se borrará sola en ${remTxt}).`;
-    } else {
-      fateNoteEl.style.display = "none";
-    }
-  };
-
-  const syncCalcTargetOptions = () => {
-    const isWeapon = bannerTypeEl.value === "weapon";
-    const prevVal = Number(targetCopiesEl.value) || 1;
-    targetCopiesEl.innerHTML = isWeapon
-      ? [1, 2, 3, 4, 5].map((n) => `<option value="${n}">R${n} (${n} ${n === 1 ? "copia" : "copias"})</option>`).join("")
-      : [1, 2, 3, 4, 5, 6, 7].map((n) => `<option value="${n}">C${n - 1} (${n} ${n === 1 ? "copia" : "copias"})</option>`).join("");
-    targetCopiesEl.value = String(Math.min(prevVal, isWeapon ? 5 : 7));
-
-    pityEl.max = isWeapon ? "79" : "89";
-    if (Number(pityEl.value) > Number(pityEl.max)) pityEl.value = pityEl.max;
-
-    charGuarGroup.style.display = isWeapon ? "none" : "";
-    radGroup.style.display = isWeapon ? "none" : "";
-    fateGroup.style.display = isWeapon ? "" : "none";
-    weapGuarGroup.style.display = isWeapon ? "" : "none";
-
-    const ws = latestWeaponState || computeWeaponState();
-    if (isWeapon) {
-      fateEl.disabled = !ws.hasActiveBanner;
-      if (!ws.hasActiveBanner) fateEl.value = "0";
-    }
-    updateFateStatusNote(ws);
-  };
-
-  const recalcProb = () => {
-    if (typeof WishEngine.calculateExactCharacterProbability !== "function") return;
-    const isWeapon = bannerTypeEl.value === "weapon";
-    const pity = Math.max(0, Number(pityEl.value) || 0);
-    const pulls = Math.max(0, Number(pullsEl.value) || 0);
-    const targetCopies = Math.max(1, Number(targetCopiesEl.value) || 1);
-    const ws = latestWeaponState || computeWeaponState();
-
-    let res;
-    if (isWeapon) {
-      res = WishEngine.calculateExactWeaponProbability({
-        currentPity: pity,
-        isFeaturedGuaranteed: weapGuarEl.value === "true",
-        fatePoints: Number(fateEl.value) || 0,
-        hasActiveBanner: ws.hasActiveBanner,
-        pulls: pulls,
-        targetCopies: targetCopies
-      });
-      updateFateStatusNote(ws);
-    } else {
-      res = WishEngine.calculateExactCharacterProbability({
-        currentPity: pity,
-        isGuaranteed: guarEl.value === "true",
-        radianceCounter: Number(radEl.value) || 0,
-        pulls: pulls,
-        targetCopies: targetCopies
-      });
-      if (fateNoteEl) fateNoteEl.style.display = "none";
-    }
-
-    const resultEl = document.getElementById("calcProbResult");
-    if (resultEl) {
-      const pct = (res.probability * 100).toFixed(2);
-      resultEl.textContent = `${pct}%`;
-      resultEl.style.color = res.probability >= 0.8 ? "#4ade80" : (res.probability >= 0.5 ? "#60a5fa" : "#fbbf24");
-    }
-
-    const msEl = document.getElementById("calcMilestones");
-    if (msEl && res.milestones) {
-      msEl.innerHTML = [
-        ["50%", res.milestones.p50],
-        ["80%", res.milestones.p80],
-        ["90%", res.milestones.p90],
-        ["99%", res.milestones.p99],
-        ["100% (Peor)", res.milestones.p100]
-      ].map(([lbl, val]) => `<span class="wish-milestone-pill">${escapeHtml(lbl)}: <strong>${val !== null ? val : "—"}</strong></span>`).join("");
-    }
-
-    renderWishProbCurveSvg(res.curve, pulls);
-  };
-
-  const refreshWishBannerSync = (skipDashboard = false) => {
-    const ws = computeWeaponState();
-    latestWeaponState = ws;
-    const info = ws.activeBannerInfo;
-    const srvLabel = getServerDisplayLabel(ws.server);
-
-    if (expiryBadge) {
-      expiryBadge.classList.remove("is-expired");
-      if (info.status === "active") {
-        const featNames = (info.featured5Star || []).map(formatFeaturedItemName).join(" / ") || info.shortName || info.name;
-        const remTxt = formatBannerRemaining(info.remainingParts);
-        const endTxt = formatBannerEndShort(info.endServerTime);
-        expiryBadge.textContent = `v${info.version} Fase ${info.phase} (${featNames}) · ${srvLabel} · Quedan ${remTxt} (fin ${endTxt})`;
-      } else if (info.status === "between_banners") {
-        expiryBadge.classList.add("is-expired");
-        expiryBadge.textContent = `Transición de banners · ${srvLabel} · Senda Divina en 0/1 hasta el próximo banner`;
-      } else if (info.status === "catalog_outdated") {
-        expiryBadge.classList.add("is-expired");
-        const lastVer = info.latestBanner ? `v${info.latestBanner.version} Fase ${info.latestBanner.phase}` : "anterior";
-        expiryBadge.textContent = `Banner ${lastVer} finalizado en ${srvLabel} · Senda Divina reiniciada a 0/1`;
-      } else {
-        expiryBadge.textContent = `Sincronizando banner activo · ${srvLabel}`;
-      }
-    }
-
-    const currentBannerId = ws.hasActiveBanner ? info.bannerId : null;
+    const currentBannerId = ws.hasActiveBanner ? ws.activeBannerInfo.bannerId : null;
     const accountSig = `${state.activeWishUid || "default"}|${ws.server}|${currentBannerId || "none"}`;
     const bannerChanged = lastKnownWeaponBannerId !== "__init__" && lastKnownWeaponBannerId !== currentBannerId;
-    const contextChanged = lastSyncedAccountSignature !== accountSig;
+    const serverChanged = lastSyncedAccountSignature !== "" && lastSyncedAccountSignature !== accountSig;
 
     if (!ws.hasActiveBanner) {
       clearSavedWeaponFate(state.activeWishUid);
-      fateEl.value = "0";
-      fateEl.disabled = true;
-    } else {
-      fateEl.disabled = false;
-      if (contextChanged || bannerChanged) {
-        fateEl.value = String(ws.fatePoints);
-      }
     }
 
     lastKnownWeaponBannerId = currentBannerId;
     lastSyncedAccountSignature = accountSig;
 
-    if (bannerChanged && !skipDashboard && typeof renderWishesDashboard === "function") {
+    renderActiveBannersShowcase();
+    if ((bannerChanged || serverChanged) && !skipDashboard && typeof renderWishesDashboard === "function") {
       renderWishesDashboard();
-      return;
     }
-
-    recalcProb();
   };
 
   window.refreshWishBannerSync = refreshWishBannerSync;
-
-  bannerTypeEl.addEventListener("change", () => {
-    syncCalcTargetOptions();
-    recalcProb();
-  });
-
-  fateEl.addEventListener("change", () => {
-    const ws = latestWeaponState || computeWeaponState();
-    if (!ws.hasActiveBanner) {
-      fateEl.value = "0";
-      recalcProb();
-      return;
-    }
-    const val = Number(fateEl.value) === 1 ? 1 : 0;
-    saveWeaponFate(state.activeWishUid, ws.activeBannerInfo.bannerId, val);
-    latestWeaponState = computeWeaponState();
-    recalcProb();
-    if (typeof renderWishesDashboard === "function") {
-      renderWishesDashboard();
-    }
-  });
-
-  [pityEl, pullsEl, targetCopiesEl, guarEl, radEl, weapGuarEl].forEach((el) => {
-    if (!el) return;
-    el.addEventListener("input", recalcProb);
-    el.addEventListener("change", recalcProb);
-  });
-
-  const btnSyncHist = document.getElementById("btnSyncCalcFromHistory");
-  if (btnSyncHist) {
-    btnSyncHist.addEventListener("click", () => {
-      if (!Array.isArray(state.rawWishes) || state.rawWishes.length === 0) return;
-      const full = WishEngine.processFullHistory(state.rawWishes);
-      const isWeapon = bannerTypeEl.value === "weapon";
-      const stats = isWeapon ? full.weapon?.stats : full.character?.stats;
-      if (!stats) return;
-      pityEl.value = String(stats.currentPity5 || 0);
-      if (isWeapon) {
-        const ws = computeWeaponState();
-        latestWeaponState = ws;
-        weapGuarEl.value = ws.isFeaturedGuaranteed ? "true" : "false";
-        fateEl.disabled = !ws.hasActiveBanner;
-        fateEl.value = String(ws.hasActiveBanner ? ws.fatePoints : 0);
-      } else {
-        guarEl.value = stats.isGuaranteed ? "true" : "false";
-      }
-      recalcProb();
-    });
-  }
-
   ensureBannersCatalogLoaded();
-  syncCalcTargetOptions();
   refreshWishBannerSync(true);
 
   if (wishBannerSyncTimerId) clearInterval(wishBannerSyncTimerId);
