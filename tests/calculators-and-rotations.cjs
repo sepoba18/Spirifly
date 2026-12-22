@@ -337,7 +337,75 @@ function runTests() {
   );
   assert.equal(cmp.winner, 'A');
 
-  // === 5. Aserciones estáticas de integración en index.html ===
+  // === 5. Motor de equipos de 4 personajes (v2) ===
+  const rawBuilds = fs.readFileSync(path.join(root, 'data_builds.js'), 'utf8');
+  const bStart = rawBuilds.indexOf('[');
+  const bEnd = rawBuilds.indexOf('\n];', bStart) + 2;
+  const buildsList = JSON.parse(rawBuilds.slice(bStart, bEnd));
+  const buildsById = Object.fromEntries(buildsList.map(b => [b.id, b]));
+
+  const presetKeys = Object.keys(RotationEngine.TEAM_PRESETS);
+  assert.ok(presetKeys.length >= 6, 'Deben existir al menos 6 TEAM_PRESETS');
+  for (const key of presetKeys) {
+    const preset = RotationEngine.TEAM_PRESETS[key];
+    assert.equal(preset.memberIds.length, 4, `Preset ${key} debe tener 4 integrantes`);
+    for (const id of preset.memberIds) {
+      assert.ok(buildsById[id], `Preset ${key} referencia id inexistente en data_builds.js: ${id}`);
+    }
+  }
+
+  const mavuikaMembers = RotationEngine.TEAM_PRESETS.mavuika_melt.memberIds.map(id =>
+    RotationEngine.estimateCharacterStatsFromBuild(buildsById[id], 'kqm')
+  );
+  const resonances = RotationEngine.detectElementalResonances(mavuikaMembers);
+  assert.ok(resonances.some(r => r.id === 'pyro'), 'Mavuika + Bennett debe activar Fervor Pyro');
+  const rxInfo = RotationEngine.detectTeamReactions(mavuikaMembers);
+  assert.ok(rxInfo.list.some(r => r.id === 'melt_rev'), 'Mavuika + Citlali debe detectar Derretido');
+
+  const anasMembers = RotationEngine.TEAM_PRESETS.anastasya_stellar.memberIds.map(id =>
+    RotationEngine.estimateCharacterStatsFromBuild(buildsById[id], 'kqm')
+  );
+  const anasActions = RotationEngine.buildDefaultTeamActions(anasMembers);
+  assert.ok(anasActions.length >= 4, 'buildDefaultTeamActions debe crear pasos para los 4 PJ');
+
+  const teamSim30 = RotationEngine.simulateTeamRotation({
+    name: 'Anastasia Estelar',
+    members: anasMembers,
+    actions: anasActions,
+    pingMs: 30
+  });
+  const teamSim220 = RotationEngine.simulateTeamRotation({
+    name: 'Anastasia Estelar',
+    members: anasMembers,
+    actions: anasActions,
+    pingMs: 220
+  });
+  assert.equal(teamSim30.perCharacter.length, 4, 'simulateTeamRotation debe devolver 4 personajes');
+  assert.ok(teamSim30.teamDps > 0, 'teamDps debe ser > 0');
+  const shareSum = teamSim30.perCharacter.reduce((s, c) => s + c.sharePct, 0);
+  approx(shareSum, 100.0, 0.01, 'La suma de sharePct del equipo debe ser 100%');
+  assert.ok(teamSim220.teamDps < teamSim30.teamDps, 'Ping alto debe reducir el DPS del equipo');
+  assert.ok(['S', 'A', 'B', 'C'].includes(teamSim30.diagnosis.grade), 'diagnosis.grade debe ser S/A/B/C');
+
+  const mavuikaR1 = RotationEngine.simulateTeamRotation({
+    name: 'Mavuika R1',
+    members: RotationEngine.TEAM_PRESETS.mavuika_melt.memberIds.map(id =>
+      RotationEngine.estimateCharacterStatsFromBuild(buildsById[id], 'r1')
+    ),
+    pingMs: 60
+  });
+  const mavuikaF2p = RotationEngine.simulateTeamRotation({
+    name: 'Mavuika F2P',
+    members: RotationEngine.TEAM_PRESETS.mavuika_melt.memberIds.map(id =>
+      RotationEngine.estimateCharacterStatsFromBuild(buildsById[id], 'f2p')
+    ),
+    pingMs: 60
+  });
+  const teamCmp = RotationEngine.compareTeamRotations(mavuikaF2p, mavuikaR1);
+  assert.equal(teamCmp.winner, 'B', 'Inversión Firma R1 debe superar a F2P 4★');
+  assert.ok(teamCmp.deltaDpsPct > 10, 'R1 debe mejorar claramente sobre F2P');
+
+  // === 6. Aserciones estáticas de integración en index.html ===
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('rotation_engine.js'), 'index.html debe cargar rotation_engine.js');
   const secWishesStart = html.indexOf('id="sec-wishes"');
@@ -350,8 +418,11 @@ function runTests() {
   const rotPanelPos = html.indexOf('id="theoryRotationsPanel"');
   assert.ok(rotBtnPos > secTheoryStart && rotBtnPos < secWishesStart, '#btnTheorySubRotations debe estar dentro de #sec-theory');
   assert.ok(rotPanelPos > secTheoryStart && rotPanelPos < secWishesStart, '#theoryRotationsPanel debe estar dentro de #sec-theory');
+  for (const newId of ['rotPartyGrid', 'rotVisualFlow', 'rotDpsShareBar', 'rotTeamVerdictCard', 'rotAdvancedPanel', 'rotPresetPills']) {
+    assert.ok(html.includes(`id="${newId}"`), `index.html debe contener #${newId}`);
+  }
 
-  console.log('PASS: Paso 3 (DP exacto C0-C6/R1-R5 + sync real de banners/servidores y Senda Divina + RotationEngine OK).');
+  console.log('PASS: Paso 3 (DP exacto C0-C6/R1-R5 + sync real de banners/servidores y Senda Divina + RotationEngine v2 equipo de 4 OK).');
 }
 
 runTests();

@@ -1565,224 +1565,171 @@
         <div id="tcCardsContainer"></div>
       </div>
 
-      <!-- SUB-APARTADO: ROTACIONES Y COMPARADOR DE THEORYCRAFTING -->
+      <!-- SUB-APARTADO: ROTACIONES Y ANÁLISIS DE EQUIPO (4 PERSONAJES) -->
       <div id="theoryRotationsPanel" style="display:none;">
-        <div class="paimon-card rot-card">
-          <div class="rot-top-bar">
-            <div class="form-group">
-              <label for="rotPresetSelect">Plantilla de rotación</label>
-              <select id="rotPresetSelect" class="input-field">
-                <option value="anastasya_cryo">Anastasya (Cryo Carry — v7.3)</option>
-                <option value="mitya_stellar">Mitya (Conducto Estelar — v7.2)</option>
-                <option value="mavuika_melt">Mavuika (Derretidos Forward)</option>
-                <option value="neuvillette_furina">Neuvillette + Furina (Cargados)</option>
-                <option value="custom">Personalizada</option>
-              </select>
+        <!-- Barra superior intuitiva: equipos meta en 1 clic + controles rápidos -->
+        <div class="paimon-card rot-toolbar-card">
+          <div class="rot-toolbar-head">
+            <div>
+              <h3 class="rot-section-title">Rotaciones y Análisis de Equipo</h3>
+              <p class="rot-section-sub">Elige un equipo meta o arma tus 4 personajes. Mira en segundos si tu equipo rinde bien, cuánta energía necesita cada uno y el orden ideal para apretar habilidades.</p>
             </div>
-            <div class="form-group">
-              <label for="rotCharSelect">Cargar base desde catálogo</label>
-              <select id="rotCharSelect" class="input-field">
-                <option value="">-- Seleccionar personaje (opcional) --</option>
-              </select>
+            <div class="rot-mode-actions">
+              <div class="rot-seg-group" id="rotModeToggle" role="group" aria-label="Modo de vista">
+                <button type="button" class="rot-seg-btn active" data-rot-mode="simple">Vista Rápida</button>
+                <button type="button" class="rot-seg-btn" data-rot-mode="advanced">Modo Avanzado TC</button>
+              </div>
+              <button type="button" class="action-btn secondary btn-sm" id="btnRotPinBaseline">Fijar como Baseline A</button>
+              <button type="button" class="action-btn danger btn-sm" id="btnRotClearBaseline" style="display:none;">Quitar A</button>
             </div>
           </div>
 
-          <div class="rot-global-grid">
-            <div class="form-group">
-              <label for="rotEnemyLevel">Nv. Enemigo</label>
-              <input type="number" id="rotEnemyLevel" class="input-field" min="1" max="120" value="100" />
+          <div class="rot-preset-row">
+            <span class="rot-mini-label">Equipos listos:</span>
+            <div id="rotPresetPills" class="rot-preset-pills" role="group" aria-label="Plantillas de equipo de 4 personajes"></div>
+          </div>
+
+          <div class="rot-quick-controls">
+            <div class="rot-control-cluster">
+              <span class="rot-mini-label">Inversión:</span>
+              <div class="rot-seg-group compact" id="rotInvestmentGroup" role="group" aria-label="Nivel de inversión del equipo">
+                <button type="button" class="rot-seg-btn" data-investment="f2p">F2P 4★</button>
+                <button type="button" class="rot-seg-btn active" data-investment="kqm">Estándar KQM</button>
+                <button type="button" class="rot-seg-btn" data-investment="r1">Firma R1</button>
+              </div>
             </div>
-            <div class="form-group">
-              <label for="rotEnemyRes">RES base (%)</label>
-              <input type="number" id="rotEnemyRes" class="input-field" min="-50" max="200" value="10" />
-            </div>
-            <div class="form-group">
-              <label for="rotResShred">Reducción RES (%)</label>
-              <input type="number" id="rotResShred" class="input-field" min="0" max="150" value="40" />
-            </div>
-            <div class="form-group">
-              <label for="rotDefShred">Reducción DEF (%)</label>
-              <input type="number" id="rotDefShred" class="input-field" min="0" max="90" value="0" />
-            </div>
-            <div class="form-group">
-              <label for="rotDefIgnore">Ignorar DEF (%)</label>
-              <input type="number" id="rotDefIgnore" class="input-field" min="0" max="100" value="0" />
-            </div>
-            <div class="form-group">
-              <label for="rotSwapsCount">Cambios de PJ (swaps)</label>
-              <input type="number" id="rotSwapsCount" class="input-field" min="0" max="30" value="6" />
-            </div>
-            <div class="form-group">
-              <label for="rotHitlagFrames">Hitlag total (frames @60fps)</label>
-              <input type="number" id="rotHitlagFrames" class="input-field" min="0" max="300" value="18" />
-            </div>
-            <div class="form-group">
-              <label for="rotPingMs">Ping / latencia in-game (ms)</label>
-              <input type="number" id="rotPingMs" class="input-field" min="0" max="500" value="60" />
-              <div class="rot-ping-pills" role="group" aria-label="Valores rápidos de ping">
-                <button type="button" class="rot-ping-pill" data-ping="30">30</button>
-                <button type="button" class="rot-ping-pill" data-ping="80">80</button>
-                <button type="button" class="rot-ping-pill" data-ping="150">150</button>
-                <button type="button" class="rot-ping-pill" data-ping="220">220</button>
+            <div class="rot-control-cluster">
+              <span class="rot-mini-label">Ping en juego:</span>
+              <div class="rot-seg-group compact" id="rotPingGroup" role="group" aria-label="Ping en milisegundos">
+                <button type="button" class="rot-seg-btn" data-ping="30">30 ms</button>
+                <button type="button" class="rot-seg-btn active" data-ping="80">80 ms</button>
+                <button type="button" class="rot-seg-btn" data-ping="150">150 ms</button>
+                <button type="button" class="rot-seg-btn" data-ping="220">220 ms</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Comparador Opción A vs Opción B -->
-        <div class="rot-compare-grid">
-          <div class="paimon-card rot-setup-card" id="rotSetupACard">
-            <div class="paimon-card-header"><span>Opción A (Base)</span></div>
-            <div class="rot-setup-fields">
-              <div class="form-group rot-span-2">
-                <label for="rotALabel">Etiqueta (Arma / Equipo A)</label>
-                <input type="text" id="rotALabel" class="input-field" value="Silverdawn R1 (BiS)" />
-              </div>
-              <div class="form-group">
-                <label for="rotALevel">Nivel PJ</label>
-                <select id="rotALevel" class="input-field">
-                  <option value="80">Nv. 80</option>
-                  <option value="90" selected>Nv. 90</option>
-                  <option value="95">Nv. 95</option>
-                  <option value="100">Nv. 100</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="rotAScaling">Stat base (ATQ / HP / DEF)</label>
-                <input type="number" id="rotAScaling" class="input-field" min="0" step="10" value="2450" />
-              </div>
-              <div class="form-group">
-                <label for="rotAEm">Maestría Elemental (EM)</label>
-                <input type="number" id="rotAEm" class="input-field" min="0" step="5" value="120" />
-              </div>
-              <div class="form-group">
-                <label for="rotACr">Prob. CRIT (%)</label>
-                <input type="number" id="rotACr" class="input-field" min="0" max="100" step="0.5" value="85" />
-              </div>
-              <div class="form-group">
-                <label for="rotACd">Daño CRIT (%)</label>
-                <input type="number" id="rotACd" class="input-field" min="0" max="500" step="1" value="235" />
-              </div>
-              <div class="form-group">
-                <label for="rotADmg">Bono Daño Total (%)</label>
-                <input type="number" id="rotADmg" class="input-field" min="0" max="500" step="0.5" value="96" />
-              </div>
-              <div class="form-group">
-                <label for="rotAReactBonus">Bono Reacción (%)</label>
-                <input type="number" id="rotAReactBonus" class="input-field" min="0" max="300" step="1" value="0" />
+        <!-- Comparador en vivo vs Baseline A -->
+        <div id="rotCompareBanner" class="rot-compare-banner" style="display:none;" role="status" aria-live="polite"></div>
+
+        <!-- Hero de Veredicto + KPIs + Reparto de DPS + Diagnóstico -->
+        <div class="paimon-card rot-verdict-card" id="rotTeamVerdictCard">
+          <div class="rot-verdict-hero">
+            <div class="rot-verdict-main">
+              <div class="rot-grade-badge grade-a" id="rotTeamGrade" aria-label="Calificación del equipo">A</div>
+              <div class="rot-verdict-copy">
+                <h4 id="rotVerdictHeadline">Cargando análisis del equipo...</h4>
+                <p id="rotVerdictSummary">Ajusta cualquiera de los 4 personajes para recalcular al instante.</p>
+                <div id="rotSynergyChips" class="rot-chips-row"></div>
               </div>
             </div>
+            <div id="rotKpiGrid" class="rot-kpi-grid"></div>
           </div>
 
-          <div class="paimon-card rot-setup-card" id="rotSetupBCard">
-            <div class="paimon-card-header"><span>Opción B (Comparar)</span></div>
-            <div class="rot-setup-fields">
-              <div class="form-group rot-span-2">
-                <label for="rotBLabel">Etiqueta (Arma / Equipo B)</label>
-                <input type="text" id="rotBLabel" class="input-field" value="Arco 4★ F2P R5" />
-              </div>
-              <div class="form-group">
-                <label for="rotBLevel">Nivel PJ</label>
-                <select id="rotBLevel" class="input-field">
-                  <option value="80">Nv. 80</option>
-                  <option value="90" selected>Nv. 90</option>
-                  <option value="95">Nv. 95</option>
-                  <option value="100">Nv. 100</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="rotBScaling">Stat base (ATQ / HP / DEF)</label>
-                <input type="number" id="rotBScaling" class="input-field" min="0" step="10" value="2100" />
-              </div>
-              <div class="form-group">
-                <label for="rotBEm">Maestría Elemental (EM)</label>
-                <input type="number" id="rotBEm" class="input-field" min="0" step="5" value="80" />
-              </div>
-              <div class="form-group">
-                <label for="rotBCr">Prob. CRIT (%)</label>
-                <input type="number" id="rotBCr" class="input-field" min="0" max="100" step="0.5" value="75" />
-              </div>
-              <div class="form-group">
-                <label for="rotBCd">Daño CRIT (%)</label>
-                <input type="number" id="rotBCd" class="input-field" min="0" max="500" step="1" value="195" />
-              </div>
-              <div class="form-group">
-                <label for="rotBDmg">Bono Daño Total (%)</label>
-                <input type="number" id="rotBDmg" class="input-field" min="0" max="500" step="0.5" value="80" />
-              </div>
-              <div class="form-group">
-                <label for="rotBReactBonus">Bono Reacción (%)</label>
-                <input type="number" id="rotBReactBonus" class="input-field" min="0" max="300" step="1" value="0" />
-              </div>
+          <div class="rot-share-section">
+            <div class="rot-share-header">
+              <span class="rot-mini-label">Reparto de daño entre los 4 personajes</span>
+              <span id="rotShareHint" class="rot-share-hint">Quién hace el daño y cuánto tiempo pasa en campo</span>
             </div>
+            <div id="rotDpsShareBar" class="rot-share-bar" role="img" aria-label="Distribución de daño del equipo"></div>
+            <div id="rotDpsShareLegend" class="rot-share-legend"></div>
           </div>
+
+          <div id="rotDiagnosisList" class="rot-diagnosis-grid"></div>
         </div>
 
-        <!-- Acciones de la rotación + Energía -->
-        <div class="paimon-card rot-card">
+        <!-- Matriz de los 4 personajes del equipo -->
+        <div class="rot-party-header">
+          <h4 class="rot-sub-heading">Los 4 personajes de tu equipo</h4>
+          <span class="rot-share-hint">Cambia cualquier personaje, arma o set. Abre “Ajustar stats” si quieres editar sus números como en Excel.</span>
+        </div>
+        <div id="rotPartyGrid" class="rot-party-grid"></div>
+
+        <!-- Línea de tiempo visual de la rotación -->
+        <div class="paimon-card rot-timeline-card" id="rotTimelineCard">
           <div class="paimon-card-header">
-            <span>Secuencia de Acciones (Frames @60 FPS)</span>
-            <button type="button" class="action-btn secondary btn-sm" id="btnRotAddAction">+ Agregar acción</button>
+            <span>Secuencia visual de la rotación</span>
+            <button type="button" class="action-btn secondary btn-sm" id="btnRotAutoTimeline">Auto-generar orden</button>
           </div>
-          <div id="rotActionsList" class="rot-actions-list"></div>
+          <div id="rotVisualFlow" class="rot-visual-flow" aria-label="Orden de habilidades del equipo"></div>
+          <div id="rotTimelineBars" class="rot-timeline-bars"></div>
         </div>
 
-        <div class="paimon-card rot-card">
-          <div class="paimon-card-header">
-            <span>Calculadora de Recarga de Energía (ER% — Equipo de 4)</span>
-            <span id="rotErBadge" class="rot-er-badge">ER% Requerido: --</span>
+        <!-- Panel Avanzado TC (oculto en Vista Rápida) -->
+        <div id="rotAdvancedPanel" class="rot-adv-panel" style="display:none;">
+          <div class="paimon-card rot-card">
+            <div class="paimon-card-header">
+              <span>Parámetros de Enemigo y Latencia (Modo Theorycrafter)</span>
+            </div>
+            <div class="rot-global-grid">
+              <div class="form-group">
+                <label for="rotEnemyLevel">Nv. Enemigo</label>
+                <input type="number" id="rotEnemyLevel" class="input-field" min="1" max="120" value="100" />
+              </div>
+              <div class="form-group">
+                <label for="rotEnemyRes">RES base (%)</label>
+                <input type="number" id="rotEnemyRes" class="input-field" min="-50" max="200" value="10" />
+              </div>
+              <div class="form-group">
+                <label for="rotExtraResShred">Reducción RES extra (%)</label>
+                <input type="number" id="rotExtraResShred" class="input-field" min="0" max="100" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="rotDefShred">Reducción DEF (%)</label>
+                <input type="number" id="rotDefShred" class="input-field" min="0" max="90" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="rotDefIgnore">Ignorar DEF (%)</label>
+                <input type="number" id="rotDefIgnore" class="input-field" min="0" max="100" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="rotPingMs">Ping exacto (ms)</label>
+                <input type="number" id="rotPingMs" class="input-field" min="0" max="500" value="80" />
+              </div>
+            </div>
           </div>
-          <div class="rot-global-grid">
-            <div class="form-group">
-              <label for="rotBurstCost">Coste Definitiva (Q)</label>
-              <input type="number" id="rotBurstCost" class="input-field" min="0" max="120" value="70" />
-            </div>
-            <div class="form-group">
-              <label for="rotFlatEnergy">Energía plana</label>
-              <input type="number" id="rotFlatEnergy" class="input-field" min="0" max="60" value="6" />
-            </div>
-            <div class="form-group">
-              <label for="rotPartSameOn">Mismo elem. (On-field)</label>
-              <input type="number" id="rotPartSameOn" class="input-field" min="0" max="40" value="6" />
-            </div>
-            <div class="form-group">
-              <label for="rotPartSameOff">Mismo elem. (Off-field)</label>
-              <input type="number" id="rotPartSameOff" class="input-field" min="0" max="40" value="4" />
-            </div>
-            <div class="form-group">
-              <label for="rotPartClearOn">Neutras (On-field)</label>
-              <input type="number" id="rotPartClearOn" class="input-field" min="0" max="40" value="0" />
-            </div>
-            <div class="form-group">
-              <label for="rotPartDiffOff">Otro elem. (Off-field)</label>
-              <input type="number" id="rotPartDiffOff" class="input-field" min="0" max="40" value="8" />
-            </div>
-          </div>
-          <p id="rotErWarning" class="rot-warning-note" style="display:none;"></p>
-        </div>
 
-        <!-- Resultados Comparativos -->
-        <div class="paimon-card rot-card" id="rotResultsPanel">
-          <div class="paimon-card-header">
-            <span>Resultados Comparativos y Desglose de Multiplicadores</span>
-            <span id="rotWinnerBadge" class="rot-winner-badge">--</span>
+          <div class="paimon-card rot-card">
+            <div class="paimon-card-header">
+              <span>Editor de Pasos de la Rotación</span>
+              <button type="button" class="action-btn secondary btn-sm" id="btnRotAddAction">+ Agregar paso</button>
+            </div>
+            <div class="rot-adv-action-head" aria-hidden="true">
+              <span>Personaje</span>
+              <span>Tecla</span>
+              <span>Descripción</span>
+              <span>Talento %</span>
+              <span>Golpes</span>
+              <span>Seg.</span>
+              <span>Reacción</span>
+              <span>3×</span>
+              <span></span>
+            </div>
+            <div id="rotActionsEditor" class="rot-adv-actions-list"></div>
           </div>
-          <div id="rotSummaryCards" class="rot-summary-grid"></div>
-          <div class="wish-table-responsive" style="margin-top:0.85rem;">
-            <table class="wish-data-table">
-              <thead>
-                <tr>
-                  <th>Acción</th>
-                  <th>Reacción</th>
-                  <th>Daño A (Prom.)</th>
-                  <th>Daño B (Prom.)</th>
-                  <th>DEF</th>
-                  <th>RES</th>
-                  <th>CRIT (A / B)</th>
-                </tr>
-              </thead>
-              <tbody id="rotBreakdownBody"></tbody>
-            </table>
+
+          <div class="paimon-card rot-card">
+            <div class="paimon-card-header">
+              <span>Tabla Detallada de Multiplicadores (Hoja TC)</span>
+            </div>
+            <div class="wish-table-responsive">
+              <table class="rot-tc-table" id="rotBreakdownTable">
+                <thead>
+                  <tr>
+                    <th>Personaje</th>
+                    <th>Acción</th>
+                    <th>Reacción</th>
+                    <th>Daño Prom.</th>
+                    <th>% Equipo</th>
+                    <th>DEF</th>
+                    <th>RES</th>
+                    <th>CRIT</th>
+                  </tr>
+                </thead>
+                <tbody id="rotBreakdownBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
@@ -2852,7 +2799,7 @@
   <script src="gdrive_sync_engine.js?v=2.10.0"></script>
   <script src="xlsx.full.min.js" defer></script>
   <script src="wish_engine.js?v=2.13.1"></script>
-  <script src="rotation_engine.js?v=1.0.0"></script>
+  <script src="rotation_engine.js?v=2.0.0"></script>
   <script src="assets/data/tutorial-i18n.js?v=2.10.7"></script>
   <script src="assets/wish-share.js?v=2.11.0"></script>
   <script src="app.js?v=2.11.3"></script>

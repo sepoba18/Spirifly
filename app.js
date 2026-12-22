@@ -8070,6 +8070,88 @@ function initTheoryRotations() {
   if (!rotPanel || !buildsPanel || !btnBuilds || !btnRot || typeof RotationEngine === "undefined") return;
   theoryRotationsInitialized = true;
 
+  const ROLE_LABELS = {
+    main_dps: "Main DPS",
+    sub_dps: "Sub-DPS",
+    support: "Soporte",
+    buffer: "Buffer",
+    healer_shield: "Sustain",
+    healer_shielder: "Sustain"
+  };
+
+  const REACTION_LABELS = {
+    none: "Directo",
+    vape_rev: "Vaporizado 1.5x",
+    vape_fwd: "Vaporizado 2.0x",
+    melt_rev: "Derretido 1.5x",
+    melt_fwd: "Derretido 2.0x",
+    aggravate: "Intensificación",
+    spread: "Propagación",
+    overloaded: "Sobrecarga",
+    electro_charged: "Electrocargado",
+    superconduct: "Superconductor",
+    shattered: "Rompehielo",
+    swirl: "Torbellino",
+    bloom: "Florecimiento",
+    hyperbloom: "Sobreflorecimiento",
+    burgeon: "Crepitar",
+    lunar_charged: "Cargado Lunar",
+    lunar_bloom: "Florecimiento Lunar",
+    lunar_crystallize: "Cristalización Lunar",
+    stellar_conduct: "Conducto Estelar",
+    stellar_swirl: "Torbellino Estelar"
+  };
+
+  const buildsDb = (typeof CHARACTER_BUILDS_DB !== "undefined" && Array.isArray(CHARACTER_BUILDS_DB))
+    ? CHARACTER_BUILDS_DB
+    : [];
+  const buildsById = {};
+  buildsDb.forEach((b) => {
+    if (b && b.id) buildsById[String(b.id).toLowerCase()] = b;
+  });
+  const sortedBuilds = [...buildsDb].sort((a, b) => {
+    const na = ((a.name && a.name.es) || a.id || "").toLowerCase();
+    const nb = ((b.name && b.name.es) || b.id || "").toLowerCase();
+    return na.localeCompare(nb, "es");
+  });
+
+  const makeFallbackBuild = (id) => ({
+    id: id,
+    name: { es: id.charAt(0).toUpperCase() + id.slice(1).replace(/_/g, " ") },
+    element: "Pyro",
+    weaponType: "Sword",
+    icon: "assets/ui/logo_spirifly.jpg",
+    roleCategory: "support",
+    scalingType: "ATK",
+    scalingLabel: "ATQ%",
+    bestWeapons: [{ name: "Arma estándar", rarity: 4 }],
+    bestArtifacts: [{ set: "Combinación 2p + 2p" }]
+  });
+
+  const getBuild = (id) => buildsById[String(id || "").toLowerCase()] || makeFallbackBuild(String(id || "custom"));
+
+  const rotTeamState = {
+    presetKey: "anastasya_stellar",
+    investmentTier: "kqm",
+    pingMs: 80,
+    advancedMode: false,
+    enemyLevel: 100,
+    baseResPct: 10,
+    extraResShredPct: 0,
+    defShredPct: 0,
+    defIgnorePct: 0,
+    members: [],
+    actions: [],
+    baselineA: null,
+    openDetails: {}
+  };
+
+  const formatNum = (val) => Math.round(Number(val) || 0).toLocaleString("es-CL");
+  const safeIcon = (src) => {
+    if (src && typeof src === "string" && src.trim()) return escapeHtml(src.trim());
+    return "assets/ui/logo_spirifly.jpg";
+  };
+
   const setTheorySubtab = (tab) => {
     const isRot = tab === "rotations";
     btnBuilds.classList.toggle("active", !isRot);
@@ -8080,292 +8162,607 @@ function initTheoryRotations() {
     rotPanel.style.display = isRot ? "block" : "none";
   };
   btnBuilds.addEventListener("click", () => setTheorySubtab("builds"));
-  btnRot.addEventListener("click", () => { setTheorySubtab("rotations"); recalcRotationCompare(); });
-
-  // Poblar selector de personajes desde ORIGINAL_SIMULATOR_DATA si está disponible
-  const charSelect = document.getElementById("rotCharSelect");
-  if (charSelect && typeof ORIGINAL_SIMULATOR_DATA !== "undefined" && ORIGINAL_SIMULATOR_DATA.characters) {
-    const keys = Object.keys(ORIGINAL_SIMULATOR_DATA.characters).sort();
-    charSelect.innerHTML = '<option value="">-- Seleccionar personaje (opcional) --</option>' +
-      keys.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " "))}</option>`).join("");
-    charSelect.addEventListener("change", () => {
-      const c = ORIGINAL_SIMULATOR_DATA.characters[charSelect.value];
-      if (!c || !c.baseStats) return;
-      const baseAtk = Number(c.baseStats.atk90) || 250;
-      const estTotal = Math.round(baseAtk + 1650);
-      document.getElementById("rotALabel").value = `${charSelect.value} (Setup A)`;
-      document.getElementById("rotAScaling").value = String(estTotal);
-      document.getElementById("rotBLabel").value = `${charSelect.value} (Setup B)`;
-      document.getElementById("rotBScaling").value = String(Math.round(estTotal * 0.9));
-      recalcRotationCompare();
-    });
-  }
-
-  const reactionOptionsHtml = (selected) => {
-    const opts = [
-      ["none", "Sin reacción"],
-      ["vape_rev", "Vaporizado (1.5x)"],
-      ["vape_fwd", "Vaporizado (2.0x)"],
-      ["melt_rev", "Derretido (1.5x)"],
-      ["melt_fwd", "Derretido (2.0x)"],
-      ["aggravate", "Intensificación (1.15)"],
-      ["spread", "Propagación (1.25)"],
-      ["overloaded", "Sobrecarga (2.75)"],
-      ["electro_charged", "Electrocargado (2.0)"],
-      ["superconduct", "Superconductor (1.5)"],
-      ["shattered", "Rompehielo (3.0)"],
-      ["swirl", "Torbellino (0.6)"],
-      ["bloom", "Florecimiento (2.0)"],
-      ["hyperbloom", "Sobreflorecimiento (3.0)"],
-      ["burgeon", "Crepitar (3.0)"],
-      ["lunar_charged", "Cargado Lunar"],
-      ["lunar_bloom", "Florecimiento Lunar"],
-      ["stellar_conduct", "Conducto Estelar"],
-      ["stellar_swirl", "Torbellino Estelar"]
-    ];
-    return opts.map(([val, lbl]) => `<option value="${val}"${val === selected ? " selected" : ""}>${escapeHtml(lbl)}</option>`).join("");
-  };
-
-  const renderActionsList = () => {
-    const listEl = document.getElementById("rotActionsList");
-    if (!listEl) return;
-    listEl.innerHTML = rotActionsState.map((act, idx) => `
-      <div class="rot-action-row" data-act-idx="${idx}">
-        <input type="text" class="input-field rot-act-name" value="${escapeHtml(act.name)}" aria-label="Nombre de acción" />
-        <input type="number" class="input-field rot-act-tal" value="${act.talentPct}" step="1" title="Multiplicador de talento %" aria-label="Talento %" />
-        <input type="number" class="input-field rot-act-hits" value="${act.hits}" min="1" max="50" title="Golpes" aria-label="Golpes" />
-        <input type="number" class="input-field rot-act-frames" value="${act.animFrames}" min="0" max="1500" title="Frames @60 FPS" aria-label="Frames animación" />
-        <input type="number" class="input-field rot-act-hl" value="${act.hitlagFrames || 0}" min="0" max="120" title="Hitlag (frames)" aria-label="Hitlag frames" />
-        <select class="input-field rot-act-react" aria-label="Reacción">${reactionOptionsHtml(act.reaction || "none")}</select>
-        <label class="rot-action-direct-lbl" title="Talento directo Lunar/Estelar (3x)">
-          <input type="checkbox" class="rot-act-direct"${act.isDirectTalent ? " checked" : ""} /> 3x
-        </label>
-        <button type="button" class="action-btn danger btn-sm rot-act-del" title="Quitar acción" aria-label="Quitar acción">✕</button>
-      </div>
-    `).join("");
-
-    listEl.querySelectorAll(".rot-action-row").forEach((row) => {
-      const idx = Number(row.dataset.actIdx);
-      const syncAndCalc = () => {
-        const a = rotActionsState[idx];
-        if (!a) return;
-        a.name = row.querySelector(".rot-act-name").value;
-        a.talentPct = Number(row.querySelector(".rot-act-tal").value) || 0;
-        a.hits = Math.max(1, Number(row.querySelector(".rot-act-hits").value) || 1);
-        a.animFrames = Math.max(0, Number(row.querySelector(".rot-act-frames").value) || 0);
-        a.hitlagFrames = Math.max(0, Number(row.querySelector(".rot-act-hl").value) || 0);
-        a.reaction = row.querySelector(".rot-act-react").value;
-        a.isDirectTalent = !!row.querySelector(".rot-act-direct").checked;
-        recalcRotationCompare();
-      };
-      row.querySelectorAll("input, select").forEach((inp) => {
-        inp.addEventListener("input", syncAndCalc);
-        inp.addEventListener("change", syncAndCalc);
-      });
-      row.querySelector(".rot-act-del").addEventListener("click", () => {
-        if (rotActionsState.length <= 1) return;
-        rotActionsState.splice(idx, 1);
-        renderActionsList();
-        recalcRotationCompare();
-      });
-    });
-  };
-
-  const loadPreset = (presetKey) => {
-    const p = RotationEngine.ROTATION_PRESETS[presetKey] || RotationEngine.ROTATION_PRESETS.anastasya_cryo;
-    document.getElementById("rotEnemyLevel").value = String(p.enemyLevel);
-    document.getElementById("rotEnemyRes").value = String(p.baseResPct);
-    document.getElementById("rotResShred").value = String(p.resShredPct);
-    document.getElementById("rotDefShred").value = String(p.defShredPct);
-    document.getElementById("rotDefIgnore").value = String(p.defIgnorePct);
-    document.getElementById("rotSwapsCount").value = String(p.swapsCount);
-    document.getElementById("rotHitlagFrames").value = String(p.totalHitlagFrames);
-    document.getElementById("rotPingMs").value = String(p.pingMs);
-
-    const setSetup = (prefix, s) => {
-      document.getElementById(`rot${prefix}Label`).value = s.label;
-      document.getElementById(`rot${prefix}Level`).value = String(s.charLevel);
-      document.getElementById(`rot${prefix}Scaling`).value = String(s.scalingStat);
-      document.getElementById(`rot${prefix}Em`).value = String(s.em);
-      document.getElementById(`rot${prefix}Cr`).value = String(s.critRate);
-      document.getElementById(`rot${prefix}Cd`).value = String(s.critDmg);
-      document.getElementById(`rot${prefix}Dmg`).value = String(s.dmgBonusPct);
-      document.getElementById(`rot${prefix}ReactBonus`).value = String(s.reactionBonusPct);
-    };
-    setSetup("A", p.setupA);
-    setSetup("B", p.setupB);
-
-    document.getElementById("rotBurstCost").value = String(p.energy?.burstCost || 0);
-    document.getElementById("rotFlatEnergy").value = String(p.energy?.flatEnergy || 0);
-    const getPCount = (type, onField) => {
-      const hit = (p.energy?.particles || []).find((x) => x.type === type && !!x.onField === onField);
-      return hit ? hit.count : 0;
-    };
-    document.getElementById("rotPartSameOn").value = String(getPCount("same", true));
-    document.getElementById("rotPartSameOff").value = String(getPCount("same", false));
-    document.getElementById("rotPartClearOn").value = String(getPCount("clear", true));
-    document.getElementById("rotPartDiffOff").value = String(getPCount("diff", false));
-
-    rotActionsState = p.actions.map((a) => ({ ...a }));
-    renderActionsList();
-    syncPingPills();
-    recalcRotationCompare();
-  };
-
-  const syncPingPills = () => {
-    const curPing = Number(document.getElementById("rotPingMs")?.value) || 0;
-    document.querySelectorAll(".rot-ping-pill").forEach((btn) => {
-      btn.classList.toggle("active", Number(btn.dataset.ping) === curPing);
-    });
-  };
-
-  const readSetup = (prefix) => ({
-    label: document.getElementById(`rot${prefix}Label`).value || `Opción ${prefix}`,
-    charLevel: Number(document.getElementById(`rot${prefix}Level`).value) || 90,
-    stats: {
-      scalingStat: Number(document.getElementById(`rot${prefix}Scaling`).value) || 0,
-      em: Number(document.getElementById(`rot${prefix}Em`).value) || 0,
-      critRate: Number(document.getElementById(`rot${prefix}Cr`).value) || 0,
-      critDmg: Number(document.getElementById(`rot${prefix}Cd`).value) || 0,
-      dmgBonusPct: Number(document.getElementById(`rot${prefix}Dmg`).value) || 0,
-      reactionBonusPct: Number(document.getElementById(`rot${prefix}ReactBonus`).value) || 0
-    }
+  btnRot.addEventListener("click", () => {
+    setTheorySubtab("rotations");
+    renderAll();
   });
 
-  const recalcRotationCompare = () => {
-    const common = {
-      enemyLevel: Number(document.getElementById("rotEnemyLevel").value) || 90,
-      baseResPct: Number(document.getElementById("rotEnemyRes").value) || 10,
-      resShredPct: Number(document.getElementById("rotResShred").value) || 0,
-      defShredPct: Number(document.getElementById("rotDefShred").value) || 0,
-      defIgnorePct: Number(document.getElementById("rotDefIgnore").value) || 0,
-      swapsCount: Number(document.getElementById("rotSwapsCount").value) || 0,
-      totalHitlagFrames: Number(document.getElementById("rotHitlagFrames").value) || 0,
-      pingMs: Number(document.getElementById("rotPingMs").value) || 0,
-      actions: rotActionsState,
-      energy: {
-        burstCost: Number(document.getElementById("rotBurstCost").value) || 0,
-        flatEnergy: Number(document.getElementById("rotFlatEnergy").value) || 0,
-        particles: [
-          { type: "same", onField: true, count: Number(document.getElementById("rotPartSameOn").value) || 0 },
-          { type: "same", onField: false, count: Number(document.getElementById("rotPartSameOff").value) || 0 },
-          { type: "clear", onField: true, count: Number(document.getElementById("rotPartClearOn").value) || 0 },
-          { type: "diff", onField: false, count: Number(document.getElementById("rotPartDiffOff").value) || 0 }
-        ]
+  const getCurrentConfig = () => {
+    const preset = RotationEngine.TEAM_PRESETS[rotTeamState.presetKey];
+    return {
+      name: preset ? preset.name : "Equipo libre",
+      enemyLevel: rotTeamState.enemyLevel,
+      baseResPct: rotTeamState.baseResPct,
+      pingMs: rotTeamState.pingMs,
+      members: rotTeamState.members,
+      actions: rotTeamState.actions,
+      extraTeamBuffs: {
+        resShredPct: rotTeamState.extraResShredPct,
+        defShredPct: rotTeamState.defShredPct,
+        defIgnorePct: rotTeamState.defIgnorePct
       }
     };
+  };
 
-    const sa = readSetup("A");
-    const sb = readSetup("B");
-    const cmp = RotationEngine.compareRotations(
-      { ...common, label: sa.label, charLevel: sa.charLevel, stats: sa.stats },
-      { ...common, label: sb.label, charLevel: sb.charLevel, stats: sb.stats }
-    );
+  const renderPresetPills = () => {
+    const container = document.getElementById("rotPresetPills");
+    if (!container) return;
+    const keys = Object.keys(RotationEngine.TEAM_PRESETS || {});
+    container.innerHTML = keys.map((key) => {
+      const p = RotationEngine.TEAM_PRESETS[key];
+      const active = rotTeamState.presetKey === key ? " active" : "";
+      return `<button type="button" class="rot-preset-pill${active}" data-preset-key="${escapeHtml(key)}" title="${escapeHtml(p.subtitle || "")}">
+        <span>${escapeHtml(p.name)}</span>
+        <span class="rot-preset-tag">${escapeHtml(p.tag || "")}</span>
+      </button>`;
+    }).join("");
 
-    const erBadge = document.getElementById("rotErBadge");
-    const erWarn = document.getElementById("rotErWarning");
-    const er = cmp.a.energyResult;
-    if (erBadge && er) {
-      erBadge.textContent = Number.isFinite(er.requiredErPct)
-        ? `ER% Requerido: ${Math.ceil(er.requiredErPct)}%`
-        : "ER% Requerido: ∞ (sin partículas)";
+    container.querySelectorAll(".rot-preset-pill").forEach((btn) => {
+      btn.addEventListener("click", () => loadTeamPreset(btn.dataset.presetKey));
+    });
+  };
+
+  const syncToggleControls = () => {
+    document.querySelectorAll("#rotInvestmentGroup .rot-seg-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.investment === rotTeamState.investmentTier);
+    });
+    document.querySelectorAll("#rotPingGroup .rot-seg-btn").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.ping) === Number(rotTeamState.pingMs));
+    });
+    document.querySelectorAll("#rotModeToggle .rot-seg-btn").forEach((btn) => {
+      const isAdv = btn.dataset.rotMode === "advanced";
+      btn.classList.toggle("active", isAdv === rotTeamState.advancedMode);
+    });
+    const advPanel = document.getElementById("rotAdvancedPanel");
+    if (advPanel) advPanel.style.display = rotTeamState.advancedMode ? "block" : "none";
+    const clearBtn = document.getElementById("btnRotClearBaseline");
+    if (clearBtn) clearBtn.style.display = rotTeamState.baselineA ? "inline-flex" : "none";
+    const pingInput = document.getElementById("rotPingMs");
+    if (pingInput && document.activeElement !== pingInput) pingInput.value = String(rotTeamState.pingMs);
+  };
+
+  const renderVerdictAndCharts = (res) => {
+    const gradeEl = document.getElementById("rotTeamGrade");
+    const headlineEl = document.getElementById("rotVerdictHeadline");
+    const summaryEl = document.getElementById("rotVerdictSummary");
+    const chipsEl = document.getElementById("rotSynergyChips");
+    const kpiEl = document.getElementById("rotKpiGrid");
+    const shareBarEl = document.getElementById("rotDpsShareBar");
+    const shareLegendEl = document.getElementById("rotDpsShareLegend");
+    const diagEl = document.getElementById("rotDiagnosisList");
+    const bannerEl = document.getElementById("rotCompareBanner");
+
+    if (gradeEl && res.diagnosis) {
+      gradeEl.textContent = res.diagnosis.grade;
+      gradeEl.className = `rot-grade-badge grade-${res.diagnosis.grade.toLowerCase()}`;
     }
-    if (erWarn && er) {
-      if (er.preFunnelWarning) {
-        erWarn.style.display = "block";
-        erWarn.textContent = `Con ${common.pingMs} ms de ping, el pre-funneling (cambiar de PJ antes de absorber partículas) puede retrasarse o fallar en rotaciones muy ajustadas.`;
-      } else {
-        erWarn.style.display = "none";
-      }
+    if (headlineEl && res.diagnosis) headlineEl.textContent = res.diagnosis.headline;
+    if (summaryEl && res.diagnosis) summaryEl.textContent = res.diagnosis.summary;
+
+    if (chipsEl) {
+      const resChips = (res.resonances || []).map((r) =>
+        `<span class="rot-synergy-chip" title="${escapeHtml(r.summary)}">${escapeHtml(r.name)}</span>`
+      );
+      const rxChips = (res.reactions || []).slice(0, 3).map((rx) =>
+        `<span class="rot-synergy-chip rx">${escapeHtml(rx.label)}</span>`
+      );
+      chipsEl.innerHTML = [...resChips, ...rxChips].join("");
     }
 
-    const winnerBadge = document.getElementById("rotWinnerBadge");
-    if (winnerBadge) {
-      if (cmp.winner === "tie") winnerBadge.textContent = "Empate técnico";
-      else if (cmp.winner === "A") winnerBadge.textContent = `Gana A (+${Math.abs(cmp.deltaDpsPct).toFixed(2)}% DPS)`;
-      else winnerBadge.textContent = `Gana B (+${Math.abs(cmp.deltaDpsPct).toFixed(2)}% DPS)`;
-    }
-
-    const summaryEl = document.getElementById("rotSummaryCards");
-    if (summaryEl) {
-      summaryEl.innerHTML = `
+    const okErCount = res.perCharacter.filter((c) => c.erStatus === "ok").length;
+    if (kpiEl) {
+      kpiEl.innerHTML = `
         <div class="rot-kpi-card">
-          <span class="label">${escapeHtml(cmp.a.label)}</span>
-          <strong class="value">${Math.round(cmp.a.effectiveDps).toLocaleString()} DPS</strong>
-          <span class="sub">Total prom.: ${Math.round(cmp.a.totalDamageAvg).toLocaleString()}</span>
+          <span class="label">DPS del equipo</span>
+          <strong class="value">${formatNum(res.teamDps)}</strong>
+          <span class="sub">por segundo</span>
         </div>
         <div class="rot-kpi-card">
-          <span class="label">${escapeHtml(cmp.b.label)}</span>
-          <strong class="value">${Math.round(cmp.b.effectiveDps).toLocaleString()} DPS</strong>
-          <span class="sub">Total prom.: ${Math.round(cmp.b.totalDamageAvg).toLocaleString()}</span>
+          <span class="label">Daño por rotación</span>
+          <strong class="value">${formatNum(res.teamTotalDamage)}</strong>
+          <span class="sub">${res.swapsCount} cambios</span>
         </div>
         <div class="rot-kpi-card">
-          <span class="label">Duración real (@60 FPS)</span>
-          <strong class="value">${cmp.a.totalDurationSec.toFixed(2)} s</strong>
-          <span class="sub">Anim ${cmp.a.baseAnimSec.toFixed(1)}s + HL ${cmp.a.hitlagSec.toFixed(2)}s + Swap/Ping ${(cmp.a.swapBaseSec + cmp.a.pingOverheadSec).toFixed(2)}s</span>
+          <span class="label">Duración real</span>
+          <strong class="value">${res.totalDurationSec.toFixed(1)} s</strong>
+          <span class="sub">Ping ${res.pingMs} ms (-${res.pingPenaltyPct.toFixed(1)}%)</span>
         </div>
         <div class="rot-kpi-card">
-          <span class="label">Penalización de Ping (${common.pingMs} ms)</span>
-          <strong class="value">${cmp.a.pingPenaltyPct >= 0 ? "-" : "+"}${Math.abs(cmp.a.pingPenaltyPct).toFixed(2)}% DPS</strong>
-          <span class="sub">vs referencia 30 ms (${Math.round(cmp.a.baselineDps30ms).toLocaleString()} DPS)</span>
+          <span class="label">Energía del equipo</span>
+          <strong class="value">${okErCount}/4 OK</strong>
+          <span class="sub">Q disponible</span>
         </div>
       `;
     }
 
-    const bodyEl = document.getElementById("rotBreakdownBody");
-    if (bodyEl) {
-      bodyEl.innerHTML = cmp.a.breakdown.map((rowA, idx) => {
-        const rowB = cmp.b.breakdown[idx] || rowA;
-        return `
-          <tr>
-            <td><strong>${escapeHtml(rowA.name)}</strong> <span style="color:#94a3b8;font-size:0.75rem;">×${rowA.hits}</span></td>
-            <td>${escapeHtml(rowA.reaction)}</td>
-            <td>${Math.round(rowA.avg).toLocaleString()}</td>
-            <td>${Math.round(rowB.avg).toLocaleString()}</td>
-            <td>${(rowA.multipliers.defMult * 100).toFixed(2)}%</td>
-            <td>${(rowA.multipliers.resMult * 100).toFixed(2)}%</td>
-            <td>${rowA.multipliers.critMultAvg.toFixed(2)}× / ${rowB.multipliers.critMultAvg.toFixed(2)}×</td>
-          </tr>
+    if (shareBarEl) {
+      shareBarEl.innerHTML = res.perCharacter.map((c) =>
+        `<div class="rot-share-seg" style="width:${Math.max(0, c.sharePct).toFixed(2)}%;background:${c.color};" title="${escapeHtml(c.name)}: ${c.sharePct.toFixed(1)}% del daño"></div>`
+      ).join("");
+    }
+    if (shareLegendEl) {
+      shareLegendEl.innerHTML = res.perCharacter.map((c) => `
+        <div class="rot-legend-item">
+          <span class="rot-legend-dot" style="background:${c.color};"></span>
+          <div class="rot-legend-copy">
+            <span class="rot-legend-name">${escapeHtml(c.name)}</span>
+            <span class="rot-legend-meta">${c.sharePct.toFixed(1)}% daño · ${c.fieldTimePct.toFixed(0)}% campo</span>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    if (diagEl && res.diagnosis) {
+      diagEl.innerHTML = res.diagnosis.checks.map((ck) => `
+        <div class="rot-diag-item ${ck.level}">
+          <span class="rot-diag-title">${escapeHtml(ck.title)}</span>
+          <span class="rot-diag-detail">${escapeHtml(ck.detail)}</span>
+        </div>
+      `).join("");
+    }
+
+    if (bannerEl) {
+      if (rotTeamState.baselineA) {
+        const cmp = RotationEngine.compareTeamRotations(rotTeamState.baselineA, res);
+        const sign = cmp.deltaDpsPct >= 0 ? "+" : "";
+        const cls = cmp.winner === "tie" ? "" : (cmp.deltaDpsPct > 0 ? " up" : " down");
+        bannerEl.className = `rot-compare-banner${cls}`;
+        bannerEl.style.display = "flex";
+        bannerEl.innerHTML = `
+          <span><strong>Comparando vs Baseline A (${escapeHtml(cmp.a.name)}):</strong> ${formatNum(cmp.a.teamDps)} → <strong>${formatNum(cmp.b.teamDps)} DPS</strong></span>
+          <span><strong>${sign}${cmp.deltaDpsPct.toFixed(2)}% DPS (${sign}${formatNum(cmp.deltaDpsAbs)})</strong> · Duración: ${cmp.deltaDurationSec >= 0 ? "+" : ""}${cmp.deltaDurationSec.toFixed(2)} s</span>
         `;
-      }).join("");
+      } else {
+        bannerEl.style.display = "none";
+      }
     }
   };
 
-  document.getElementById("rotPresetSelect").addEventListener("change", (e) => loadPreset(e.target.value));
-  document.getElementById("btnRotAddAction").addEventListener("click", () => {
-    rotActionsState.push({ name: "Nueva acción", talentPct: 200, hits: 1, animFrames: 60, hitlagFrames: 0, reaction: "none", isDirectTalent: false });
-    renderActionsList();
-    recalcRotationCompare();
-  });
+  const renderPartyCards = (res, rebuildCards) => {
+    const grid = document.getElementById("rotPartyGrid");
+    if (!grid) return;
 
-  document.querySelectorAll(".rot-ping-pill").forEach((btn) => {
+    if (!rebuildCards && grid.children.length === 4) {
+      // Actualización rápida sin destruir inputs con foco
+      res.perCharacter.forEach((c, idx) => {
+        const card = grid.querySelector(`.rot-member-card[data-slot="${idx}"]`);
+        if (!card) return;
+        const shareTxt = card.querySelector(".rot-live-share");
+        if (shareTxt) shareTxt.textContent = `${c.sharePct.toFixed(1)}% · ${formatNum(c.dps)} DPS`;
+        const barFill = card.querySelector(".rot-mini-bar > span");
+        if (barFill) barFill.style.width = `${Math.min(100, c.sharePct).toFixed(1)}%`;
+        const erPill = card.querySelector(".rot-er-pill");
+        if (erPill) {
+          erPill.className = `rot-er-pill ${c.erStatus}`;
+          erPill.textContent = c.burstCost > 0 ? `ER ${c.currentErPct}% / ${c.erRequiredPct}%` : "Sin Q";
+        }
+        const m = rotTeamState.members[idx];
+        const preview = card.querySelector(".rot-member-stats-preview");
+        if (preview && m) {
+          preview.innerHTML = `
+            <span>${escapeHtml(m.scalingKind)}: ${formatNum(m.scalingStat)}</span>
+            <span>CRIT: ${Math.round(m.critRate)}/${Math.round(m.critDmg)}</span>
+            <span>EM: ${formatNum(m.em)}</span>
+          `;
+        }
+      });
+      return;
+    }
+
+    const charOptionsHtml = (selectedId) => sortedBuilds.map((b) => {
+      const label = (b.name && b.name.es) || b.id;
+      return `<option value="${escapeHtml(b.id)}"${String(b.id).toLowerCase() === String(selectedId).toLowerCase() ? " selected" : ""}>${escapeHtml(label)} (${escapeHtml(b.element || "")})</option>`;
+    }).join("");
+
+    grid.innerHTML = rotTeamState.members.map((m, idx) => {
+      const c = res.perCharacter[idx] || { sharePct: 0, dps: 0, erRequiredPct: 100, erStatus: "ok", currentErPct: m.currentErPct, burstCost: m.burstCost, color: "#60a5fa" };
+      const b = getBuild(m.id);
+      const elColor = RotationEngine.ELEMENT_COLORS[m.element] || "#60a5fa";
+      const weapons = (Array.isArray(b.bestWeapons) && b.bestWeapons.length > 0)
+        ? b.bestWeapons.map((w) => w.name).filter(Boolean)
+        : [m.weapon];
+      if (!weapons.includes(m.weapon)) weapons.unshift(m.weapon);
+
+      const artifacts = (Array.isArray(b.bestArtifacts) && b.bestArtifacts.length > 0)
+        ? b.bestArtifacts.map((a) => a.set).filter(Boolean)
+        : [m.artifactSet];
+      if (!artifacts.includes(m.artifactSet)) artifacts.unshift(m.artifactSet);
+
+      const erLabel = c.burstCost > 0 ? `ER ${Math.round(c.currentErPct)}% / ${c.erRequiredPct}%` : "Sin Q";
+      const isOpen = rotTeamState.openDetails[idx] ? " open" : "";
+
+      return `
+        <article class="rot-member-card" data-slot="${idx}" style="--el-color:${elColor};">
+          <div class="rot-member-top">
+            <img src="${safeIcon(m.icon)}" alt="${escapeHtml(m.name)}" class="rot-member-avatar" loading="lazy" />
+            <div class="rot-member-head">
+              <div class="rot-member-slot-row">
+                <span class="rot-role-badge">${escapeHtml(ROLE_LABELS[m.roleCategory] || "Soporte")}</span>
+                <span class="rot-el-label">${escapeHtml(m.element)}</span>
+              </div>
+              <select class="input-field rot-member-select" data-slot-char="${idx}" aria-label="Personaje slot ${idx + 1}">
+                ${charOptionsHtml(m.id)}
+              </select>
+            </div>
+          </div>
+
+          <div class="rot-member-field">
+            <label for="rotWeap_${idx}">Arma</label>
+            <select id="rotWeap_${idx}" class="input-field" data-slot-weap="${idx}">
+              ${weapons.slice(0, 6).map((w) => `<option value="${escapeHtml(w)}"${w === m.weapon ? " selected" : ""}>${escapeHtml(w)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="rot-member-field">
+            <label for="rotArt_${idx}">Set de artefactos</label>
+            <select id="rotArt_${idx}" class="input-field" data-slot-art="${idx}">
+              ${artifacts.slice(0, 5).map((a) => `<option value="${escapeHtml(a)}"${a === m.artifactSet ? " selected" : ""}>${escapeHtml(a)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="rot-member-metrics">
+            <div class="rot-member-metric-row">
+              <span class="rot-live-share">${c.sharePct.toFixed(1)}% · ${formatNum(c.dps)} DPS</span>
+              <span class="rot-er-pill ${c.erStatus}">${escapeHtml(erLabel)}</span>
+            </div>
+            <div class="rot-mini-bar"><span style="width:${Math.min(100, c.sharePct).toFixed(1)}%;"></span></div>
+          </div>
+
+          <div class="rot-member-stats-preview">
+            <span>${escapeHtml(m.scalingKind)}: ${formatNum(m.scalingStat)}</span>
+            <span>CRIT: ${Math.round(m.critRate)}/${Math.round(m.critDmg)}</span>
+            <span>EM: ${formatNum(m.em)}</span>
+          </div>
+
+          <details class="rot-member-advanced" data-slot-details="${idx}"${isOpen}>
+            <summary>Ajustar stats (Nv. ${m.charLevel})</summary>
+            <div class="rot-member-adv-grid">
+              <div class="form-group">
+                <label>${escapeHtml(m.scalingKind)} Base</label>
+                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="scalingStat" value="${Math.round(m.scalingStat)}" step="10" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Maestría (EM)</label>
+                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="em" value="${Math.round(m.em)}" step="5" min="0" />
+              </div>
+              <div class="form-group">
+                <label>Prob. CRIT (%)</label>
+                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="critRate" value="${m.critRate}" step="1" min="0" max="100" />
+              </div>
+              <div class="form-group">
+                <label>Daño CRIT (%)</label>
+                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="critDmg" value="${m.critDmg}" step="2" min="0" max="500" />
+              </div>
+              <div class="form-group">
+                <label>Bono Daño (%)</label>
+                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="dmgBonusPct" value="${m.dmgBonusPct}" step="2" min="0" max="400" />
+              </div>
+              <div class="form-group">
+                <label>Recarga actual (%)</label>
+                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="currentErPct" value="${Math.round(m.currentErPct)}" step="5" min="100" max="400" />
+              </div>
+              <div class="form-group">
+                <label>Coste Q</label>
+                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="burstCost" value="${Math.round(m.burstCost)}" step="10" min="0" max="100" />
+              </div>
+              <div class="form-group">
+                <label>Bono Reac. (%)</label>
+                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="reactionBonusPct" value="${Math.round(m.reactionBonusPct)}" step="2" min="0" max="200" />
+              </div>
+            </div>
+          </details>
+        </article>
+      `;
+    }).join("");
+
+    grid.querySelectorAll("[data-slot-char]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.slotChar);
+        const build = getBuild(sel.value);
+        rotTeamState.presetKey = "custom";
+        rotTeamState.members[idx] = RotationEngine.estimateCharacterStatsFromBuild(build, rotTeamState.investmentTier);
+        rotTeamState.actions = RotationEngine.buildDefaultTeamActions(rotTeamState.members);
+        renderPresetPills();
+        renderAll(true);
+      });
+    });
+
+    grid.querySelectorAll("[data-slot-weap]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.slotWeap);
+        const m = rotTeamState.members[idx];
+        if (!m) return;
+        const oldWeap = m.weapon;
+        m.weapon = sel.value;
+        // Ajuste ligero orientativo al cambiar entre arma 4★/5★
+        const b = getBuild(m.id);
+        const wObj = (b.bestWeapons || []).find((w) => w.name === sel.value);
+        const oldObj = (b.bestWeapons || []).find((w) => w.name === oldWeap);
+        const diffRar = (wObj ? Number(wObj.rarity) : 4) - (oldObj ? Number(oldObj.rarity) : 4);
+        if (diffRar !== 0) {
+          m.critDmg = Math.max(50, Math.round(m.critDmg + diffRar * 24));
+          m.scalingStat = Math.max(200, Math.round(m.scalingStat * (1 + diffRar * 0.06)));
+        }
+        renderAll(false);
+      });
+    });
+
+    grid.querySelectorAll("[data-slot-art]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.slotArt);
+        const m = rotTeamState.members[idx];
+        if (!m) return;
+        m.artifactSet = sel.value;
+        const est = RotationEngine.estimateCharacterStatsFromBuild(getBuild(m.id), rotTeamState.investmentTier);
+        m.teamBuffs = est.teamBuffs;
+        renderAll(false);
+      });
+    });
+
+    grid.querySelectorAll("[data-slot-details]").forEach((det) => {
+      det.addEventListener("toggle", () => {
+        rotTeamState.openDetails[Number(det.dataset.slotDetails)] = det.open;
+      });
+    });
+
+    grid.querySelectorAll(".rot-stat-inp").forEach((inp) => {
+      const onChange = () => {
+        const idx = Number(inp.dataset.slot);
+        const stat = inp.dataset.stat;
+        const m = rotTeamState.members[idx];
+        if (!m) return;
+        m[stat] = Number(inp.value) || 0;
+        recalcOnly();
+      };
+      inp.addEventListener("input", onChange);
+      inp.addEventListener("change", onChange);
+    });
+  };
+
+  const renderTimeline = (res) => {
+    const flowEl = document.getElementById("rotVisualFlow");
+    const barsEl = document.getElementById("rotTimelineBars");
+    if (flowEl) {
+      flowEl.innerHTML = res.timelineSteps.map((step, i) => `
+        <div class="rot-step-chip" style="--el-color:${step.color};">
+          <div class="rot-step-top">
+            <div class="rot-step-char">
+              <img src="${safeIcon(step.icon)}" alt="${escapeHtml(step.memberName)}" loading="lazy" />
+              <span>${escapeHtml(step.memberName)}</span>
+            </div>
+            <span class="rot-step-btn-tag">${escapeHtml(step.actionTag)}</span>
+          </div>
+          <span class="rot-step-label">${escapeHtml(step.label)}</span>
+          <div class="rot-step-foot">
+            <span>${step.durationSec.toFixed(1)} s</span>
+            <span>${formatNum(step.avgDamage)}</span>
+          </div>
+        </div>
+        ${i < res.timelineSteps.length - 1 ? '<span class="rot-step-arrow" aria-hidden="true">→</span>' : ""}
+      `).join("");
+    }
+
+    if (barsEl) {
+      const totalBase = res.baseAnimSec || 1;
+      const trackSegs = res.timelineSteps.map((step) =>
+        `<div class="rot-timeline-seg" style="width:${((step.durationSec / totalBase) * 100).toFixed(2)}%;background:${step.color};" title="${escapeHtml(step.memberName)} · ${escapeHtml(step.actionTag)} (${step.durationSec.toFixed(1)}s)"></div>`
+      ).join("");
+      const buffRows = (res.buffWindows || []).map((bf) => `
+        <div class="rot-buff-row">
+          <span>${escapeHtml(bf.label)}</span>
+          <div class="rot-buff-track">
+            <div class="rot-buff-fill" style="left:${bf.startPct}%;width:${bf.widthPct}%;background:${bf.color};"></div>
+          </div>
+        </div>
+      `).join("");
+      barsEl.innerHTML = `<div class="rot-timeline-track">${trackSegs}</div>${buffRows}`;
+    }
+  };
+
+  const renderAdvancedEditor = (res) => {
+    const editorEl = document.getElementById("rotActionsEditor");
+    if (editorEl) {
+      const memberOpts = (selectedIdx) => rotTeamState.members.map((m, idx) =>
+        `<option value="${idx}"${idx === selectedIdx ? " selected" : ""}>${idx + 1}. ${escapeHtml(m.name)}</option>`
+      ).join("");
+      const rxOpts = (selectedRx) => Object.keys(REACTION_LABELS).map((k) =>
+        `<option value="${k}"${k === selectedRx ? " selected" : ""}>${escapeHtml(REACTION_LABELS[k])}</option>`
+      ).join("");
+
+      editorEl.innerHTML = rotTeamState.actions.map((act, idx) => `
+        <div class="rot-adv-action-row" data-act-idx="${idx}">
+          <select class="input-field rot-a-member" aria-label="Personaje">${memberOpts(Number(act.memberIndex) || 0)}</select>
+          <input type="text" class="input-field rot-a-tag" value="${escapeHtml(act.actionTag || "E")}" placeholder="E/Q" aria-label="Tecla" />
+          <input type="text" class="input-field rot-a-label" value="${escapeHtml(act.label || "")}" placeholder="Acción" aria-label="Descripción" />
+          <input type="number" class="input-field rot-a-tal" value="${act.talentPct}" step="5" title="Talento %" aria-label="Talento %" />
+          <input type="number" class="input-field rot-a-hits" value="${act.hits}" min="1" max="40" title="Golpes" aria-label="Golpes" />
+          <input type="number" class="input-field rot-a-dur" value="${act.durationSec}" step="0.2" min="0.4" max="20" title="Duración (s)" aria-label="Duración en segundos" />
+          <select class="input-field rot-a-rx" aria-label="Reacción">${rxOpts(act.reaction || "none")}</select>
+          <label class="rot-action-direct-lbl" title="Talento directo Lunar/Estelar (3x)">
+            <input type="checkbox" class="rot-a-direct"${act.isDirectTalent ? " checked" : ""} /> 3x
+          </label>
+          <button type="button" class="action-btn danger btn-sm rot-a-del" title="Eliminar paso" aria-label="Eliminar paso">✕</button>
+        </div>
+      `).join("");
+
+      editorEl.querySelectorAll(".rot-adv-action-row").forEach((row) => {
+        const idx = Number(row.dataset.actIdx);
+        const syncAct = () => {
+          const a = rotTeamState.actions[idx];
+          if (!a) return;
+          a.memberIndex = Number(row.querySelector(".rot-a-member").value) || 0;
+          a.actionTag = row.querySelector(".rot-a-tag").value;
+          a.label = row.querySelector(".rot-a-label").value;
+          a.talentPct = Number(row.querySelector(".rot-a-tal").value) || 0;
+          a.hits = Math.max(1, Number(row.querySelector(".rot-a-hits").value) || 1);
+          a.durationSec = Math.max(0.4, Number(row.querySelector(".rot-a-dur").value) || 1);
+          a.reaction = row.querySelector(".rot-a-rx").value;
+          a.isDirectTalent = !!row.querySelector(".rot-a-direct").checked;
+          recalcOnly();
+        };
+        row.querySelectorAll("input, select").forEach((inp) => {
+          inp.addEventListener("input", syncAct);
+          inp.addEventListener("change", syncAct);
+        });
+        row.querySelector(".rot-a-del").addEventListener("click", () => {
+          if (rotTeamState.actions.length <= 1) return;
+          rotTeamState.actions.splice(idx, 1);
+          renderAll(false);
+        });
+      });
+    }
+
+    const bodyEl = document.getElementById("rotBreakdownBody");
+    if (bodyEl) {
+      bodyEl.innerHTML = res.timelineSteps.map((s) => `
+        <tr>
+          <td><strong>${escapeHtml(s.memberName)}</strong></td>
+          <td>${escapeHtml(s.actionTag)} · ${escapeHtml(s.label)} <span style="color:#94a3b8;font-size:0.74rem;">×${s.hits}</span></td>
+          <td>${escapeHtml(REACTION_LABELS[s.reaction] || s.reaction)}</td>
+          <td>${formatNum(s.avgDamage)}</td>
+          <td>${s.sharePct.toFixed(1)}%</td>
+          <td>${(s.multipliers.defMult * 100).toFixed(1)}%</td>
+          <td>${(s.multipliers.resMult * 100).toFixed(1)}%</td>
+          <td>${s.multipliers.critMultAvg.toFixed(2)}×</td>
+        </tr>
+      `).join("");
+    }
+  };
+
+  const recalcOnly = () => {
+    const res = RotationEngine.simulateTeamRotation(getCurrentConfig());
+    renderVerdictAndCharts(res);
+    renderPartyCards(res, false);
+    renderTimeline(res);
+    if (rotTeamState.advancedMode) {
+      const bodyEl = document.getElementById("rotBreakdownBody");
+      if (bodyEl) {
+        bodyEl.innerHTML = res.timelineSteps.map((s) => `
+          <tr>
+            <td><strong>${escapeHtml(s.memberName)}</strong></td>
+            <td>${escapeHtml(s.actionTag)} · ${escapeHtml(s.label)} <span style="color:#94a3b8;font-size:0.74rem;">×${s.hits}</span></td>
+            <td>${escapeHtml(REACTION_LABELS[s.reaction] || s.reaction)}</td>
+            <td>${formatNum(s.avgDamage)}</td>
+            <td>${s.sharePct.toFixed(1)}%</td>
+            <td>${(s.multipliers.defMult * 100).toFixed(1)}%</td>
+            <td>${(s.multipliers.resMult * 100).toFixed(1)}%</td>
+            <td>${s.multipliers.critMultAvg.toFixed(2)}×</td>
+          </tr>
+        `).join("");
+      }
+    }
+    return res;
+  };
+
+  const renderAll = (rebuildCards = true) => {
+    syncToggleControls();
+    const res = RotationEngine.simulateTeamRotation(getCurrentConfig());
+    renderVerdictAndCharts(res);
+    renderPartyCards(res, rebuildCards);
+    renderTimeline(res);
+    if (rotTeamState.advancedMode) renderAdvancedEditor(res);
+    return res;
+  };
+
+  const loadTeamPreset = (presetKey) => {
+    const preset = RotationEngine.TEAM_PRESETS[presetKey] || RotationEngine.TEAM_PRESETS.anastasya_stellar;
+    rotTeamState.presetKey = preset.id;
+    rotTeamState.members = preset.memberIds.map((id) =>
+      RotationEngine.estimateCharacterStatsFromBuild(getBuild(id), rotTeamState.investmentTier)
+    );
+    rotTeamState.actions = RotationEngine.buildDefaultTeamActions(rotTeamState.members);
+    renderPresetPills();
+    renderAll(true);
+  };
+
+  // Enlazar controles superiores
+  document.querySelectorAll("#rotInvestmentGroup .rot-seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.getElementById("rotPingMs").value = btn.dataset.ping;
-      syncPingPills();
-      recalcRotationCompare();
+      rotTeamState.investmentTier = btn.dataset.investment || "kqm";
+      rotTeamState.members = rotTeamState.members.map((m) =>
+        RotationEngine.estimateCharacterStatsFromBuild(getBuild(m.id), rotTeamState.investmentTier)
+      );
+      renderAll(true);
     });
   });
+
+  document.querySelectorAll("#rotPingGroup .rot-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      rotTeamState.pingMs = Number(btn.dataset.ping) || 80;
+      syncToggleControls();
+      recalcOnly();
+    });
+  });
+
+  document.querySelectorAll("#rotModeToggle .rot-seg-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      rotTeamState.advancedMode = btn.dataset.rotMode === "advanced";
+      renderAll(false);
+    });
+  });
+
+  const pinBtn = document.getElementById("btnRotPinBaseline");
+  if (pinBtn) {
+    pinBtn.addEventListener("click", () => {
+      const snap = RotationEngine.simulateTeamRotation(getCurrentConfig());
+      rotTeamState.baselineA = JSON.parse(JSON.stringify(snap));
+      renderAll(false);
+    });
+  }
+  const clearBtn = document.getElementById("btnRotClearBaseline");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      rotTeamState.baselineA = null;
+      renderAll(false);
+    });
+  }
+
+  const autoBtn = document.getElementById("btnRotAutoTimeline");
+  if (autoBtn) {
+    autoBtn.addEventListener("click", () => {
+      rotTeamState.actions = RotationEngine.buildDefaultTeamActions(rotTeamState.members);
+      renderAll(false);
+    });
+  }
+
+  const addStepBtn = document.getElementById("btnRotAddAction");
+  if (addStepBtn) {
+    addStepBtn.addEventListener("click", () => {
+      rotTeamState.actions.push({
+        memberIndex: 0,
+        actionTag: "E",
+        label: "Acción extra",
+        talentPct: 200,
+        hits: 1,
+        durationSec: 1.5,
+        hitlagFrames: 0,
+        reaction: "none",
+        isDirectTalent: false
+      });
+      renderAll(false);
+    });
+  }
 
   [
-    "rotEnemyLevel", "rotEnemyRes", "rotResShred", "rotDefShred", "rotDefIgnore",
-    "rotSwapsCount", "rotHitlagFrames", "rotPingMs",
-    "rotALabel", "rotALevel", "rotAScaling", "rotAEm", "rotACr", "rotACd", "rotADmg", "rotAReactBonus",
-    "rotBLabel", "rotBLevel", "rotBScaling", "rotBEm", "rotBCr", "rotBCd", "rotBDmg", "rotBReactBonus",
-    "rotBurstCost", "rotFlatEnergy", "rotPartSameOn", "rotPartSameOff", "rotPartClearOn", "rotPartDiffOff"
-  ].forEach((id) => {
-    const el = document.getElementById(id);
+    ["rotEnemyLevel", "enemyLevel"],
+    ["rotEnemyRes", "baseResPct"],
+    ["rotExtraResShred", "extraResShredPct"],
+    ["rotDefShred", "defShredPct"],
+    ["rotDefIgnore", "defIgnorePct"],
+    ["rotPingMs", "pingMs"]
+  ].forEach(([elId, field]) => {
+    const el = document.getElementById(elId);
     if (!el) return;
-    el.addEventListener("input", () => {
-      if (id === "rotPingMs") syncPingPills();
-      recalcRotationCompare();
-    });
-    el.addEventListener("change", () => {
-      if (id === "rotPingMs") syncPingPills();
-      recalcRotationCompare();
-    });
+    const handler = () => {
+      rotTeamState[field] = Number(el.value) || 0;
+      if (field === "pingMs") syncToggleControls();
+      recalcOnly();
+    };
+    el.addEventListener("input", handler);
+    el.addEventListener("change", handler);
   });
 
-  loadPreset("anastasya_cryo");
+  loadTeamPreset("anastasya_stellar");
 }
 
 
