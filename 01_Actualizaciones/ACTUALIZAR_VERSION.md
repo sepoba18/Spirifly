@@ -92,3 +92,20 @@ Codigos de salida: `0` paquete preparado para revision local; `2` paquete incomp
 ## Antes de publicar
 
 Verificar materiales y cantidades por salto de ascension y talento, constelaciones, dias de dominios, jefes, armas compatibles, artefactos, imagenes, cinco idiomas y mecanicas especiales. Mantener IDs existentes y probar con planes guardados. La descarga no modifica los catalogos ni publica a produccion.
+
+## Pipeline conectado de SEO y carruseles (`@spirifly` — Paso 5)
+
+> **Importante (juegos independientes):** este pipeline corresponde **exclusivamente a Genshin Impact** (`data_real_genshin.js`, `data_builds.js`, `farming_engine.js`, `personajes/`). **Silver Palace** (`/silver-palace/`, `sp_data.js`, `sp_items_data.js`) tiene calendario de actualizaciones, personajes, armas (Motives), mecánicas y estadísticas propias; `update_sitemap.py` preserva automáticamente el `<lastmod>` de `/silver-palace/` desde `RELEASE_DATE` en `silver-palace/sp_data.js` (o puedes fijarlo manualmente con `--silver-palace-date YYYY-MM-DD`).
+
+Despues de incorporar los datos verificados del parche de Genshin Impact en `data_real_genshin.js`, `data_builds.js` y `farming_engine.js`, ejecuta un solo comando para regenerar las fichas estaticas en `personajes/`, actualizar `index.html` y `sitemap.xml` con fecha/version dinamica, y generar las planillas de carrusel TikTok (`00_PUBLICACION_TIKTOK.md` + `carousel_plan.json`) en `downloads/carruseles/` (sin sobrescribir carpetas existentes en Google Drive):
+
+```powershell
+# Simulacion sin escribir archivos
+python scripts/patch_publish_pipeline.py --version 7.3 --dry-run
+
+# Ejecucion real + verificacion automatica
+python scripts/patch_publish_pipeline.py --version 7.3 --verify
+
+# Renderizar tambien las 6 laminas PNG 1080x1920 con Playwright y auditoria DOM
+python scripts/generate_tiktok_carousel.py --character anastasya --version 7.3 --render-png --overwrite
+```
