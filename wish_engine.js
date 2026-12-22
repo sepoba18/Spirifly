@@ -1433,6 +1433,262 @@
   }
 
   // =========================================================================
+  // Resumen Anónimo por Banner (Opt-in Cloudflare D1)
+  // =========================================================================
+  const ANON_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
+  const ANON_WINDOW_GRACE_MS = 2 * 60 * 60 * 1000;
+  const ANON_BATCH_LIMIT = 60;
+
+  function normalizeServerKey(uid) {
+    const s = String(uid || '').trim();
+    if (!/^\d{8,10}$/.test(s)) return null;
+    if (/^18\d{8}$/.test(s)) return 'asia';
+    const first = s.charAt(0);
+    if (first === '6') return 'america';
+    if (first === '7') return 'europe';
+    if (first === '8' || first === '9' || first === '1' || first === '2' || first === '3' || first === '5') {
+      return 'asia';
+    }
+    return null;
+  }
+
+  function slugifyItemKey(name, itemId) {
+    const raw = String(name || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '_')
+      .replace(/__+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 64);
+    if (raw) return raw;
+    const cleanId = String(itemId || '').trim();
+    if (/^\d+$/.test(cleanId)) return 'item_' + cleanId;
+    return 'unknown_item';
+  }
+
+  function parseBannerTimeMs(ts) {
+    if (typeof ts !== 'string' || !ANON_TIMESTAMP_RE.test(ts)) return NaN;
+    const ms = Date.parse(ts.replace(' ', 'T') + 'Z');
+    return Number.isNaN(ms) ? NaN : ms;
+  }
+
+  function findBannerForWish(wish, catalog, serverKey) {
+    if (!wish || !catalog || !catalog.games || !catalog.games.genshin) return null;
+    const banners = catalog.games.genshin.banners || [];
+    const gType = String(wish.gacha_type || '');
+    if (gType === '100') {
+      for (let i = 0; i < banners.length; i++) {
+        if (banners[i].category === 'novice') return banners[i];
+      }
+      return null;
+    }
+    if (gType === '200') {
+      for (let i = 0; i < banners.length; i++) {
+        if (banners[i].category === 'standard') return banners[i];
+      }
+      return null;
+    }
+
+    const wishMs = parseBannerTimeMs(wish.time);
+    if (Number.isNaN(wishMs)) return null;
+
+    let bestGraceBanner = null;
+    let bestGraceDist = Infinity;
+
+    for (let i = 0; i < banners.length; i++) {
+      const b = banners[i];
+      if (!Array.isArray(b.gacha_types) || b.gacha_types.indexOf(gType) === -1) continue;
+      const win = b.servers && b.servers[serverKey];
+      if (!win) continue;
+      const startMs = parseBannerTimeMs(win.start);
+      const endMs = parseBannerTimeMs(win.end);
+      if (Number.isNaN(startMs) || Number.isNaN(endMs)) continue;
+
+      if (wishMs >= startMs && wishMs <= endMs) {
+        return b;
+      }
+
+      if (wishMs >= startMs - ANON_WINDOW_GRACE_MS && wishMs <= endMs + ANON_WINDOW_GRACE_MS) {
+        const dist = wishMs < startMs ? (startMs - wishMs) : (wishMs - endMs);
+        if (dist < bestGraceDist) {
+          bestGraceDist = dist;
+          bestGraceBanner = b;
+        }
+      }
+    }
+    return bestGraceBanner;
+  }
+
+  async function computeContributorHash(gameId, uid) {
+    const cleanUid = String(uid || '').trim();
+    if (!/^\d{8,10}$/.test(cleanUid)) return null;
+    const cryptoObj = (typeof crypto !== 'undefined' && crypto && crypto.subtle) ? crypto : null;
+    if (!cryptoObj || typeof TextEncoder === 'undefined') return null;
+    const input = 'spirifly:v1:' + String(gameId || 'genshin') + ':' + cleanUid;
+    const bytes = new TextEncoder().encode(input);
+    const digest = await cryptoObj.subtle.digest('SHA-256', bytes);
+    const view = new Uint8Array(digest);
+    let hex = '';
+    for (let i = 0; i < view.length; i++) {
+      hex += view[i].toString(16).padStart(2, '0');
+    }
+    return hex;
+  }
+
+  function buildAnonymousBannerSummaries(allWishes, catalog, uid, gameId) {
+    const gId = gameId || 'genshin';
+    const server = normalizeServerKey(uid);
+    if (!server || !catalog || !Array.isArray(allWishes) || allWishes.length === 0) return null;
+
+    const realWishes = allWishes.filter(function (w) {
+      if (!w) return false;
+      const wid = String(w.id || '').toLowerCase();
+      if (wid.indexOf('seed_') === 0 || wid.indexOf('manual_') === 0 || wid.indexOf('man_') === 0) return false;
+      return true;
+    });
+    if (realWishes.length === 0) return null;
+
+    const itemIdLookup = new Map();
+    for (let i = 0; i < realWishes.length; i++) {
+      const rw = realWishes[i];
+      if (rw.id && rw.item_id) {
+        itemIdLookup.set(String(rw.id), String(rw.item_id));
+      }
+    }
+
+    const full = processFullHistory(realWishes);
+    const buckets = new Map();
+    const corruptIds = new Set();
+    const poolKeys = ['character', 'weapon', 'chronicled', 'standard'];
+
+    for (let p = 0; p < poolKeys.length; p++) {
+      const pool = full[poolKeys[p]];
+      if (!pool || !Array.isArray(pool.processedList)) continue;
+      const ascList = [...pool.processedList].reverse();
+      for (let i = 0; i < ascList.length; i++) {
+        const w = ascList[i];
+        const banner = findBannerForWish(w, catalog, server);
+        if (!banner) continue;
+        const bid = banner.banner_id;
+        if (corruptIds.has(bid)) continue;
+
+        let bucket = buckets.get(bid);
+        if (!bucket) {
+          bucket = {
+            banner_id: bid,
+            category: banner.category,
+            total_pulls: 0,
+            five_star_count: 0,
+            four_star_count: 0,
+            pity_5_sum: 0,
+            won_5050: 0,
+            lost_5050: 0,
+            guaranteed_5: 0,
+            capturing_radiance: 0,
+            won_7525: 0,
+            lost_7525: 0,
+            pity_5_hist: {},
+            items_5: {},
+            items_4: {},
+            first_pull_time: null,
+            last_pull_time: null
+          };
+          buckets.set(bid, bucket);
+        }
+
+        bucket.total_pulls++;
+        if (typeof w.time === 'string' && ANON_TIMESTAMP_RE.test(w.time)) {
+          if (!bucket.first_pull_time || w.time < bucket.first_pull_time) bucket.first_pull_time = w.time;
+          if (!bucket.last_pull_time || w.time > bucket.last_pull_time) bucket.last_pull_time = w.time;
+        }
+
+        const rank = String(w.rank_type || '3');
+        const itemId = w.item_id || itemIdLookup.get(String(w.id)) || '';
+        if (rank === '5') {
+          const hardPity = banner.category === 'weapon' ? 80 : 90;
+          const pityVal = Number(w.pity);
+          if (!Number.isInteger(pityVal) || pityVal < 1 || pityVal > hardPity) {
+            corruptIds.add(bid);
+            buckets.delete(bid);
+            continue;
+          }
+          bucket.five_star_count++;
+          bucket.pity_5_sum += pityVal;
+          const pKey = String(pityVal);
+          bucket.pity_5_hist[pKey] = (bucket.pity_5_hist[pKey] || 0) + 1;
+          const iKey5 = slugifyItemKey(w.name, itemId);
+          bucket.items_5[iKey5] = (bucket.items_5[iKey5] || 0) + 1;
+
+          if (banner.category === 'character' || banner.category === 'chronicled') {
+            if (w.isGuaranteed === true) {
+              bucket.guaranteed_5++;
+            } else if (w.isWon5050 === true) {
+              bucket.won_5050++;
+              if (w.isCapturingRadiance === true) bucket.capturing_radiance++;
+            } else if (w.isWon5050 === false) {
+              bucket.lost_5050++;
+            }
+          } else if (banner.category === 'weapon') {
+            if (w.isGuaranteed === true) {
+              bucket.guaranteed_5++;
+            } else if (w.isWon7525 === true) {
+              bucket.won_7525++;
+            } else if (w.isWon7525 === false) {
+              bucket.lost_7525++;
+            }
+          }
+        } else if (rank === '4') {
+          bucket.four_star_count++;
+          const iKey4 = slugifyItemKey(w.name, itemId);
+          bucket.items_4[iKey4] = (bucket.items_4[iKey4] || 0) + 1;
+        }
+      }
+    }
+
+    const validSummaries = [];
+    let totalPulls = 0;
+    buckets.forEach(function (bucket) {
+      if (bucket.total_pulls < 1) return;
+      if (bucket.category === 'novice' && bucket.total_pulls > 20) return;
+      totalPulls += bucket.total_pulls;
+      validSummaries.push({
+        banner_id: bucket.banner_id,
+        total_pulls: bucket.total_pulls,
+        five_star_count: bucket.five_star_count,
+        four_star_count: bucket.four_star_count,
+        pity_5_sum: bucket.pity_5_sum,
+        won_5050: bucket.won_5050,
+        lost_5050: bucket.lost_5050,
+        guaranteed_5: bucket.guaranteed_5,
+        capturing_radiance: bucket.capturing_radiance,
+        won_7525: bucket.won_7525,
+        lost_7525: bucket.lost_7525,
+        pity_5_hist: bucket.pity_5_hist,
+        items_5: bucket.items_5,
+        items_4: bucket.items_4,
+        first_pull_time: bucket.first_pull_time,
+        last_pull_time: bucket.last_pull_time
+      });
+    });
+
+    if (validSummaries.length === 0) return null;
+
+    const batches = [];
+    for (let i = 0; i < validSummaries.length; i += ANON_BATCH_LIMIT) {
+      batches.push(validSummaries.slice(i, i + ANON_BATCH_LIMIT));
+    }
+
+    return {
+      game_id: gId,
+      server: server,
+      batches: batches,
+      totalBanners: validSummaries.length,
+      totalPulls: totalPulls
+    };
+  }
+
+  // =========================================================================
   // API Pública del Módulo
   // =========================================================================
   return {
@@ -1471,6 +1727,13 @@
     deleteProfile: deleteProfile,
     detectServerFromUid: detectServerFromUid,
     renameProfileUid: renameProfileUid,
-    clearWishesForTesting: clearWishesForTesting
+    clearWishesForTesting: clearWishesForTesting,
+
+    // Resumen anónimo opt-in para Cloudflare D1
+    normalizeServerKey: normalizeServerKey,
+    slugifyItemKey: slugifyItemKey,
+    findBannerForWish: findBannerForWish,
+    computeContributorHash: computeContributorHash,
+    buildAnonymousBannerSummaries: buildAnonymousBannerSummaries
   };
 });

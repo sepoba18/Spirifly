@@ -1599,21 +1599,23 @@
         </div>
       </div>
 
-      <!-- Drawer de Importación con Stepper Guiado de 4 Pasos -->
+      <!-- Drawer de Importación Simplificado (PC + Archivo + Manual) -->
       <div id="importDrawer" class="import-drawer">
-        <div class="import-drawer-tabs">
-          <button class="import-tab-btn active" id="tabImportPs" data-import-tab="powershell"><img
-              src="assets/ui/bolt.svg" class="seelie-inline-icon" alt="" /> <span id="lblTabImportPs">PowerShell Rápido
-              (PC)</span></button>
-          <button class="import-tab-btn" id="tabImportJson" data-import-tab="json"><img src="assets/ui/clipboard.svg"
-              style="width:14px;height:14px;" class="seelie-inline-icon" alt="" /> <span id="lblTabImportJson">Archivo
-              Excel / JSON</span></button>
-          <button class="import-tab-btn" id="tabImportManual" data-import-tab="manual"><img src="assets/ui/sparkle.svg"
-              class="seelie-inline-icon" alt="" /> <span id="lblTabImportManual">Registro Manual 5★</span></button>
-          <button class="import-drawer-close" id="btnCloseImportDrawer" title="Cerrar cajón">✕</button>
+        <div class="import-drawer-tabs" role="tablist" aria-label="Métodos de importación de deseos">
+          <button type="button" class="import-tab-btn active" id="tabImportPs" data-import-tab="powershell"><img
+              src="assets/ui/bolt.svg" class="seelie-inline-icon" alt="" /> <span id="lblTabImportPs">PC
+              (PowerShell)</span></button>
+          <button type="button" class="import-tab-btn" id="tabImportJson" data-import-tab="json"><img
+              src="assets/ui/clipboard.svg" style="width:14px;height:14px;" class="seelie-inline-icon" alt="" /> <span
+              id="lblTabImportJson">Archivo Excel / JSON</span></button>
+          <button type="button" class="import-tab-btn" id="tabImportManual" data-import-tab="manual"><img
+              src="assets/ui/sparkle.svg" class="seelie-inline-icon" alt="" /> <span id="lblTabImportManual">Registro
+              Manual</span></button>
+          <button type="button" class="import-drawer-close" id="btnCloseImportDrawer" title="Cerrar cajón"
+            aria-label="Cerrar panel de importación">✕</button>
         </div>
 
-        <!-- Modo 1: Stepper PowerShell -->
+        <!-- Modo 1: PC (2 pasos rápidos) -->
         <div class="import-tab-content" id="importPanelPs">
           <div class="stepper-banner-info">
             <strong style="color:var(--gold-bright);display:inline-flex;align-items:center;gap:4px;"><img
@@ -1623,70 +1625,48 @@
               ejecutar el comando.</span>
           </div>
 
-          
-
           <div class="wish-stepper">
-            <!-- Paso 1: Copiar y pegar el script en PowerShell -->
+            <!-- Paso 1: Ejecutar comando en PowerShell -->
             <div class="wish-step-item">
               <div class="wish-step-circle">1</div>
               <div class="wish-step-body">
-                <strong>Haz click a Windows Powershell, luego copia y pega el script debajo del Powershell</strong>
+                <strong>Abre Genshin Impact (F3 ➔ Historial), copia este comando y ejecútalo en Windows PowerShell</strong>
                 <div class="code-snippet-box">
                   <pre
                     id="psCommandText">Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex "&amp;{$((New-Object System.Net.WebClient).DownloadString('https://raw.githubusercontent.com/sepoba18/Spirifly/main/getlink.ps1'))} global"</pre>
-                  <button class="action-btn-copy" id="btnCopyPs" title="Copiar al portapapeles"><img
-                      src="assets/ui/clipboard.svg" style="width:14px;height:14px;" alt="" /></button>
+                  <button type="button" class="action-btn-copy" id="btnCopyPs" title="Copiar al portapapeles"
+                    aria-label="Copiar comando de PowerShell"><img src="assets/ui/clipboard.svg"
+                      style="width:14px;height:14px;" alt="" /></button>
                 </div>
                 <p style="font-size:0.8rem;color:#94a3b8;margin-top:0.35rem;">
-                  Puedes revisar el script <a href="https://github.com/sepoba18/Spirifly/blob/main/getlink.ps1"
-                    target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">aquí</a>
+                  Al pulsar Enter se copiará automáticamente tu enlace oficial de HoYoverse al portapapeles. Puedes revisar el script <a
+                    href="https://github.com/sepoba18/Spirifly/blob/main/getlink.ps1" target="_blank" rel="noopener"
+                    style="color:#60a5fa;text-decoration:underline;">aquí</a>.
                 </p>
               </div>
             </div>
 
-            <!-- Paso 2: Presionar Enter -->
+            <!-- Paso 2: Pegar e importar -->
             <div class="wish-step-item">
-              <div class="wish-step-circle">2</div>
+              <div class="wish-step-circle outline">2</div>
               <div class="wish-step-body">
-                <strong>Pulsa ENTRAR: el script descargará tus tiradas directamente desde HoYoverse y las copiará a tu portapapeles</strong>
-              </div>
-            </div>
-
-            <!-- Paso 3: Pegar el enlace -->
-            <div class="wish-step-item">
-              <div class="wish-step-circle">3</div>
-              <div class="wish-step-body">
-                <strong>Vuelve aquí y haz clic en el botón 'Pegar' (o pulsa Ctrl + V) abajo</strong>
-              </div>
-            </div>
-
-            <!-- Paso 4: Campo de texto y botón de importar -->
-            <div class="wish-step-item">
-              <div class="wish-step-circle outline">4</div>
-              <div class="wish-step-body">
-                <div class="paste-input-container">
-                  <input type="text" id="wishUrlInput" class="input-field"
-                    placeholder="Haz clic en 'Pegar' o pega aquí tus deseos (Ctrl + V)..." aria-label="Enlace de historial de deseos" />
-                  <button class="action-btn secondary" id="btnPasteClipboard" title="Pegar desde el portapapeles"><img
-                      src="assets/ui/clipboard.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"
-                      alt="" />Pegar</button>
-                  <button class="action-btn" id="btnParseWishUrl"><img src="assets/ui/icon_intertwined.png"
-                      style="width:16px;height:16px;vertical-align:-2px;margin-right:4px;" alt="" />Importar
-                    Deseos</button>
-                  <button class="action-btn danger" id="btnDevClearWishes"
-                    title="Borrar datos importados para hacer pruebas"><img src="assets/ui/trash.svg"
-                      style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" />Borrar Datos
-                    (Pruebas)</button>
-                </div>
-                <div id="importProgressWrapper" class="import-progress-wrapper" style="display:none;margin-top:0.7rem;">
-                  <div class="import-progress-bar">
-                    <div class="import-progress-fill" id="importProgressFill" style="width:0%;"></div>
+                <strong>Pega el resultado copiado o enlace con authkey y pulsa Importar</strong>
+                <form id="wishUrlImportForm" novalidate>
+                  <label for="wishUrlInput" class="import-field-label">Datos o enlace de historial de deseos</label>
+                  <div class="paste-input-container">
+                    <input type="text" id="wishUrlInput" name="wish_url" class="input-field"
+                      placeholder="Haz clic en 'Pegar' o pega aquí tus deseos (Ctrl + V)..." autocomplete="off"
+                      autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go"
+                      aria-describedby="importStatusMsg" />
+                    <button type="button" class="action-btn secondary" id="btnPasteClipboard"
+                      title="Pegar desde el portapapeles"><img src="assets/ui/clipboard.svg"
+                        style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" />Pegar</button>
+                    <button type="submit" class="action-btn" id="btnParseWishUrl"><img
+                        src="assets/ui/icon_intertwined.png"
+                        style="width:16px;height:16px;vertical-align:-2px;margin-right:4px;" alt="" />Importar
+                      Deseos</button>
                   </div>
-                  <span id="importProgressText" class="import-progress-text"
-                    style="font-size:0.82rem;color:#93c5fd;display:block;margin-top:0.35rem;">Conectando con la API de
-                    HoYoverse...</span>
-                </div>
-                <p id="importStatusMsg" class="status-msg" style="margin-top:0.5rem;"></p>
+                </form>
               </div>
             </div>
           </div>
@@ -1703,8 +1683,9 @@
             <p id="lblDropzoneTitle"><strong>Arrastra aquí tu archivo Excel (.xlsx / .xls) o respaldo JSON</strong></p>
             <span id="lblDropzoneSub" style="font-size:0.75rem;color:var(--text-muted);">Compatible con archivos Excel
               (.xlsx), JSON y CSV</span>
-            <input type="file" id="jsonFileInput" accept=".xlsx,.xls,.json,.uigf,.csv" style="display:none;" aria-label="Importar archivo de historial de deseos" />
-            <button class="action-btn secondary" id="btnBrowseJson" style="margin-top:0.8rem;">Examinar
+            <input type="file" id="jsonFileInput" accept=".xlsx,.xls,.json,.uigf,.csv" style="display:none;"
+              aria-label="Importar archivo de historial de deseos" />
+            <button type="button" class="action-btn secondary" id="btnBrowseJson" style="margin-top:0.8rem;">Examinar
               archivo...</button>
           </div>
 
@@ -1714,18 +1695,18 @@
               / CSV de tu historial:</label>
             <textarea id="csvPasteInput" class="input-field" rows="3"
               placeholder="Pega aquí las filas copiadas (ej: Type,Name,Time,Rarity,Pity,#Roll...)"></textarea>
-            <div style="margin-top:0.5rem;display:flex;justify-content:flex-end;gap:0.5rem;">
-              <button class="action-btn secondary" id="btnPasteTextClipboard"><img src="assets/ui/clipboard.svg"
-                  style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" />Pegar del
-                Portapapeles</button>
-              <button class="action-btn" id="btnProcessCsvPaste"><img src="assets/ui/sparkle.svg"
+            <div style="margin-top:0.5rem;display:flex;justify-content:flex-end;gap:0.5rem;flex-wrap:wrap;">
+              <button type="button" class="action-btn secondary" id="btnPasteTextClipboard"><img
+                  src="assets/ui/clipboard.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;"
+                  alt="" />Pegar del Portapapeles</button>
+              <button type="button" class="action-btn" id="btnProcessCsvPaste"><img src="assets/ui/sparkle.svg"
                   style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" />Procesar Texto
                 Copiado</button>
             </div>
           </div>
         </div>
 
-        <!-- Modo 3: Registro Manual -->
+        <!-- Modo 3: Registro Manual (5★, 4★ y 3★) -->
         <div class="import-tab-content" id="importPanelManual" style="display:none;">
           <div class="manual-input-grid">
             <div class="form-group">
@@ -1738,14 +1719,33 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="manualCharName">Nombre del 5★</label>
-              <input type="text" id="manualCharName" class="input-field" placeholder="Ej: Mavuika / Citlali / Skirk" />
+              <label for="manualRarity">Rareza</label>
+              <select id="manualRarity" class="input-field">
+                <option value="5">5★ (Dorado)</option>
+                <option value="4">4★ (Morado)</option>
+                <option value="3">3★ (Azul)</option>
+              </select>
             </div>
             <div class="form-group">
-              <label for="manualCharPity">Pity (Tirada en que salió)</label>
-              <input type="number" id="manualCharPity" class="input-field" min="1" max="90" value="76" />
+              <label for="manualItemType">Tipo</label>
+              <select id="manualItemType" class="input-field">
+                <option value="Personaje">Personaje</option>
+                <option value="Arma">Arma</option>
+              </select>
             </div>
             <div class="form-group">
+              <label for="manualCharName">Nombre del deseo</label>
+              <input type="text" id="manualCharName" class="input-field" placeholder="Ej: Anastasya / Furina / Silverdawn" />
+            </div>
+            <div class="form-group" id="manualQtyGroup" style="display:none;">
+              <label for="manualQty">Cantidad de tiradas</label>
+              <input type="number" id="manualQty" class="input-field" min="1" max="90" value="1" />
+            </div>
+            <div class="form-group" id="manualPityGroup">
+              <label for="manualCharPity">Pity objetivo (opcional)</label>
+              <input type="number" id="manualCharPity" class="input-field" min="1" max="90" placeholder="Vacío = usar pity actual" />
+            </div>
+            <div class="form-group" id="manualCondGroup">
               <label for="manualWon5050">Condición 50/50</label>
               <select id="manualWon5050" class="input-field">
                 <option value="won">Ganado 50/50</option>
@@ -1756,10 +1756,37 @@
             </div>
           </div>
           <div style="margin-top:0.8rem;text-align:right;">
-            <button class="action-btn" id="btnAddManual5"><img src="assets/ui/sparkle.svg"
+            <button type="button" class="action-btn" id="btnAddManual5"><img src="assets/ui/sparkle.svg"
                 style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" />Añadir al
               Historial</button>
           </div>
+        </div>
+
+        <!-- Opt-in silencioso compartido (desactivado por defecto) -->
+        <div class="wish-optin-card" id="wishStatsOptInBox">
+          <div class="wish-optin-row">
+            <input type="checkbox" switch id="wishStatsOptIn" name="wish_stats_opt_in" class="wish-optin-switch"
+              aria-describedby="wishStatsOptInDesc" />
+            <label for="wishStatsOptIn" class="wish-optin-label" id="lblWishStatsOptIn">Contribuir de forma anónima a
+              futuras estadísticas globales</label>
+          </div>
+          <p id="wishStatsOptInDesc" class="wish-optin-desc">Opcional (desactivado por defecto). Solo envía resúmenes
+            agregados por banner (tiradas, pity 5★ y 50/50) con hash irreversible. Nunca envía tu correo, token ni UID.
+            <a href="/privacy">Política de privacidad</a>.</p>
+        </div>
+
+        <!-- Pie compartido de progreso y mensajes para todas las pestañas -->
+        <div class="import-shared-footer">
+          <div id="importProgressWrapper" class="import-progress-wrapper" style="display:none;">
+            <div class="import-progress-bar">
+              <div class="import-progress-fill" id="importProgressFill" style="width:0%;"></div>
+            </div>
+            <span id="importProgressText" class="import-progress-text"
+              style="font-size:0.82rem;color:#93c5fd;display:block;margin-top:0.35rem;">Conectando con la API de
+              HoYoverse...</span>
+          </div>
+          <p id="importStatusMsg" class="status-msg" role="status" aria-live="polite" style="margin-top:0.5rem;"></p>
+          <p id="importStatsNote" class="import-stats-note" role="status" aria-live="polite"></p>
         </div>
       </div>
 

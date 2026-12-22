@@ -1224,18 +1224,18 @@ function applyStaticTranslations(t) {
       roleLbl: "Rol:",
       psBannerStrong: "Método Rápido y Seguro (Solo PC):",
       psBannerSub: "Sin contraseñas ni permisos de administrador. Abre Genshin Impact (F3 ➔ Historial) antes de ejecutar el comando.",
-      psStep1: "1. Abre Windows PowerShell, copia y pega el siguiente comando:",
-      psStep2: "2. Pulsa ENTRAR: el script descargará tus tiradas directamente desde HoYoverse y las copiará a tu portapapeles",
-      psStep3: "3. Vuelve aquí y haz clic en el botón 'Pegar' (o pulsa Ctrl + V) abajo:",
+      psStep1: "Abre Genshin Impact (F3 ➔ Historial), copia este comando y ejecútalo en Windows PowerShell",
+      psStep2: "Pega el resultado copiado o enlace con authkey y pulsa Importar",
+      optInLabel: "Contribuir de forma anónima a futuras estadísticas globales",
+      optInDesc: "Opcional (desactivado por defecto). Solo envía resúmenes agregados por banner (tiradas, pity 5★ y 50/50) con hash irreversible. Nunca envía tu correo, token ni UID.",
       urlPlaceholder: "Haz clic en 'Pegar' o pega aquí tus deseos (Ctrl + V)...",
             btnPaste: "Pegar",
       btnImportNow: "Importar Deseos",
-      btnClearTest: "Borrar Datos",
       btnPasteClip: "Pegar del Portapapeles",
       btnProcessCsv: "Procesar Texto Copiado",
       manBanner: "Banner",
-      manName: "Nombre del 5★",
-      manPity: "Pity (Tirada en que salió)",
+      manName: "Nombre del deseo",
+      manPity: "Pity objetivo (opcional)",
       manCond: "Condición 50/50",
       manAddBtn: "Añadir al Historial",
       pmTitle: "Gestor de Perfiles de Cuenta (Multi-UID)",
@@ -1259,18 +1259,18 @@ function applyStaticTranslations(t) {
       roleLbl: "Role:",
       psBannerStrong: "Fast & Safe Method (PC Only):",
       psBannerSub: "No passwords or admin rights needed. Open Genshin Impact (F3 ➔ History) before running the command.",
-      psStep1: "1. Open Windows PowerShell, copy and paste the script below:",
-      psStep2: "2. Press ENTER: the script will download your wishes directly from HoYoverse and copy them to your clipboard",
-      psStep3: "3. Come back here and click 'Paste' (or press Ctrl + V) below:",
+      psStep1: "Open Genshin Impact (F3 ➔ History), copy this command and run it in Windows PowerShell",
+      psStep2: "Paste the copied result or authkey link and click Import",
+      optInLabel: "Anonymously contribute to future global statistics",
+      optInDesc: "Optional (off by default). Only sends aggregated banner summaries (pulls, 5★ pity, and 50/50) with an irreversible hash. Never sends your email, token, or UID.",
       urlPlaceholder: "Click 'Paste' or paste your wishes here (Ctrl + V)...",
             btnPaste: "Paste",
       btnImportNow: "Import Wishes",
-      btnClearTest: "Clear Data",
       btnPasteClip: "Paste from Clipboard",
       btnProcessCsv: "Process Copied Text",
       manBanner: "Banner",
-      manName: "5★ Name",
-      manPity: "Pity (Pull number)",
+      manName: "Wish name",
+      manPity: "Target pity (optional)",
       manCond: "50/50 Status",
       manAddBtn: "Add to History",
       pmTitle: "Account Profile Manager (Multi-UID)",
@@ -1294,18 +1294,18 @@ function applyStaticTranslations(t) {
       roleLbl: "Função:",
       psBannerStrong: "Método Rápido e Seguro (Apenas PC):",
       psBannerSub: "Sem senhas ou permissões de administrador. Abra o Genshin Impact (F3 ➔ Histórico) antes de executar o comando.",
-      psStep1: "1. Abra o Windows PowerShell, copie e cole o comando abaixo:",
-      psStep2: "2. Pressione ENTER: o script baixará suas orações diretamente da HoYoverse e as copiará para a área de transferência",
-      psStep3: "3. Volte aqui e clique no botão 'Colar' (ou pressione Ctrl + V) abaixo:",
+      psStep1: "Abra o Genshin Impact (F3 ➔ Histórico), copie este comando e execute no Windows PowerShell",
+      psStep2: "Cole o resultado copiado ou link com authkey e clique em Importar",
+      optInLabel: "Contribuir anonimamente para futuras estatísticas globais",
+      optInDesc: "Opcional (desativado por padrão). Envia apenas resumos agregados por banner (orações, pity 5★ e 50/50) com hash irreversível. Nunca envia seu e-mail, token ou UID.",
       urlPlaceholder: "Clique em 'Colar' ou cole suas orações aqui (Ctrl + V)...",
             btnPaste: "Colar",
       btnImportNow: "Importar Orações",
-      btnClearTest: "Limpar Dados",
       btnPasteClip: "Colar da Área de Transferência",
       btnProcessCsv: "Processar Texto Copiado",
       manBanner: "Banner",
-      manName: "Nome do 5★",
-      manPity: "Pity (Tirada em que saiu)",
+      manName: "Nome do desejo",
+      manPity: "Pity alvo (opcional)",
       manCond: "Condição 50/50",
       manAddBtn: "Adicionar ao Histórico",
       pmTitle: "Gerenciador de Perfis de Conta (Multi-UID)",
@@ -1329,18 +1329,18 @@ function applyStaticTranslations(t) {
       roleLbl: "ロール:",
       psBannerStrong: "高速＆安全なインポート (PC専用):",
       psBannerSub: "パスワードや管理者権限は不要です。コマンド実行前に原神を開き (F3 ➔ 履歴) を表示してください。",
-      psStep1: "1. Windows PowerShellを開き、以下のスクリプトをコピー＆ペーストします:",
-      psStep2: "2. Enterキーを押すと、スクリプトが祈願履歴を直接ダウンロードしてクリップボードにコピーします",
-      psStep3: "3. ここに戻り、下の「貼り付け」ボタン（または Ctrl + V）をクリックします:",
+      psStep1: "原神を開き (F3 ➔ 履歴)、下のコマンドをWindows PowerShellで実行します",
+      psStep2: "コピーされた結果またはauthkeyリンクを貼り付けてインポートをクリックします",
+      optInLabel: "将来のグローバル統計に匿名で協力する",
+      optInDesc: "任意（初期設定はオフ）。不可逆ハッシュ付きでバナー別の集計概要（回数・★5天井・50/50）のみ送信します。メール・トークン・UIDは送信しません。",
       urlPlaceholder: "「貼り付け」をクリックするか、ここに祈願データを貼り付け (Ctrl + V)...",
             btnPaste: "貼り付け",
       btnImportNow: "祈願をインポート",
-      btnClearTest: "データ消去",
       btnPasteClip: "クリップボードから貼り付け",
       btnProcessCsv: "テキストを処理",
       manBanner: "祈願バナー",
-      manName: "★5 名前",
-      manPity: "天井カウント (Pity)",
+      manName: "祈願の名前",
+      manPity: "目標天井 (任意)",
       manCond: "50/50 判定",
       manAddBtn: "履歴に追加",
       pmTitle: "アカウントプロファイル管理 (マルチUID)",
@@ -1364,18 +1364,18 @@ function applyStaticTranslations(t) {
       roleLbl: "역할:",
       psBannerStrong: "빠르고 안전한 가져오기 (PC 전용):",
       psBannerSub: "비밀번호나 관리자 권한이 필요 없습니다. 명령 실행 전에 원신을 열고 (F3 ➔ 내역)을 확인하세요.",
-      psStep1: "1. Windows PowerShell을 열고 아래 스크립트를 복사하여 붙여넣으세요:",
-      psStep2: "2. ENTER를 누르면 스크립트가 기원 기록을 직접 다운로드하여 클립보드에 복사합니다",
-      psStep3: "3. 여기로 돌아와 아래의 '붙여넣기' 버튼(또는 Ctrl + V)을 클릭합니다:",
+      psStep1: "원신을 열고 (F3 ➔ 내역) 아래 명령을 Windows PowerShell에서 실행하세요",
+      psStep2: "복사된 결과 또는 authkey 링크를 붙여넣고 가져오기를 누르세요",
+      optInLabel: "향후 글로벌 통계에 익명으로 기여하기",
+      optInDesc: "선택 사항(기본 꺼짐). 복구 불가능한 해시와 함께 배너별 요약(뽑기 수, 5★ 천장, 50/50)만 전송합니다. 이메일, 토큰, UID는 절대 전송하지 않습니다.",
       urlPlaceholder: "'붙여넣기'를 클릭하거나 여기에 기원 데이터를 붙여넣기 (Ctrl + V)...",
             btnPaste: "붙여넣기",
       btnImportNow: "기원 가져오기",
-      btnClearTest: "데이터 삭제",
       btnPasteClip: "클립보드에서 붙여넣기",
       btnProcessCsv: "복사한 텍스트 처리",
       manBanner: "기원 배너",
-      manName: "5★ 이름",
-      manPity: "천장 (획득한 뽑기 수)",
+      manName: "기원 이름",
+      manPity: "목표 천장 (선택)",
       manCond: "50/50 상태",
       manAddBtn: "내역에 추가",
       pmTitle: "계정 프로필 관리 (멀티 UID)",
@@ -1410,7 +1410,11 @@ function applyStaticTranslations(t) {
   const stepBodies = document.querySelectorAll("#importPanelPs .wish-step-body > strong");
   if (stepBodies[0]) stepBodies[0].textContent = ex.psStep1;
   if (stepBodies[1]) stepBodies[1].textContent = ex.psStep2;
-  if (stepBodies[2]) stepBodies[2].textContent = ex.psStep3;
+  if (ex.optInLabel) setTextIfPresent("lblWishStatsOptIn", ex.optInLabel);
+  const optInDescEl = document.getElementById("wishStatsOptInDesc");
+  if (optInDescEl && ex.optInDesc) {
+    optInDescEl.innerHTML = `${escapeHtml(ex.optInDesc)} <a href="/privacy">${escapeHtml(ex.ftPrivacy || "Política de privacidad")}</a>.`;
+  }
 
   const urlInp = document.getElementById("wishUrlInput");
   if (urlInp) urlInp.placeholder = ex.urlPlaceholder;
@@ -1422,7 +1426,6 @@ function applyStaticTranslations(t) {
   };
   setBtnLabelWithIcon("btnPasteClipboard", ex.btnPaste);
   setBtnLabelWithIcon("btnParseWishUrl", ex.btnImportNow);
-  setBtnLabelWithIcon("btnDevClearWishes", ex.btnClearTest);
   setBtnLabelWithIcon("btnPasteTextClipboard", ex.btnPasteClip);
   setBtnLabelWithIcon("btnProcessCsvPaste", ex.btnProcessCsv);
   setBtnLabelWithIcon("btnAddManual5", ex.manAddBtn);
@@ -3995,6 +3998,39 @@ function initWishCounterEvents() {
   const btnToggle = document.getElementById("btnToggleImport");
   const drawer = document.getElementById("importDrawer");
   const btnClose = document.getElementById("btnCloseImportDrawer");
+
+  const selectImportTab = (target) => {
+    const tabBtnsAll = document.querySelectorAll(".import-tab-btn");
+    tabBtnsAll.forEach((b) => {
+      const active = b.dataset.importTab === target;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    const psPanel = document.getElementById("importPanelPs");
+    const jsonPanel = document.getElementById("importPanelJson");
+    const manualPanel = document.getElementById("importPanelManual");
+    const optInBox = document.getElementById("wishStatsOptInBox");
+    if (psPanel) psPanel.style.display = target === "powershell" ? "block" : "none";
+    if (jsonPanel) jsonPanel.style.display = target === "json" ? "block" : "none";
+    if (manualPanel) manualPanel.style.display = target === "manual" ? "block" : "none";
+    if (optInBox) optInBox.style.display = target === "manual" ? "none" : "block";
+  };
+
+  // Inicializar switch opt-in (apagado por defecto + mejora progresiva si no hay atributo nativo switch)
+  const optInInput = document.getElementById("wishStatsOptIn");
+  if (optInInput) {
+    optInInput.checked = isWishStatsOptInEnabled();
+    if (!("switch" in HTMLInputElement.prototype)) {
+      optInInput.setAttribute("role", "switch");
+      optInInput.classList.add("is-fallback-switch");
+    }
+    optInInput.addEventListener("change", () => {
+      try {
+        localStorage.setItem(WISH_STATS_OPT_IN_KEY, optInInput.checked ? "true" : "false");
+      } catch (e) {}
+    });
+  }
+
   if (btnToggle && drawer) {
     btnToggle.addEventListener("click", () => {
       drawer.classList.toggle("open");
@@ -4008,16 +4044,11 @@ function initWishCounterEvents() {
     btnClose.addEventListener("click", () => drawer.classList.remove("open"));
   }
 
-  // 2. Tabs del Drawer de Importación (PowerShell, JSON, Manual)
+  // 2. Tabs del Drawer de Importación (PC, Archivo, Manual)
   const tabBtns = document.querySelectorAll(".import-tab-btn");
   tabBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
-      tabBtns.forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const target = btn.dataset.importTab;
-      document.getElementById("importPanelPs").style.display = target === "powershell" ? "block" : "none";
-      document.getElementById("importPanelJson").style.display = target === "json" ? "block" : "none";
-      document.getElementById("importPanelManual").style.display = target === "manual" ? "block" : "none";
+      selectImportTab(btn.dataset.importTab);
     });
   });
 
@@ -4028,14 +4059,15 @@ function initWishCounterEvents() {
       const code = document.getElementById("psCommandText").textContent;
       navigator.clipboard.writeText(code).then(() => {
         btnCopy.innerHTML = '<img src="assets/ui/check.svg" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡Copiado!';
-        setTimeout(() => { btnCopy.innerHTML = '<img src="assets/ui/clipboard.svg" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;" alt="" /> Copiar'; }, 2000);
+        setTimeout(() => { btnCopy.innerHTML = '<img src="assets/ui/clipboard.svg" style="width:14px;height:14px;" alt="" />'; }, 2000);
       });
     });
   }
 
-  // 4. Pegar enlace o datos JSON desde portapapeles
+  // Helper de pegado inteligente (PC)
   const btnPaste = document.getElementById("btnPasteClipboard");
-  if (btnPaste) {
+  const wishUrlInp = document.getElementById("wishUrlInput");
+  if (btnPaste && wishUrlInp) {
     btnPaste.addEventListener("click", async () => {
       const msgEl = document.getElementById("importStatusMsg");
       try {
@@ -4045,21 +4077,49 @@ function initWishCounterEvents() {
         const isUrl = trimmed.includes("authkey=");
 
         if (isJson || isUrl) {
-          document.getElementById("wishUrlInput").value = trimmed;
-          msgEl.style.color = "#4ade80";
-          if (isJson) {
-            msgEl.innerHTML = '<img src="assets/ui/check.svg" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡Deseos detectados en el portapapeles! Haz clic en <strong>Importar Deseos</strong>.';
-          } else {
-            msgEl.innerHTML = '<img src="assets/ui/check.svg" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;" alt="" /> Enlace con authkey detectado en tu portapapeles.';
+          wishUrlInp.value = trimmed;
+          wishUrlInp.removeAttribute("aria-invalid");
+          if (msgEl) {
+            msgEl.style.color = "#4ade80";
+            if (isJson) {
+              msgEl.innerHTML = '<img src="assets/ui/check.svg" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡Deseos detectados en el portapapeles! Pulsa <strong>Importar Deseos</strong>.';
+            } else {
+              msgEl.innerHTML = '<img src="assets/ui/check.svg" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;" alt="" /> Enlace con authkey detectado. Pulsa <strong>Importar Deseos</strong>.';
+            }
           }
-        } else {
+        } else if (msgEl) {
           msgEl.style.color = "#f87171";
-          msgEl.textContent = "El portapapeles no contiene tiradas ni enlace. Ejecuta primero el comando de PowerShell (Paso 1).";
+          msgEl.textContent = "El portapapeles no contiene tiradas ni un enlace con authkey=. Ejecuta primero el comando de PowerShell (Paso 1).";
         }
       } catch (err) {
-        msgEl.style.color = "#facc15";
-        msgEl.textContent = "Permiso de portapapeles no concedido por el navegador. Usa Ctrl + V para pegar.";
+        if (msgEl) {
+          msgEl.style.color = "#facc15";
+          msgEl.textContent = "Permiso de portapapeles no concedido por el navegador. Usa Ctrl + V para pegar.";
+        }
       }
+    });
+  }
+
+  // Detección al pegar y limpieza de aria-invalid al editar
+  if (wishUrlInp) {
+    wishUrlInp.addEventListener("input", () => {
+      wishUrlInp.removeAttribute("aria-invalid");
+    });
+    wishUrlInp.addEventListener("paste", () => {
+      setTimeout(() => {
+        const val = (wishUrlInp.value || "").trim();
+        const msgEl = document.getElementById("importStatusMsg");
+        if (!msgEl || !val) return;
+        const isJson = val.startsWith("{") || val.startsWith("[") || val.includes('"uigf_version"') || val.includes('"list"');
+        const isUrl = val.includes("authkey=");
+        if (isJson || isUrl) {
+          wishUrlInp.removeAttribute("aria-invalid");
+          msgEl.style.color = "#4ade80";
+          msgEl.textContent = isJson
+            ? "Datos JSON detectados. Pulsa Importar Deseos para cargarlos."
+            : "Enlace con authkey detectado. Pulsa Importar Deseos para descargar tu historial.";
+        }
+      }, 0);
     });
   }
 
@@ -4069,20 +4129,24 @@ function initWishCounterEvents() {
     btnLoadRecent.addEventListener("click", handleLoadRecentWishes);
   }
 
-  // 5. Procesar URL de deseos
-  const btnParse = document.getElementById("btnParseWishUrl");
-  if (btnParse) {
-    btnParse.addEventListener("click", handleWishUrlImport);
+  // 5. Envío del formulario de importación (PC)
+  const pcImportForm = document.getElementById("wishUrlImportForm");
+  if (pcImportForm) {
+    pcImportForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleWishUrlImport("wishUrlInput", "btnParseWishUrl");
+    });
+  } else {
+    const btnParse = document.getElementById("btnParseWishUrl");
+    if (btnParse) {
+      btnParse.addEventListener("click", () => handleWishUrlImport("wishUrlInput", "btnParseWishUrl"));
+    }
   }
 
-  // 5b. Borrado de deseos para pruebas de desarrollo
-  const btnDevClear = document.getElementById("btnDevClearWishes");
-  if (btnDevClear) {
-    btnDevClear.addEventListener("click", handleDevClearWishes);
-  }
+  // 5b. Borrado del historial de deseos
   const btnHeaderClear = document.getElementById("btnHeaderClearWishes");
   if (btnHeaderClear) {
-    btnHeaderClear.addEventListener("click", handleDevClearWishes);
+    btnHeaderClear.addEventListener("click", handleClearWishes);
   }
 
   // 6. Subir archivo Excel / JSON / CSV (Paimon.moe / UIGF v4.0)
@@ -4133,7 +4197,13 @@ function initWishCounterEvents() {
     btnExport.addEventListener("click", handleExportUIGF);
   }
 
-  // 8. Registro Manual de 5★
+  // 8. Registro Manual (5★, 4★ y 3★)
+  const manualRarityEl = document.getElementById("manualRarity");
+  const manualBannerEl = document.getElementById("manualBanner");
+  if (manualRarityEl) manualRarityEl.addEventListener("change", syncManualFormFields);
+  if (manualBannerEl) manualBannerEl.addEventListener("change", syncManualFormFields);
+  syncManualFormFields();
+
   const btnManual = document.getElementById("btnAddManual5");
   if (btnManual) {
     btnManual.addEventListener("click", handleAddManual5Star);
@@ -4944,6 +5014,7 @@ async function handleLoadRecentWishes() {
     triggerDriveSyncStamp();
     renderWishesDashboard();
     if (typeof renderProfileManager === "function") renderProfileManager();
+    maybeSubmitAnonymousWishStats(fileUid, state.rawWishes);
   } catch (err) {
     console.warn("Fallo lectura fetch:", err);
     if (progressWrapper) progressWrapper.style.display = "none";
@@ -4954,11 +5025,86 @@ async function handleLoadRecentWishes() {
   }
 }
 
+const WISH_STATS_OPT_IN_KEY = "spirifly_stats_opt_in_v1";
+let cachedBannersCatalog = null;
+
+function isWishStatsOptInEnabled() {
+  try {
+    return localStorage.getItem(WISH_STATS_OPT_IN_KEY) === "true";
+  } catch (e) {
+    return false;
+  }
+}
+
+async function loadBannersCatalogCached() {
+  if (cachedBannersCatalog) return cachedBannersCatalog;
+  const res = await fetch("/banners_catalog.json", { cache: "default" });
+  if (!res.ok) throw new Error(`No se pudo cargar el catálogo (${res.status})`);
+  cachedBannersCatalog = await res.json();
+  return cachedBannersCatalog;
+}
+
+/**
+ * Envío silencioso en segundo plano de resúmenes anónimos pre-agregados (opt-in explícito).
+ */
+async function maybeSubmitAnonymousWishStats(uid, wishes) {
+  const noteEl = document.getElementById("importStatsNote");
+  if (!isWishStatsOptInEnabled()) {
+    if (noteEl) noteEl.textContent = "";
+    return;
+  }
+  if (window.location.protocol === "file:" || typeof WishEngine === "undefined") return;
+  if (typeof WishEngine.buildAnonymousBannerSummaries !== "function" || typeof WishEngine.computeContributorHash !== "function") return;
+
+  try {
+    const catalog = await loadBannersCatalogCached();
+    const contributorHash = await WishEngine.computeContributorHash("genshin", uid);
+    const summary = WishEngine.buildAnonymousBannerSummaries(wishes, catalog, uid, "genshin");
+    if (!contributorHash || !summary || summary.batches.length === 0) return;
+
+    let totalAccepted = 0;
+    let totalUnchanged = 0;
+
+    for (let i = 0; i < summary.batches.length; i++) {
+      const resp = await fetch("/api/stats/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          game_id: summary.game_id,
+          server: summary.server,
+          contributor_hash: contributorHash,
+          banners: summary.batches[i]
+        })
+      });
+      if (!resp.ok) {
+        console.warn("Aporte anónimo omitido:", resp.status);
+        return;
+      }
+      const data = await resp.json();
+      if (data && data.ok) {
+        totalAccepted += Number(data.accepted || 0);
+        totalUnchanged += Number(data.unchanged || 0);
+      }
+    }
+
+    if (noteEl) {
+      if (totalAccepted > 0) {
+        noteEl.textContent = `Aporte anónimo enviado: ${totalAccepted} banner(s) actualizado(s).`;
+      } else if (totalUnchanged > 0) {
+        noteEl.textContent = "Aporte anónimo ya estaba al día.";
+      }
+    }
+  } catch (err) {
+    console.warn("No se pudo enviar el resumen anónimo opt-in:", err);
+  }
+}
+
 /**
  * Descarga en vivo e importador del historial de deseos desde el enlace oficial de HoYoverse
  */
-async function handleWishUrlImport() {
-  const inputEl = document.getElementById("wishUrlInput");
+async function handleWishUrlImport(inputId = "wishUrlInput", submitBtnId = "btnParseWishUrl") {
+  const inputEl = document.getElementById(inputId) || document.getElementById("wishUrlInput");
+  const submitBtn = document.getElementById(submitBtnId);
   const rawInput = inputEl ? inputEl.value.trim() : "";
   const msgEl = document.getElementById("importStatusMsg");
   const progressWrapper = document.getElementById("importProgressWrapper");
@@ -4966,22 +5112,29 @@ async function handleWishUrlImport() {
   const progressText = document.getElementById("importProgressText");
 
   if (!rawInput) {
+    if (inputEl) {
+      inputEl.setAttribute("aria-invalid", "true");
+      inputEl.focus();
+    }
     if (msgEl) {
       msgEl.style.color = "#f87171";
-      msgEl.innerHTML = '<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Por favor pega el resultado copiado por el script de PowerShell (Paso 1) o haz clic en "Pegar".';
+      msgEl.innerHTML = '<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Pega primero el resultado de PowerShell o tu enlace con <code>authkey=</code> (o pulsa "Pegar").';
     }
     return;
   }
 
+  if (inputEl) inputEl.removeAttribute("aria-invalid");
+  if (submitBtn) submitBtn.disabled = true;
+
   // CASO 1: Es un JSON directo copiado por el script de PowerShell o un backup UIGF
   const isJson = rawInput.startsWith("{") || rawInput.startsWith("[") || rawInput.includes('"uigf_version"') || rawInput.includes('"list"') || rawInput.includes('"gacha_type"');
 
-  if (isJson) {
-    if (progressWrapper) progressWrapper.style.display = "block";
-    if (progressFill) progressFill.style.width = "40%";
-    if (progressText) progressText.textContent = "Procesando tiradas de Genshin Impact...";
+  try {
+    if (isJson) {
+      if (progressWrapper) progressWrapper.style.display = "block";
+      if (progressFill) progressFill.style.width = "40%";
+      if (progressText) progressText.textContent = "Procesando tiradas de Genshin Impact...";
 
-    try {
       if (typeof WishEngine === "undefined") {
         throw new Error("El motor WishEngine no está disponible.");
       }
@@ -5035,37 +5188,32 @@ async function handleWishUrlImport() {
       triggerDriveSyncStamp();
       renderWishesDashboard();
       if (typeof renderProfileManager === "function") renderProfileManager();
+      maybeSubmitAnonymousWishStats(activeUid, state.rawWishes);
       return;
-    } catch (err) {
-      console.error("Error al importar JSON de deseos:", err);
-      if (progressWrapper) progressWrapper.style.display = "none";
+    }
+
+    // CASO 2: Es una URL de autenticación de HoYoverse
+    if (!rawInput.includes("authkey=")) {
+      if (inputEl) {
+        inputEl.setAttribute("aria-invalid", "true");
+        inputEl.focus();
+      }
       if (msgEl) {
         msgEl.style.color = "#f87171";
-        msgEl.textContent = "Error al procesar tiradas: " + err.message;
+        msgEl.innerHTML = '<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> El texto pegado no es un JSON ni un enlace válido con <code>authkey=</code>. Revisa los pasos arriba.';
       }
       return;
     }
-  }
 
-  // CASO 2: Es una URL de autenticación de HoYoverse
-  if (!rawInput.includes("authkey=")) {
+    if (progressWrapper) progressWrapper.style.display = "block";
+    if (progressFill) progressFill.style.width = "5%";
+    if (progressText) progressText.textContent = "Iniciando conexión con HoYoverse...";
+
     if (msgEl) {
-      msgEl.style.color = "#f87171";
-      msgEl.innerHTML = '<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Pega el resultado copiado por el script de PowerShell (Paso 1) o un enlace con \'authkey=\'.';
+      msgEl.style.color = "#60a5fa";
+      msgEl.innerHTML = '<img src="assets/ui/clock.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Conectando con los servidores oficiales de HoYoverse...';
     }
-    return;
-  }
 
-  if (progressWrapper) progressWrapper.style.display = "block";
-  if (progressFill) progressFill.style.width = "5%";
-  if (progressText) progressText.textContent = "Iniciando conexión con HoYoverse...";
-
-  if (msgEl) {
-    msgEl.style.color = "#60a5fa";
-    msgEl.innerHTML = '<img src="assets/ui/clock.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Conectando con los servidores oficiales de HoYoverse...';
-  }
-
-  try {
     let parsedUrl;
     try {
       parsedUrl = new URL(rawInput);
@@ -5086,6 +5234,18 @@ async function handleWishUrlImport() {
 
     let downloadedWishes = [];
     let detectedUid = null;
+
+    const host = window.location.hostname.toLowerCase();
+    const isSameProxyOrigin =
+      host === "spirifly.app" ||
+      host === "www.spirifly.app" ||
+      host === "spirifly.pages.dev" ||
+      host.endsWith(".spirifly.pages.dev") ||
+      host === "localhost" ||
+      host === "127.0.0.1";
+    const proxyEndpoint = isSameProxyOrigin
+      ? "/api/corsproxy"
+      : "https://spirifly.app/api/corsproxy";
 
     for (let b = 0; b < banners.length; b++) {
       const banner = banners[b];
@@ -5108,12 +5268,6 @@ async function handleWishUrlImport() {
         params.set("lang", "es-es");
 
         const targetUrl = `${baseApi}?${params.toString()}`;
-        
-        // Proxy CORS nativo en Cloudflare (/api/corsproxy), idéntico al mecanismo de Paimon.moe
-        const isSpiriflyOrigin = window.location.hostname.includes("spirifly.app");
-        const proxyEndpoint = isSpiriflyOrigin
-          ? `/api/corsproxy`
-          : `https://spirifly.app/api/corsproxy`;
 
         let res;
         try {
@@ -5128,8 +5282,14 @@ async function handleWishUrlImport() {
 
         const data = await res.json();
         if (data.retcode !== 0) {
+          if (data.retcode === -100) {
+            throw new Error("El enlace de autorización (authkey) es inválido o está incompleto. Cópialo completo desde https:// hasta el final.");
+          }
           if (data.retcode === -101) {
-            throw new Error("La clave de autorización (authkey) ha expirado (>24h). Abre el Historial en Genshin Impact y vuelve a ejecutar el comando en PowerShell.");
+            throw new Error("Tu enlace de autorización expiró (>24 h). Abre Genshin Impact → Deseos (F3) → Historial y genera uno nuevo.");
+          }
+          if (data.retcode === -110) {
+            throw new Error("HoYoverse limitó temporalmente las consultas. Espera 20–30 segundos y vuelve a intentarlo.");
           }
           console.warn(`[HoYoverse API] Aviso en banner ${banner.key}:`, data.message);
           break;
@@ -5137,7 +5297,7 @@ async function handleWishUrlImport() {
 
         const list = (data.data && data.data.list) ? data.data.list : [];
         if (list.length === 0) {
-          break; // Fin de este banner
+          break;
         }
 
         for (let i = 0; i < list.length; i++) {
@@ -5150,7 +5310,6 @@ async function handleWishUrlImport() {
         lastEndId = list[list.length - 1].id;
         page++;
 
-        // Pequeña pausa de 220ms para respetar el rate limit de HoYoverse
         await new Promise((r) => setTimeout(r, 220));
       }
     }
@@ -5219,6 +5378,7 @@ async function handleWishUrlImport() {
     triggerDriveSyncStamp();
     renderWishesDashboard();
     if (typeof renderProfileManager === "function") renderProfileManager();
+    maybeSubmitAnonymousWishStats(activeUid, state.rawWishes);
   } catch (err) {
     console.error("Error en handleWishUrlImport:", err);
     if (progressWrapper) progressWrapper.style.display = "none";
@@ -5233,23 +5393,25 @@ async function handleWishUrlImport() {
             </strong>
             <p style="font-size:0.82rem;color:#cbd5e1;line-height:1.45;margin:0.35rem 0 0.5rem 0;">
               Por políticas de seguridad del navegador (CORS), las páginas web no pueden consultar directamente la API de HoYoverse.<br><br>
-              <strong>Solución recomendada (1 clic):</strong> Ejecuta el script de PowerShell del <strong>Paso 1</strong>. El script descargará automáticamente todas tus tiradas directamente desde HoYoverse y las copiará a tu portapapeles de forma 100% segura y privada. Luego vuelve aquí y haz clic en <strong>Pegar</strong>.
+              <strong>Solución recomendada (1 clic):</strong> En PC ejecuta el comando de PowerShell del <strong>Paso 1</strong>, vuelve aquí y pulsa <strong>Pegar</strong> → <strong>Importar Deseos</strong>.
             </p>
           </div>
         `;
       } else {
-        msgEl.textContent = "Error al descargar tiradas: " + err.message;
+        msgEl.textContent = "Error al importar tiradas: " + err.message;
       }
     }
+  } finally {
+    if (submitBtn) submitBtn.disabled = false;
   }
 }
 
 /**
- * Borrado rápido de deseos importados para pruebas de desarrollo
+ * Borrado completo del historial de deseos de la cuenta activa
  */
-async function handleDevClearWishes() {
+async function handleClearWishes() {
   const activeUid = state.activeWishUid || (typeof WishEngine !== "undefined" ? WishEngine.getActiveAccountUid() : "default");
-  const ok = confirm(`[MODO PRUEBAS]\n¿Deseas borrar todos los deseos guardados del UID ${activeUid} para probar la importación limpia desde cero?`);
+  const ok = confirm(`¿Deseas borrar todo el historial de deseos guardado para el UID ${activeUid}? Esta acción limpia tu historial local.`);
   if (!ok) return;
 
   if (typeof WishEngine !== "undefined") {
@@ -5270,13 +5432,11 @@ async function handleDevClearWishes() {
   const msgEl = document.getElementById("importStatusMsg");
   if (msgEl) {
     msgEl.style.color = "#fbbf24";
-    msgEl.innerHTML = `<img src="assets/ui/trash.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Deseos del UID ${escapeHtml(activeUid)} borrados con éxito. El historial está vacío para tus pruebas.`;
+    msgEl.innerHTML = `<img src="assets/ui/trash.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Historial de deseos del UID ${escapeHtml(activeUid)} borrado correctamente.`;
   }
-  
+
   const urlInput = document.getElementById("wishUrlInput");
   if (urlInput) urlInput.value = "";
-
-  alert(`Datos de deseos borrados exitosamente para el UID ${activeUid}. Ahora puedes probar la importación limpia.`);
 }
 
 /**
@@ -5353,6 +5513,7 @@ function processWishFile(file) {
 
       triggerDriveSyncStamp();
       renderWishesDashboard();
+      maybeSubmitAnonymousWishStats(fileUid, state.rawWishes);
     } catch (err) {
       console.error("Error al procesar archivo de deseos:", err);
       if (msgEl) {
@@ -5425,6 +5586,7 @@ async function handlePasteCsvImport() {
     if (area) area.value = "";
     triggerDriveSyncStamp();
     renderWishesDashboard();
+    maybeSubmitAnonymousWishStats(fileUid, state.rawWishes);
   } catch (err) {
     console.error("Error al procesar texto CSV:", err);
     if (msgEl) {
@@ -5452,63 +5614,167 @@ function handleExportUIGF() {
   URL.revokeObjectURL(url);
 }
 
+function syncManualFormFields() {
+  const rarityEl = document.getElementById("manualRarity");
+  const bannerEl = document.getElementById("manualBanner");
+  const typeEl = document.getElementById("manualItemType");
+  const nameEl = document.getElementById("manualCharName");
+  const pityGroup = document.getElementById("manualPityGroup");
+  const pityEl = document.getElementById("manualCharPity");
+  const condGroup = document.getElementById("manualCondGroup");
+  const qtyGroup = document.getElementById("manualQtyGroup");
+
+  const rarity = rarityEl ? rarityEl.value : "5";
+  const banner = bannerEl ? bannerEl.value : "character";
+  const is5 = rarity === "5";
+  const is3 = rarity === "3";
+
+  if (pityGroup) pityGroup.style.display = is5 ? "" : "none";
+  if (condGroup) condGroup.style.display = (is5 && banner !== "standard") ? "" : "none";
+  if (qtyGroup) qtyGroup.style.display = is5 ? "none" : "";
+
+  if (pityEl) {
+    pityEl.max = banner === "weapon" ? "80" : "90";
+  }
+  if (typeEl) {
+    typeEl.value = (is3 || banner === "weapon") ? "Arma" : "Personaje";
+  }
+  if (nameEl) {
+    if (rarity === "5") nameEl.placeholder = "Ej: Anastasya / Furina / Silverdawn";
+    else if (rarity === "4") nameEl.placeholder = "Ej: Bennett / Layla / Espada de Favonius";
+    else nameEl.placeholder = "Opcional (ej: Garrote del Debate)";
+  }
+}
+
 /**
- * Registro Manual de un 5★
+ * Registro Manual de deseos (5★, 4★ y 3★). Nunca se envía al aporte anónimo D1.
  */
 async function handleAddManual5Star() {
   const bannerKey = document.getElementById("manualBanner").value;
-  const name = document.getElementById("manualCharName").value.trim();
-  const pity = Math.max(1, Math.min(90, parseInt(document.getElementById("manualCharPity").value || "75", 10)));
-  const condition = document.getElementById("manualWon5050").value;
+  const rarityEl = document.getElementById("manualRarity");
+  const typeEl = document.getElementById("manualItemType");
+  const qtyEl = document.getElementById("manualQty");
+  const nameEl = document.getElementById("manualCharName");
+  const pityEl = document.getElementById("manualCharPity");
+  const condEl = document.getElementById("manualWon5050");
+  const msgEl = document.getElementById("importStatusMsg");
 
-  if (!name) {
-    alert("Por favor ingresa el nombre del personaje o arma 5★.");
+  const rarity = rarityEl ? rarityEl.value : "5";
+  let name = nameEl ? nameEl.value.trim() : "";
+  const itemType = typeEl ? typeEl.value : (rarity === "3" || bannerKey === "weapon" ? "Arma" : "Personaje");
+
+  if (!name && rarity !== "3") {
+    if (msgEl) {
+      msgEl.style.color = "#f87171";
+      msgEl.textContent = `Ingresa el nombre del deseo ${rarity}★ antes de añadirlo.`;
+    }
+    if (nameEl) nameEl.focus();
     return;
+  }
+  if (!name && rarity === "3") {
+    name = "Deseo 3★";
   }
 
   const gachaTypeMap = { character: "301", weapon: "302", standard: "200", chronicled: "500" };
   const gachaType = gachaTypeMap[bannerKey] || "301";
-  const nowStr = new Date().toISOString().replace("T", " ").substring(0, 19);
-
+  const activeUid = state.activeWishUid || "default";
+  const baseMs = Date.now();
+  const formatWishTime = (ms) => new Date(ms).toISOString().replace("T", " ").substring(0, 19);
   const newWishes = [];
-  for (let p = 1; p < pity; p++) {
+
+  if (rarity === "5") {
+    const hardPity = bannerKey === "weapon" ? 80 : 90;
+    const rawTarget = pityEl ? pityEl.value.trim() : "";
+    let currentBannerPity = 0;
+    if (typeof WishEngine !== "undefined" && Array.isArray(state.rawWishes)) {
+      const full = WishEngine.processFullHistory(state.rawWishes);
+      if (full[bannerKey] && full[bannerKey].stats) {
+        currentBannerPity = Number(full[bannerKey].stats.currentPity5 || 0);
+      }
+    }
+
+    let fillersNeeded = 0;
+    if (rawTarget !== "") {
+      const targetPity = Math.max(1, Math.min(hardPity, parseInt(rawTarget, 10) || 1));
+      if (targetPity > currentBannerPity + 1) {
+        fillersNeeded = targetPity - 1 - currentBannerPity;
+      }
+    }
+
+    for (let i = 0; i < fillersNeeded; i++) {
+      newWishes.push({
+        id: `manual_${baseMs}_f${i}`,
+        uid: activeUid,
+        gacha_type: gachaType,
+        item_id: "",
+        count: "1",
+        time: formatWishTime(baseMs + i * 1000),
+        name: "Deseo 3★ (manual)",
+        lang: "es-es",
+        item_type: "Arma",
+        rank_type: "3"
+      });
+    }
+
+    const condition = condEl ? condEl.value : "won";
+    const isPromoBanner = bannerKey !== "standard";
+    const isRadiance = isPromoBanner && condition === "radiance";
+    const isGuar = isPromoBanner && condition === "guaranteed";
+    const resolvedType = (typeof WishEngine !== "undefined" && WishEngine.STANDARD_5STAR_WEAPONS.has(name)) ? "Arma" : itemType;
+
     newWishes.push({
-      id: "man_" + Date.now() + "_" + p,
-      uid: state.activeWishUid || "default",
+      id: `manual_${baseMs}_5s`,
+      uid: activeUid,
       gacha_type: gachaType,
       item_id: "",
       count: "1",
-      time: nowStr,
-      name: p % 9 === 0 ? "Bennett" : "Garrote del Debate",
+      time: formatWishTime(baseMs + fillersNeeded * 1000),
+      name: name,
       lang: "es-es",
-      item_type: p % 9 === 0 ? "Personaje" : "Arma",
-      rank_type: p % 9 === 0 ? "4" : "3"
+      item_type: resolvedType,
+      rank_type: "5",
+      isCapturingRadiance: isRadiance,
+      isGuaranteed: isGuar
     });
+  } else {
+    const qty = Math.max(1, Math.min(90, parseInt((qtyEl && qtyEl.value) || "1", 10) || 1));
+    for (let i = 0; i < qty; i++) {
+      newWishes.push({
+        id: `manual_${baseMs}_${rarity}s_${i}`,
+        uid: activeUid,
+        gacha_type: gachaType,
+        item_id: "",
+        count: "1",
+        time: formatWishTime(baseMs + i * 1000),
+        name: name,
+        lang: "es-es",
+        item_type: itemType,
+        rank_type: rarity
+      });
+    }
   }
-
-  const isRadiance = condition === "radiance";
-  const isGuar = condition === "guaranteed";
-  newWishes.push({
-    id: "man_5star_" + Date.now(),
-    uid: state.activeWishUid || "default",
-    gacha_type: gachaType,
-    item_id: "",
-    count: "1",
-    time: nowStr,
-    name: name,
-    lang: "es-es",
-    item_type: WishEngine.STANDARD_5STAR_WEAPONS.has(name) ? "Arma" : "Personaje",
-    rank_type: "5",
-    isCapturingRadiance: isRadiance,
-    isGuaranteed: isGuar
-  });
 
   if (typeof WishEngine !== "undefined") {
     state.rawWishes = WishEngine.mergeWishes(state.rawWishes, newWishes);
-    await WishEngine.saveWishesToStorage(state.activeWishUid, state.rawWishes);
+    await WishEngine.saveWishesToStorage(activeUid, state.rawWishes);
   }
 
-  document.getElementById("manualCharName").value = "";
+  if (nameEl) nameEl.value = "";
+  if (qtyEl) qtyEl.value = "1";
+  if (pityEl) pityEl.value = "";
+
+  if (msgEl) {
+    msgEl.style.color = "#4ade80";
+    if (rarity === "5") {
+      const fillers = newWishes.length - 1;
+      msgEl.textContent = fillers > 0
+        ? `¡5★ "${name}" añadido al historial (+${fillers} tiradas 3★ previas para alcanzar el pity indicado)!`
+        : `¡5★ "${name}" añadido al historial sobre tu pity actual!`;
+    } else {
+      msgEl.textContent = `¡${newWishes.length} tirada(s) ${rarity}★ ("${name}") añadida(s) al historial!`;
+    }
+  }
+
   triggerDriveSyncStamp();
   renderWishesDashboard();
 }

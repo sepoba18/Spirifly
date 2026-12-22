@@ -1,4 +1,4 @@
-Add-Type -AssemblyName System.Web
+﻿Add-Type -AssemblyName System.Web
 
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "       Spirifly - Extractor Oficial de Deseos             " -ForegroundColor Yellow
@@ -162,5 +162,5 @@ Write-Host "========================================================" -Foregroun
 Write-Host "`nEnlace listo para pegar en Spirifly:`n" -ForegroundColor Yellow
 Write-Host $validUrl -ForegroundColor Gray
 Write-Host ""
-Write-Host "Pega el enlace en Spirifly (Paso 4) y haz clic en 'Importar Deseos'." -ForegroundColor White
+Write-Host "Pega el enlace en Spirifly (Paso 2) y haz clic en 'Importar Deseos'." -ForegroundColor White
 Write-Host ""
