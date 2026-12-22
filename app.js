@@ -989,6 +989,8 @@ function initApp() {
 
   // Wish Counter events
   initWishCounterEvents();
+  initWishCalculators();
+  initTheoryRotations();
 
   // Google Drive Sync toggle
   document.getElementById("toggleConflictSwitch").addEventListener("click", () => {
@@ -2675,19 +2677,19 @@ function calculateFullCharacterTheorycraft() {
       bannerDefBonus.style.color = "var(--text-muted)";
     } else if (charLv === 95) {
       bannerTitle.innerHTML = `<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Ascensión Especial: Nivel 95 (1 Estela sin nombre)`;
-      bannerDesc.textContent = `Consumida 1 Estela sin nombre (obtenida por duplicado C7+ en gachapón). +3.5% Stats base. Mitigación DEF: ${(defMult * 100).toFixed(2)}%. Reacción base: 1563.2 (+8.0%).`;
+      bannerDesc.textContent = `Consumida 1 Estela sin nombre (obtenida por duplicado C7+ en gachapón). +3.5% Stats base. Mitigación DEF: ${(defMult * 100).toFixed(2)}%. Reacción base: 1767.87 (+22.2%).`;
       bannerDefBonus.textContent = `+${defGainPct}% Daño Neto DEF`;
       bannerDefBonus.style.color = "#86efac";
     } else {
       bannerTitle.innerHTML = `<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:2px;" alt="" /><img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Ascensión Suprema: Nivel 100 (3 Estelas sin nombre en total)`;
-      bannerDesc.textContent = `Consumidas 3 Estelas sin nombre en total (duplicados C7+). +7.5% Stats base. Mitigación DEF: ${(defMult * 100).toFixed(2)}%. Reacción base: 1680.5 (+16.1%).`;
+      bannerDesc.textContent = `Consumidas 3 Estelas sin nombre en total (duplicados C7+). +7.5% Stats base. Mitigación DEF: ${(defMult * 100).toFixed(2)}%. Reacción base: 2145.43 (+48.3%).`;
       bannerDefBonus.textContent = `+${defGainPct}% Daño Neto DEF`;
       bannerDefBonus.style.color = "#86efac";
     }
   }
 
   // Multiplicador de Reacción Amplificadora o Catalítica (Base de nivel escala a Nv. 95/100)
-  const reactionBaseLv = charLv === 100 ? 1680.5 : (charLv === 95 ? 1563.2 : 1446.85);
+  const reactionBaseLv = charLv === 100 ? 2145.43 : (charLv === 95 ? 1767.87 : 1446.85);
   const emAmpBonus = (2.78 * em) / (em + 1400);
   const emCatBonus = (5 * em) / (em + 1200);
   let ampMult = 1.0;
@@ -4394,8 +4396,35 @@ async function renderWishesDashboard() {
     state.rawWishes = [];
   }
 
+  // Asegurar catálogo de banners cargado para sincronizar tiempos reales y Senda Divina
+  ensureBannersCatalogLoaded();
+
   // 2. Procesar con WishEngine
   const fullResult = WishEngine.processFullHistory(state.rawWishes);
+  const categorizedRaw = WishEngine.categorizeWishes(state.rawWishes);
+  const activeServerKey = resolveActiveServerKey();
+  const savedFateState = loadSavedWeaponFate(state.activeWishUid);
+  const weaponState = (typeof WishEngine.evaluateWeaponBannerState === "function")
+    ? WishEngine.evaluateWeaponBannerState(categorizedRaw.weapon, cachedBannersCatalog, {
+        serverKey: activeServerKey,
+        nowMs: Date.now(),
+        manualFateState: savedFateState
+      })
+    : {
+        server: activeServerKey,
+        activeBannerInfo: { status: "unavailable" },
+        hasActiveBanner: false,
+        isFeaturedGuaranteed: Boolean(fullResult.weapon.stats.isGuaranteed),
+        fatePoints: 0,
+        remainingParts: null
+      };
+
+  // Sincronizar Senda Divina real (expira automáticamente al terminar/cambiar el banner)
+  fullResult.weapon.stats.fatePoints = weaponState.fatePoints;
+  if (savedFateState && (!weaponState.hasActiveBanner || savedFateState.bannerId !== weaponState.activeBannerInfo.bannerId)) {
+    clearSavedWeaponFate(state.activeWishUid);
+  }
+
   cachedFullWishResults = fullResult;
   WishShare.update(fullResult, state.lang);
 
@@ -4414,14 +4443,21 @@ async function renderWishesDashboard() {
   const bChr = fullResult.chronicled.stats;
 
   const guarShort = { es: "Garantizado ↑", en: "Guaranteed ↑", pt: "Garantido ↑", ja: "確定 ↑", ko: "확정 ↑" }[state.lang] || "Garantizado ↑";
-  const fpShort = { es: "1 Punto", en: "1 Fate Pt", pt: "1 Ponto", ja: "命定値1", ko: "운명 1pt" }[state.lang] || "1 Punto";
+  const fpShort = { es: "Senda 1/1 ↑", en: "1 Fate Pt ↑", pt: "1 Ponto ↑", ja: "命定値1 ↑", ko: "운명 1pt ↑" }[state.lang] || "Senda 1/1 ↑";
+  const promo7525Short = { es: "Promo 75/25 ↑", en: "Promo 75/25 ↑", pt: "Promo 75/25 ↑", ja: "PU 75/25 ↑", ko: "픽업 75/25 ↑" }[state.lang] || "Promo 75/25 ↑";
   const charBadge = document.getElementById("wbBadgeChar");
   if (charBadge) {
     charBadge.textContent = `Pity: ${bChar.currentPity5} | ${bChar.isGuaranteed ? guarShort : "50/50"}`;
   }
   const weapBadge = document.getElementById("wbBadgeWeap");
   if (weapBadge) {
-    weapBadge.textContent = `Pity: ${bWeap.currentPity5} | ${bWeap.isGuaranteed ? guarShort : (bWeap.fatePoints ? fpShort : "75/25")}`;
+    if (weaponState.fatePoints === 1 && weaponState.hasActiveBanner) {
+      weapBadge.textContent = `Pity: ${bWeap.currentPity5} | ${fpShort}`;
+    } else if (weaponState.isFeaturedGuaranteed) {
+      weapBadge.textContent = `Pity: ${bWeap.currentPity5} | ${promo7525Short}`;
+    } else {
+      weapBadge.textContent = `Pity: ${bWeap.currentPity5} | 75/25`;
+    }
   }
   const stdBadge = document.getElementById("wbBadgeStd");
   if (stdBadge) {
@@ -4444,9 +4480,34 @@ async function renderWishesDashboard() {
   if (kpiGrid) {
     const pctToHard = Math.min(100, (stats.currentPity5 / config.hardPity) * 100);
     const pctTo4 = Math.min(100, (stats.currentPity4 / 10) * 100);
-    const guarBadge = stats.isGuaranteed
-      ? `<span class="wish-status-badge badge-guar-active">${escapeHtml(tw.kpiGuar || "↑ 100% Garantizado")}</span>`
-      : `<span class="wish-status-badge badge-5050-active">${escapeHtml(tw.kpi5050 || "50/50 Activo")}</span>`;
+    const isWeaponTab = state.activeWishBanner === "weapon";
+
+    let guarBadge;
+    let pitySubExtra = "";
+    if (isWeaponTab) {
+      if (weaponState.fatePoints === 1 && weaponState.hasActiveBanner) {
+        const remTxt = formatBannerRemaining(weaponState.remainingParts);
+        const verTag = `v${weaponState.activeBannerInfo.version} F${weaponState.activeBannerInfo.phase}`;
+        guarBadge = `<span class="wish-status-badge badge-guar-active">↑ Senda Divina 1/1</span>`;
+        pitySubExtra = `<div style="font-size:0.71rem;color:#fde68a;margin-top:0.35rem;">Vence en ${escapeHtml(remTxt)} · ${escapeHtml(verTag)} (${escapeHtml(getServerDisplayLabel(weaponState.server))})</div>`;
+      } else if (weaponState.isFeaturedGuaranteed) {
+        guarBadge = `<span class="wish-status-badge badge-promo7525-active">↑ Promocional 75/25</span>`;
+        pitySubExtra = `<div style="font-size:0.71rem;color:#7dd3fc;margin-top:0.35rem;">Se hereda entre banners (50/50 entre las 2 promocionales).</div>`;
+      } else {
+        guarBadge = `<span class="wish-status-badge badge-5050-active">75/25 Activo</span>`;
+      }
+    } else {
+      guarBadge = stats.isGuaranteed
+        ? `<span class="wish-status-badge badge-guar-active">${escapeHtml(tw.kpiGuar || "↑ 100% Garantizado")}</span>`
+        : `<span class="wish-status-badge badge-5050-active">${escapeHtml(tw.kpi5050 || "50/50 Activo")}</span>`;
+    }
+
+    const card4RateHtml = isWeaponTab
+      ? `<span style="color:#34d399;font-weight:800;">75/25: ${stats.win7525Pct}%</span>`
+      : `<span style="color:#34d399;font-weight:800;">50/50: ${stats.win5050Pct}%</span>`;
+    const card4SubHtml = isWeaponTab
+      ? `75/25 Ganados: <strong>${stats.won7525Count}</strong> | Perdidos: <strong>${stats.lost7525Count}</strong>`
+      : `${escapeHtml(tw.kpiWon || "50/50 Ganados:")} <strong>${stats.won5050Count}</strong> | ${escapeHtml(tw.kpiLost || "Perdidos:")} <strong>${stats.lost5050Count}</strong>`;
 
     kpiGrid.innerHTML = `
       <div class="wish-kpi-card gold">
@@ -4457,6 +4518,7 @@ async function renderWishesDashboard() {
         </div>
         <div class="wish-kpi-subtext">${escapeHtml(tw.kpiToSoft || "Faltan")} <strong>${stats.pullsToSoft}</strong> ${escapeHtml(tw.kpiForSoft || "para Soft Pity")} (${config.softPity})</div>
         <div class="wish-kpi-progress"><div class="wish-kpi-progress-fill fill-gold" style="width:${pctToHard}%;"></div></div>
+        ${pitySubExtra}
       </div>
 
       <div class="wish-kpi-card purple">
@@ -4480,12 +4542,12 @@ async function renderWishesDashboard() {
       </div>
 
       <div class="wish-kpi-card green">
-        <div class="wish-kpi-header"><span>${escapeHtml(tw.kpiLuckTitle || "Rendimiento y Suerte")}</span><span style="color:#34d399;font-weight:800;">50/50: ${stats.win5050Pct}%</span></div>
+        <div class="wish-kpi-header"><span>${escapeHtml(tw.kpiLuckTitle || "Rendimiento y Suerte")}</span>${card4RateHtml}</div>
         <div class="wish-kpi-value-row">
           <span class="wish-kpi-big-num" style="color:#34d399;">${stats.avg5Pity}</span>
           <span style="font-size:0.95rem;color:var(--text-muted);font-weight:700;">${escapeHtml(tw.kpiPullsPer5 || "tiradas / 5★")}</span>
         </div>
-        <div class="wish-kpi-subtext">${escapeHtml(tw.kpiWon || "50/50 Ganados:")} <strong>${stats.won5050Count}</strong> | ${escapeHtml(tw.kpiLost || "Perdidos:")} <strong>${stats.lost5050Count}</strong></div>
+        <div class="wish-kpi-subtext">${card4SubHtml}</div>
         <div style="font-size:0.72rem;color:var(--text-muted);margin-top:0.4rem;">${escapeHtml(tw.kpiNextProb || "Probabilidad tirada")} #${stats.currentPity5 + 1}: <strong>${stats.nextPullProb}%</strong></div>
       </div>
     `;
@@ -4667,6 +4729,10 @@ async function renderWishesDashboard() {
   // 10. Tabla de Historial Paginada
   renderWishHistoryTable();
 
+  // 11. Mantener sincronizada la calculadora exacta y cuenta regresiva del banner de armas
+  if (typeof window.refreshWishBannerSync === "function") {
+    window.refreshWishBannerSync(true);
+  }
 }
 
 /**
@@ -4999,6 +5065,7 @@ async function handleLoadRecentWishes() {
 
     const isOnlySeed = existingForUid.length > 0 && existingForUid.every((w) => w.id && w.id.startsWith("seed_"));
     state.rawWishes = isOnlySeed ? importedWishes : WishEngine.mergeWishes(existingForUid, importedWishes);
+    syncActiveAccountServerFromUid(fileUid);
     await WishEngine.saveWishesToStorage(fileUid, state.rawWishes);
 
     if (progressFill) progressFill.style.width = "100%";
@@ -5038,9 +5105,28 @@ function isWishStatsOptInEnabled() {
 
 async function loadBannersCatalogCached() {
   if (cachedBannersCatalog) return cachedBannersCatalog;
-  const res = await fetch("/banners_catalog.json", { cache: "default" });
-  if (!res.ok) throw new Error(`No se pudo cargar el catálogo (${res.status})`);
-  cachedBannersCatalog = await res.json();
+  const catalogPromise = fetch("/banners_catalog.json", { cache: "default" }).then((res) => {
+    if (!res.ok) throw new Error(`No se pudo cargar el catálogo (${res.status})`);
+    return res.json();
+  });
+  const livePromise = (window.location.protocol !== "file:")
+    ? fetch("/api/banners/active", { cache: "default" })
+        .then((res) => (res.ok ? res.json() : null))
+        .catch(() => null)
+    : Promise.resolve(null);
+
+  const [baseCatalog, livePayload] = await Promise.all([catalogPromise, livePromise]);
+  if (
+    livePayload &&
+    livePayload.ok &&
+    Array.isArray(livePayload.banners) &&
+    typeof WishEngine !== "undefined" &&
+    typeof WishEngine.mergeLiveBannersIntoCatalog === "function"
+  ) {
+    cachedBannersCatalog = WishEngine.mergeLiveBannersIntoCatalog(baseCatalog, livePayload);
+  } else {
+    cachedBannersCatalog = baseCatalog;
+  }
   return cachedBannersCatalog;
 }
 
@@ -5165,6 +5251,7 @@ async function handleWishUrlImport(inputId = "wishUrlInput", submitBtnId = "btnP
         : WishEngine.mergeWishesDetailed(existingForUid, importedWishes);
 
       state.rawWishes = mergeResult.mergedWishes;
+      syncActiveAccountServerFromUid(activeUid);
       await WishEngine.saveWishesToStorage(activeUid, state.rawWishes);
 
       if (progressFill) progressFill.style.width = "100%";
@@ -5326,6 +5413,7 @@ async function handleWishUrlImport(inputId = "wishUrlInput", submitBtnId = "btnP
     if (typeof AccountManager !== "undefined" && activeUid !== "default") {
       AccountManager.setAccountUid(AccountManager.getActiveAccountId(), activeUid);
     }
+    syncActiveAccountServerFromUid(activeUid);
     if (typeof WishEngine !== "undefined") {
       WishEngine.setActiveAccountUid(activeUid);
       WishEngine.saveProfile({
@@ -5500,6 +5588,7 @@ function processWishFile(file) {
         : WishEngine.mergeWishesDetailed(existingForUid, importedWishes);
 
       state.rawWishes = mergeResult.mergedWishes;
+      syncActiveAccountServerFromUid(fileUid);
       await WishEngine.saveWishesToStorage(fileUid, state.rawWishes);
 
       if (msgEl) {
@@ -5572,6 +5661,7 @@ async function handlePasteCsvImport() {
       : WishEngine.mergeWishesDetailed(existingForUid, importedWishes);
 
     state.rawWishes = mergeResult.mergedWishes;
+    syncActiveAccountServerFromUid(fileUid);
     await WishEngine.saveWishesToStorage(fileUid, state.rawWishes);
 
     if (msgEl) {
@@ -5678,8 +5768,14 @@ async function handleAddManual5Star() {
   const gachaTypeMap = { character: "301", weapon: "302", standard: "200", chronicled: "500" };
   const gachaType = gachaTypeMap[bannerKey] || "301";
   const activeUid = state.activeWishUid || "default";
+  const activeServerKey = resolveActiveServerKey();
   const baseMs = Date.now();
-  const formatWishTime = (ms) => new Date(ms).toISOString().replace("T", " ").substring(0, 19);
+  const formatWishTime = (ms) => {
+    if (typeof WishEngine !== "undefined" && typeof WishEngine.formatServerTimestamp === "function") {
+      return WishEngine.formatServerTimestamp(ms, activeServerKey);
+    }
+    return new Date(ms).toISOString().replace("T", " ").substring(0, 19);
+  };
   const newWishes = [];
 
   if (rarity === "5") {
@@ -5733,6 +5829,7 @@ async function handleAddManual5Star() {
       lang: "es-es",
       item_type: resolvedType,
       rank_type: "5",
+      manualCondition: condition,
       isCapturingRadiance: isRadiance,
       isGuaranteed: isGuar
     });
@@ -7695,6 +7792,780 @@ async function handleDeleteActiveProfile() {
 }
 
 document.addEventListener("DOMContentLoaded", initApp);
+
+// =====================================================================
+// PASO 3: CALCULADORA EXACTA (3.1) SINCRONIZADA + ROTACIONES (3.3)
+// =====================================================================
+let wishCalculatorsInitialized = false;
+let theoryRotationsInitialized = false;
+let bannersCatalogFetchStarted = false;
+let wishBannerSyncTimerId = null;
+let lastKnownWeaponBannerId = "__init__";
+let lastSyncedAccountSignature = "";
+let rotActionsState = [];
+
+function resolveActiveServerKey() {
+  if (typeof WishEngine !== "undefined") {
+    const candidateUids = [];
+    if (typeof AccountManager !== "undefined") {
+      candidateUids.push(AccountManager.getAccountUid(AccountManager.getActiveAccountId()));
+    }
+    candidateUids.push(state.activeWishUid);
+    if (typeof WishEngine.getActiveAccountUid === "function") {
+      candidateUids.push(WishEngine.getActiveAccountUid());
+    }
+    for (let i = 0; i < candidateUids.length; i++) {
+      const k = typeof WishEngine.normalizeServerKey === "function"
+        ? WishEngine.normalizeServerKey(candidateUids[i])
+        : null;
+      if (k) return k;
+    }
+
+    const activeAccId = (typeof AccountManager !== "undefined")
+      ? AccountManager.getActiveAccountId()
+      : (localStorage.getItem("account") || "main");
+    try {
+      const rawSettings = localStorage.getItem(`${activeAccId}-settings`);
+      if (rawSettings) {
+        const parsed = JSON.parse(rawSettings);
+        const srv = typeof WishEngine.normalizeServerChoice === "function"
+          ? WishEngine.normalizeServerChoice(parsed && parsed.server)
+          : null;
+        if (srv) return srv;
+      }
+    } catch (e) {}
+
+    const selEl = document.getElementById("selAccountServer");
+    if (selEl && typeof WishEngine.normalizeServerChoice === "function") {
+      const srv = WishEngine.normalizeServerChoice(selEl.value);
+      if (srv) return srv;
+    }
+  }
+  return "america";
+}
+
+function syncActiveAccountServerFromUid(uid) {
+  if (typeof WishEngine === "undefined" || typeof WishEngine.normalizeServerKey !== "function") return;
+  const serverKey = WishEngine.normalizeServerKey(uid);
+  if (!serverKey) return;
+  const accId = (typeof AccountManager !== "undefined")
+    ? AccountManager.getActiveAccountId()
+    : (localStorage.getItem("account") || "main");
+  try {
+    const raw = localStorage.getItem(`${accId}-settings`);
+    const current = raw ? JSON.parse(raw) : { ar: 60, wl: 9, server: "america" };
+    const currentNormalized = typeof WishEngine.normalizeServerChoice === "function"
+      ? WishEngine.normalizeServerChoice(current.server)
+      : current.server;
+    if (currentNormalized !== serverKey) {
+      current.server = serverKey;
+      localStorage.setItem(`${accId}-settings`, JSON.stringify(current));
+      if (state && typeof state === "object") state.accountSettings = current;
+      const selEl = document.getElementById("selAccountServer");
+      if (selEl) selEl.value = serverKey;
+    }
+  } catch (e) {}
+}
+
+function getServerDisplayLabel(serverKey) {
+  if (serverKey === "europe") return "Europa (UTC+1)";
+  if (serverKey === "asia") return "Asia / TW-HK-MO (UTC+8)";
+  return "América (UTC-5)";
+}
+
+function formatBannerRemaining(parts) {
+  if (!parts) return "";
+  if (parts.days > 0) return `${parts.days}d ${parts.hours}h ${parts.minutes}m`;
+  if (parts.hours > 0) return `${parts.hours}h ${parts.minutes}m`;
+  if (parts.minutes > 0) return `${parts.minutes}m`;
+  return "< 1m";
+}
+
+function formatBannerEndShort(serverTs) {
+  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(String(serverTs || ""));
+  if (!m) return String(serverTs || "");
+  return `${m[3]}/${m[2]} ${m[4]}:${m[5]}`;
+}
+
+function formatFeaturedItemName(slug) {
+  return String(slug || "")
+    .split("_")
+    .filter(Boolean)
+    .map((w) => (w === "of" || w === "the" || w === "and" ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(" ");
+}
+
+function getWeaponFateStorageKey(uid) {
+  const clean = String(uid || "default").trim() || "default";
+  return `spirifly_weapon_fate_${clean}`;
+}
+
+function loadSavedWeaponFate(uid) {
+  try {
+    const raw = localStorage.getItem(getWeaponFateStorageKey(uid));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed.bannerId !== "string") return null;
+    return {
+      bannerId: parsed.bannerId,
+      fatePoints: Number(parsed.fatePoints) === 1 ? 1 : 0,
+      savedAtMs: Number(parsed.savedAtMs) || 0
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+function saveWeaponFate(uid, bannerId, fatePoints) {
+  if (!bannerId) return;
+  try {
+    localStorage.setItem(getWeaponFateStorageKey(uid), JSON.stringify({
+      bannerId: bannerId,
+      fatePoints: Number(fatePoints) === 1 ? 1 : 0,
+      savedAtMs: Date.now()
+    }));
+  } catch (e) {}
+}
+
+function clearSavedWeaponFate(uid) {
+  try {
+    localStorage.removeItem(getWeaponFateStorageKey(uid));
+  } catch (e) {}
+}
+
+function ensureBannersCatalogLoaded() {
+  if (cachedBannersCatalog || bannersCatalogFetchStarted) return;
+  if (typeof loadBannersCatalogCached !== "function" || window.location.protocol === "file:") return;
+  bannersCatalogFetchStarted = true;
+  loadBannersCatalogCached().then(() => {
+    renderWishesDashboard();
+    if (typeof window.refreshWishBannerSync === "function") {
+      window.refreshWishBannerSync(true);
+    }
+  }).catch(() => {
+    bannersCatalogFetchStarted = false;
+  });
+}
+
+function renderWishProbCurveSvg(curve, requestedPulls) {
+  const container = document.getElementById("calcProbChart");
+  if (!container || !Array.isArray(curve) || curve.length < 2) return;
+  const width = 460;
+  const height = 118;
+  const padL = 34;
+  const padR = 12;
+  const padT = 10;
+  const padB = 22;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+  const maxX = Math.max(1, curve[curve.length - 1].pulls);
+
+  const toX = (x) => padL + (x / maxX) * plotW;
+  const toY = (y) => padT + plotH - y * plotH;
+
+  const points = curve.map((pt) => `${toX(pt.pulls).toFixed(1)},${toY(pt.prob).toFixed(1)}`).join(" ");
+  const areaPoints = `${toX(curve[0].pulls).toFixed(1)},${toY(0).toFixed(1)} ${points} ${toX(curve[curve.length - 1].pulls).toFixed(1)},${toY(0).toFixed(1)}`;
+  const reqClamped = Math.max(0, Math.min(maxX, requestedPulls));
+  const markerX = toX(reqClamped).toFixed(1);
+
+  container.innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Curva de probabilidad acumulada">
+      <line x1="${padL}" y1="${toY(0.5).toFixed(1)}" x2="${width - padR}" y2="${toY(0.5).toFixed(1)}" stroke="rgba(148,163,184,0.25)" stroke-dasharray="3 3" />
+      <line x1="${padL}" y1="${toY(0.9).toFixed(1)}" x2="${width - padR}" y2="${toY(0.9).toFixed(1)}" stroke="rgba(148,163,184,0.25)" stroke-dasharray="3 3" />
+      <text x="4" y="${(toY(1) + 4).toFixed(1)}" fill="#94a3b8" font-size="9">100%</text>
+      <text x="8" y="${(toY(0.5) + 3).toFixed(1)}" fill="#94a3b8" font-size="9">50%</text>
+      <text x="16" y="${(toY(0) + 2).toFixed(1)}" fill="#94a3b8" font-size="9">0%</text>
+      <polygon points="${areaPoints}" fill="rgba(59,130,246,0.16)" />
+      <polyline fill="none" stroke="#60a5fa" stroke-width="2" points="${points}" />
+      <line x1="${markerX}" y1="${padT}" x2="${markerX}" y2="${padT + plotH}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="3 2" />
+      <text x="${padL}" y="${height - 5}" fill="#94a3b8" font-size="9">0</text>
+      <text x="${width - padR - 28}" y="${height - 5}" fill="#94a3b8" font-size="9">${maxX} tir.</text>
+    </svg>
+  `;
+}
+
+function initWishCalculators() {
+  if (wishCalculatorsInitialized) return;
+  const section = document.getElementById("wishCalcSection");
+  if (!section || typeof WishEngine === "undefined") return;
+  wishCalculatorsInitialized = true;
+
+  const bannerTypeEl = document.getElementById("calcBannerType");
+  const pityEl = document.getElementById("calcPity");
+  const pullsEl = document.getElementById("calcPulls");
+  const targetCopiesEl = document.getElementById("calcTargetCopies");
+  const charGuarGroup = document.getElementById("calcCharGuarGroup");
+  const guarEl = document.getElementById("calcGuaranteed");
+  const radGroup = document.getElementById("calcRadianceGroup");
+  const radEl = document.getElementById("calcRadianceCounter");
+  const fateGroup = document.getElementById("calcFateGroup");
+  const fateEl = document.getElementById("calcFatePoints");
+  const weapGuarGroup = document.getElementById("calcWeaponGuarGroup");
+  const weapGuarEl = document.getElementById("calcWeaponFeaturedGuar");
+  const fateNoteEl = document.getElementById("calcFateStatusNote");
+  const expiryBadge = document.getElementById("weaponBannerExpiryBadge");
+
+  let latestWeaponState = null;
+
+  const computeWeaponState = () => {
+    const serverKey = resolveActiveServerKey();
+    const weapWishes = (typeof WishEngine.categorizeWishes === "function" && Array.isArray(state.rawWishes))
+      ? WishEngine.categorizeWishes(state.rawWishes).weapon
+      : [];
+    if (typeof WishEngine.evaluateWeaponBannerState !== "function") {
+      return {
+        server: serverKey,
+        activeBannerInfo: { status: "unavailable" },
+        hasActiveBanner: false,
+        currentPity5: 0,
+        isFeaturedGuaranteed: false,
+        fatePoints: 0,
+        fateSource: "unavailable",
+        lastActive5IsAmbiguousFeatured: false,
+        remainingParts: null
+      };
+    }
+    return WishEngine.evaluateWeaponBannerState(weapWishes, cachedBannersCatalog, {
+      serverKey: serverKey,
+      nowMs: Date.now(),
+      manualFateState: loadSavedWeaponFate(state.activeWishUid)
+    });
+  };
+
+  const updateFateStatusNote = (ws) => {
+    if (!fateNoteEl) return;
+    if (bannerTypeEl.value !== "weapon") {
+      fateNoteEl.style.display = "none";
+      return;
+    }
+    const srvLabel = getServerDisplayLabel(ws.server);
+    if (!ws.hasActiveBanner) {
+      fateNoteEl.style.display = "block";
+      if (ws.activeBannerInfo.status === "between_banners") {
+        fateNoteEl.textContent = `Actualmente hay transición entre banners de armas en ${srvLabel}. La Senda Divina está reiniciada a 0/1 hasta que comience el próximo banner.`;
+      } else if (ws.activeBannerInfo.status === "catalog_outdated") {
+        fateNoteEl.textContent = `El último banner registrado ya finalizó en ${srvLabel}. La Senda Divina se reinició automáticamente a 0/1 (el 75/25 promocional sí se conserva).`;
+      } else {
+        fateNoteEl.textContent = "Sin sincronización de banner activo: la Senda Divina se mantiene en 0/1 por seguridad (el 75/25 promocional sí se conserva).";
+      }
+      return;
+    }
+
+    const remTxt = formatBannerRemaining(ws.remainingParts);
+    const verLabel = `v${ws.activeBannerInfo.version} Fase ${ws.activeBannerInfo.phase}`;
+    if (Number(fateEl.value) === 1) {
+      fateNoteEl.style.display = "block";
+      fateNoteEl.textContent = `Senda Divina 1/1 activa solo en ${verLabel} (${srvLabel}). Vence en ${remTxt} (${formatBannerEndShort(ws.expiresAtServerTime)} hora servidor); al cambiar el banner vuelve a 0/1 automáticamente.`;
+    } else if (ws.lastActive5IsAmbiguousFeatured) {
+      fateNoteEl.style.display = "block";
+      fateNoteEl.textContent = `Tu último 5★ en ${verLabel} fue un arma promocional: el historial no indica cuál de las 2 elegiste. Si no fue tu objetivo, marca Senda Divina 1/1 manualmente (se borrará sola en ${remTxt}).`;
+    } else {
+      fateNoteEl.style.display = "none";
+    }
+  };
+
+  const syncCalcTargetOptions = () => {
+    const isWeapon = bannerTypeEl.value === "weapon";
+    const prevVal = Number(targetCopiesEl.value) || 1;
+    targetCopiesEl.innerHTML = isWeapon
+      ? [1, 2, 3, 4, 5].map((n) => `<option value="${n}">R${n} (${n} ${n === 1 ? "copia" : "copias"})</option>`).join("")
+      : [1, 2, 3, 4, 5, 6, 7].map((n) => `<option value="${n}">C${n - 1} (${n} ${n === 1 ? "copia" : "copias"})</option>`).join("");
+    targetCopiesEl.value = String(Math.min(prevVal, isWeapon ? 5 : 7));
+
+    pityEl.max = isWeapon ? "79" : "89";
+    if (Number(pityEl.value) > Number(pityEl.max)) pityEl.value = pityEl.max;
+
+    charGuarGroup.style.display = isWeapon ? "none" : "";
+    radGroup.style.display = isWeapon ? "none" : "";
+    fateGroup.style.display = isWeapon ? "" : "none";
+    weapGuarGroup.style.display = isWeapon ? "" : "none";
+
+    const ws = latestWeaponState || computeWeaponState();
+    if (isWeapon) {
+      fateEl.disabled = !ws.hasActiveBanner;
+      if (!ws.hasActiveBanner) fateEl.value = "0";
+    }
+    updateFateStatusNote(ws);
+  };
+
+  const recalcProb = () => {
+    if (typeof WishEngine.calculateExactCharacterProbability !== "function") return;
+    const isWeapon = bannerTypeEl.value === "weapon";
+    const pity = Math.max(0, Number(pityEl.value) || 0);
+    const pulls = Math.max(0, Number(pullsEl.value) || 0);
+    const targetCopies = Math.max(1, Number(targetCopiesEl.value) || 1);
+    const ws = latestWeaponState || computeWeaponState();
+
+    let res;
+    if (isWeapon) {
+      res = WishEngine.calculateExactWeaponProbability({
+        currentPity: pity,
+        isFeaturedGuaranteed: weapGuarEl.value === "true",
+        fatePoints: Number(fateEl.value) || 0,
+        hasActiveBanner: ws.hasActiveBanner,
+        pulls: pulls,
+        targetCopies: targetCopies
+      });
+      updateFateStatusNote(ws);
+    } else {
+      res = WishEngine.calculateExactCharacterProbability({
+        currentPity: pity,
+        isGuaranteed: guarEl.value === "true",
+        radianceCounter: Number(radEl.value) || 0,
+        pulls: pulls,
+        targetCopies: targetCopies
+      });
+      if (fateNoteEl) fateNoteEl.style.display = "none";
+    }
+
+    const resultEl = document.getElementById("calcProbResult");
+    if (resultEl) {
+      const pct = (res.probability * 100).toFixed(2);
+      resultEl.textContent = `${pct}%`;
+      resultEl.style.color = res.probability >= 0.8 ? "#4ade80" : (res.probability >= 0.5 ? "#60a5fa" : "#fbbf24");
+    }
+
+    const msEl = document.getElementById("calcMilestones");
+    if (msEl && res.milestones) {
+      msEl.innerHTML = [
+        ["50%", res.milestones.p50],
+        ["80%", res.milestones.p80],
+        ["90%", res.milestones.p90],
+        ["99%", res.milestones.p99],
+        ["100% (Peor)", res.milestones.p100]
+      ].map(([lbl, val]) => `<span class="wish-milestone-pill">${escapeHtml(lbl)}: <strong>${val !== null ? val : "—"}</strong></span>`).join("");
+    }
+
+    renderWishProbCurveSvg(res.curve, pulls);
+  };
+
+  const refreshWishBannerSync = (skipDashboard = false) => {
+    const ws = computeWeaponState();
+    latestWeaponState = ws;
+    const info = ws.activeBannerInfo;
+    const srvLabel = getServerDisplayLabel(ws.server);
+
+    if (expiryBadge) {
+      expiryBadge.classList.remove("is-expired");
+      if (info.status === "active") {
+        const featNames = (info.featured5Star || []).map(formatFeaturedItemName).join(" / ") || info.shortName || info.name;
+        const remTxt = formatBannerRemaining(info.remainingParts);
+        const endTxt = formatBannerEndShort(info.endServerTime);
+        expiryBadge.textContent = `v${info.version} Fase ${info.phase} (${featNames}) · ${srvLabel} · Quedan ${remTxt} (fin ${endTxt})`;
+      } else if (info.status === "between_banners") {
+        expiryBadge.classList.add("is-expired");
+        expiryBadge.textContent = `Transición de banners · ${srvLabel} · Senda Divina en 0/1 hasta el próximo banner`;
+      } else if (info.status === "catalog_outdated") {
+        expiryBadge.classList.add("is-expired");
+        const lastVer = info.latestBanner ? `v${info.latestBanner.version} Fase ${info.latestBanner.phase}` : "anterior";
+        expiryBadge.textContent = `Banner ${lastVer} finalizado en ${srvLabel} · Senda Divina reiniciada a 0/1`;
+      } else {
+        expiryBadge.textContent = `Sincronizando banner activo · ${srvLabel}`;
+      }
+    }
+
+    const currentBannerId = ws.hasActiveBanner ? info.bannerId : null;
+    const accountSig = `${state.activeWishUid || "default"}|${ws.server}|${currentBannerId || "none"}`;
+    const bannerChanged = lastKnownWeaponBannerId !== "__init__" && lastKnownWeaponBannerId !== currentBannerId;
+    const contextChanged = lastSyncedAccountSignature !== accountSig;
+
+    if (!ws.hasActiveBanner) {
+      clearSavedWeaponFate(state.activeWishUid);
+      fateEl.value = "0";
+      fateEl.disabled = true;
+    } else {
+      fateEl.disabled = false;
+      if (contextChanged || bannerChanged) {
+        fateEl.value = String(ws.fatePoints);
+      }
+    }
+
+    lastKnownWeaponBannerId = currentBannerId;
+    lastSyncedAccountSignature = accountSig;
+
+    if (bannerChanged && !skipDashboard && typeof renderWishesDashboard === "function") {
+      renderWishesDashboard();
+      return;
+    }
+
+    recalcProb();
+  };
+
+  window.refreshWishBannerSync = refreshWishBannerSync;
+
+  bannerTypeEl.addEventListener("change", () => {
+    syncCalcTargetOptions();
+    recalcProb();
+  });
+
+  fateEl.addEventListener("change", () => {
+    const ws = latestWeaponState || computeWeaponState();
+    if (!ws.hasActiveBanner) {
+      fateEl.value = "0";
+      recalcProb();
+      return;
+    }
+    const val = Number(fateEl.value) === 1 ? 1 : 0;
+    saveWeaponFate(state.activeWishUid, ws.activeBannerInfo.bannerId, val);
+    latestWeaponState = computeWeaponState();
+    recalcProb();
+    if (typeof renderWishesDashboard === "function") {
+      renderWishesDashboard();
+    }
+  });
+
+  [pityEl, pullsEl, targetCopiesEl, guarEl, radEl, weapGuarEl].forEach((el) => {
+    if (!el) return;
+    el.addEventListener("input", recalcProb);
+    el.addEventListener("change", recalcProb);
+  });
+
+  const btnSyncHist = document.getElementById("btnSyncCalcFromHistory");
+  if (btnSyncHist) {
+    btnSyncHist.addEventListener("click", () => {
+      if (!Array.isArray(state.rawWishes) || state.rawWishes.length === 0) return;
+      const full = WishEngine.processFullHistory(state.rawWishes);
+      const isWeapon = bannerTypeEl.value === "weapon";
+      const stats = isWeapon ? full.weapon?.stats : full.character?.stats;
+      if (!stats) return;
+      pityEl.value = String(stats.currentPity5 || 0);
+      if (isWeapon) {
+        const ws = computeWeaponState();
+        latestWeaponState = ws;
+        weapGuarEl.value = ws.isFeaturedGuaranteed ? "true" : "false";
+        fateEl.disabled = !ws.hasActiveBanner;
+        fateEl.value = String(ws.hasActiveBanner ? ws.fatePoints : 0);
+      } else {
+        guarEl.value = stats.isGuaranteed ? "true" : "false";
+      }
+      recalcProb();
+    });
+  }
+
+  ensureBannersCatalogLoaded();
+  syncCalcTargetOptions();
+  refreshWishBannerSync(true);
+
+  if (wishBannerSyncTimerId) clearInterval(wishBannerSyncTimerId);
+  wishBannerSyncTimerId = setInterval(() => {
+    if (document.visibilityState !== "hidden") {
+      refreshWishBannerSync(false);
+    }
+  }, 60000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      refreshWishBannerSync(false);
+    }
+  });
+}
+
+function initTheoryRotations() {
+  if (theoryRotationsInitialized) return;
+  const rotPanel = document.getElementById("theoryRotationsPanel");
+  const buildsPanel = document.getElementById("theoryBuildsPanel");
+  const btnBuilds = document.getElementById("btnTheorySubBuilds");
+  const btnRot = document.getElementById("btnTheorySubRotations");
+  if (!rotPanel || !buildsPanel || !btnBuilds || !btnRot || typeof RotationEngine === "undefined") return;
+  theoryRotationsInitialized = true;
+
+  const setTheorySubtab = (tab) => {
+    const isRot = tab === "rotations";
+    btnBuilds.classList.toggle("active", !isRot);
+    btnRot.classList.toggle("active", isRot);
+    btnBuilds.setAttribute("aria-selected", !isRot ? "true" : "false");
+    btnRot.setAttribute("aria-selected", isRot ? "true" : "false");
+    buildsPanel.style.display = isRot ? "none" : "block";
+    rotPanel.style.display = isRot ? "block" : "none";
+  };
+  btnBuilds.addEventListener("click", () => setTheorySubtab("builds"));
+  btnRot.addEventListener("click", () => { setTheorySubtab("rotations"); recalcRotationCompare(); });
+
+  // Poblar selector de personajes desde ORIGINAL_SIMULATOR_DATA si está disponible
+  const charSelect = document.getElementById("rotCharSelect");
+  if (charSelect && typeof ORIGINAL_SIMULATOR_DATA !== "undefined" && ORIGINAL_SIMULATOR_DATA.characters) {
+    const keys = Object.keys(ORIGINAL_SIMULATOR_DATA.characters).sort();
+    charSelect.innerHTML = '<option value="">-- Seleccionar personaje (opcional) --</option>' +
+      keys.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, " "))}</option>`).join("");
+    charSelect.addEventListener("change", () => {
+      const c = ORIGINAL_SIMULATOR_DATA.characters[charSelect.value];
+      if (!c || !c.baseStats) return;
+      const baseAtk = Number(c.baseStats.atk90) || 250;
+      const estTotal = Math.round(baseAtk + 1650);
+      document.getElementById("rotALabel").value = `${charSelect.value} (Setup A)`;
+      document.getElementById("rotAScaling").value = String(estTotal);
+      document.getElementById("rotBLabel").value = `${charSelect.value} (Setup B)`;
+      document.getElementById("rotBScaling").value = String(Math.round(estTotal * 0.9));
+      recalcRotationCompare();
+    });
+  }
+
+  const reactionOptionsHtml = (selected) => {
+    const opts = [
+      ["none", "Sin reacción"],
+      ["vape_rev", "Vaporizado (1.5x)"],
+      ["vape_fwd", "Vaporizado (2.0x)"],
+      ["melt_rev", "Derretido (1.5x)"],
+      ["melt_fwd", "Derretido (2.0x)"],
+      ["aggravate", "Intensificación (1.15)"],
+      ["spread", "Propagación (1.25)"],
+      ["overloaded", "Sobrecarga (2.75)"],
+      ["electro_charged", "Electrocargado (2.0)"],
+      ["superconduct", "Superconductor (1.5)"],
+      ["shattered", "Rompehielo (3.0)"],
+      ["swirl", "Torbellino (0.6)"],
+      ["bloom", "Florecimiento (2.0)"],
+      ["hyperbloom", "Sobreflorecimiento (3.0)"],
+      ["burgeon", "Crepitar (3.0)"],
+      ["lunar_charged", "Cargado Lunar"],
+      ["lunar_bloom", "Florecimiento Lunar"],
+      ["stellar_conduct", "Conducto Estelar"],
+      ["stellar_swirl", "Torbellino Estelar"]
+    ];
+    return opts.map(([val, lbl]) => `<option value="${val}"${val === selected ? " selected" : ""}>${escapeHtml(lbl)}</option>`).join("");
+  };
+
+  const renderActionsList = () => {
+    const listEl = document.getElementById("rotActionsList");
+    if (!listEl) return;
+    listEl.innerHTML = rotActionsState.map((act, idx) => `
+      <div class="rot-action-row" data-act-idx="${idx}">
+        <input type="text" class="input-field rot-act-name" value="${escapeHtml(act.name)}" aria-label="Nombre de acción" />
+        <input type="number" class="input-field rot-act-tal" value="${act.talentPct}" step="1" title="Multiplicador de talento %" aria-label="Talento %" />
+        <input type="number" class="input-field rot-act-hits" value="${act.hits}" min="1" max="50" title="Golpes" aria-label="Golpes" />
+        <input type="number" class="input-field rot-act-frames" value="${act.animFrames}" min="0" max="1500" title="Frames @60 FPS" aria-label="Frames animación" />
+        <input type="number" class="input-field rot-act-hl" value="${act.hitlagFrames || 0}" min="0" max="120" title="Hitlag (frames)" aria-label="Hitlag frames" />
+        <select class="input-field rot-act-react" aria-label="Reacción">${reactionOptionsHtml(act.reaction || "none")}</select>
+        <label class="rot-action-direct-lbl" title="Talento directo Lunar/Estelar (3x)">
+          <input type="checkbox" class="rot-act-direct"${act.isDirectTalent ? " checked" : ""} /> 3x
+        </label>
+        <button type="button" class="action-btn danger btn-sm rot-act-del" title="Quitar acción" aria-label="Quitar acción">✕</button>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll(".rot-action-row").forEach((row) => {
+      const idx = Number(row.dataset.actIdx);
+      const syncAndCalc = () => {
+        const a = rotActionsState[idx];
+        if (!a) return;
+        a.name = row.querySelector(".rot-act-name").value;
+        a.talentPct = Number(row.querySelector(".rot-act-tal").value) || 0;
+        a.hits = Math.max(1, Number(row.querySelector(".rot-act-hits").value) || 1);
+        a.animFrames = Math.max(0, Number(row.querySelector(".rot-act-frames").value) || 0);
+        a.hitlagFrames = Math.max(0, Number(row.querySelector(".rot-act-hl").value) || 0);
+        a.reaction = row.querySelector(".rot-act-react").value;
+        a.isDirectTalent = !!row.querySelector(".rot-act-direct").checked;
+        recalcRotationCompare();
+      };
+      row.querySelectorAll("input, select").forEach((inp) => {
+        inp.addEventListener("input", syncAndCalc);
+        inp.addEventListener("change", syncAndCalc);
+      });
+      row.querySelector(".rot-act-del").addEventListener("click", () => {
+        if (rotActionsState.length <= 1) return;
+        rotActionsState.splice(idx, 1);
+        renderActionsList();
+        recalcRotationCompare();
+      });
+    });
+  };
+
+  const loadPreset = (presetKey) => {
+    const p = RotationEngine.ROTATION_PRESETS[presetKey] || RotationEngine.ROTATION_PRESETS.anastasya_cryo;
+    document.getElementById("rotEnemyLevel").value = String(p.enemyLevel);
+    document.getElementById("rotEnemyRes").value = String(p.baseResPct);
+    document.getElementById("rotResShred").value = String(p.resShredPct);
+    document.getElementById("rotDefShred").value = String(p.defShredPct);
+    document.getElementById("rotDefIgnore").value = String(p.defIgnorePct);
+    document.getElementById("rotSwapsCount").value = String(p.swapsCount);
+    document.getElementById("rotHitlagFrames").value = String(p.totalHitlagFrames);
+    document.getElementById("rotPingMs").value = String(p.pingMs);
+
+    const setSetup = (prefix, s) => {
+      document.getElementById(`rot${prefix}Label`).value = s.label;
+      document.getElementById(`rot${prefix}Level`).value = String(s.charLevel);
+      document.getElementById(`rot${prefix}Scaling`).value = String(s.scalingStat);
+      document.getElementById(`rot${prefix}Em`).value = String(s.em);
+      document.getElementById(`rot${prefix}Cr`).value = String(s.critRate);
+      document.getElementById(`rot${prefix}Cd`).value = String(s.critDmg);
+      document.getElementById(`rot${prefix}Dmg`).value = String(s.dmgBonusPct);
+      document.getElementById(`rot${prefix}ReactBonus`).value = String(s.reactionBonusPct);
+    };
+    setSetup("A", p.setupA);
+    setSetup("B", p.setupB);
+
+    document.getElementById("rotBurstCost").value = String(p.energy?.burstCost || 0);
+    document.getElementById("rotFlatEnergy").value = String(p.energy?.flatEnergy || 0);
+    const getPCount = (type, onField) => {
+      const hit = (p.energy?.particles || []).find((x) => x.type === type && !!x.onField === onField);
+      return hit ? hit.count : 0;
+    };
+    document.getElementById("rotPartSameOn").value = String(getPCount("same", true));
+    document.getElementById("rotPartSameOff").value = String(getPCount("same", false));
+    document.getElementById("rotPartClearOn").value = String(getPCount("clear", true));
+    document.getElementById("rotPartDiffOff").value = String(getPCount("diff", false));
+
+    rotActionsState = p.actions.map((a) => ({ ...a }));
+    renderActionsList();
+    syncPingPills();
+    recalcRotationCompare();
+  };
+
+  const syncPingPills = () => {
+    const curPing = Number(document.getElementById("rotPingMs")?.value) || 0;
+    document.querySelectorAll(".rot-ping-pill").forEach((btn) => {
+      btn.classList.toggle("active", Number(btn.dataset.ping) === curPing);
+    });
+  };
+
+  const readSetup = (prefix) => ({
+    label: document.getElementById(`rot${prefix}Label`).value || `Opción ${prefix}`,
+    charLevel: Number(document.getElementById(`rot${prefix}Level`).value) || 90,
+    stats: {
+      scalingStat: Number(document.getElementById(`rot${prefix}Scaling`).value) || 0,
+      em: Number(document.getElementById(`rot${prefix}Em`).value) || 0,
+      critRate: Number(document.getElementById(`rot${prefix}Cr`).value) || 0,
+      critDmg: Number(document.getElementById(`rot${prefix}Cd`).value) || 0,
+      dmgBonusPct: Number(document.getElementById(`rot${prefix}Dmg`).value) || 0,
+      reactionBonusPct: Number(document.getElementById(`rot${prefix}ReactBonus`).value) || 0
+    }
+  });
+
+  const recalcRotationCompare = () => {
+    const common = {
+      enemyLevel: Number(document.getElementById("rotEnemyLevel").value) || 90,
+      baseResPct: Number(document.getElementById("rotEnemyRes").value) || 10,
+      resShredPct: Number(document.getElementById("rotResShred").value) || 0,
+      defShredPct: Number(document.getElementById("rotDefShred").value) || 0,
+      defIgnorePct: Number(document.getElementById("rotDefIgnore").value) || 0,
+      swapsCount: Number(document.getElementById("rotSwapsCount").value) || 0,
+      totalHitlagFrames: Number(document.getElementById("rotHitlagFrames").value) || 0,
+      pingMs: Number(document.getElementById("rotPingMs").value) || 0,
+      actions: rotActionsState,
+      energy: {
+        burstCost: Number(document.getElementById("rotBurstCost").value) || 0,
+        flatEnergy: Number(document.getElementById("rotFlatEnergy").value) || 0,
+        particles: [
+          { type: "same", onField: true, count: Number(document.getElementById("rotPartSameOn").value) || 0 },
+          { type: "same", onField: false, count: Number(document.getElementById("rotPartSameOff").value) || 0 },
+          { type: "clear", onField: true, count: Number(document.getElementById("rotPartClearOn").value) || 0 },
+          { type: "diff", onField: false, count: Number(document.getElementById("rotPartDiffOff").value) || 0 }
+        ]
+      }
+    };
+
+    const sa = readSetup("A");
+    const sb = readSetup("B");
+    const cmp = RotationEngine.compareRotations(
+      { ...common, label: sa.label, charLevel: sa.charLevel, stats: sa.stats },
+      { ...common, label: sb.label, charLevel: sb.charLevel, stats: sb.stats }
+    );
+
+    const erBadge = document.getElementById("rotErBadge");
+    const erWarn = document.getElementById("rotErWarning");
+    const er = cmp.a.energyResult;
+    if (erBadge && er) {
+      erBadge.textContent = Number.isFinite(er.requiredErPct)
+        ? `ER% Requerido: ${Math.ceil(er.requiredErPct)}%`
+        : "ER% Requerido: ∞ (sin partículas)";
+    }
+    if (erWarn && er) {
+      if (er.preFunnelWarning) {
+        erWarn.style.display = "block";
+        erWarn.textContent = `Con ${common.pingMs} ms de ping, el pre-funneling (cambiar de PJ antes de absorber partículas) puede retrasarse o fallar en rotaciones muy ajustadas.`;
+      } else {
+        erWarn.style.display = "none";
+      }
+    }
+
+    const winnerBadge = document.getElementById("rotWinnerBadge");
+    if (winnerBadge) {
+      if (cmp.winner === "tie") winnerBadge.textContent = "Empate técnico";
+      else if (cmp.winner === "A") winnerBadge.textContent = `Gana A (+${Math.abs(cmp.deltaDpsPct).toFixed(2)}% DPS)`;
+      else winnerBadge.textContent = `Gana B (+${Math.abs(cmp.deltaDpsPct).toFixed(2)}% DPS)`;
+    }
+
+    const summaryEl = document.getElementById("rotSummaryCards");
+    if (summaryEl) {
+      summaryEl.innerHTML = `
+        <div class="rot-kpi-card">
+          <span class="label">${escapeHtml(cmp.a.label)}</span>
+          <strong class="value">${Math.round(cmp.a.effectiveDps).toLocaleString()} DPS</strong>
+          <span class="sub">Total prom.: ${Math.round(cmp.a.totalDamageAvg).toLocaleString()}</span>
+        </div>
+        <div class="rot-kpi-card">
+          <span class="label">${escapeHtml(cmp.b.label)}</span>
+          <strong class="value">${Math.round(cmp.b.effectiveDps).toLocaleString()} DPS</strong>
+          <span class="sub">Total prom.: ${Math.round(cmp.b.totalDamageAvg).toLocaleString()}</span>
+        </div>
+        <div class="rot-kpi-card">
+          <span class="label">Duración real (@60 FPS)</span>
+          <strong class="value">${cmp.a.totalDurationSec.toFixed(2)} s</strong>
+          <span class="sub">Anim ${cmp.a.baseAnimSec.toFixed(1)}s + HL ${cmp.a.hitlagSec.toFixed(2)}s + Swap/Ping ${(cmp.a.swapBaseSec + cmp.a.pingOverheadSec).toFixed(2)}s</span>
+        </div>
+        <div class="rot-kpi-card">
+          <span class="label">Penalización de Ping (${common.pingMs} ms)</span>
+          <strong class="value">${cmp.a.pingPenaltyPct >= 0 ? "-" : "+"}${Math.abs(cmp.a.pingPenaltyPct).toFixed(2)}% DPS</strong>
+          <span class="sub">vs referencia 30 ms (${Math.round(cmp.a.baselineDps30ms).toLocaleString()} DPS)</span>
+        </div>
+      `;
+    }
+
+    const bodyEl = document.getElementById("rotBreakdownBody");
+    if (bodyEl) {
+      bodyEl.innerHTML = cmp.a.breakdown.map((rowA, idx) => {
+        const rowB = cmp.b.breakdown[idx] || rowA;
+        return `
+          <tr>
+            <td><strong>${escapeHtml(rowA.name)}</strong> <span style="color:#94a3b8;font-size:0.75rem;">×${rowA.hits}</span></td>
+            <td>${escapeHtml(rowA.reaction)}</td>
+            <td>${Math.round(rowA.avg).toLocaleString()}</td>
+            <td>${Math.round(rowB.avg).toLocaleString()}</td>
+            <td>${(rowA.multipliers.defMult * 100).toFixed(2)}%</td>
+            <td>${(rowA.multipliers.resMult * 100).toFixed(2)}%</td>
+            <td>${rowA.multipliers.critMultAvg.toFixed(2)}× / ${rowB.multipliers.critMultAvg.toFixed(2)}×</td>
+          </tr>
+        `;
+      }).join("");
+    }
+  };
+
+  document.getElementById("rotPresetSelect").addEventListener("change", (e) => loadPreset(e.target.value));
+  document.getElementById("btnRotAddAction").addEventListener("click", () => {
+    rotActionsState.push({ name: "Nueva acción", talentPct: 200, hits: 1, animFrames: 60, hitlagFrames: 0, reaction: "none", isDirectTalent: false });
+    renderActionsList();
+    recalcRotationCompare();
+  });
+
+  document.querySelectorAll(".rot-ping-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.getElementById("rotPingMs").value = btn.dataset.ping;
+      syncPingPills();
+      recalcRotationCompare();
+    });
+  });
+
+  [
+    "rotEnemyLevel", "rotEnemyRes", "rotResShred", "rotDefShred", "rotDefIgnore",
+    "rotSwapsCount", "rotHitlagFrames", "rotPingMs",
+    "rotALabel", "rotALevel", "rotAScaling", "rotAEm", "rotACr", "rotACd", "rotADmg", "rotAReactBonus",
+    "rotBLabel", "rotBLevel", "rotBScaling", "rotBEm", "rotBCr", "rotBCd", "rotBDmg", "rotBReactBonus",
+    "rotBurstCost", "rotFlatEnergy", "rotPartSameOn", "rotPartSameOff", "rotPartClearOn", "rotPartDiffOff"
+  ].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", () => {
+      if (id === "rotPingMs") syncPingPills();
+      recalcRotationCompare();
+    });
+    el.addEventListener("change", () => {
+      if (id === "rotPingMs") syncPingPills();
+      recalcRotationCompare();
+    });
+  });
+
+  loadPreset("anastasya_cryo");
+}
 
 
 // =====================================================================

@@ -519,8 +519,14 @@
       state.accountSettings = merged;
     }
     if (typeof triggerDriveSyncStamp === 'function') triggerDriveSyncStamp();
-    // Re-evaluar farming por posible cambio de servidor
+    // Re-evaluar farming y banners/Senda Divina por posible cambio de servidor
     if (typeof renderFarming === "function") renderFarming();
+    if (typeof window !== "undefined" && typeof window.refreshWishBannerSync === "function") {
+      window.refreshWishBannerSync(false);
+    }
+    if (typeof renderWishesDashboard === "function") {
+      try { Promise.resolve(renderWishesDashboard()).catch(() => {}); } catch (e) {}
+    }
   }
 
   // --- 5. DETECTOR Y EVALUADOR DE CONFLICTOS DE SINCRONIZACIÓN ---
@@ -1779,6 +1785,9 @@
         saveActiveAccountSettings({ server: srv });
         const serverTimeEl = document.getElementById("serverClockDisplay");
         if (serverTimeEl) serverTimeEl.textContent = getServerTimeString(srv);
+        if (typeof window !== "undefined" && typeof window.refreshWishBannerSync === "function") {
+          window.refreshWishBannerSync(false);
+        }
       });
     }
 

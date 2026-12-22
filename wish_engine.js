@@ -79,6 +79,30 @@
     'Amos\' Bow', 'Arco de Amos', 'Alas Celestiales', 'Skyward Harp'
   ]);
 
+  // Normalización robusta de armas 5★ del banner permanente (insensible a acentos/mayúsculas)
+  function normalizeWeaponLookup(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/['’`]/g, "'")
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  const STANDARD_5STAR_WEAPONS_NORMALIZED = new Set(
+    Array.from(STANDARD_5STAR_WEAPONS, function (w) {
+      return normalizeWeaponLookup(w);
+    })
+  );
+
+  function isStandard5StarWeapon(name) {
+    if (!name) return false;
+    if (STANDARD_5STAR_WEAPONS.has(name)) return true;
+    const norm = normalizeWeaponLookup(name);
+    return STANDARD_5STAR_WEAPONS_NORMALIZED.has(norm);
+  }
+
   // Configuración de Pity por categoría
   const PITY_CONFIG = {
     character: {
@@ -262,7 +286,7 @@
           }
         } else if (bannerKey === 'weapon') {
           // Lógica de Armas (75/25 y Senda Divina de 1 punto en 5.0+)
-          const isStandardWeap = STANDARD_5STAR_WEAPONS.has(item.name);
+          const isStandardWeap = isStandard5StarWeapon(item.name) || wish.manualCondition === 'lost';
           const isPromoWeap = !isStandardWeap;
 
           // La Senda elegida no figura en el historial; solo inferimos el 75/25.
@@ -279,7 +303,6 @@
               item.isWon7525 = false;
               lost7525Count++;
               isGuaranteed = true;
-
             }
           }
         }
@@ -1689,6 +1712,708 @@
   }
 
   // =========================================================================
+  // Calculadora Exacta de Probabilidad (DP) y Planificador de Protogemas
+  // =========================================================================
+  function clampInt(val, min, max, fallback) {
+    const n = Number(val);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.max(min, Math.min(max, Math.round(n)));
+  }
+
+  function extractMilestonesAndCurve(cumProb, requestedPulls, worstCase) {
+    const targets = [
+      ['p50', 0.50],
+      ['p80', 0.80],
+      ['p90', 0.90],
+      ['p99', 0.99]
+    ];
+    const milestones = { p50: null, p80: null, p90: null, p99: null, p100: worstCase };
+    for (let t = 0; t < targets.length; t++) {
+      const key = targets[t][0];
+      const threshold = targets[t][1];
+      for (let s = 0; s < cumProb.length; s++) {
+        if (cumProb[s] >= threshold - 1e-12) {
+          milestones[key] = s;
+          break;
+        }
+      }
+    }
+
+    const maxPlot = Math.min(cumProb.length - 1, Math.max(requestedPulls, milestones.p99 || worstCase, 10));
+    const stride = Math.max(1, Math.ceil(maxPlot / 40));
+    const curve = [];
+    for (let s = 0; s <= maxPlot; s += stride) {
+      curve.push({ pulls: s, prob: Math.min(1, Math.max(0, cumProb[s])) });
+    }
+    if (curve.length === 0 || curve[curve.length - 1].pulls !== maxPlot) {
+      curve.push({ pulls: maxPlot, prob: Math.min(1, Math.max(0, cumProb[maxPlot])) });
+    }
+    return { milestones: milestones, curve: curve };
+  }
+
+  /**
+   * Programación dinámica exacta para banner de Personaje (C0..C6)
+   * incluyendo Soft Pity (74), Hard Pity (90) y contador Capturing Radiance (0..3).
+   */
+  function calculateExactCharacterProbability(opts) {
+    const o = opts || {};
+    const currentPity = clampInt(o.currentPity, 0, 89, 0);
+    const isGuaranteed = o.isGuaranteed ? 1 : 0;
+    const radianceCounter = clampInt(o.radianceCounter, 0, 3, 1);
+    const pulls = clampInt(o.pulls, 0, 1260, 90);
+    const targetCopies = clampInt(o.targetCopies, 1, 7, 1);
+
+    const maxPity = 90;
+    const maxStep = Math.max(pulls, targetCopies * 180);
+    const cStride = 4; // counter 0..3
+    const gStride = 2 * cStride; // guaranteed 0..1
+    const pStride = maxPity * gStride;
+    const totalStates = (targetCopies + 1) * pStride;
+
+    let dp = new Float64Array(totalStates);
+    let next = new Float64Array(totalStates);
+
+    const initIdx = currentPity * gStride + isGuaranteed * cStride + radianceCounter;
+    dp[initIdx] = 1.0;
+
+    // Precomputar probabilidades puntuales de 5★ para pity 1..90
+    const p5Table = new Float64Array(maxPity);
+    for (let p = 0; p < maxPity; p++) {
+      p5Table[p] = calculateProbAtPity(p + 1, PITY_CONFIG.character);
+    }
+
+    const cumProb = new Float64Array(maxStep + 1);
+    cumProb[0] = 0.0;
+    let distAtPulls = new Array(targetCopies + 1).fill(0);
+    if (pulls === 0) distAtPulls[0] = 1.0;
+
+    let probAtPulls = 0.0;
+    let doneMass = 0.0;
+
+    // Transición al obtener 5★: [probWin, nextCounterWin, probLose, nextCounterLose]
+    const winProbByCounter = [0.50, 0.50, 0.55, 1.0];
+    const winNextC = [0, 0, 1, 1];
+    const loseNextC = [1, 2, 3, 1];
+
+    for (let step = 1; step <= maxStep; step++) {
+      next.fill(0);
+      let newDone = doneMass;
+
+      for (let copies = 0; copies < targetCopies; copies++) {
+        const cBase = copies * pStride;
+        const winBase = (copies + 1) * pStride;
+        const isFinalCopy = (copies + 1) === targetCopies;
+
+        for (let pity = 0; pity < maxPity; pity++) {
+          const p5 = p5Table[pity];
+          const pMiss = 1.0 - p5;
+          const pBase = cBase + pity * gStride;
+          const missPityBase = pity + 1 < maxPity ? cBase + (pity + 1) * gStride : -1;
+
+          for (let g = 0; g <= 1; g++) {
+            const gOff = g * cStride;
+            for (let c = 0; c < 4; c++) {
+              const idx = pBase + gOff + c;
+              const prob = dp[idx];
+              if (prob === 0) continue;
+
+              // No sale 5★
+              if (pMiss > 0 && missPityBase !== -1) {
+                next[missPityBase + gOff + c] += prob * pMiss;
+              }
+
+              // Sale 5★
+              const hitProb = prob * p5;
+              if (g === 1) {
+                if (isFinalCopy) {
+                  newDone += hitProb;
+                } else {
+                  next[winBase + c] += hitProb; // pity=0, g=0, counter igual
+                }
+              } else {
+                const pw = winProbByCounter[c];
+                const winHit = hitProb * pw;
+                if (isFinalCopy) {
+                  newDone += winHit;
+                } else {
+                  next[winBase + winNextC[c]] += winHit; // pity=0, g=0, nextC
+                }
+                if (pw < 1.0) {
+                  next[cBase + cStride + loseNextC[c]] += hitProb * (1.0 - pw); // pity=0, g=1, nextC
+                }
+              }
+            }
+          }
+        }
+      }
+
+      doneMass = Math.min(1.0, newDone);
+      cumProb[step] = doneMass;
+
+      const tmp = dp;
+      dp = next;
+      next = tmp;
+
+      if (step === pulls) {
+        probAtPulls = doneMass;
+        distAtPulls = new Array(targetCopies + 1).fill(0);
+        distAtPulls[targetCopies] = doneMass;
+        for (let copies = 0; copies < targetCopies; copies++) {
+          let sumC = 0;
+          const start = copies * pStride;
+          const end = start + pStride;
+          for (let i = start; i < end; i++) sumC += dp[i];
+          distAtPulls[copies] = sumC;
+        }
+      }
+
+      if (doneMass >= 1.0 - 1e-12 && step >= pulls) {
+        for (let k = step + 1; k <= maxStep; k++) cumProb[k] = 1.0;
+        break;
+      }
+    }
+
+    // Peor caso exacto desde el estado inicial
+    let worstCase = 0;
+    let simG = isGuaranteed;
+    let simC = radianceCounter;
+    let simPity = currentPity;
+    for (let k = 0; k < targetCopies; k++) {
+      if (simG === 1) {
+        worstCase += (90 - simPity);
+        simG = 0;
+      } else if (simC === 3) {
+        worstCase += (90 - simPity);
+        simC = 1;
+      } else {
+        worstCase += (90 - simPity) + 90;
+        simC = Math.min(3, simC + 1);
+      }
+      simPity = 0;
+    }
+
+    const mc = extractMilestonesAndCurve(cumProb, pulls, worstCase);
+    return {
+      probability: probAtPulls,
+      milestones: mc.milestones,
+      distribution: distAtPulls,
+      curve: mc.curve
+    };
+  }
+
+  // =========================================================================
+  // Sincronización Real de Banners por Servidor y Senda Divina Vigente
+  // =========================================================================
+  const SERVER_UTC_OFFSETS = {
+    america: -5,
+    europe: 1,
+    asia: 8
+  };
+
+  function normalizeServerChoice(serverOrUid) {
+    const raw = String(serverOrUid || '').trim();
+    if (!raw) return null;
+    if (/^\d{8,10}$/.test(raw)) {
+      return normalizeServerKey(raw);
+    }
+    const clean = raw
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    if (clean === 'america' || clean === 'na' || clean === 'us' || clean === 'os_usa') return 'america';
+    if (clean === 'europe' || clean === 'europa' || clean === 'eu' || clean === 'os_euro') return 'europe';
+    if (
+      clean === 'asia' || clean === 'tw_hk_mo' || clean === 'tw' || clean === 'hk' ||
+      clean === 'mo' || clean === 'sar' || clean === 'os_asia' || clean === 'os_cht'
+    ) {
+      return 'asia';
+    }
+    return null;
+  }
+
+  function serverTimestampToUtcMs(ts, utcOffsetHours) {
+    const rawMs = parseBannerTimeMs(ts);
+    if (Number.isNaN(rawMs)) return NaN;
+    const off = Number(utcOffsetHours);
+    if (!Number.isFinite(off)) return NaN;
+    return rawMs - off * 3600000;
+  }
+
+  function formatServerTimestamp(utcMs, serverKey) {
+    const server = normalizeServerChoice(serverKey) || 'america';
+    const offset = SERVER_UTC_OFFSETS[server];
+    const baseMs = Number.isFinite(Number(utcMs)) ? Number(utcMs) : Date.now();
+    const d = new Date(baseMs + offset * 3600000);
+    const pad = function (n) { return String(n).padStart(2, '0'); };
+    return (
+      d.getUTCFullYear() + '-' +
+      pad(d.getUTCMonth() + 1) + '-' +
+      pad(d.getUTCDate()) + ' ' +
+      pad(d.getUTCHours()) + ':' +
+      pad(d.getUTCMinutes()) + ':' +
+      pad(d.getUTCSeconds())
+    );
+  }
+
+  function decomposeRemainingMs(ms) {
+    const safeMs = Math.max(0, Number(ms) || 0);
+    const totalMinutes = Math.floor(safeMs / 60000);
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+    const minutes = totalMinutes % 60;
+    const totalHours = Math.floor(safeMs / 3600000);
+    return {
+      days: days,
+      hours: hours,
+      minutes: minutes,
+      totalHours: totalHours
+    };
+  }
+
+  function compareVersionStrings(a, b) {
+    const pa = String(a || '0').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+    const pb = String(b || '0').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+    const len = Math.max(pa.length, pb.length);
+    for (let i = 0; i < len; i++) {
+      const va = pa[i] || 0;
+      const vb = pb[i] || 0;
+      if (va !== vb) return va - vb;
+    }
+    return 0;
+  }
+
+  /**
+   * Fusiona los banners vigentes oficiales de HoYoverse (/api/banners/active)
+   * sobre el archivo histórico local banners_catalog.json sin perder historia.
+   */
+  function mergeLiveBannersIntoCatalog(baseCatalog, livePayload) {
+    if (!baseCatalog || !baseCatalog.games || !baseCatalog.games.genshin) return baseCatalog;
+    if (!livePayload || !Array.isArray(livePayload.banners) || livePayload.banners.length === 0) {
+      return baseCatalog;
+    }
+
+    const gs = baseCatalog.games.genshin;
+    const baseBanners = Array.isArray(gs.banners) ? gs.banners : [];
+    const mergedBanners = baseBanners.map(function (b) {
+      const clonedServers = {};
+      if (b.servers) {
+        Object.keys(b.servers).forEach(function (srv) {
+          clonedServers[srv] = Object.assign({}, b.servers[srv]);
+        });
+      }
+      return Object.assign({}, b, { servers: clonedServers });
+    });
+
+    const idxById = new Map();
+    let maxOrder = 0;
+    for (let i = 0; i < mergedBanners.length; i++) {
+      const b = mergedBanners[i];
+      idxById.set(b.banner_id, i);
+      if (Number(b.order_index) > maxOrder) maxOrder = Number(b.order_index);
+    }
+
+    let latestVer = gs.latest_version || '1.0';
+    for (let i = 0; i < livePayload.banners.length; i++) {
+      const lb = livePayload.banners[i];
+      if (!lb || !lb.banner_id || !lb.category || !lb.servers) continue;
+      if (!lb.servers.america || !lb.servers.europe || !lb.servers.asia) continue;
+
+      if (idxById.has(lb.banner_id)) {
+        const cur = mergedBanners[idxById.get(lb.banner_id)];
+        ['america', 'europe', 'asia'].forEach(function (srv) {
+          if (cur.servers[srv] && lb.servers[srv] && lb.servers[srv].end) {
+            cur.servers[srv].end = lb.servers[srv].end;
+          } else if (!cur.servers[srv] && lb.servers[srv]) {
+            cur.servers[srv] = Object.assign({}, lb.servers[srv]);
+          }
+        });
+        if (Array.isArray(lb.featured_5star) && lb.featured_5star.length > 0) {
+          cur.featured_5star = lb.featured_5star.slice();
+        }
+        if (Array.isArray(lb.featured_4star) && lb.featured_4star.length > 0) {
+          cur.featured_4star = lb.featured_4star.slice();
+        }
+      } else {
+        maxOrder += 1;
+        mergedBanners.push(Object.assign({}, lb, { order_index: maxOrder }));
+        idxById.set(lb.banner_id, mergedBanners.length - 1);
+      }
+
+      if (lb.version && compareVersionStrings(lb.version, latestVer) > 0) {
+        latestVer = String(lb.version);
+      }
+    }
+
+    return Object.assign({}, baseCatalog, {
+      live_synced_at: livePayload.fetched_at || null,
+      live_source: livePayload.source || 'hoyoverse_official_ann_api',
+      games: Object.assign({}, baseCatalog.games, {
+        genshin: Object.assign({}, gs, {
+          latest_version: latestVer,
+          banners: mergedBanners
+        })
+      })
+    });
+  }
+
+  /**
+   * Determina el banner activo EN VIVO para una categoría y servidor usando
+   * Date.now() (o nowMs) y las ventanas exactas start/end de banners_catalog.json.
+   * Nunca confía en el booleano estático is_active del archivo JSON.
+   */
+  function getActiveBannerForServer(catalog, category, serverKey, nowMs) {
+    const now = Number.isFinite(Number(nowMs)) ? Number(nowMs) : Date.now();
+    const server = normalizeServerChoice(serverKey) || 'america';
+    const offset = SERVER_UTC_OFFSETS[server];
+    const allBanners = (catalog && catalog.games && catalog.games.genshin && Array.isArray(catalog.games.genshin.banners))
+      ? catalog.games.genshin.banners
+      : [];
+    const catBanners = allBanners.filter(function (b) { return b && b.category === category; });
+
+    if (catBanners.length === 0) {
+      return {
+        status: 'unavailable',
+        server: server,
+        utcOffset: offset,
+        banner: null,
+        bannerId: null,
+        remainingMs: 0,
+        remainingParts: null
+      };
+    }
+
+    let active = null;
+    let activeWin = null;
+    let activeStartUtc = NaN;
+    let activeEndUtc = NaN;
+
+    let nextBanner = null;
+    let nextStartUtc = Infinity;
+
+    let latestBanner = null;
+    let latestEndUtc = -Infinity;
+    let latestEndServerTime = null;
+
+    for (let i = 0; i < catBanners.length; i++) {
+      const b = catBanners[i];
+      const win = b.servers && (b.servers[server] || b.servers.america);
+      if (!win) continue;
+      const winOffset = Number.isFinite(Number(win.utc_offset)) ? Number(win.utc_offset) : offset;
+      const startUtc = serverTimestampToUtcMs(win.start, winOffset);
+      const endUtc = serverTimestampToUtcMs(win.end, winOffset);
+      if (Number.isNaN(startUtc) || Number.isNaN(endUtc)) continue;
+
+      if (startUtc <= now && now <= endUtc) {
+        active = b;
+        activeWin = { utc_offset: winOffset, start: win.start, end: win.end };
+        activeStartUtc = startUtc;
+        activeEndUtc = endUtc;
+        break;
+      }
+      if (startUtc > now && startUtc < nextStartUtc) {
+        nextStartUtc = startUtc;
+        nextBanner = b;
+      }
+      if (endUtc > latestEndUtc) {
+        latestEndUtc = endUtc;
+        latestBanner = b;
+        latestEndServerTime = win.end;
+      }
+    }
+
+    if (active && activeWin) {
+      const remainingMs = Math.max(0, activeEndUtc - now);
+      return {
+        status: 'active',
+        server: server,
+        utcOffset: activeWin.utc_offset,
+        banner: active,
+        bannerId: active.banner_id,
+        version: active.version,
+        phase: active.phase,
+        shortName: active.short_name,
+        name: active.name,
+        featured5Star: Array.isArray(active.featured_5star) ? active.featured_5star : [],
+        startServerTime: activeWin.start,
+        endServerTime: activeWin.end,
+        startUtcMs: activeStartUtc,
+        endUtcMs: activeEndUtc,
+        remainingMs: remainingMs,
+        remainingParts: decomposeRemainingMs(remainingMs)
+      };
+    }
+
+    if (nextBanner) {
+      return {
+        status: 'between_banners',
+        server: server,
+        utcOffset: offset,
+        banner: null,
+        bannerId: null,
+        nextBanner: nextBanner,
+        nextStartUtcMs: nextStartUtc,
+        remainingMs: 0,
+        remainingParts: null
+      };
+    }
+
+    if (latestBanner && now > latestEndUtc) {
+      return {
+        status: 'catalog_outdated',
+        server: server,
+        utcOffset: offset,
+        banner: null,
+        bannerId: null,
+        latestBanner: latestBanner,
+        lastEndUtcMs: latestEndUtc,
+        lastEndServerTime: latestEndServerTime,
+        remainingMs: 0,
+        remainingParts: null
+      };
+    }
+
+    return {
+      status: 'unavailable',
+      server: server,
+      utcOffset: offset,
+      banner: null,
+      bannerId: null,
+      remainingMs: 0,
+      remainingParts: null
+    };
+  }
+
+  /**
+   * Evalúa el estado REAL del banner de armas sincronizado con el servidor y hora actual:
+   * - isFeaturedGuaranteed (75/25): SÍ se hereda entre banners.
+   * - fatePoints (Senda Divina 0/1): SOLO vale durante el banner activo y se reinicia a 0
+   *   automáticamente al cambiar o terminar el banner en el servidor de la cuenta.
+   */
+  function evaluateWeaponBannerState(weaponWishes, catalog, opts) {
+    const o = opts || {};
+    const activeInfo = getActiveBannerForServer(catalog, 'weapon', o.serverKey, o.nowMs);
+    const wishesList = Array.isArray(weaponWishes) ? weaponWishes : [];
+    const base = processBannerPity(wishesList, 'weapon');
+    const isFeaturedGuaranteed = Boolean(base.stats && base.stats.isGuaranteed);
+    const currentPity5 = Number((base.stats && base.stats.currentPity5) || 0);
+
+    if (activeInfo.status !== 'active') {
+      return {
+        server: activeInfo.server,
+        utcOffset: activeInfo.utcOffset,
+        activeBannerInfo: activeInfo,
+        hasActiveBanner: false,
+        currentPity5: currentPity5,
+        isFeaturedGuaranteed: isFeaturedGuaranteed,
+        fatePoints: 0,
+        inferredFatePoints: 0,
+        fateSource: 'expired',
+        activeBannerFiveStarCount: 0,
+        lastActive5IsAmbiguousFeatured: false,
+        expiresAtUtcMs: null,
+        expiresAtServerTime: null,
+        remainingMs: 0,
+        remainingParts: null
+      };
+    }
+
+    const sortedAsc = sortWishesAscending(wishesList);
+    const active5Stars = [];
+    let lastActive5UtcMs = null;
+
+    for (let i = 0; i < sortedAsc.length; i++) {
+      const w = sortedAsc[i];
+      if (!w || String(w.rank_type || '3') !== '5') continue;
+      const mapped = findBannerForWish(w, catalog, activeInfo.server);
+      const wishUtcMs = serverTimestampToUtcMs(w.time, activeInfo.utcOffset);
+      const inWindow = !Number.isNaN(wishUtcMs) && wishUtcMs >= activeInfo.startUtcMs && wishUtcMs <= activeInfo.endUtcMs;
+      if ((mapped && mapped.banner_id === activeInfo.bannerId) || inWindow) {
+        active5Stars.push(w);
+        if (!Number.isNaN(wishUtcMs)) lastActive5UtcMs = wishUtcMs;
+      }
+    }
+
+    let fp = 0;
+    let lastAmbiguous = false;
+    for (let i = 0; i < active5Stars.length; i++) {
+      const w = active5Stars[i];
+      const lostStandard = isStandard5StarWeapon(w.name) || w.manualCondition === 'lost';
+      if (fp === 1) {
+        fp = 0;
+        lastAmbiguous = false;
+      } else if (lostStandard) {
+        fp = 1;
+        lastAmbiguous = false;
+      } else {
+        fp = 0;
+        lastAmbiguous = true;
+      }
+    }
+
+    const inferredFatePoints = fp;
+    let fatePoints = inferredFatePoints;
+    let fateSource = inferredFatePoints === 1 ? 'history_current_banner' : 'none';
+
+    const manual = o.manualFateState;
+    if (manual && manual.bannerId === activeInfo.bannerId) {
+      const savedAt = Number(manual.savedAtMs);
+      const overrideStillFresh = !lastActive5UtcMs || (Number.isFinite(savedAt) && savedAt >= lastActive5UtcMs);
+      if (overrideStillFresh) {
+        fatePoints = clampInt(manual.fatePoints, 0, 1, inferredFatePoints);
+        fateSource = 'manual_current_banner';
+      }
+    }
+
+    return {
+      server: activeInfo.server,
+      utcOffset: activeInfo.utcOffset,
+      activeBannerInfo: activeInfo,
+      hasActiveBanner: true,
+      currentPity5: currentPity5,
+      isFeaturedGuaranteed: isFeaturedGuaranteed,
+      fatePoints: fatePoints,
+      inferredFatePoints: inferredFatePoints,
+      fateSource: fateSource,
+      activeBannerFiveStarCount: active5Stars.length,
+      lastActive5IsAmbiguousFeatured: lastAmbiguous,
+      expiresAtUtcMs: activeInfo.endUtcMs,
+      expiresAtServerTime: activeInfo.endServerTime,
+      remainingMs: activeInfo.remainingMs,
+      remainingParts: activeInfo.remainingParts
+    };
+  }
+
+  /**
+   * Programación dinámica exacta para banner de Armas (R1..R5)
+   * aplicando la regla estricta de Senda Divina (1 punto, solo válida durante el banner activo).
+   */
+  function calculateExactWeaponProbability(opts) {
+    const o = opts || {};
+    const currentPity = clampInt(o.currentPity, 0, 79, 0);
+    const isFeaturedGuaranteed = o.isFeaturedGuaranteed ? 1 : 0;
+    const rawFatePoints = clampInt(o.fatePoints, 0, 1, 0);
+    const hasActiveBanner = o.hasActiveBanner !== false && o.targetBannerMode !== 'future';
+    const pulls = clampInt(o.pulls, 0, 800, 80);
+    const targetCopies = clampInt(o.targetCopies, 1, 5, 1);
+
+    const fatePointResetWarning = !hasActiveBanner && rawFatePoints > 0;
+    const effectiveFatePoints = hasActiveBanner ? rawFatePoints : 0;
+
+    const maxPity = 80;
+    const maxStep = Math.max(pulls, targetCopies * 160);
+    const fpStride = 2; // fp 0..1
+    const fgStride = 2 * fpStride; // fg 0..1
+    const pStride = maxPity * fgStride;
+    const totalStates = (targetCopies + 1) * pStride;
+
+    let dp = new Float64Array(totalStates);
+    let next = new Float64Array(totalStates);
+
+    const initIdx = currentPity * fgStride + isFeaturedGuaranteed * fpStride + effectiveFatePoints;
+    dp[initIdx] = 1.0;
+
+    const p5Table = new Float64Array(maxPity);
+    for (let p = 0; p < maxPity; p++) {
+      p5Table[p] = calculateProbAtPity(p + 1, PITY_CONFIG.weapon);
+    }
+
+    const cumProb = new Float64Array(maxStep + 1);
+    cumProb[0] = 0.0;
+    let distAtPulls = new Array(targetCopies + 1).fill(0);
+    if (pulls === 0) distAtPulls[0] = 1.0;
+    let probAtPulls = 0.0;
+    let doneMass = 0.0;
+
+    for (let step = 1; step <= maxStep; step++) {
+      next.fill(0);
+      let newDone = doneMass;
+
+      for (let copies = 0; copies < targetCopies; copies++) {
+        const cBase = copies * pStride;
+        const winBase = (copies + 1) * pStride;
+        const isFinalCopy = (copies + 1) === targetCopies;
+
+        for (let pity = 0; pity < maxPity; pity++) {
+          const p5 = p5Table[pity];
+          const pMiss = 1.0 - p5;
+          const pBase = cBase + pity * fgStride;
+          const missPityBase = pity + 1 < maxPity ? cBase + (pity + 1) * fgStride : -1;
+
+          for (let fg = 0; fg <= 1; fg++) {
+            const fgOff = fg * fpStride;
+            for (let fp = 0; fp <= 1; fp++) {
+              const idx = pBase + fgOff + fp;
+              const prob = dp[idx];
+              if (prob === 0) continue;
+
+              if (pMiss > 0 && missPityBase !== -1) {
+                next[missPityBase + fgOff + fp] += prob * pMiss;
+              }
+
+              const hitProb = prob * p5;
+              if (fp === 1) {
+                if (isFinalCopy) newDone += hitProb;
+                else next[winBase] += hitProb; // pity=0, fg=0, fp=0
+              } else if (fg === 1) {
+                const winHit = hitProb * 0.50;
+                if (isFinalCopy) newDone += winHit;
+                else next[winBase] += winHit;
+                next[cBase + 1] += hitProb * 0.50; // pity=0, fg=0, fp=1
+              } else {
+                const winHit = hitProb * 0.375;
+                if (isFinalCopy) newDone += winHit;
+                else next[winBase] += winHit;
+                next[cBase + 1] += hitProb * 0.375; // otra promocional -> fg=0, fp=1
+                next[cBase + fpStride + 1] += hitProb * 0.25; // estándar -> fg=1, fp=1
+              }
+            }
+          }
+        }
+      }
+
+      doneMass = Math.min(1.0, newDone);
+      cumProb[step] = doneMass;
+
+      const tmp = dp;
+      dp = next;
+      next = tmp;
+
+      if (step === pulls) {
+        probAtPulls = doneMass;
+        distAtPulls = new Array(targetCopies + 1).fill(0);
+        distAtPulls[targetCopies] = doneMass;
+        for (let copies = 0; copies < targetCopies; copies++) {
+          let sumC = 0;
+          const start = copies * pStride;
+          const end = start + pStride;
+          for (let i = start; i < end; i++) sumC += dp[i];
+          distAtPulls[copies] = sumC;
+        }
+      }
+
+      if (doneMass >= 1.0 - 1e-12 && step >= pulls) {
+        for (let k = step + 1; k <= maxStep; k++) cumProb[k] = 1.0;
+        break;
+      }
+    }
+
+    const firstWorst = effectiveFatePoints === 1 ? (80 - currentPity) : (80 - currentPity + 80);
+    const worstCase = firstWorst + Math.max(0, targetCopies - 1) * 160;
+    const mc = extractMilestonesAndCurve(cumProb, pulls, worstCase);
+
+    return {
+      probability: probAtPulls,
+      effectiveFatePoints: effectiveFatePoints,
+      fatePointResetWarning: fatePointResetWarning,
+      milestones: mc.milestones,
+      distribution: distAtPulls,
+      curve: mc.curve
+    };
+  }
+
+  // =========================================================================
   // API Pública del Módulo
   // =========================================================================
   return {
@@ -1698,6 +2423,7 @@
     STANDARD_5STAR_CHARACTERS: STANDARD_5STAR_CHARACTERS,
     STANDARD_5STAR_WEAPONS: STANDARD_5STAR_WEAPONS,
     isStandard5StarCharacter: isStandard5StarCharacter,
+    isStandard5StarWeapon: isStandard5StarWeapon,
 
     // Algoritmos matemáticos y procesamiento
     sortWishesAscending: sortWishesAscending,
@@ -1729,11 +2455,22 @@
     renameProfileUid: renameProfileUid,
     clearWishesForTesting: clearWishesForTesting,
 
-    // Resumen anónimo opt-in para Cloudflare D1
+    // Resumen anónimo opt-in para Cloudflare D1 y sincronización real de banners
+    SERVER_UTC_OFFSETS: SERVER_UTC_OFFSETS,
     normalizeServerKey: normalizeServerKey,
+    normalizeServerChoice: normalizeServerChoice,
+    serverTimestampToUtcMs: serverTimestampToUtcMs,
+    formatServerTimestamp: formatServerTimestamp,
+    getActiveBannerForServer: getActiveBannerForServer,
+    mergeLiveBannersIntoCatalog: mergeLiveBannersIntoCatalog,
+    evaluateWeaponBannerState: evaluateWeaponBannerState,
     slugifyItemKey: slugifyItemKey,
     findBannerForWish: findBannerForWish,
     computeContributorHash: computeContributorHash,
-    buildAnonymousBannerSummaries: buildAnonymousBannerSummaries
+    buildAnonymousBannerSummaries: buildAnonymousBannerSummaries,
+
+    // Calculadoras exactas (DP)
+    calculateExactCharacterProbability: calculateExactCharacterProbability,
+    calculateExactWeaponProbability: calculateExactWeaponProbability
   };
 });

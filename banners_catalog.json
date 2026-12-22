@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-22T05:17:44Z",
-  "source": "MadeBaruna/paimon-moe (verified & normalized by Spirifly)",
+  "generated_at": "2026-12-22T06:42:10Z",
+  "source": "HoYoverse Official In-Game API (Spirifly Historical Archive)",
   "games": {
     "genshin": {
       "game_id": "genshin",

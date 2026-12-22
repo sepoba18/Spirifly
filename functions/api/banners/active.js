@@ -1,0 +1,531 @@
+const HOYO_ANN_BASE = 'https://sg-hk4e-api.hoyoverse.com/common/hk4e_global/announcement/api/';
+const COMMON_QUERY = 'game=hk4e&game_biz=hk4e_global&lang=en&bundle_id=hk4e_global&platform=pc&level=55&uid=600000000';
+const REGION_MAP = [
+  { server: 'america', region: 'os_usa', utcOffset: -5 },
+  { server: 'europe', region: 'os_euro', utcOffset: 1 },
+  { server: 'asia', region: 'os_asia', utcOffset: 8 }
+];
+const UPSTREAM_TIMEOUT_MS = 7000;
+const EDGE_CACHE_HEADER = 'public, max-age=900, s-maxage=1800, stale-while-revalidate=3600';
+
+function resolveAllowedOrigin(origin) {
+  if (!origin) return 'https://spirifly.app';
+  try {
+    const u = new URL(origin);
+    const h = u.hostname.toLowerCase();
+    if (
+      h === 'spirifly.app' ||
+      h === 'www.spirifly.app' ||
+      h === 'spirifly.pages.dev' ||
+      h.endsWith('.spirifly.pages.dev') ||
+      h === 'localhost' ||
+      h === '127.0.0.1'
+    ) {
+      return origin;
+    }
+  } catch {}
+  return null;
+}
+
+function buildCorsHeaders(origin) {
+  const allow = resolveAllowedOrigin(origin);
+  if (!allow) return null;
+  return {
+    'Access-Control-Allow-Origin': allow,
+    'Access-Control-Allow-Methods': 'GET, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Vary': 'Origin'
+  };
+}
+
+function jsonResponse(payload, status, corsHeaders, cacheControl) {
+  return Response.json(payload, {
+    status,
+    headers: {
+      ...(corsHeaders || {}),
+      'Cache-Control': cacheControl || 'no-store'
+    }
+  });
+}
+
+function slugifyName(name) {
+  return String(name || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/['’`]/g, '')
+    .replace(/[^a-z0-9\-]+/g, '_')
+    .replace(/__+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+function stripHtml(html) {
+  return String(html || '')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, '&')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function normalizeEndTs(ts) {
+  const clean = String(ts || '').trim();
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:59:00$/.test(clean)) {
+    return clean.slice(0, 17) + '59';
+  }
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(clean)) {
+    return clean + ':59';
+  }
+  return clean;
+}
+
+function normalizeSlashTs(ts, isEnd) {
+  const m = /^(\d{4})\/(\d{2})\/(\d{2}) (\d{2}):(\d{2})/.exec(String(ts || '').trim());
+  if (!m) return null;
+  const sec = isEnd && m[5] === '59' ? '59' : '00';
+  return `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${sec}`;
+}
+
+function subtractDaysDateStr(dateStr, days) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || ''));
+  if (!m) return null;
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+  d.setUTCDate(d.getUTCDate() - days);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+}
+
+function flattenAnnList(payload) {
+  const groups = payload && payload.data && Array.isArray(payload.data.list) ? payload.data.list : [];
+  const out = [];
+  for (let i = 0; i < groups.length; i++) {
+    const sub = groups[i] && Array.isArray(groups[i].list) ? groups[i].list : [];
+    for (let j = 0; j < sub.length; j++) {
+      if (sub[j]) out.push(sub[j]);
+    }
+  }
+  return out;
+}
+
+function detectVersionFromPayloads(annItems, contentMap) {
+  let detected = null;
+  contentMap.forEach(text => {
+    if (detected) return;
+    const m = /After the Version\s+(\d+\.\d+)\s+update/i.exec(text);
+    if (m) detected = m[1];
+  });
+  if (detected) return detected;
+
+  for (let i = 0; i < annItems.length; i++) {
+    const title = String(annItems[i].title || '');
+    const m = /Version\s+(\d+\.\d+)[^0-9]+Update Details/i.exec(title);
+    if (m) return m[1];
+  }
+
+  for (let i = 0; i < annItems.length; i++) {
+    const title = String(annItems[i].title || '');
+    const m = /Version\s+(\d+\.\d+)/i.exec(title);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+function extractWeaponFeatured5(title) {
+  const m = /Boosted Drop Rate for\s+(.+?)!/i.exec(String(title || ''));
+  if (!m) return [];
+  const parts = m[1].split(/\s+and\s+/i);
+  const out = [];
+  for (let i = 0; i < parts.length; i++) {
+    const clean = parts[i].replace(/\s*\([^)]+\)\s*$/g, '').trim();
+    const slug = slugifyName(clean);
+    if (slug && !out.includes(slug)) out.push(slug);
+  }
+  return out;
+}
+
+function extractWeaponFeatured4(plainContent, exclude5) {
+  const m = /Featured Weapons \(4-Star\)\s+(.+?)(?:●|During this event wish|$)/i.exec(plainContent);
+  if (!m) return [];
+  const skipSet = new Set(Array.isArray(exclude5) ? exclude5 : []);
+  const segment = m[1].replace(/After the Version\s+\d+\.\d+\s+update\s*[—–-]\s*\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2}/i, '').trim();
+  const out = [];
+  const re = /([A-Za-z0-9'’\- ]+?)\s*\((?:Sword|Claymore|Polearm|Catalyst|Bow)\)/g;
+  let match;
+  while ((match = re.exec(segment)) !== null) {
+    const slug = slugifyName(match[1]);
+    if (slug && !skipSet.has(slug) && !out.includes(slug)) out.push(slug);
+  }
+  return out;
+}
+
+function extractCharFeatured5(title) {
+  const m = /Boosted Drop Rate for\s+"[^"]+"\s+([A-Za-z0-9'’\- ]+?)\s*\([^)]+\)/i.exec(String(title || ''));
+  if (!m) return [];
+  const slug = slugifyName(m[1]);
+  return slug ? [slug] : [];
+}
+
+function extractCharFeatured4(plainContent, exclude5) {
+  const m = /Featured Characters \(4-Star\)\s+(.+?)(?:●|During this event wish|$)/i.exec(plainContent);
+  if (!m) return [];
+  const skipSet = new Set(Array.isArray(exclude5) ? exclude5 : []);
+  const out = [];
+  const re = /"[^"]+"\s+([A-Za-z0-9'’\- ]+?)\s*\((?:Pyro|Hydro|Anemo|Electro|Dendro|Cryo|Geo)\)/g;
+  let match;
+  while ((match = re.exec(m[1])) !== null) {
+    const slug = slugifyName(match[1]);
+    if (slug && !skipSet.has(slug) && !out.includes(slug)) out.push(slug);
+  }
+  return out;
+}
+
+function extractWishName(title, subtitle) {
+  const src = String(subtitle || title || '');
+  const m = /"([^"]+)"/.exec(src);
+  return m ? m[1].trim() : src.replace(/^Event Wish\s*/i, '').trim();
+}
+
+function parseDurationMeta(plainContent, fallbackVersion, serverEndMap) {
+  const isAfterUpdate = /After the Version\s+(\d+\.\d+)\s+update/i.exec(plainContent);
+  const explicitRange = /(\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2})\s*[—–-]\s*(\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2})/.exec(plainContent);
+
+  if (isAfterUpdate) {
+    const version = isAfterUpdate[1] || fallbackVersion;
+    const asiaEnd = serverEndMap.asia || serverEndMap.america;
+    const startDateAsia = subtractDaysDateStr(asiaEnd, 20);
+    const startDateWest = subtractDaysDateStr(asiaEnd, 21);
+    return {
+      version,
+      phase: 1,
+      timezone_dependent_start: true,
+      timezone_dependent_end: false,
+      starts: {
+        america: startDateWest ? `${startDateWest} 17:00:00` : null,
+        europe: startDateWest ? `${startDateWest} 23:00:00` : null,
+        asia: startDateAsia ? `${startDateAsia} 06:00:00` : null
+      }
+    };
+  }
+
+  if (explicitRange) {
+    const startStr = normalizeSlashTs(explicitRange[1], false);
+    return {
+      version: fallbackVersion,
+      phase: 2,
+      timezone_dependent_start: false,
+      timezone_dependent_end: false,
+      starts: {
+        america: startStr,
+        europe: startStr,
+        asia: startStr
+      }
+    };
+  }
+
+  const asiaEnd = serverEndMap.asia || serverEndMap.america;
+  const estStartDate = subtractDaysDateStr(asiaEnd, 21);
+  const fallbackStart = estStartDate ? `${estStartDate} 18:00:00` : null;
+  return {
+    version: fallbackVersion,
+    phase: 1,
+    timezone_dependent_start: false,
+    timezone_dependent_end: false,
+    starts: {
+      america: fallbackStart,
+      europe: fallbackStart,
+      asia: fallbackStart
+    }
+  };
+}
+
+function buildServersWindow(starts, endMap) {
+  const servers = {};
+  for (let i = 0; i < REGION_MAP.length; i++) {
+    const r = REGION_MAP[i];
+    const startTs = starts[r.server];
+    const endTs = normalizeEndTs(endMap[r.server] || endMap.america || endMap.asia);
+    if (!startTs || !endTs) continue;
+    servers[r.server] = {
+      utc_offset: r.utcOffset,
+      start: startTs,
+      end: endTs
+    };
+  }
+  return servers;
+}
+
+function parseHoYoActiveBanners(listByServer, contentData) {
+  const contentList = contentData && contentData.data && Array.isArray(contentData.data.list)
+    ? contentData.data.list
+    : [];
+  const contentMap = new Map();
+  for (let i = 0; i < contentList.length; i++) {
+    const c = contentList[i];
+    if (c && c.ann_id !== undefined) {
+      contentMap.set(Number(c.ann_id), stripHtml(c.content || ''));
+    }
+  }
+
+  const byAnnId = new Map();
+  const baseItems = flattenAnnList(listByServer.america || listByServer.asia || listByServer.europe);
+
+  for (let i = 0; i < REGION_MAP.length; i++) {
+    const srv = REGION_MAP[i].server;
+    const items = flattenAnnList(listByServer[srv]);
+    for (let j = 0; j < items.length; j++) {
+      const it = items[j];
+      const id = Number(it.ann_id);
+      if (!Number.isFinite(id)) continue;
+      let entry = byAnnId.get(id);
+      if (!entry) {
+        entry = {
+          ann_id: id,
+          title: String(it.title || ''),
+          subtitle: String(it.subtitle || ''),
+          ends: {}
+        };
+        byAnnId.set(id, entry);
+      }
+      if (it.end_time) entry.ends[srv] = normalizeEndTs(it.end_time);
+    }
+  }
+
+  const wishEntries = [];
+  byAnnId.forEach(entry => {
+    const combined = `${entry.title} ${entry.subtitle}`;
+    if (!/(event wish|chronicled wish)/i.test(combined)) return;
+    if (/(wanderlust invocation|beginners' wish)/i.test(combined)) return;
+    wishEntries.push(entry);
+  });
+
+  const version = detectVersionFromPayloads(baseItems, contentMap);
+  const verSlug = version ? version.replace(/\./g, '_') : 'unknown';
+
+  const charGroups = new Map();
+  const outBanners = [];
+
+  for (let i = 0; i < wishEntries.length; i++) {
+    const entry = wishEntries[i];
+    const combined = `${entry.title} ${entry.subtitle}`;
+    const plain = contentMap.get(entry.ann_id) || '';
+
+    if (/epitome invocation/i.test(combined)) {
+      const dur = parseDurationMeta(plain, version, entry.ends);
+      const bVer = dur.version || version || '0.0';
+      const bVerSlug = bVer.replace(/\./g, '_');
+      const feat5 = extractWeaponFeatured5(entry.title);
+      const feat4 = extractWeaponFeatured4(plain, feat5);
+      const servers = buildServersWindow(dur.starts, entry.ends);
+      if (servers.america && servers.europe && servers.asia) {
+        outBanners.push({
+          banner_id: `gi_weap_${bVerSlug}_p${dur.phase}`,
+          game_id: 'genshin',
+          category: 'weapon',
+          gacha_types: ['302'],
+          version: bVer,
+          phase: dur.phase,
+          name: 'Epitome Invocation',
+          short_name: feat5[0] ? feat5[0].split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : 'Weapon',
+          featured_5star: feat5,
+          featured_4star: feat4,
+          timezone_dependent_start: dur.timezone_dependent_start,
+          timezone_dependent_end: dur.timezone_dependent_end,
+          servers,
+          is_active: true
+        });
+      }
+      continue;
+    }
+
+    if (/chronicled wish/i.test(combined)) {
+      const dur = parseDurationMeta(plain, version, entry.ends);
+      const bVer = dur.version || version || '0.0';
+      const bVerSlug = bVer.replace(/\./g, '_');
+      const servers = buildServersWindow(dur.starts, entry.ends);
+      if (servers.america && servers.europe && servers.asia) {
+        outBanners.push({
+          banner_id: `gi_chron_${bVerSlug}_p${dur.phase}`,
+          game_id: 'genshin',
+          category: 'chronicled',
+          gacha_types: ['500'],
+          version: bVer,
+          phase: dur.phase,
+          name: extractWishName(entry.title, entry.subtitle),
+          short_name: 'Chronicled',
+          featured_5star: [],
+          featured_4star: [],
+          timezone_dependent_start: dur.timezone_dependent_start,
+          timezone_dependent_end: dur.timezone_dependent_end,
+          servers,
+          is_active: true
+        });
+      }
+      continue;
+    }
+
+    // Event Wish de Personajes: agrupar los que terminan el mismo día
+    const endKey = (entry.ends.america || entry.ends.asia || entry.ends.europe || '').slice(0, 10);
+    if (!endKey) continue;
+    let grp = charGroups.get(endKey);
+    if (!grp) {
+      grp = {
+        ends: { ...entry.ends },
+        entries: [],
+        plainParts: [],
+        feat5: [],
+        feat4: []
+      };
+      charGroups.set(endKey, grp);
+    }
+    grp.entries.push(entry);
+    if (plain) grp.plainParts.push(plain);
+    const entry5 = extractCharFeatured5(entry.title);
+    entry5.forEach(s => {
+      if (!grp.feat5.includes(s)) grp.feat5.push(s);
+    });
+    extractCharFeatured4(plain, entry5).forEach(s => {
+      if (!grp.feat4.includes(s)) grp.feat4.push(s);
+    });
+  }
+
+  charGroups.forEach(grp => {
+    const primary = grp.entries[0];
+    const combinedPlain = grp.plainParts.join(' ');
+    const dur = parseDurationMeta(combinedPlain, version, grp.ends);
+    const bVer = dur.version || version || '0.0';
+    const bVerSlug = bVer.replace(/\./g, '_') || verSlug;
+    const servers = buildServersWindow(dur.starts, grp.ends);
+    if (!servers.america || !servers.europe || !servers.asia) return;
+    outBanners.push({
+      banner_id: `gi_char_${bVerSlug}_p${dur.phase}`,
+      game_id: 'genshin',
+      category: 'character',
+      gacha_types: ['301', '400'],
+      version: bVer,
+      phase: dur.phase,
+      name: extractWishName(primary.title, primary.subtitle),
+      short_name: grp.feat5[0] ? grp.feat5[0].split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : 'Character',
+      featured_5star: grp.feat5,
+      featured_4star: grp.feat4,
+      timezone_dependent_start: dur.timezone_dependent_start,
+      timezone_dependent_end: dur.timezone_dependent_end,
+      servers,
+      is_active: true
+    });
+  });
+
+  return {
+    version,
+    banners: outBanners
+  };
+}
+
+async function fetchJsonWithTimeout(url, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json' },
+      signal: controller.signal
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!data || data.retcode !== 0) throw new Error(`retcode ${data && data.retcode}`);
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function onRequest(context) {
+  const request = context.request;
+  const origin = request.headers.get('Origin');
+  const corsHeaders = buildCorsHeaders(origin);
+
+  if (origin && !corsHeaders) {
+    return jsonResponse(
+      { ok: false, code: 'FORBIDDEN_ORIGIN', message: 'Origen no autorizado.' },
+      403,
+      { 'Vary': 'Origin' }
+    );
+  }
+
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsHeaders || {} });
+  }
+
+  if (request.method !== 'GET') {
+    return jsonResponse(
+      { ok: false, code: 'METHOD_NOT_ALLOWED', message: 'Solo se permite GET.' },
+      405,
+      corsHeaders
+    );
+  }
+
+  let cache = null;
+  let cacheKey = null;
+  try {
+    if (typeof caches !== 'undefined' && caches.default) {
+      cache = caches.default;
+      cacheKey = new Request(new URL(request.url).origin + '/api/banners/active', { method: 'GET' });
+      const cachedRes = await cache.match(cacheKey);
+      if (cachedRes) {
+        const clonedHeaders = new Headers(cachedRes.headers);
+        Object.entries(corsHeaders || {}).forEach(([k, v]) => clonedHeaders.set(k, v));
+        return new Response(cachedRes.body, {
+          status: cachedRes.status,
+          headers: clonedHeaders
+        });
+      }
+    }
+  } catch {}
+
+  try {
+    const [usList, euList, asList, usContent] = await Promise.all([
+      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_usa`, UPSTREAM_TIMEOUT_MS),
+      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_euro`, UPSTREAM_TIMEOUT_MS),
+      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_asia`, UPSTREAM_TIMEOUT_MS),
+      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnContent?${COMMON_QUERY}&region=os_usa`, UPSTREAM_TIMEOUT_MS)
+    ]);
+
+    const parsed = parseHoYoActiveBanners(
+      { america: usList, europe: euList, asia: asList },
+      usContent
+    );
+
+    const payload = {
+      ok: true,
+      source: 'hoyoverse_official_ann_api',
+      fetched_at: new Date().toISOString(),
+      version: parsed.version,
+      banners: parsed.banners
+    };
+
+    const res = jsonResponse(payload, 200, corsHeaders, EDGE_CACHE_HEADER);
+    if (cache && cacheKey && typeof context.waitUntil === 'function') {
+      try {
+        context.waitUntil(cache.put(cacheKey, res.clone()));
+      } catch {}
+    }
+    return res;
+  } catch (err) {
+    console.error(JSON.stringify({
+      event: 'banners_active_upstream_error',
+      message: err && err.message ? String(err.message) : 'unknown'
+    }));
+    return jsonResponse(
+      {
+        ok: false,
+        code: 'UPSTREAM_UNAVAILABLE',
+        message: 'No se pudo consultar la API oficial de anuncios de HoYoverse.'
+      },
+      502,
+      corsHeaders,
+      'no-store'
+    );
+  }
+}
