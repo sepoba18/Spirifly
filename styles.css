@@ -2679,6 +2679,445 @@ body {
   padding: 0.36rem 0.5rem;
 }
 
+/* ===== Rotaciones v3: Botones visuales con imágenes, C0-C6, Talentos, 2p+2p y Modal Picker ===== */
+.rot-char-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.62rem;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 0.45rem 0.55rem;
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s ease;
+}
+
+.rot-char-trigger:hover {
+  border-color: var(--el-color, #60a5fa);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rot-char-name {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rot-change-hint {
+  font-size: 0.68rem;
+  color: #93c5fd;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.rot-ct-row {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  gap: 0.45rem;
+  align-items: end;
+}
+
+.rot-ct-field label {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #94a3b8;
+  margin-bottom: 0.15rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.rot-const-select {
+  width: 100%;
+  padding: 0.3rem 0.38rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #f5d996;
+}
+
+.rot-talents-triple {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.28rem;
+}
+
+.rot-tal-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.rot-tal-lbl {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rot-tal-lbl em {
+  font-style: normal;
+  color: #67e8f9;
+  font-weight: 800;
+}
+
+.rot-tal-input {
+  width: 100%;
+  padding: 0.28rem 0.2rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.rot-const-note {
+  font-size: 0.69rem;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.1);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 7px;
+  padding: 0.24rem 0.45rem;
+  line-height: 1.25;
+}
+
+.rot-weapon-row {
+  display: grid;
+  grid-template-columns: 1fr 64px;
+  gap: 0.38rem;
+  align-items: stretch;
+}
+
+.rot-visual-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(10, 14, 24, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 0.32rem 0.46rem;
+  color: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.rot-visual-trigger:hover {
+  border-color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.rot-visual-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: #1e293b;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 2px;
+}
+
+.rot-visual-thumb.rar-5 {
+  background: linear-gradient(145deg, #7c4a1d, #d4a359);
+  border-color: #fbbf24;
+}
+
+.rot-visual-thumb.rar-4 {
+  background: linear-gradient(145deg, #4b3a78, #8e6fc2);
+  border-color: #c084fc;
+}
+
+.rot-visual-thumb.rar-3 {
+  background: linear-gradient(145deg, #27486b, #5a8ec2);
+  border-color: #7dd3fc;
+}
+
+.rot-visual-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.rot-visual-title {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rot-visual-sub {
+  font-size: 0.65rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rot-ref-select {
+  padding: 0.28rem 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #93c5fd;
+  text-align: center;
+}
+
+.rot-art-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.2rem;
+}
+
+.rot-art-mode-toggle {
+  display: inline-flex;
+  background: rgba(10, 14, 24, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 6px;
+  padding: 1px;
+}
+
+.rot-art-mode-btn {
+  background: transparent;
+  border: 0;
+  color: #94a3b8;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.14rem 0.42rem;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.rot-art-mode-btn.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.rot-art-2p-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.32rem;
+}
+
+.rot-art-2p-grid .rot-visual-thumb {
+  width: 32px;
+  height: 32px;
+}
+
+.rot-art-2p-grid .rot-visual-title {
+  font-size: 0.69rem;
+}
+
+.rot-tal-quick-btns {
+  display: flex;
+  gap: 0.35rem;
+  margin-top: 0.45rem;
+}
+
+.rot-tal-quick-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 0.22rem 0.35rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rot-tal-quick-btn:hover {
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+/* Modal Picker Visual */
+.rot-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9500;
+  background: rgba(4, 7, 15, 0.78);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.rot-picker-dialog {
+  width: 100%;
+  max-width: 900px;
+  max-height: 85vh;
+  background: #111625;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+
+.rot-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem 1.15rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.rot-picker-head h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #f8fafc;
+}
+
+.rot-picker-close {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.rot-picker-controls {
+  padding: 0.75rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.rot-picker-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.rot-picker-filter-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 0.26rem 0.7rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rot-picker-filter-btn.active {
+  background: #2563eb;
+  border-color: #60a5fa;
+  color: #ffffff;
+}
+
+.rot-picker-grid {
+  padding: 0.9rem 1.15rem 1.15rem;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.65rem;
+}
+
+.rot-picker-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.38rem;
+  padding: 0.65rem 0.5rem;
+  background: rgba(18, 24, 40, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.rot-picker-card:hover {
+  transform: translateY(-2px);
+  border-color: #60a5fa;
+}
+
+.rot-picker-card.recommended {
+  border-color: rgba(245, 217, 150, 0.55);
+}
+
+.rot-picker-card.selected {
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+}
+
+.rot-picker-rec-badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  padding: 0.08rem 0.36rem;
+  border-radius: 999px;
+  background: rgba(245, 217, 150, 0.25);
+  color: #f5d996;
+}
+
+.rot-picker-img {
+  width: 68px;
+  height: 68px;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #1e293b;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  padding: 4px;
+}
+
+.rot-picker-img.char {
+  border-radius: 50%;
+  object-fit: cover;
+  padding: 0;
+}
+
+.rot-picker-img.rar-5 {
+  background: linear-gradient(145deg, #7c4a1d, #d4a359);
+  border-color: #fbbf24;
+}
+
+.rot-picker-img.rar-4 {
+  background: linear-gradient(145deg, #4b3a78, #8e6fc2);
+  border-color: #c084fc;
+}
+
+.rot-picker-img.rar-3 {
+  background: linear-gradient(145deg, #27486b, #5a8ec2);
+  border-color: #7dd3fc;
+}
+
+.rot-picker-card-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.2;
+}
+
+.rot-picker-card-meta {
+  font-size: 0.67rem;
+  color: #94a3b8;
+  line-height: 1.2;
+}
+
 .rot-member-field label {
   display: block;
   font-size: 0.69rem;
@@ -2805,8 +3244,8 @@ body {
 }
 
 .rot-step-chip {
-  min-width: 142px;
-  flex: 1 0 142px;
+  min-width: 158px;
+  flex: 1 0 158px;
   background: rgba(14, 17, 26, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-top: 3px solid var(--el-color, #60a5fa);
@@ -2814,20 +3253,21 @@ body {
   padding: 0.55rem 0.62rem;
   display: flex;
   flex-direction: column;
-  gap: 0.28rem;
+  gap: 0.3rem;
 }
 
 .rot-step-top {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.35rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
 }
 
 .rot-step-char {
   display: flex;
   align-items: center;
-  gap: 0.38rem;
+  gap: 0.42rem;
+  width: 100%;
   min-width: 0;
 }
 
@@ -2837,11 +3277,12 @@ body {
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid var(--el-color, #60a5fa);
+  flex-shrink: 0;
 }
 
 .rot-step-char span {
-  font-size: 0.76rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 800;
   color: #f8fafc;
   white-space: nowrap;
   overflow: hidden;
@@ -2851,9 +3292,10 @@ body {
 .rot-step-btn-tag {
   font-size: 0.68rem;
   font-weight: 800;
-  padding: 0.1rem 0.4rem;
+  padding: 0.12rem 0.46rem;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(245, 217, 150, 0.14);
+  border: 1px solid rgba(245, 217, 150, 0.35);
   color: #f5d996;
   white-space: nowrap;
 }

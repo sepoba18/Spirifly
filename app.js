@@ -8087,6 +8087,14 @@ function initTheoryRotations() {
     healer_shielder: "Sustain"
   };
 
+  const WEAPON_TYPE_ES = {
+    Sword: "Espada",
+    Claymore: "Mandoble",
+    Polearm: "Lanza",
+    Bow: "Arco",
+    Catalyst: "Catalizador"
+  };
+
   const REACTION_LABELS = {
     none: "Directo",
     vape_rev: "Vaporizado 1.5x",
@@ -8110,6 +8118,12 @@ function initTheoryRotations() {
     stellar_swirl: "Torbellino Estelar"
   };
 
+  const normalizeLookup = (txt) => String(txt || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
   const buildsDb = (typeof CHARACTER_BUILDS_DB !== "undefined" && Array.isArray(CHARACTER_BUILDS_DB))
     ? CHARACTER_BUILDS_DB
     : [];
@@ -8122,6 +8136,88 @@ function initTheoryRotations() {
     const nb = ((b.name && b.name.es) || b.id || "").toLowerCase();
     return na.localeCompare(nb, "es");
   });
+
+  // Catálogo real de armas con dibujos oficiales
+  const weaponsDb = (typeof REAL_WEAPONS_DB !== "undefined" && Array.isArray(REAL_WEAPONS_DB))
+    ? REAL_WEAPONS_DB
+    : [];
+  const weaponsByNameKey = {};
+  weaponsDb.forEach((w) => {
+    if (w && w.name) weaponsByNameKey[normalizeLookup(w.name)] = w;
+  });
+
+  const resolveWeaponVisual = (weaponName, weaponType, fallbackRarity) => {
+    const wType = String(weaponType || "Sword");
+    const fallbackIcon = `assets/weapon_types/${wType.toLowerCase()}.png`;
+    const key = normalizeLookup(weaponName);
+    let found = weaponsByNameKey[key];
+    if (!found && key) {
+      found = weaponsDb.find((w) => w.type === wType && (normalizeLookup(w.name).includes(key) || key.includes(normalizeLookup(w.name))));
+    }
+    if (!found && typeof EXTRA_WEAPONS_DIRECT !== "undefined") {
+      for (const [k, v] of Object.entries(EXTRA_WEAPONS_DIRECT)) {
+        const nk = normalizeLookup(k);
+        if (nk === key || nk.includes(key) || key.includes(nk)) {
+          return { name: weaponName, icon: v.icon || fallbackIcon, rarity: Number(v.rarity) || 4, type: wType };
+        }
+      }
+    }
+    return {
+      name: weaponName || (found && found.name) || "Arma",
+      icon: (found && found.icon) || fallbackIcon,
+      rarity: Number(found && found.rarity) || Number(fallbackRarity) || 4,
+      type: wType
+    };
+  };
+
+  // Catálogo deduplicado de sets de artefactos con dibujos locales
+  const artifactCatalog = [];
+  const seenArtIcons = new Set();
+  const artifactIconMap = (typeof ARTIFACT_SETS_ICONS !== "undefined") ? ARTIFACT_SETS_ICONS : {};
+  const prettySetName = (raw) => raw.split(/\s+/).map((w, idx) => {
+    if (idx > 0 && ["de", "del", "la", "las", "los", "en", "y", "el", "un", "una"].includes(w.toLowerCase())) return w.toLowerCase();
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(" ");
+  Object.entries(artifactIconMap).forEach(([nameKey, iconPath]) => {
+    if (!iconPath || seenArtIcons.has(iconPath)) return;
+    seenArtIcons.add(iconPath);
+    artifactCatalog.push({
+      id: normalizeLookup(nameKey),
+      name: prettySetName(nameKey),
+      icon: iconPath,
+      rarity: /instructor|exiliado|berserker/i.test(nameKey) ? 4 : 5
+    });
+  });
+
+  const resolveArtifactVisual = (setName) => {
+    const clean = normalizeLookup(String(setName || "").replace(/\([^)]*\)/g, ""));
+    let bestIcon = "assets/artifacts/UI_RelicIcon_15001_4.png";
+    let bestLen = 0;
+    for (const [k, icon] of Object.entries(artifactIconMap)) {
+      const nk = normalizeLookup(k);
+      if (nk && clean.includes(nk) && nk.length > bestLen) {
+        bestIcon = icon;
+        bestLen = nk.length;
+      }
+    }
+    const rarity = /instructor|exiliado|berserker|exile/i.test(clean) ? 4 : 5;
+    return { name: String(setName || "Set de artefactos").replace(/\s*\(4 piezas\)\s*/i, "").trim(), icon: bestIcon, rarity: rarity };
+  };
+
+  // Cargar mapa completo de C3/C5 (+3 niveles talento) sin bloquear UI
+  let externalTalentBoosts = null;
+  fetch("char_talent_boosts.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (!data) return;
+      externalTalentBoosts = {};
+      Object.entries(data).forEach(([name, boost]) => {
+        externalTalentBoosts[name] = boost;
+        externalTalentBoosts[normalizeLookup(name)] = boost;
+      });
+      if (rotTeamState.members.length === 4) renderAll(false);
+    })
+    .catch(() => {});
 
   const makeFallbackBuild = (id) => ({
     id: id,
@@ -8139,7 +8235,7 @@ function initTheoryRotations() {
   const getBuild = (id) => buildsById[String(id || "").toLowerCase()] || makeFallbackBuild(String(id || "custom"));
 
   const rotTeamState = {
-    presetKey: "anastasya_stellar",
+    presetKey: "mavuika_melt_kazuha",
     investmentTier: "kqm",
     pingMs: 80,
     advancedMode: false,
@@ -8172,8 +8268,201 @@ function initTheoryRotations() {
   btnBuilds.addEventListener("click", () => setTheorySubtab("builds"));
   btnRot.addEventListener("click", () => {
     setTheorySubtab("rotations");
-    renderAll();
+    renderAll(true);
   });
+
+  // === Modal Selector Visual (Personajes / Armas / Artefactos) ===
+  const pickerModal = document.getElementById("rotVisualPickerModal");
+  const pickerTitle = document.getElementById("rotPickerTitle");
+  const pickerSearch = document.getElementById("rotPickerSearch");
+  const pickerFilters = document.getElementById("rotPickerFilters");
+  const pickerGrid = document.getElementById("rotPickerGrid");
+  const pickerClose = document.getElementById("btnRotPickerClose");
+  let pickerCtx = null;
+
+  const closeVisualPicker = () => {
+    if (pickerModal) pickerModal.style.display = "none";
+    pickerCtx = null;
+  };
+
+  if (pickerClose) pickerClose.addEventListener("click", closeVisualPicker);
+  if (pickerModal) {
+    pickerModal.addEventListener("click", (e) => {
+      if (e.target === pickerModal) closeVisualPicker();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && pickerModal && pickerModal.style.display !== "none") closeVisualPicker();
+  });
+
+  const renderPickerContent = () => {
+    if (!pickerCtx || !pickerGrid || !pickerFilters) return;
+    const q = normalizeLookup(pickerSearch ? pickerSearch.value : "");
+    const activeFilter = pickerCtx.filter || "ALL";
+
+    if (pickerCtx.mode === "character") {
+      const els = ["ALL", "Pyro", "Hydro", "Cryo", "Electro", "Dendro", "Anemo", "Geo"];
+      pickerFilters.innerHTML = els.map((el) =>
+        `<button type="button" class="rot-picker-filter-btn${activeFilter === el ? " active" : ""}" data-pf="${el}">${el === "ALL" ? "Todos" : el}</button>`
+      ).join("");
+      const curId = rotTeamState.members[pickerCtx.slotIdx]?.id;
+      const items = sortedBuilds.filter((b) => {
+        if (activeFilter !== "ALL" && b.element !== activeFilter) return false;
+        if (!q) return true;
+        return normalizeLookup((b.name && b.name.es) || b.id).includes(q) || normalizeLookup(b.element).includes(q);
+      });
+      pickerGrid.innerHTML = items.map((b) => {
+        const name = (b.name && b.name.es) || b.id;
+        const selected = String(b.id).toLowerCase() === String(curId).toLowerCase() ? " selected" : "";
+        return `<button type="button" class="rot-picker-card${selected}" data-pick-val="${escapeHtml(b.id)}">
+          <img src="${safeIcon(b.icon)}" alt="${escapeHtml(name)}" class="rot-picker-img char" loading="lazy" />
+          <span class="rot-picker-card-name">${escapeHtml(name)}</span>
+          <span class="rot-picker-card-meta">${escapeHtml(b.element || "")} · ${escapeHtml(WEAPON_TYPE_ES[b.weaponType] || "")}</span>
+        </button>`;
+      }).join("");
+    } else if (pickerCtx.mode === "weapon") {
+      const member = rotTeamState.members[pickerCtx.slotIdx];
+      const build = getBuild(member.id);
+      const recKeys = new Set((build.bestWeapons || []).map((w) => normalizeLookup(w.name)));
+      const filters = [["ALL", "Todas"], ["REC", "Recomendadas"], ["5", "5★"], ["4", "4★"], ["3", "3★"]];
+      pickerFilters.innerHTML = filters.map(([val, lbl]) =>
+        `<button type="button" class="rot-picker-filter-btn${activeFilter === val ? " active" : ""}" data-pf="${val}">${lbl}</button>`
+      ).join("");
+
+      const allCompat = [];
+      const seenW = new Set();
+      (build.bestWeapons || []).forEach((w) => {
+        const vis = resolveWeaponVisual(w.name, member.weaponType, w.rarity);
+        const nk = normalizeLookup(vis.name);
+        if (!seenW.has(nk)) {
+          seenW.add(nk);
+          allCompat.push({ ...vis, recommended: true });
+        }
+      });
+      weaponsDb.filter((w) => w.type === member.weaponType).sort((a, b) => (b.rarity - a.rarity) || a.name.localeCompare(b.name, "es")).forEach((w) => {
+        const nk = normalizeLookup(w.name);
+        if (!seenW.has(nk)) {
+          seenW.add(nk);
+          allCompat.push({ name: w.name, icon: w.icon, rarity: Number(w.rarity) || 4, type: w.type, recommended: recKeys.has(nk) });
+        }
+      });
+
+      const shown = allCompat.filter((w) => {
+        if (activeFilter === "REC" && !w.recommended) return false;
+        if (["3", "4", "5"].includes(activeFilter) && String(w.rarity) !== activeFilter) return false;
+        if (!q) return true;
+        return normalizeLookup(w.name).includes(q);
+      });
+
+      pickerGrid.innerHTML = shown.map((w) => {
+        const sel = normalizeLookup(w.name) === normalizeLookup(member.weapon) ? " selected" : "";
+        const rec = w.recommended ? " recommended" : "";
+        return `<button type="button" class="rot-picker-card${rec}${sel}" data-pick-val="${escapeHtml(w.name)}">
+          ${w.recommended ? '<span class="rot-picker-rec-badge">REC</span>' : ""}
+          <img src="${safeIcon(w.icon)}" alt="${escapeHtml(w.name)}" class="rot-picker-img rar-${w.rarity}" loading="lazy" />
+          <span class="rot-picker-card-name">${escapeHtml(w.name)}</span>
+          <span class="rot-picker-card-meta">${"★".repeat(Math.max(3, Math.min(5, w.rarity)))}</span>
+        </button>`;
+      }).join("");
+    } else if (pickerCtx.mode === "artifact") {
+      const member = rotTeamState.members[pickerCtx.slotIdx];
+      const build = getBuild(member.id);
+      const artSlot = pickerCtx.artSlot || 1;
+      const curSet = artSlot === 2 ? member.artifactSet2 : member.artifactSet;
+      const filters = [["ALL", "Todos los sets"], ["REC", "Recomendados"]];
+      pickerFilters.innerHTML = filters.map(([val, lbl]) =>
+        `<button type="button" class="rot-picker-filter-btn${activeFilter === val ? " active" : ""}" data-pf="${val}">${lbl}</button>`
+      ).join("");
+
+      const items = [];
+      const seenA = new Set();
+      (build.bestArtifacts || []).forEach((a) => {
+        const vis = resolveArtifactVisual(a.set);
+        const nk = normalizeLookup(vis.name);
+        if (!seenA.has(nk)) {
+          seenA.add(nk);
+          items.push({ name: vis.name, icon: vis.icon, rarity: vis.rarity, recommended: true });
+        }
+      });
+      artifactCatalog.forEach((a) => {
+        const nk = normalizeLookup(a.name);
+        if (!seenA.has(nk)) {
+          seenA.add(nk);
+          items.push({ name: a.name, icon: a.icon, rarity: a.rarity, recommended: false });
+        }
+      });
+
+      const shown = items.filter((a) => {
+        if (activeFilter === "REC" && !a.recommended) return false;
+        if (!q) return true;
+        return normalizeLookup(a.name).includes(q);
+      });
+
+      pickerGrid.innerHTML = shown.map((a) => {
+        const sel = normalizeLookup(a.name) === normalizeLookup(curSet) ? " selected" : "";
+        const rec = a.recommended ? " recommended" : "";
+        const twoP = RotationEngine.getArtifactBonuses("2p2p", a.name, "", member.element).summary2p.split(" + ")[0];
+        return `<button type="button" class="rot-picker-card${rec}${sel}" data-pick-val="${escapeHtml(a.name)}">
+          ${a.recommended ? '<span class="rot-picker-rec-badge">REC</span>' : ""}
+          <img src="${safeIcon(a.icon)}" alt="${escapeHtml(a.name)}" class="rot-picker-img rar-${a.rarity}" loading="lazy" />
+          <span class="rot-picker-card-name">${escapeHtml(a.name)}</span>
+          <span class="rot-picker-card-meta">${escapeHtml(twoP)}</span>
+        </button>`;
+      }).join("");
+    }
+
+    pickerFilters.querySelectorAll("[data-pf]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        pickerCtx.filter = btn.dataset.pf;
+        renderPickerContent();
+      });
+    });
+    pickerGrid.querySelectorAll("[data-pick-val]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const val = card.dataset.pickVal;
+        const idx = pickerCtx.slotIdx;
+        if (pickerCtx.mode === "character") {
+          const build = getBuild(val);
+          rotTeamState.presetKey = "custom";
+          rotTeamState.members[idx] = RotationEngine.estimateCharacterStatsFromBuild(build, rotTeamState.investmentTier);
+          rotTeamState.actions = RotationEngine.buildDefaultTeamActions(rotTeamState.members);
+          closeVisualPicker();
+          renderPresetPills();
+          renderAll(true);
+        } else if (pickerCtx.mode === "weapon") {
+          const m = rotTeamState.members[idx];
+          if (m) {
+            m.weapon = val;
+          }
+          closeVisualPicker();
+          renderAll(true);
+        } else if (pickerCtx.mode === "artifact") {
+          const m = rotTeamState.members[idx];
+          if (m) {
+            if (pickerCtx.artSlot === 2) m.artifactSet2 = val;
+            else m.artifactSet = m.artifactMode === "4p" ? `${val} (4 piezas)` : val;
+          }
+          closeVisualPicker();
+          renderAll(true);
+        }
+      });
+    });
+  };
+
+  if (pickerSearch) pickerSearch.addEventListener("input", renderPickerContent);
+
+  const openVisualPicker = (mode, slotIdx, artSlot) => {
+    if (!pickerModal || !pickerTitle) return;
+    const member = rotTeamState.members[slotIdx];
+    pickerCtx = { mode: mode, slotIdx: slotIdx, artSlot: artSlot || 1, filter: "ALL" };
+    if (pickerSearch) pickerSearch.value = "";
+    if (mode === "character") pickerTitle.textContent = `Elegir personaje (Slot ${slotIdx + 1})`;
+    else if (mode === "weapon") pickerTitle.textContent = `Elegir arma (${WEAPON_TYPE_ES[member.weaponType] || member.weaponType}) · ${member.name}`;
+    else pickerTitle.textContent = `Elegir set de artefactos (${member.artifactMode === "2p2p" ? `2p #${artSlot}` : "4 piezas"}) · ${member.name}`;
+    renderPickerContent();
+    pickerModal.style.display = "flex";
+    if (pickerSearch) setTimeout(() => pickerSearch.focus(), 40);
+  };
 
   const getCurrentConfig = () => {
     const preset = RotationEngine.TEAM_PRESETS[rotTeamState.presetKey];
@@ -8184,6 +8473,7 @@ function initTheoryRotations() {
       pingMs: rotTeamState.pingMs,
       members: rotTeamState.members,
       actions: rotTeamState.actions,
+      talentBoostMap: externalTalentBoosts,
       extraTeamBuffs: {
         resShredPct: rotTeamState.extraResShredPct,
         defShredPct: rotTeamState.defShredPct,
@@ -8293,7 +8583,7 @@ function initTheoryRotations() {
         <div class="rot-legend-item">
           <span class="rot-legend-dot" style="background:${c.color};"></span>
           <div class="rot-legend-copy">
-            <span class="rot-legend-name">${escapeHtml(c.name)}</span>
+            <span class="rot-legend-name">${escapeHtml(c.name)} (C${c.constellation})</span>
             <span class="rot-legend-meta">${c.sharePct.toFixed(1)}% daño · ${c.fieldTimePct.toFixed(0)}% campo</span>
           </div>
         </div>
@@ -8331,7 +8621,6 @@ function initTheoryRotations() {
     if (!grid) return;
 
     if (!rebuildCards && grid.children.length === 4) {
-      // Actualización rápida sin destruir inputs con foco
       res.perCharacter.forEach((c, idx) => {
         const card = grid.querySelector(`.rot-member-card[data-slot="${idx}"]`);
         if (!card) return;
@@ -8342,7 +8631,7 @@ function initTheoryRotations() {
         const erPill = card.querySelector(".rot-er-pill");
         if (erPill) {
           erPill.className = `rot-er-pill ${c.erStatus}`;
-          erPill.textContent = c.burstCost > 0 ? `ER ${c.currentErPct}% / ${c.erRequiredPct}%` : "Sin Q";
+          erPill.textContent = c.burstCost > 0 ? `ER ${Math.round(c.currentErPct)}% / ${c.erRequiredPct}%` : "Sin Q";
         }
         const m = rotTeamState.members[idx];
         const preview = card.querySelector(".rot-member-stats-preview");
@@ -8353,59 +8642,129 @@ function initTheoryRotations() {
             <span>EM: ${formatNum(m.em)}</span>
           `;
         }
+        const noteEl = card.querySelector(".rot-const-note");
+        if (noteEl) {
+          if (c.constellationNotes && c.constellationNotes.length > 0) {
+            noteEl.style.display = "block";
+            noteEl.textContent = c.constellationNotes.join(" · ");
+          } else {
+            noteEl.style.display = "none";
+          }
+        }
+        ["na", "e", "q"].forEach((slot) => {
+          const lbl = card.querySelector(`[data-tal-lbl="${slot}"]`);
+          if (lbl && c.talentBonuses) {
+            const bVal = c.talentBonuses[slot] || 0;
+            lbl.innerHTML = `${slot.toUpperCase()}${bVal > 0 ? ` <em>+${bVal}</em>` : ""}`;
+          }
+        });
       });
       return;
     }
 
-    const charOptionsHtml = (selectedId) => sortedBuilds.map((b) => {
-      const label = (b.name && b.name.es) || b.id;
-      return `<option value="${escapeHtml(b.id)}"${String(b.id).toLowerCase() === String(selectedId).toLowerCase() ? " selected" : ""}>${escapeHtml(label)} (${escapeHtml(b.element || "")})</option>`;
-    }).join("");
-
     grid.innerHTML = rotTeamState.members.map((m, idx) => {
-      const c = res.perCharacter[idx] || { sharePct: 0, dps: 0, erRequiredPct: 100, erStatus: "ok", currentErPct: m.currentErPct, burstCost: m.burstCost, color: "#60a5fa" };
-      const b = getBuild(m.id);
+      const c = res.perCharacter[idx] || {
+        sharePct: 0, dps: 0, erRequiredPct: 100, erStatus: "ok",
+        currentErPct: m.currentErPct, burstCost: m.burstCost,
+        talentBonuses: { na: 0, e: 0, q: 0 }, constellationNotes: []
+      };
       const elColor = RotationEngine.ELEMENT_COLORS[m.element] || "#60a5fa";
-      const weapons = (Array.isArray(b.bestWeapons) && b.bestWeapons.length > 0)
-        ? b.bestWeapons.map((w) => w.name).filter(Boolean)
-        : [m.weapon];
-      if (!weapons.includes(m.weapon)) weapons.unshift(m.weapon);
-
-      const artifacts = (Array.isArray(b.bestArtifacts) && b.bestArtifacts.length > 0)
-        ? b.bestArtifacts.map((a) => a.set).filter(Boolean)
-        : [m.artifactSet];
-      if (!artifacts.includes(m.artifactSet)) artifacts.unshift(m.artifactSet);
-
+      const weapVis = resolveWeaponVisual(m.weapon, m.weaponType, 4);
+      const art1Vis = resolveArtifactVisual(m.artifactSet);
+      const art2Vis = resolveArtifactVisual(m.artifactSet2 || m.artifactSet);
+      const is2p2p = m.artifactMode === "2p2p";
       const erLabel = c.burstCost > 0 ? `ER ${Math.round(c.currentErPct)}% / ${c.erRequiredPct}%` : "Sin Q";
       const isOpen = rotTeamState.openDetails[idx] ? " open" : "";
+      const talents = m.talents || { na: 9, e: 9, q: 9 };
+      const bonus = c.talentBonuses || { na: 0, e: 0, q: 0 };
+      const cNoteText = (c.constellationNotes || []).join(" · ");
+
+      const artBlockHtml = is2p2p
+        ? `<div class="rot-art-2p-grid">
+            <button type="button" class="rot-visual-trigger" data-open-art="${idx}" data-art-slot="1" title="Elegir primer set (2 piezas)">
+              <img src="${safeIcon(art1Vis.icon)}" alt="${escapeHtml(art1Vis.name)}" class="rot-visual-thumb rar-${art1Vis.rarity}" loading="lazy" />
+              <div class="rot-visual-copy">
+                <span class="rot-visual-title">${escapeHtml(art1Vis.name)}</span>
+                <span class="rot-visual-sub">2 piezas</span>
+              </div>
+            </button>
+            <button type="button" class="rot-visual-trigger" data-open-art="${idx}" data-art-slot="2" title="Elegir segundo set (2 piezas)">
+              <img src="${safeIcon(art2Vis.icon)}" alt="${escapeHtml(art2Vis.name)}" class="rot-visual-thumb rar-${art2Vis.rarity}" loading="lazy" />
+              <div class="rot-visual-copy">
+                <span class="rot-visual-title">${escapeHtml(art2Vis.name)}</span>
+                <span class="rot-visual-sub">2 piezas</span>
+              </div>
+            </button>
+          </div>`
+        : `<button type="button" class="rot-visual-trigger" data-open-art="${idx}" data-art-slot="1" title="Cambiar set de 4 piezas">
+            <img src="${safeIcon(art1Vis.icon)}" alt="${escapeHtml(art1Vis.name)}" class="rot-visual-thumb rar-${art1Vis.rarity}" loading="lazy" />
+            <div class="rot-visual-copy">
+              <span class="rot-visual-title">${escapeHtml(art1Vis.name)}</span>
+              <span class="rot-visual-sub">4 piezas · Clic para cambiar</span>
+            </div>
+          </button>`;
 
       return `
         <article class="rot-member-card" data-slot="${idx}" style="--el-color:${elColor};">
-          <div class="rot-member-top">
+          <button type="button" class="rot-char-trigger" data-open-char="${idx}" title="Cambiar personaje">
             <img src="${safeIcon(m.icon)}" alt="${escapeHtml(m.name)}" class="rot-member-avatar" loading="lazy" />
             <div class="rot-member-head">
               <div class="rot-member-slot-row">
                 <span class="rot-role-badge">${escapeHtml(ROLE_LABELS[m.roleCategory] || "Soporte")}</span>
                 <span class="rot-el-label">${escapeHtml(m.element)}</span>
               </div>
-              <select class="input-field rot-member-select" data-slot-char="${idx}" aria-label="Personaje slot ${idx + 1}">
-                ${charOptionsHtml(m.id)}
+              <span class="rot-char-name">${escapeHtml(m.name)}</span>
+            </div>
+            <span class="rot-change-hint">Cambiar</span>
+          </button>
+
+          <div class="rot-ct-row">
+            <div class="rot-ct-field">
+              <label for="rotConst_${idx}">Constel.</label>
+              <select id="rotConst_${idx}" class="input-field rot-const-select" data-slot-const="${idx}">
+                ${[0, 1, 2, 3, 4, 5, 6].map((cv) => `<option value="${cv}"${Number(m.constellation) === cv ? " selected" : ""}>C${cv}</option>`).join("")}
+              </select>
+            </div>
+            <div class="rot-ct-field">
+              <label>Talentos (base + C3/C5)</label>
+              <div class="rot-talents-triple">
+                ${["na", "e", "q"].map((sl) => `
+                  <div class="rot-tal-cell">
+                    <span class="rot-tal-lbl" data-tal-lbl="${sl}">${sl.toUpperCase()}${bonus[sl] > 0 ? ` <em>+${bonus[sl]}</em>` : ""}</span>
+                    <input type="number" class="input-field rot-tal-input" data-slot-tal="${idx}" data-tal-key="${sl}" min="1" max="10" value="${talents[sl]}" aria-label="Talento ${sl.toUpperCase()} de ${escapeHtml(m.name)}" />
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+
+          <div class="rot-const-note" style="display:${cNoteText ? "block" : "none"};">${escapeHtml(cNoteText)}</div>
+
+          <div class="rot-member-field">
+            <label>Arma y Refinamiento</label>
+            <div class="rot-weapon-row">
+              <button type="button" class="rot-visual-trigger" data-open-weap="${idx}" title="Cambiar arma">
+                <img src="${safeIcon(weapVis.icon)}" alt="${escapeHtml(weapVis.name)}" class="rot-visual-thumb rar-${weapVis.rarity}" loading="lazy" />
+                <div class="rot-visual-copy">
+                  <span class="rot-visual-title">${escapeHtml(weapVis.name)}</span>
+                  <span class="rot-visual-sub">${"★".repeat(Math.max(3, Math.min(5, weapVis.rarity)))} · ${escapeHtml(WEAPON_TYPE_ES[m.weaponType] || "")}</span>
+                </div>
+              </button>
+              <select class="input-field rot-ref-select" data-slot-ref="${idx}" aria-label="Refinamiento de arma">
+                ${[1, 2, 3, 4, 5].map((rv) => `<option value="${rv}"${Number(m.weaponRefinement) === rv ? " selected" : ""}>R${rv}</option>`).join("")}
               </select>
             </div>
           </div>
 
           <div class="rot-member-field">
-            <label for="rotWeap_${idx}">Arma</label>
-            <select id="rotWeap_${idx}" class="input-field" data-slot-weap="${idx}">
-              ${weapons.slice(0, 6).map((w) => `<option value="${escapeHtml(w)}"${w === m.weapon ? " selected" : ""}>${escapeHtml(w)}</option>`).join("")}
-            </select>
-          </div>
-
-          <div class="rot-member-field">
-            <label for="rotArt_${idx}">Set de artefactos</label>
-            <select id="rotArt_${idx}" class="input-field" data-slot-art="${idx}">
-              ${artifacts.slice(0, 5).map((a) => `<option value="${escapeHtml(a)}"${a === m.artifactSet ? " selected" : ""}>${escapeHtml(a)}</option>`).join("")}
-            </select>
+            <div class="rot-art-header">
+              <label style="margin:0;">Artefactos</label>
+              <div class="rot-art-mode-toggle" role="group" aria-label="Modo de artefactos">
+                <button type="button" class="rot-art-mode-btn${!is2p2p ? " active" : ""}" data-art-mode="${idx}" data-mode-val="4p">4p</button>
+                <button type="button" class="rot-art-mode-btn${is2p2p ? " active" : ""}" data-art-mode="${idx}" data-mode-val="2p2p">2p+2p</button>
+              </div>
+            </div>
+            ${artBlockHtml}
           </div>
 
           <div class="rot-member-metrics">
@@ -8424,6 +8783,10 @@ function initTheoryRotations() {
 
           <details class="rot-member-advanced" data-slot-details="${idx}"${isOpen}>
             <summary>Ajustar stats (Nv. ${m.charLevel})</summary>
+            <div class="rot-tal-quick-btns">
+              <button type="button" class="rot-tal-quick-btn" data-quick-tal="${idx}" data-tal-val="9">Tal. 9/9/9</button>
+              <button type="button" class="rot-tal-quick-btn" data-quick-tal="${idx}" data-tal-val="10">Tal. 10/10/10</button>
+            </div>
             <div class="rot-member-adv-grid">
               <div class="form-group">
                 <label>${escapeHtml(m.scalingKind)} Base</label>
@@ -8463,47 +8826,72 @@ function initTheoryRotations() {
       `;
     }).join("");
 
-    grid.querySelectorAll("[data-slot-char]").forEach((sel) => {
+    grid.querySelectorAll("[data-open-char]").forEach((btn) => {
+      btn.addEventListener("click", () => openVisualPicker("character", Number(btn.dataset.openChar)));
+    });
+    grid.querySelectorAll("[data-open-weap]").forEach((btn) => {
+      btn.addEventListener("click", () => openVisualPicker("weapon", Number(btn.dataset.openWeap)));
+    });
+    grid.querySelectorAll("[data-open-art]").forEach((btn) => {
+      btn.addEventListener("click", () => openVisualPicker("artifact", Number(btn.dataset.openArt), Number(btn.dataset.artSlot)));
+    });
+
+    grid.querySelectorAll("[data-slot-const]").forEach((sel) => {
       sel.addEventListener("change", () => {
-        const idx = Number(sel.dataset.slotChar);
-        const build = getBuild(sel.value);
-        rotTeamState.presetKey = "custom";
-        rotTeamState.members[idx] = RotationEngine.estimateCharacterStatsFromBuild(build, rotTeamState.investmentTier);
-        rotTeamState.actions = RotationEngine.buildDefaultTeamActions(rotTeamState.members);
-        renderPresetPills();
+        const idx = Number(sel.dataset.slotConst);
+        if (rotTeamState.members[idx]) rotTeamState.members[idx].constellation = Number(sel.value) || 0;
+        recalcOnly();
+      });
+    });
+
+    grid.querySelectorAll("[data-slot-ref]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const idx = Number(sel.dataset.slotRef);
+        if (rotTeamState.members[idx]) rotTeamState.members[idx].weaponRefinement = Number(sel.value) || 1;
+        recalcOnly();
+      });
+    });
+
+    grid.querySelectorAll("[data-slot-tal]").forEach((inp) => {
+      const onTal = () => {
+        const idx = Number(inp.dataset.slotTal);
+        const key = inp.dataset.talKey;
+        const m = rotTeamState.members[idx];
+        if (!m) return;
+        if (!m.talents) m.talents = { na: 9, e: 9, q: 9 };
+        m.talents[key] = Math.max(1, Math.min(10, Number(inp.value) || 1));
+        recalcOnly();
+      };
+      inp.addEventListener("input", onTal);
+      inp.addEventListener("change", onTal);
+    });
+
+    grid.querySelectorAll("[data-quick-tal]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.quickTal);
+        const v = Number(btn.dataset.talVal) || 9;
+        const m = rotTeamState.members[idx];
+        if (!m) return;
+        m.talents = { na: v, e: v, q: v };
         renderAll(true);
       });
     });
 
-    grid.querySelectorAll("[data-slot-weap]").forEach((sel) => {
-      sel.addEventListener("change", () => {
-        const idx = Number(sel.dataset.slotWeap);
+    grid.querySelectorAll("[data-art-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.artMode);
+        const modeVal = btn.dataset.modeVal;
         const m = rotTeamState.members[idx];
         if (!m) return;
-        const oldWeap = m.weapon;
-        m.weapon = sel.value;
-        // Ajuste ligero orientativo al cambiar entre arma 4★/5★
-        const b = getBuild(m.id);
-        const wObj = (b.bestWeapons || []).find((w) => w.name === sel.value);
-        const oldObj = (b.bestWeapons || []).find((w) => w.name === oldWeap);
-        const diffRar = (wObj ? Number(wObj.rarity) : 4) - (oldObj ? Number(oldObj.rarity) : 4);
-        if (diffRar !== 0) {
-          m.critDmg = Math.max(50, Math.round(m.critDmg + diffRar * 24));
-          m.scalingStat = Math.max(200, Math.round(m.scalingStat * (1 + diffRar * 0.06)));
+        m.artifactMode = modeVal;
+        if (modeVal === "2p2p" && !m.artifactSet2) {
+          const b = getBuild(m.id);
+          const alt = (b.bestArtifacts && b.bestArtifacts[1] && b.bestArtifacts[1].set)
+            ? resolveArtifactVisual(b.bestArtifacts[1].set).name
+            : "Final del Gladiador";
+          m.artifactSet2 = alt;
         }
-        renderAll(false);
-      });
-    });
-
-    grid.querySelectorAll("[data-slot-art]").forEach((sel) => {
-      sel.addEventListener("change", () => {
-        const idx = Number(sel.dataset.slotArt);
-        const m = rotTeamState.members[idx];
-        if (!m) return;
-        m.artifactSet = sel.value;
-        const est = RotationEngine.estimateCharacterStatsFromBuild(getBuild(m.id), rotTeamState.investmentTier);
-        m.teamBuffs = est.teamBuffs;
-        renderAll(false);
+        renderAll(true);
       });
     });
 
@@ -8538,7 +8926,7 @@ function initTheoryRotations() {
               <img src="${safeIcon(step.icon)}" alt="${escapeHtml(step.memberName)}" loading="lazy" />
               <span>${escapeHtml(step.memberName)}</span>
             </div>
-            <span class="rot-step-btn-tag">${escapeHtml(step.actionTag)}</span>
+            <span class="rot-step-btn-tag">${escapeHtml(step.inputLabel || step.actionTag)}</span>
           </div>
           <span class="rot-step-label">${escapeHtml(step.label)}</span>
           <div class="rot-step-foot">
@@ -8553,7 +8941,7 @@ function initTheoryRotations() {
     if (barsEl) {
       const totalBase = res.baseAnimSec || 1;
       const trackSegs = res.timelineSteps.map((step) =>
-        `<div class="rot-timeline-seg" style="width:${((step.durationSec / totalBase) * 100).toFixed(2)}%;background:${step.color};" title="${escapeHtml(step.memberName)} · ${escapeHtml(step.actionTag)} (${step.durationSec.toFixed(1)}s)"></div>`
+        `<div class="rot-timeline-seg" style="width:${((step.durationSec / totalBase) * 100).toFixed(2)}%;background:${step.color};" title="${escapeHtml(step.memberName)} · ${escapeHtml(step.inputLabel || step.actionTag)} (${step.durationSec.toFixed(1)}s)"></div>`
       ).join("");
       const buffRows = (res.buffWindows || []).map((bf) => `
         <div class="rot-buff-row">
@@ -8567,11 +8955,32 @@ function initTheoryRotations() {
     }
   };
 
+  const renderBreakdownRows = (res) => {
+    const bodyEl = document.getElementById("rotBreakdownBody");
+    if (!bodyEl) return;
+    bodyEl.innerHTML = res.timelineSteps.map((s) => `
+      <tr>
+        <td><strong>${escapeHtml(s.memberName)}</strong></td>
+        <td>${escapeHtml(s.inputLabel || s.actionTag)} · ${escapeHtml(s.label)} <span style="color:#94a3b8;font-size:0.74rem;">×${s.hits}</span></td>
+        <td>${escapeHtml(REACTION_LABELS[s.reaction] || s.reaction)}</td>
+        <td>${formatNum(s.avgDamage)}</td>
+        <td>${s.sharePct.toFixed(1)}%</td>
+        <td>${(s.multipliers.defMult * 100).toFixed(1)}%</td>
+        <td>${(s.multipliers.resMult * 100).toFixed(1)}%</td>
+        <td>${s.multipliers.critMultAvg.toFixed(2)}×</td>
+      </tr>
+    `).join("");
+  };
+
   const renderAdvancedEditor = (res) => {
     const editorEl = document.getElementById("rotActionsEditor");
     if (editorEl) {
+      const inputTypes = RotationEngine.ACTION_INPUT_TYPES || {};
       const memberOpts = (selectedIdx) => rotTeamState.members.map((m, idx) =>
         `<option value="${idx}"${idx === selectedIdx ? " selected" : ""}>${idx + 1}. ${escapeHtml(m.name)}</option>`
+      ).join("");
+      const inputOpts = (selectedInput) => Object.values(inputTypes).map((it) =>
+        `<option value="${it.id}"${it.id === selectedInput ? " selected" : ""}>${escapeHtml(it.label)}</option>`
       ).join("");
       const rxOpts = (selectedRx) => Object.keys(REACTION_LABELS).map((k) =>
         `<option value="${k}"${k === selectedRx ? " selected" : ""}>${escapeHtml(REACTION_LABELS[k])}</option>`
@@ -8580,7 +8989,7 @@ function initTheoryRotations() {
       editorEl.innerHTML = rotTeamState.actions.map((act, idx) => `
         <div class="rot-adv-action-row" data-act-idx="${idx}">
           <select class="input-field rot-a-member" aria-label="Personaje">${memberOpts(Number(act.memberIndex) || 0)}</select>
-          <input type="text" class="input-field rot-a-tag" value="${escapeHtml(act.actionTag || "E")}" placeholder="E/Q" aria-label="Tecla" />
+          <select class="input-field rot-a-input" aria-label="Tipo de pulsación">${inputOpts(act.inputType || "e_tap")}</select>
           <input type="text" class="input-field rot-a-label" value="${escapeHtml(act.label || "")}" placeholder="Acción" aria-label="Descripción" />
           <input type="number" class="input-field rot-a-tal" value="${act.talentPct}" step="5" title="Talento %" aria-label="Talento %" />
           <input type="number" class="input-field rot-a-hits" value="${act.hits}" min="1" max="40" title="Golpes" aria-label="Golpes" />
@@ -8598,8 +9007,12 @@ function initTheoryRotations() {
         const syncAct = () => {
           const a = rotTeamState.actions[idx];
           if (!a) return;
+          const itKey = row.querySelector(".rot-a-input").value;
+          const itDef = inputTypes[itKey] || inputTypes.e_tap;
           a.memberIndex = Number(row.querySelector(".rot-a-member").value) || 0;
-          a.actionTag = row.querySelector(".rot-a-tag").value;
+          a.inputType = itKey;
+          a.talentSlot = itDef ? itDef.slot : "e";
+          a.actionTag = itDef ? itDef.label : itKey;
           a.label = row.querySelector(".rot-a-label").value;
           a.talentPct = Number(row.querySelector(".rot-a-tal").value) || 0;
           a.hits = Math.max(1, Number(row.querySelector(".rot-a-hits").value) || 1);
@@ -8619,22 +9032,7 @@ function initTheoryRotations() {
         });
       });
     }
-
-    const bodyEl = document.getElementById("rotBreakdownBody");
-    if (bodyEl) {
-      bodyEl.innerHTML = res.timelineSteps.map((s) => `
-        <tr>
-          <td><strong>${escapeHtml(s.memberName)}</strong></td>
-          <td>${escapeHtml(s.actionTag)} · ${escapeHtml(s.label)} <span style="color:#94a3b8;font-size:0.74rem;">×${s.hits}</span></td>
-          <td>${escapeHtml(REACTION_LABELS[s.reaction] || s.reaction)}</td>
-          <td>${formatNum(s.avgDamage)}</td>
-          <td>${s.sharePct.toFixed(1)}%</td>
-          <td>${(s.multipliers.defMult * 100).toFixed(1)}%</td>
-          <td>${(s.multipliers.resMult * 100).toFixed(1)}%</td>
-          <td>${s.multipliers.critMultAvg.toFixed(2)}×</td>
-        </tr>
-      `).join("");
-    }
+    renderBreakdownRows(res);
   };
 
   const recalcOnly = () => {
@@ -8642,23 +9040,7 @@ function initTheoryRotations() {
     renderVerdictAndCharts(res);
     renderPartyCards(res, false);
     renderTimeline(res);
-    if (rotTeamState.advancedMode) {
-      const bodyEl = document.getElementById("rotBreakdownBody");
-      if (bodyEl) {
-        bodyEl.innerHTML = res.timelineSteps.map((s) => `
-          <tr>
-            <td><strong>${escapeHtml(s.memberName)}</strong></td>
-            <td>${escapeHtml(s.actionTag)} · ${escapeHtml(s.label)} <span style="color:#94a3b8;font-size:0.74rem;">×${s.hits}</span></td>
-            <td>${escapeHtml(REACTION_LABELS[s.reaction] || s.reaction)}</td>
-            <td>${formatNum(s.avgDamage)}</td>
-            <td>${s.sharePct.toFixed(1)}%</td>
-            <td>${(s.multipliers.defMult * 100).toFixed(1)}%</td>
-            <td>${(s.multipliers.resMult * 100).toFixed(1)}%</td>
-            <td>${s.multipliers.critMultAvg.toFixed(2)}×</td>
-          </tr>
-        `).join("");
-      }
-    }
+    if (rotTeamState.advancedMode) renderBreakdownRows(res);
     return res;
   };
 
@@ -8673,23 +9055,38 @@ function initTheoryRotations() {
   };
 
   const loadTeamPreset = (presetKey) => {
-    const preset = RotationEngine.TEAM_PRESETS[presetKey] || RotationEngine.TEAM_PRESETS.anastasya_stellar;
+    const preset = RotationEngine.TEAM_PRESETS[presetKey] || RotationEngine.TEAM_PRESETS.mavuika_melt_kazuha;
     rotTeamState.presetKey = preset.id;
-    rotTeamState.members = preset.memberIds.map((id) =>
-      RotationEngine.estimateCharacterStatsFromBuild(getBuild(id), rotTeamState.investmentTier)
-    );
-    rotTeamState.actions = RotationEngine.buildDefaultTeamActions(rotTeamState.members);
+    rotTeamState.members = preset.memberIds.map((id, i) => {
+      const base = RotationEngine.estimateCharacterStatsFromBuild(getBuild(id), rotTeamState.investmentTier);
+      const ov = (preset.overrides && preset.overrides[i]) ? preset.overrides[i] : null;
+      if (!ov) return base;
+      return {
+        ...base,
+        ...ov,
+        talents: ov.talents ? { ...ov.talents } : { ...base.talents }
+      };
+    });
+    rotTeamState.actions = (preset.actions && preset.actions.length > 0)
+      ? preset.actions.map((a) => ({ ...a }))
+      : RotationEngine.buildDefaultTeamActions(rotTeamState.members);
     renderPresetPills();
     renderAll(true);
   };
 
-  // Enlazar controles superiores
   document.querySelectorAll("#rotInvestmentGroup .rot-seg-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       rotTeamState.investmentTier = btn.dataset.investment || "kqm";
-      rotTeamState.members = rotTeamState.members.map((m) =>
-        RotationEngine.estimateCharacterStatsFromBuild(getBuild(m.id), rotTeamState.investmentTier)
-      );
+      rotTeamState.members = rotTeamState.members.map((m) => {
+        const fresh = RotationEngine.estimateCharacterStatsFromBuild(getBuild(m.id), rotTeamState.investmentTier);
+        return {
+          ...fresh,
+          constellation: m.constellation,
+          talents: m.talents,
+          artifactMode: m.artifactMode,
+          artifactSet2: m.artifactSet2
+        };
+      });
       renderAll(true);
     });
   });
@@ -8738,7 +9135,9 @@ function initTheoryRotations() {
     addStepBtn.addEventListener("click", () => {
       rotTeamState.actions.push({
         memberIndex: 0,
-        actionTag: "E",
+        inputType: "e_tap",
+        talentSlot: "e",
+        actionTag: "E (Pulsar)",
         label: "Acción extra",
         talentPct: 200,
         hits: 1,
@@ -8770,7 +9169,7 @@ function initTheoryRotations() {
     el.addEventListener("change", handler);
   });
 
-  loadTeamPreset("anastasya_stellar");
+  loadTeamPreset("mavuika_melt_kazuha");
 }
 
 

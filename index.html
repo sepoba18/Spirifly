@@ -34,7 +34,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32x32.png?v=2" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/ui/favicon-16x16.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/ui/apple-touch-icon.png?v=2" />
-  <link rel="stylesheet" href="styles.css?v=2.10.26" />
+  <link rel="stylesheet" href="styles.css?v=2.10.27" />
   <!-- Script anti-flicker inmediato para evitar parpadeo al recargar pestañas -->
   <script>
     (function () {
@@ -1697,7 +1697,7 @@
             </div>
             <div class="rot-adv-action-head" aria-hidden="true">
               <span>Personaje</span>
-              <span>Tecla</span>
+              <span>Pulsación</span>
               <span>Descripción</span>
               <span>Talento %</span>
               <span>Golpes</span>
@@ -1731,6 +1731,21 @@
               </table>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Modal Selector Visual Reutilizable (Personajes / Armas / Artefactos) -->
+      <div id="rotVisualPickerModal" class="rot-picker-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="rotPickerTitle">
+        <div class="rot-picker-dialog">
+          <div class="rot-picker-head">
+            <h4 id="rotPickerTitle">Seleccionar</h4>
+            <button type="button" class="rot-picker-close" id="btnRotPickerClose" aria-label="Cerrar selector">✕</button>
+          </div>
+          <div class="rot-picker-controls">
+            <input type="search" id="rotPickerSearch" class="input-field" placeholder="Buscar por nombre..." aria-label="Buscar en selector visual" />
+            <div id="rotPickerFilters" class="rot-picker-filters" role="group" aria-label="Filtros del selector"></div>
+          </div>
+          <div id="rotPickerGrid" class="rot-picker-grid"></div>
         </div>
       </div>
     </section>
@@ -2799,10 +2814,10 @@
   <script src="gdrive_sync_engine.js?v=2.10.0"></script>
   <script src="xlsx.full.min.js" defer></script>
   <script src="wish_engine.js?v=2.13.1"></script>
-  <script src="rotation_engine.js?v=2.0.1"></script>
+  <script src="rotation_engine.js?v=3.0.0"></script>
   <script src="assets/data/tutorial-i18n.js?v=2.10.7"></script>
   <script src="assets/wish-share.js?v=2.11.0"></script>
-  <script src="app.js?v=2.11.4"></script>
+  <script src="app.js?v=2.12.0"></script>
 
   <!-- ==============================================================
        MODAL: GUÍA RÁPIDA / TUTORIAL INTERACTIVO DE SPIRIFLY

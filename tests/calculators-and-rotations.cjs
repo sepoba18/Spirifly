@@ -405,7 +405,59 @@ function runTests() {
   assert.equal(teamCmp.winner, 'B', 'Inversión Firma R1 debe superar a F2P 4★');
   assert.ok(teamCmp.deltaDpsPct > 10, 'R1 debe mejorar claramente sobre F2P');
 
-  // === 6. Aserciones estáticas de integración en index.html ===
+  // === 6. Rotaciones v3: Constelaciones, Talentos + C3/C5, R1-R5, 2p+2p y calibración Mavuika C2R1 ===
+  const mavPreset = RotationEngine.TEAM_PRESETS.mavuika_melt_kazuha;
+  assert.ok(mavPreset, 'Debe existir preset mavuika_melt_kazuha');
+  const mavC2Members = mavPreset.memberIds.map((id, i) => ({
+    ...RotationEngine.estimateCharacterStatsFromBuild(buildsById[id], 'kqm'),
+    ...mavPreset.overrides[i],
+    talents: { ...mavPreset.overrides[i].talents }
+  }));
+  const mavC2Sim = RotationEngine.simulateTeamRotation({
+    name: mavPreset.name,
+    members: mavC2Members,
+    actions: mavPreset.actions,
+    pingMs: 80
+  });
+  assert.ok(
+    mavC2Sim.teamDps >= 140000 && mavC2Sim.teamDps <= 240000,
+    `Mavuika C2R1 + Citlali C0R1 + Kazuha C0R1 + Bennett C6 debe estar en [140k, 240k] DPS (recibido: ${Math.round(mavC2Sim.teamDps)})`
+  );
+  assert.ok(mavC2Sim.timelineSteps.some(s => s.inputType === 'e_tap'), 'La rotación debe incluir e_tap');
+  assert.ok(mavC2Sim.timelineSteps.some(s => s.inputType === 'e_hold_release'), 'La rotación debe incluir e_hold_release');
+
+  // Constelación C2 > C0 (Mavuika) y C6 > C0 (Bennett en Pyro)
+  const mavC0Members = mavC2Members.map((m, i) => i === 0 ? { ...m, constellation: 0 } : m);
+  const mavC0Sim = RotationEngine.simulateTeamRotation({ members: mavC0Members, actions: mavPreset.actions, pingMs: 80 });
+  assert.ok(mavC2Sim.teamDps > mavC0Sim.teamDps * 1.3, 'Mavuika C2 debe superar ampliamente a C0');
+
+  const benC0Members = mavC2Members.map((m, i) => i === 3 ? { ...m, constellation: 0 } : m);
+  const benC0Sim = RotationEngine.simulateTeamRotation({ members: benC0Members, actions: mavPreset.actions, pingMs: 80 });
+  assert.ok(mavC2Sim.teamDps > benC0Sim.teamDps, 'Bennett C6 debe superar a Bennett C0 en equipo Pyro');
+
+  // Boost C3/C5 de Bennett (C6: E+3, Q+3 -> Q10 efectivo Q13)
+  const benTal = RotationEngine.getEffectiveTalents(mavC2Members[3]);
+  assert.equal(benTal.effective.e, 12, 'Bennett C6 con E9 debe tener E efectivo 12');
+  assert.equal(benTal.effective.q, 13, 'Bennett C6 con Q10 debe tener Q efectivo 13');
+
+  // Talentos 10/10/10 > 6/6/6
+  const mavLowTalMembers = mavC2Members.map((m, i) => i === 0 ? { ...m, talents: { na: 6, e: 6, q: 6 } } : m);
+  const mavLowTalSim = RotationEngine.simulateTeamRotation({ members: mavLowTalMembers, actions: mavPreset.actions, pingMs: 80 });
+  assert.ok(mavC2Sim.teamDps > mavLowTalSim.teamDps * 1.2, 'Talentos 10/10/10 deben superar a 6/6/6');
+
+  // Refinamiento R5 > R1
+  const mavR5Members = mavC2Members.map((m, i) => i === 0 ? { ...m, weaponRefinement: 5 } : m);
+  const mavR5Sim = RotationEngine.simulateTeamRotation({ members: mavR5Members, actions: mavPreset.actions, pingMs: 80 });
+  assert.ok(mavR5Sim.teamDps > mavC2Sim.teamDps, 'Mil Soles Abrasadores R5 debe superar a R1');
+
+  // Artefactos 2p+2p vs 4p
+  const bonus2p2p = RotationEngine.getArtifactBonuses('2p2p', 'Final del Gladiador', 'Bruja Carmesí en Llamas', 'Pyro');
+  assert.equal(bonus2p2p.mode, '2p2p');
+  assert.equal(bonus2p2p.personal.atkPct, 18);
+  assert.equal(bonus2p2p.personal.dmgBonusPct, 15);
+  assert.equal(bonus2p2p.teamRuleIds.length, 0, '2p+2p no debe activar buffs de equipo de 4p');
+
+  // === 7. Aserciones estáticas de integración en index.html ===
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.ok(html.includes('rotation_engine.js'), 'index.html debe cargar rotation_engine.js');
   const secWishesStart = html.indexOf('id="sec-wishes"');
@@ -418,14 +470,14 @@ function runTests() {
   const rotPanelPos = html.indexOf('id="theoryRotationsPanel"');
   assert.ok(rotBtnPos > secTheoryStart && rotBtnPos < secWishesStart, '#btnTheorySubRotations debe estar dentro de #sec-theory');
   assert.ok(rotPanelPos > secTheoryStart && rotPanelPos < secWishesStart, '#theoryRotationsPanel debe estar dentro de #sec-theory');
-  for (const newId of ['rotPartyGrid', 'rotVisualFlow', 'rotDpsShareBar', 'rotTeamVerdictCard', 'rotAdvancedPanel', 'rotPresetPills']) {
+  for (const newId of ['rotPartyGrid', 'rotVisualFlow', 'rotDpsShareBar', 'rotTeamVerdictCard', 'rotAdvancedPanel', 'rotPresetPills', 'rotVisualPickerModal']) {
     assert.ok(html.includes(`id="${newId}"`), `index.html debe contener #${newId}`);
   }
-  assert.ok(html.includes('styles.css?v=2.10.26'), 'index.html debe incluir styles.css?v=2.10.26 para invalidar caché');
-  assert.ok(html.includes('rotation_engine.js?v=2.0.1'), 'index.html debe incluir rotation_engine.js?v=2.0.1 para invalidar caché');
-  assert.ok(html.includes('app.js?v=2.11.4'), 'index.html debe incluir app.js?v=2.11.4 para invalidar caché');
+  assert.ok(html.includes('styles.css?v=2.10.27'), 'index.html debe incluir styles.css?v=2.10.27 para invalidar caché');
+  assert.ok(html.includes('rotation_engine.js?v=3.0.0'), 'index.html debe incluir rotation_engine.js?v=3.0.0 para invalidar caché');
+  assert.ok(html.includes('app.js?v=2.12.0'), 'index.html debe incluir app.js?v=2.12.0 para invalidar caché');
 
-  console.log('PASS: Paso 3 (DP exacto C0-C6/R1-R5 + sync real de banners/servidores y Senda Divina + RotationEngine v2 equipo de 4 OK).');
+  console.log('PASS: Paso 3 + Rotaciones v3 (C0-C6, talentos+C3/C5, R1-R5, 2p+2p, inputType, calibración Mavuika C2R1 ~170k DPS OK).');
 }
 
 runTests();
