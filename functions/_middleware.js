@@ -1,5 +1,6 @@
 const BLOCKED_PREFIXES = [
   '/tests',
+  '/migrations',
   '/01_actualizaciones',
   '/research',
   '/scripts',
@@ -14,6 +15,9 @@ const BLOCKED_PREFIXES = [
 
 const BLOCKED_EXACT = new Set([
   '/firebase.json',
+  '/wrangler.jsonc',
+  '/wrangler.toml',
+  '/wrangler.json',
   '/getlink.ps1',
   '/.gitignore'
 ]);
@@ -21,6 +25,7 @@ const BLOCKED_EXACT = new Set([
 const BLOCKED_EXTENSIONS = [
   '.cjs',
   '.py',
+  '.sql',
   '.bat',
   '.ps1',
   '.md',

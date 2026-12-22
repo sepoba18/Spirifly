@@ -1,0 +1,13 @@
+{
+  "name": "spirifly",
+  "compatibility_date": "2026-12-22",
+  "pages_build_output_dir": ".",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "spirifly-stats",
+      "database_id": "88dd52ac-24a1-4798-b817-d10537d0f97e",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

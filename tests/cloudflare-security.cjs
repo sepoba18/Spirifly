@@ -87,6 +87,10 @@ async function runTests() {
 
   for (const blockedPath of [
     '/firebase.json',
+    '/wrangler.jsonc',
+    '/wrangler.toml',
+    '/schema.sql',
+    '/migrations/0001_init_stats.sql',
     '/tests/site-audit.cjs',
     '/01_Actualizaciones/version-pipeline.cjs',
     '/research/simulator-provenance.json',
@@ -108,6 +112,7 @@ async function runTests() {
     '/ads.txt',
     '/robots.txt',
     '/sitemap.xml',
+    '/banners_catalog.json',
     '/char_talent_boosts.json',
     '/personajes/mitya',
     '/assets/guides.css'
@@ -181,7 +186,7 @@ async function runTests() {
   assert.ok(headersFile.includes('Referrer-Policy: strict-origin-when-cross-origin'));
 
   const robotsFile = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
-  for (const disallowed of ['/tests/', '/01_Actualizaciones/', '/research/', '/scripts/', '/herramientas_parches/', '/cdn-cgi/']) {
+  for (const disallowed of ['/tests/', '/migrations/', '/01_Actualizaciones/', '/research/', '/scripts/', '/herramientas_parches/', '/cdn-cgi/']) {
     assert.ok(robotsFile.includes(`Disallow: ${disallowed}`), `robots.txt debe incluir Disallow: ${disallowed}`);
   }
   assert.ok(robotsFile.includes('Sitemap: https://spirifly.app/sitemap.xml'));

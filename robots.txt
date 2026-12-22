@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /tests/
+Disallow: /migrations/
 Disallow: /01_Actualizaciones/
 Disallow: /research/
 Disallow: /scripts/
