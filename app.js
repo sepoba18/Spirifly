@@ -8067,7 +8067,15 @@ function initTheoryRotations() {
   const buildsPanel = document.getElementById("theoryBuildsPanel");
   const btnBuilds = document.getElementById("btnTheorySubBuilds");
   const btnRot = document.getElementById("btnTheorySubRotations");
-  if (!rotPanel || !buildsPanel || !btnBuilds || !btnRot || typeof RotationEngine === "undefined") return;
+  if (
+    !rotPanel ||
+    !buildsPanel ||
+    !btnBuilds ||
+    !btnRot ||
+    typeof RotationEngine === "undefined" ||
+    typeof RotationEngine.simulateTeamRotation !== "function" ||
+    !RotationEngine.TEAM_PRESETS
+  ) return;
   theoryRotationsInitialized = true;
 
   const ROLE_LABELS = {
