@@ -473,9 +473,9 @@ function runTests() {
   for (const newId of ['rotPartyGrid', 'rotVisualFlow', 'rotDpsShareBar', 'rotTeamVerdictCard', 'rotAdvancedPanel', 'rotPresetPills', 'rotVisualPickerModal']) {
     assert.ok(html.includes(`id="${newId}"`), `index.html debe contener #${newId}`);
   }
-  assert.ok(html.includes('styles.css?v=2.10.28'), 'index.html debe incluir styles.css?v=2.10.28 para invalidar caché');
+  assert.ok(html.includes('styles.css?v=2.10.29'), 'index.html debe incluir styles.css?v=2.10.29 para invalidar caché');
   assert.ok(html.includes('rotation_engine.js?v=3.0.0'), 'index.html debe incluir rotation_engine.js?v=3.0.0 para invalidar caché');
-  assert.ok(html.includes('app.js?v=2.12.0'), 'index.html debe incluir app.js?v=2.12.0 para invalidar caché');
+  assert.ok(html.includes('app.js?v=2.13.0'), 'index.html debe incluir app.js?v=2.13.0 para invalidar caché');
 
   console.log('PASS: Paso 3 + Rotaciones v3 (C0-C6, talentos+C3/C5, R1-R5, 2p+2p, inputType, calibración Mavuika C2R1 ~170k DPS OK).');
 }

@@ -7,6 +7,18 @@
 /assets/*
   Cache-Control: public, max-age=2592000
 
+/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/silver-palace/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/silver-palace/*.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /ads.txt
   Cache-Control: public, max-age=3600
 

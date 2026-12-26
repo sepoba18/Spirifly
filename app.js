@@ -767,6 +767,136 @@ if (typeof window !== "undefined") {
 }
 
 /* =====================================================================
+   CARGA BAJO DEMANDA DE BUNDLES PESADOS E I18N DE LOOTBAR
+   ===================================================================== */
+const _lazyScriptPromises = new Map();
+let _buildsBundlePromise = null;
+
+function loadScriptOnce(src) {
+  if (_lazyScriptPromises.has(src)) return _lazyScriptPromises.get(src);
+  const promise = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => {
+      _lazyScriptPromises.delete(src);
+      script.remove();
+      reject(new Error(`No se pudo cargar ${src}`));
+    };
+    document.head.appendChild(script);
+  });
+  _lazyScriptPromises.set(src, promise);
+  return promise;
+}
+
+function hasBuildsDataLoaded() {
+  return typeof CHARACTER_BUILDS_DB !== "undefined" && Array.isArray(CHARACTER_BUILDS_DB) && CHARACTER_BUILDS_DB.length > 0;
+}
+
+function ensureBuildsBundlesLoaded() {
+  if (hasBuildsDataLoaded()) return Promise.resolve();
+  if (_buildsBundlePromise) return _buildsBundlePromise;
+  _buildsBundlePromise = loadScriptOnce("assets/data/simulator-original.js?v=2.10.13")
+    .then(() => loadScriptOnce("data_builds.js?v=2.10.14"))
+    .then(() => {
+      if (document.getElementById("tcSimCharSelect")) {
+        populateTheorycraftSimulatorSelect();
+        if (state.tcCharKey) loadCharacterRecommendedStats(state.tcCharKey);
+      }
+      initTheoryRotations();
+    })
+    .catch((err) => {
+      _buildsBundlePromise = null;
+      throw err;
+    });
+  return _buildsBundlePromise;
+}
+
+function ensureI18nDictionaryLoaded() {
+  if (typeof window !== "undefined" && typeof window.getWeaponTranslatedName === "function") {
+    return Promise.resolve();
+  }
+  return loadScriptOnce("i18n_dictionary.js?v=2.10.13");
+}
+
+async function ensureAndRenderTheoryTab() {
+  const container = document.getElementById("tcCardsContainer");
+  if (!hasBuildsDataLoaded() && container && container.children.length === 0) {
+    const loadingMsg = {
+      es: "Cargando base de datos de builds...",
+      en: "Loading builds database...",
+      pt: "Carregando base de builds...",
+      ja: "ビルドデータを読み込み中...",
+      ko: "빌드 데이터를 불러오는 중..."
+    };
+    container.innerHTML = `<p style="color:var(--text-muted);padding:1.25rem;text-align:center;">${escapeHtml(loadingMsg[state.lang] || loadingMsg.es)}</p>`;
+  }
+  try {
+    const tasks = [ensureBuildsBundlesLoaded()];
+    if (state.lang !== "es") tasks.push(ensureI18nDictionaryLoaded().catch(() => {}));
+    await Promise.all(tasks);
+  } catch (err) {
+    if (container && !hasBuildsDataLoaded()) {
+      container.innerHTML = `<p style="color:#fca5a5;padding:1.25rem;text-align:center;">No se pudieron cargar las builds. Verifica tu conexión e inténtalo nuevamente.</p>`;
+    }
+    return;
+  }
+  renderTheorycraftFilters();
+  renderTheorycraft();
+  calculateFullCharacterTheorycraft();
+  initTheoryRotations();
+}
+
+const LOOTBAR_BANNER_I18N = {
+  es: {
+    ariaLabel: "Recargas de Cristales Génesis en LootBar",
+    title: "¿Te faltan deseos para el banner actual?",
+    badge: "Enlace de afiliado",
+    descBefore: "Recarga Cristales Génesis o Bendición Lunar en ",
+    descAfter: " y apoya el mantenimiento gratuito de Spirifly sin costo extra.",
+    cta: "Ver recargas en LootBar",
+    newTabSr: " (se abre en una pestaña nueva)"
+  },
+  en: {
+    ariaLabel: "Genesis Crystal top-ups on LootBar",
+    title: "Short on wishes for the current banner?",
+    badge: "Affiliate link",
+    descBefore: "Top up Genesis Crystals or Welkin Moon on ",
+    descAfter: " and support free Spirifly hosting at no extra cost.",
+    cta: "View top-ups on LootBar",
+    newTabSr: " (opens in a new tab)"
+  },
+  pt: {
+    ariaLabel: "Recargas de Cristais Gênesis na LootBar",
+    title: "Faltam desejos para o banner atual?",
+    badge: "Link de afiliado",
+    descBefore: "Recarregue Cristais Gênesis ou Bênção da Lua Nova na ",
+    descAfter: " e apoie o Spirifly gratuito sem custo extra.",
+    cta: "Ver recargas na LootBar",
+    newTabSr: " (abre em uma nova aba)"
+  },
+  ja: {
+    ariaLabel: "LootBarでの創世結晶チャージ",
+    title: "現在のガチャに向けて原石が足りませんか？",
+    badge: "アフィリエイト",
+    descBefore: "",
+    descAfter: " で創世結晶や空月の祝福をチャージすると、追加費用なしでSpiriflyの運営を支援できます。",
+    cta: "LootBarでチャージを見る",
+    newTabSr: " (新しいタブで開きます)"
+  },
+  ko: {
+    ariaLabel: "LootBar 창세의 결정 충전",
+    title: "이번 픽업에 기원이 부족하신가요?",
+    badge: "제휴 링크",
+    descBefore: "",
+    descAfter: "에서 창세의 결정이나 공월의 축복을 충전하면 추가 비용 없이 Spirifly 무료 운영을 후원할 수 있습니다.",
+    cta: "LootBar 충전 보기",
+    newTabSr: " (새 탭에서 열림)"
+  }
+};
+
+/* =====================================================================
    INICIALIZACIÓN DE LA APLICACIÓN
    ===================================================================== */
 function initApp() {
@@ -781,14 +911,30 @@ function initApp() {
     setSpiriflyStorage("lang", state.lang);
     triggerDriveSyncStamp();
     document.documentElement.lang = state.lang;
-    renderAll();
+    if (state.lang !== "es") {
+      ensureI18nDictionaryLoaded().then(() => renderAll()).catch(() => renderAll());
+    } else {
+      renderAll();
+    }
   });
+
+  if (state.lang !== "es") {
+    ensureI18nDictionaryLoaded().then(() => renderAll()).catch(() => {});
+  }
 
   const tutorialLangSelect = document.getElementById("tutorialLangSelect");
   tutorialLangSelect.addEventListener("change", () => {
     langSelect.value = tutorialLangSelect.value;
     langSelect.dispatchEvent(new Event("change"));
   });
+
+  // Pre-carga silenciosa de builds al acercar el cursor o enfocar la pestaña Builds
+  const navTheoryBtn = document.getElementById("navTheory");
+  if (navTheoryBtn) {
+    const preloadBuilds = () => { ensureBuildsBundlesLoaded().catch(() => {}); };
+    navTheoryBtn.addEventListener("pointerenter", preloadBuilds, { once: true });
+    navTheoryBtn.addEventListener("focus", preloadBuilds, { once: true });
+  }
 
   // Sincronizar estado visual de navegación inicial sin parpadeos
   document.querySelectorAll(".nav-btn").forEach((b) => {
@@ -821,9 +967,7 @@ function initApp() {
       } else if (state.activeTab === "wishes") {
         renderWishesDashboard();
       } else if (state.activeTab === "theory") {
-        renderTheorycraftFilters();
-        renderTheorycraft();
-        calculateFullCharacterTheorycraft();
+        ensureAndRenderTheoryTab();
       } else if (state.activeTab === "sync") {
         updateSyncDisplay();
         renderProfileManager();
@@ -990,7 +1134,9 @@ function initApp() {
   // Wish Counter events
   initWishCounterEvents();
   initWishBannerSync();
-  initTheoryRotations();
+  if (hasBuildsDataLoaded()) {
+    initTheoryRotations();
+  }
 
   // Google Drive Sync toggle
   document.getElementById("toggleConflictSwitch").addEventListener("click", () => {
@@ -1481,6 +1627,29 @@ function applyStaticTranslations(t) {
     const guidesMap = { es: "Guías y Builds Meta 7.3", en: "Meta 7.3 Guides & Builds", pt: "Guias e Builds Meta 7.3", ja: "Meta 7.3 ビルドガイド", ko: "메타 7.3 캐릭터 가이드" };
     ftGuides.textContent = guidesMap[state.lang] || guidesMap.es;
   }
+
+  const lb = LOOTBAR_BANNER_I18N[state.lang] || LOOTBAR_BANNER_I18N.es;
+  const lbBanner = document.getElementById("wishLootbarBanner");
+  if (lbBanner) lbBanner.setAttribute("aria-label", lb.ariaLabel);
+  setTextIfPresent("wishLootbarTitle", lb.title);
+  setTextIfPresent("wishLootbarBadge", lb.badge);
+  const lbDesc = document.getElementById("wishLootbarDesc");
+  if (lbDesc) {
+    lbDesc.innerHTML = `${escapeHtml(lb.descBefore)}<strong>LootBar</strong>${escapeHtml(lb.descAfter)}`;
+  }
+  setTextIfPresent("linkWishLootbarText", lb.cta);
+  setTextIfPresent("linkWishLootbarSr", lb.newTabSr);
+  const theoryCatalogLink = document.getElementById("linkTheoryGuidesCatalog");
+  if (theoryCatalogLink) {
+    const catMap = {
+      es: "Explorar las 42 guías detalladas →",
+      en: "Explore all 42 detailed guides →",
+      pt: "Explorar os 42 guias detalhados →",
+      ja: "42件の詳細ガイドを見る →",
+      ko: "42개 상세 가이드 보기 →"
+    };
+    theoryCatalogLink.textContent = catMap[state.lang] || catMap.es;
+  }
 }
 
 function renderAll() {
@@ -1490,7 +1659,9 @@ function renderAll() {
   applyStaticTranslations(t);
 
   updateSyncDisplay();
-  renderTheorycraftFilters();
+  if (state.activeTab === "theory" || hasBuildsDataLoaded()) {
+    renderTheorycraftFilters();
+  }
 
   if (state.activeTab === "inventory") {
     renderVisualInventory();
@@ -1503,9 +1674,9 @@ function renderAll() {
       renderProfileManager();
     });
   } else if (state.activeTab === "theory") {
-    renderTheorycraft();
-    calculateFullCharacterTheorycraft();
-    renderProfileManager();
+    ensureAndRenderTheoryTab().then(() => {
+      renderProfileManager();
+    });
   } else if (state.activeTab === "sync") {
     renderProfileManager();
   } else {
@@ -3292,7 +3463,7 @@ function renderArtifactPieceDetails(groups, lang) {
   if (!groups.length) return "";
   const copy = getArtifactPieceCopy(lang);
   return `<div class="tc-artifact-combination">${groups.length === 2 ? `<p>${escapeHtml(copy.example)}</p>` : ""}${groups.map(group => {
-    const name = getArtifactTranslatedName(group.name, lang);
+    const name = (typeof getArtifactTranslatedName === "function") ? getArtifactTranslatedName(group.name, lang) : group.name;
     const stat = copy[group.stat] || getBaseAscensionLabel(group.stat, lang);
     return `<div><span>2p ${escapeHtml(name)}</span><strong>+${escapeHtml(group.amount)} ${escapeHtml(stat)}</strong></div>`;
   }).join("")}</div>`;
@@ -5554,13 +5725,7 @@ function processWishFile(file) {
       let importedWishes = [];
       if (isExcel) {
         if (typeof window !== "undefined" && !window.XLSX && typeof require === "undefined") {
-          await new Promise((resolve, reject) => {
-            const script = document.createElement("script");
-            script.src = "xlsx.full.min.js";
-            script.onload = resolve;
-            script.onerror = () => reject(new Error("No se pudo cargar la librería SheetJS (XLSX)."));
-            document.head.appendChild(script);
-          });
+          await loadScriptOnce("xlsx.full.min.js");
         }
         importedWishes = WishEngine.importFromPaimonMoeXLSX(ev.target.result);
       } else if (isCsv) {
@@ -8072,6 +8237,9 @@ function initTheoryRotations() {
     !buildsPanel ||
     !btnBuilds ||
     !btnRot ||
+    typeof CHARACTER_BUILDS_DB === "undefined" ||
+    !Array.isArray(CHARACTER_BUILDS_DB) ||
+    CHARACTER_BUILDS_DB.length === 0 ||
     typeof RotationEngine === "undefined" ||
     typeof RotationEngine.simulateTeamRotation !== "function" ||
     !RotationEngine.TEAM_PRESETS
