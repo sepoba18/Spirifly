@@ -197,8 +197,47 @@ async function run() {
   const ldMatch = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
   assert.ok(ldMatch, "Debe incluir JSON-LD");
   JSON.parse(ldMatch[1]);
+  assert.ok(html.includes('id="panel-tools"'), "Debe incluir pestaña Equipos y Diario (panel-tools)");
+  assert.ok(html.includes('rel="manifest" href="/manifest.webmanifest"'), "Debe enlazar manifest.webmanifest");
 
-  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, cálculos 80/100, Drive aislado y SEO HTML).`);
+  // 4. Validar manifest.webmanifest y las 20 guías SEO de Silver Palace
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.webmanifest"), "utf8"));
+  assert.equal(manifest.short_name, "Spirifly");
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
+  const spGuidesDir = path.join(root, "silver-palace", "personajes");
+  assert.ok(fs.existsSync(path.join(spGuidesDir, "index.html")), "Debe existir silver-palace/personajes/index.html");
+  for (const ch of spData.SP_CHARACTERS.filter(c => c.id !== "bunsen")) {
+    const slug = ch.id.replace(/_/g, "-");
+    const guideFile = path.join(spGuidesDir, `${slug}.html`);
+    assert.ok(fs.existsSync(guideFile), `Falta guía SEO para ${ch.name}: ${slug}.html`);
+    const gHtml = fs.readFileSync(guideFile, "utf8");
+    assert.ok(gHtml.includes(`rel="canonical" href="https://spirifly.app/silver-palace/personajes/${slug}"`), `Canonical inválido en ${slug}.html`);
+    const gLd = gHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+    assert.ok(gLd, `Falta JSON-LD en ${slug}.html`);
+    JSON.parse(gLd[1]);
+    const gLocalLinks = [...gHtml.matchAll(/href=["']([^"']+\.html(?:[?#][^"']*)?)["']/gi)]
+      .map(m => m[1])
+      .filter(href => !href.startsWith("http://") && !href.startsWith("https://"));
+    assert.equal(gLocalLinks.length, 0, `Enlace interno .html encontrado en ${slug}.html: ${gLocalLinks.join(",")}`);
+  }
+
+  // 5. Validar regeneración de Vitalidad y customTeams en SP_SYNC
+  const regen = SP_SYNC.computeRegeneratedVitality({ val: 100, updated: 1000000 }, 1000000 + 10 * 6 * 60 * 1000);
+  assert.equal(regen.current, 110, "Debe regenerar 10 puntos en 60 minutos");
+  assert.equal(regen.isFull, false);
+  const fullRegen = SP_SYNC.computeRegeneratedVitality({ val: 235, updated: 1000000 }, 1000000 + 60 * 60 * 1000);
+  assert.equal(fullRegen.current, 240, "No debe superar 240");
+  assert.equal(fullRegen.isFull, true);
+
+  const sTeams = SP_SYNC.sanitizeState({
+    ...s0,
+    customTeams: [{ id: "t1", name: "Mi Equipo", members: ["cinderella", "tinsley"] }]
+  });
+  assert.equal(sTeams.customTeams.length, 1);
+  assert.equal(sTeams.customTeams[0].members.length, 4);
+  assert.equal(sTeams.customTeams[0].members[0], "cinderella");
+
+  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, 20 guías SEO, manifest PWA, Vitalidad, customTeams y Drive aislado).`);
 }
 
 run().catch(err => {

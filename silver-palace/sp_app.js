@@ -22,6 +22,7 @@
     SP_STORAGE_KEYS,
     loadState,
     saveState,
+    computeRegeneratedVitality,
     SPDriveSync
   } = SYNC;
 
@@ -35,6 +36,9 @@
   let activeTierRole = "all";
   let modalCharId = null;
   let toastTimer = null;
+  let builderSlots = ["detective", "", "", ""];
+  let builderOwnedOnly = false;
+  let vitalityTimer = null;
 
   const SP_UI_COPY = {
     es: {
@@ -51,6 +55,7 @@
       tabBuilds: "Builds y Personajes",
       tabTierlist: "Tier List y Equipos",
       tabItems: "Motives e Ítems",
+      tabTools: "Equipos y Diario",
       tabMechanics: "Mecánicas 1.0",
       tabSync: "Google Drive",
       rosterTitle: "Directorio de Personajes y Builds Meta (v1.0)",
@@ -119,6 +124,47 @@
       statOwnedLbl: "Mis personajes",
       statFavsLbl: "Favoritos",
       statChecksLbl: "Checks de build",
+      statTeamsLbl: "Equipos guardados",
+      tbTitle: "Constructor Visual de Equipos",
+      tbSub: "Arma tu escuadra de 4 personajes, revisa en vivo el balance de roles y las Resonancias activas, guárdala en tu Google Drive o compártela por enlace.",
+      tbOwnedOnly: "Solo mis personajes",
+      tbNameLbl: "Nombre del equipo",
+      tbNamePlaceholder: "Ej. Mi equipo Ignis",
+      tbSaveBtn: "Guardar equipo",
+      tbShareBtn: "Copiar enlace",
+      tbClearBtn: "Limpiar",
+      tbSavedTitle: "Mis Equipos Guardados (sincronizados en Google Drive)",
+      tbEmptySlot: "Elegir personaje...",
+      tbSlotLabel: (n) => `Ranura ${n}`,
+      tbRolesTitle: "Balance de Roles",
+      tbResTitle: "Resonancias del Equipo",
+      tbNoMembers: "Selecciona al menos 1 personaje para analizar sinergias.",
+      tbSavedNone: "Aún no tienes equipos guardados. Arma uno arriba y pulsa Guardar equipo.",
+      tbLoadBtn: "Cargar",
+      tbDeleteBtn: "Eliminar",
+      tbToastEmpty: "Agrega al menos un personaje antes de guardar o compartir.",
+      tbToastSaved: "Equipo guardado y respaldado en tu progreso.",
+      tbToastShared: "Enlace del equipo copiado al portapapeles.",
+      tbToastLoaded: "Equipo cargado en el constructor.",
+      tbToastNoRole: "Falta:",
+      tbResFast: (n) => `${n}x — Carga acelerada`,
+      tbResSingle: "1x — Carga base",
+      vitTitle: "Vitalidad Diaria (máx. 240)",
+      vitSub: "Se regenera automáticamente (1 punto cada 6 minutos) y se guarda junto con tu progreso en Google Drive.",
+      vitFillBtn: "240 (Máx)",
+      vitFullText: "Al máximo — ¡Hora de farmear!",
+      vitEtaText: (h, m) => h > 0 ? `Llena en ${h} h ${m} min` : `Llena en ${m} min`,
+      dailyTitle: "Rutina Diaria y Semanal",
+      dailyResetBtn: "Reiniciar",
+      dailySub: "Checklist rápido para no perder Vitalidad ni recompensas semanales.",
+      dailyItems: {
+        d_vitality: "Gastar Vitalidad diaria (máx. 240) en Implement Overhaul / Jefes",
+        d_commissions: "Completar encargos diarios de detective (Reactor Crystals)",
+        d_freetime: "Revisar actividades de Free Time / eventos activos",
+        w_breakthrough: "Mental Breakthrough / Jefes semanales de Epiphany"
+      },
+      seoGuideBtn: "Abrir página de guía",
+      ftrSpGuides: "Guías Silver Palace",
       syncAutoTitle: "Auto-resolver conflictos con la copia más reciente",
       syncAutoSub: "Si está activado (igual que en Genshin), al entrar desde otro dispositivo descarga la versión más nueva automáticamente si no tienes cambios locales pendientes.",
       syncConflictTitle: "Conflicto Detectado entre Navegador y Google Drive",
@@ -198,6 +244,7 @@
       tabBuilds: "Builds & Characters",
       tabTierlist: "Tier List & Teams",
       tabItems: "Motives & Items",
+      tabTools: "Team & Daily",
       tabMechanics: "Mechanics 1.0",
       tabSync: "Google Drive",
       rosterTitle: "Character Directory & Meta Builds (v1.0)",
@@ -266,6 +313,47 @@
       statOwnedLbl: "Owned characters",
       statFavsLbl: "Favorites",
       statChecksLbl: "Build checks",
+      statTeamsLbl: "Saved teams",
+      tbTitle: "Visual Team Builder",
+      tbSub: "Build your 4-character squad, inspect live role balance and Reactor Resonances, save it to Google Drive, or share it by link.",
+      tbOwnedOnly: "Owned only",
+      tbNameLbl: "Team name",
+      tbNamePlaceholder: "e.g. My Ignis Squad",
+      tbSaveBtn: "Save team",
+      tbShareBtn: "Copy link",
+      tbClearBtn: "Clear",
+      tbSavedTitle: "My Saved Teams (synced to Google Drive)",
+      tbEmptySlot: "Select character...",
+      tbSlotLabel: (n) => `Slot ${n}`,
+      tbRolesTitle: "Role Balance",
+      tbResTitle: "Team Resonances",
+      tbNoMembers: "Pick at least 1 character to analyze team synergies.",
+      tbSavedNone: "No saved teams yet. Build one above and click Save team.",
+      tbLoadBtn: "Load",
+      tbDeleteBtn: "Delete",
+      tbToastEmpty: "Add at least one character before saving or sharing.",
+      tbToastSaved: "Team saved to your progress.",
+      tbToastShared: "Shareable team link copied to clipboard.",
+      tbToastLoaded: "Team loaded into the builder.",
+      tbToastNoRole: "Missing:",
+      tbResFast: (n) => `${n}x — Faster charge`,
+      tbResSingle: "1x — Base charge",
+      vitTitle: "Daily Vitality (max 240)",
+      vitSub: "Regenerates automatically (1 point every 6 minutes) and syncs with your Google Drive backup.",
+      vitFillBtn: "240 (Max)",
+      vitFullText: "Full — Time to farm!",
+      vitEtaText: (h, m) => h > 0 ? `Full in ${h}h ${m}m` : `Full in ${m}m`,
+      dailyTitle: "Daily & Weekly Routine",
+      dailyResetBtn: "Reset",
+      dailySub: "Quick checklist so you never cap Vitality or miss weekly rewards.",
+      dailyItems: {
+        d_vitality: "Spend daily Vitality (max 240) on Implement Overhaul / Bosses",
+        d_commissions: "Complete daily detective commissions (Reactor Crystals)",
+        d_freetime: "Check Free Time activities / active events",
+        w_breakthrough: "Mental Breakthrough / Weekly Epiphany bosses"
+      },
+      seoGuideBtn: "Open full guide page",
+      ftrSpGuides: "Silver Palace Guides",
       syncAutoTitle: "Auto-resolve conflicts with the newest backup",
       syncAutoSub: "When enabled (same as Genshin), opening Spirifly on another device automatically pulls the newer copy as long as no local edits are pending.",
       syncConflictTitle: "Conflict Detected Between Browser & Google Drive",
@@ -528,12 +616,15 @@
       builds: copy.tabBuilds,
       tierlist: copy.tabTierlist,
       items: copy.tabItems,
+      tools: copy.tabTools,
       mechanics: copy.tabMechanics,
       sync: copy.tabSync
     };
     document.querySelectorAll(".sp-nav-btn").forEach(btn => {
       if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab];
     });
+    const teamNameInput = document.getElementById("inputTeamName");
+    if (teamNameInput) teamNameInput.placeholder = copy.tbNamePlaceholder;
     const tEl = document.getElementById("spItemsTitle");
     const sEl = document.getElementById("spItemsSub");
     if (tEl) tEl.textContent = copy.itemsTitle;
@@ -673,7 +764,7 @@
   }
 
   function switchTab(tabId, updateHash = true) {
-    const valid = ["builds", "tierlist", "items", "mechanics", "sync"];
+    const valid = ["builds", "tierlist", "items", "tools", "mechanics", "sync"];
     activeTab = valid.includes(tabId) ? tabId : "builds";
     try { localStorage.setItem(SP_STORAGE_KEYS.ACTIVE_TAB, activeTab); } catch (_) {}
     document.querySelectorAll(".sp-nav-btn").forEach(btn => {
@@ -873,6 +964,7 @@
                 <span>${fav ? "★" : "☆"}</span>
                 <span>${escapeHtml(copy.btnFav)}</span>
               </button>
+              ${ch.id !== "bunsen" ? `<a href="/silver-palace/personajes/${escapeHtml(ch.id.replace(/_/g, "-"))}" class="sp-mini-toggle" style="text-decoration:none;">${escapeHtml(copy.seoGuideBtn)} →</a>` : ""}
             </div>
             <p class="sp-muted" style="font-size:0.84rem;line-height:1.48;">${escapeHtml(localizeCharSummary(ch))}</p>
           </div>
@@ -1321,13 +1413,183 @@
     }
   }
 
+  // --- TAB: CONSTRUCTOR DE EQUIPOS, VITALIDAD Y RUTINA DIARIA ---
+  function renderTeamBuilder() {
+    const slotsEl = document.getElementById("spTeamSlots");
+    const analysisEl = document.getElementById("spTeamAnalysis");
+    const savedEl = document.getElementById("spSavedTeamsList");
+    if (!slotsEl || !analysisEl || !savedEl) return;
+    const copy = T();
+
+    const pool = SP_CHARACTERS.filter(c => {
+      if (c.id === "bunsen") return false;
+      if (builderOwnedOnly && !isOwned(c.id)) return false;
+      return true;
+    });
+
+    slotsEl.innerHTML = builderSlots.map((cid, idx) => {
+      const ch = cid ? SP_CHARACTERS.find(c => c.id === cid) : null;
+      const elInfo = ch ? (SP_ELEMENTS[ch.element] || { color: "#94a3b8", icon: "" }) : null;
+      const roleInfo = ch ? (SP_ROLES[ch.role] || { icon: "" }) : null;
+      const opts = pool.map(p => {
+        const selected = p.id === cid ? "selected" : "";
+        return `<option value="${escapeHtml(p.id)}" ${selected}>${escapeHtml(localizeCharName(p))} (${escapeHtml(p.element)} · ${escapeHtml(p.role)})</option>`;
+      }).join("");
+      const keepMissing = ch && !pool.some(p => p.id === ch.id)
+        ? `<option value="${escapeHtml(ch.id)}" selected>${escapeHtml(localizeCharName(ch))} (${escapeHtml(ch.element)} · ${escapeHtml(ch.role)})</option>`
+        : "";
+      return `
+        <div class="sp-builder-slot ${ch ? "filled" : ""}">
+          <span class="sp-label" style="margin:0;">${escapeHtml(copy.tbSlotLabel(idx + 1))}</span>
+          <div class="sp-slot-portrait-wrap ${ch ? `rar-${ch.rarity}` : ""}">
+            ${ch ? renderImgTag(ch.image, localizeCharName(ch), ch.isIconFallback ? "sp-slot-portrait is-icon-fallback" : "sp-slot-portrait", false) : "+"}
+          </div>
+          <select class="sp-select" data-slot-idx="${idx}" aria-label="${escapeHtml(copy.tbSlotLabel(idx + 1))}">
+            <option value="">${escapeHtml(copy.tbEmptySlot)}</option>
+            ${keepMissing}
+            ${opts}
+          </select>
+          <div class="sp-slot-meta">
+            ${ch ? `<span style="color:${escapeHtml(elInfo.color)};font-weight:700;">${renderImgTag(elInfo.icon, ch.element, "sp-inline-icon", false)} ${escapeHtml(ch.element)}</span> · ${renderImgTag(roleInfo.icon, ch.role, "sp-inline-icon", false)} ${escapeHtml(ch.role)}` : "&nbsp;"}
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    slotsEl.querySelectorAll("[data-slot-idx]").forEach(sel => {
+      sel.addEventListener("change", () => {
+        const idx = parseInt(sel.dataset.slotIdx, 10);
+        const val = sel.value || "";
+        if (val) {
+          builderSlots = builderSlots.map((prev, i) => (i !== idx && prev === val ? "" : prev));
+        }
+        builderSlots[idx] = val;
+        renderTeamBuilder();
+      });
+    });
+
+    const chosen = builderSlots.map(id => SP_CHARACTERS.find(c => c.id === id)).filter(Boolean);
+    if (!chosen.length) {
+      analysisEl.innerHTML = `<div class="sp-analysis-box"><p class="sp-muted">${escapeHtml(copy.tbNoMembers)}</p></div>`;
+    } else {
+      const rolesPresent = new Set(chosen.map(c => c.role));
+      const roleBadges = ["Striker", "Breaker", "Support", "Sustain"].map(r => {
+        const ok = rolesPresent.has(r);
+        const rInfo = SP_ROLES[r] || { icon: "" };
+        return `<span class="sp-role-check-badge ${ok ? "ok" : "missing"}">${ok ? "✓" : "!"} ${renderImgTag(rInfo.icon, r, "sp-inline-icon", false)} ${escapeHtml(r)}</span>`;
+      }).join("");
+
+      const elCounts = {};
+      chosen.forEach(c => { elCounts[c.element] = (elCounts[c.element] || 0) + 1; });
+      const resBadges = Object.entries(elCounts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([elKey, count]) => {
+          const info = SP_ELEMENTS[elKey] || { color: "#94a3b8", icon: "", resonanceName: elKey };
+          const statusTxt = count >= 2 ? copy.tbResFast(count) : copy.tbResSingle;
+          return `<span class="sp-tag" style="border-color:${escapeHtml(info.color)};color:${escapeHtml(info.color)};">${renderImgTag(info.icon, elKey, "sp-inline-icon", false)} ${escapeHtml(elKey)} (${escapeHtml(info.resonanceName)}) · ${escapeHtml(statusTxt)}</span>`;
+        }).join("");
+
+      analysisEl.innerHTML = `
+        <div class="sp-analysis-box">
+          <h4>${escapeHtml(copy.tbRolesTitle)}</h4>
+          <div class="sp-role-check-list">${roleBadges}</div>
+        </div>
+        <div class="sp-analysis-box">
+          <h4>${escapeHtml(copy.tbResTitle)}</h4>
+          <div class="sp-role-check-list">${resBadges}</div>
+        </div>
+      `;
+    }
+
+    const saved = Array.isArray(appState.customTeams) ? appState.customTeams : [];
+    if (!saved.length) {
+      savedEl.innerHTML = `<p class="sp-muted">${escapeHtml(copy.tbSavedNone)}</p>`;
+    } else {
+      savedEl.innerHTML = saved.map(team => `
+        <div class="sp-saved-team-card">
+          <div class="sp-saved-team-top">
+            <strong style="color:#ffffff;font-size:0.9rem;">${escapeHtml(team.name)}</strong>
+            <div class="sp-btn-row">
+              <button type="button" class="sp-btn sp-btn-secondary" style="padding:0.25rem 0.55rem;font-size:0.74rem;" data-load-team="${escapeHtml(team.id)}">${escapeHtml(copy.tbLoadBtn)}</button>
+              <button type="button" class="sp-btn sp-btn-danger" style="padding:0.25rem 0.55rem;font-size:0.74rem;" data-del-team="${escapeHtml(team.id)}">${escapeHtml(copy.tbDeleteBtn)}</button>
+            </div>
+          </div>
+          <div class="sp-saved-team-avatars">
+            ${(team.members || []).filter(Boolean).map(mid => {
+              const mate = SP_CHARACTERS.find(c => c.id === mid);
+              if (!mate) return "";
+              return `<div class="sp-saved-mini" title="${escapeHtml(localizeCharName(mate))}">${renderImgTag(mate.image, localizeCharName(mate), mate.isIconFallback ? "is-icon-fallback" : "", false)}</div>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      savedEl.querySelectorAll("[data-load-team]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const t = saved.find(x => x.id === btn.dataset.loadTeam);
+          if (!t) return;
+          builderSlots = [t.members[0] || "", t.members[1] || "", t.members[2] || "", t.members[3] || ""];
+          const nameEl = document.getElementById("inputTeamName");
+          if (nameEl) nameEl.value = t.name;
+          renderTeamBuilder();
+          showToast(copy.tbToastLoaded);
+        });
+      });
+      savedEl.querySelectorAll("[data-del-team]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nextTeams = saved.filter(x => x.id !== btn.dataset.delTeam);
+          commitState({ ...appState, customTeams: nextTeams });
+        });
+      });
+    }
+  }
+
+  function renderVitalityAndDailies() {
+    const copy = T();
+    const vitInfo = computeRegeneratedVitality(appState.vitality, Date.now());
+    const textEl = document.getElementById("spVitCurrentText");
+    const etaEl = document.getElementById("spVitFullEta");
+    const barEl = document.getElementById("spVitProgressBar");
+    const inpEl = document.getElementById("inputSpVitality");
+
+    if (textEl) textEl.textContent = `${vitInfo.current} / ${vitInfo.max}`;
+    if (barEl) barEl.style.width = `${Math.min(100, Math.round((vitInfo.current / vitInfo.max) * 100))}%`;
+    if (etaEl) {
+      if (vitInfo.isFull) {
+        etaEl.textContent = copy.vitFullText;
+      } else {
+        const hrs = Math.floor(vitInfo.minutesToFull / 60);
+        const mins = vitInfo.minutesToFull % 60;
+        etaEl.textContent = copy.vitEtaText(hrs, mins);
+      }
+    }
+    if (inpEl && document.activeElement !== inpEl) {
+      inpEl.value = String(vitInfo.current);
+    }
+
+    const checklistEl = document.getElementById("spDailiesChecklist");
+    if (checklistEl) {
+      checklistEl.innerHTML = Object.entries(copy.dailyItems).map(([id, label]) => {
+        const checked = Boolean(appState.dailies && appState.dailies[id]);
+        return `
+          <label class="sp-check-pill">
+            <input type="checkbox" data-sp-daily="${escapeHtml(id)}" ${checked ? "checked" : ""} />
+            <span style="${checked ? "text-decoration:line-through;color:var(--sp-silver-muted);" : ""}">${escapeHtml(label)}</span>
+          </label>
+        `;
+      }).join("");
+    }
+  }
+
   // --- TAB 5: GOOGLE DRIVE SYNC ---
   function renderSyncSummary() {
     const ownedEl = document.getElementById("spStatOwned");
     const favsEl = document.getElementById("spStatFavs");
     const checksEl = document.getElementById("spStatChecks");
+    const teamsEl = document.getElementById("spStatTeams");
     if (ownedEl) ownedEl.textContent = String((appState.ownedCharacters || []).length);
     if (favsEl) favsEl.textContent = String((appState.favoriteCharacters || []).length);
+    if (teamsEl) teamsEl.textContent = String((appState.customTeams || []).length);
     if (checksEl) {
       let total = 0;
       Object.values(appState.buildChecks || {}).forEach(entry => {
@@ -1381,6 +1643,8 @@
     renderTierList();
     renderMetaTeams();
     renderItemsGallery();
+    renderTeamBuilder();
+    renderVitalityAndDailies();
     renderMechanics();
     renderDriveStatus();
   }
@@ -1395,7 +1659,20 @@
       }
       return;
     }
-    if (["builds", "tierlist", "items", "mechanics", "sync"].includes(raw)) {
+    if (raw.startsWith("team=")) {
+      const ids = decodeURIComponent(raw.slice(5))
+        .split(",")
+        .map(s => s.trim())
+        .filter(id => SP_CHARACTERS.some(c => c.id === id))
+        .slice(0, 4);
+      if (ids.length) {
+        builderSlots = [ids[0] || "", ids[1] || "", ids[2] || "", ids[3] || ""];
+        switchTab("tools", false);
+        renderTeamBuilder();
+      }
+      return;
+    }
+    if (["builds", "tierlist", "items", "tools", "mechanics", "sync"].includes(raw)) {
       switchTab(raw, false);
     }
   }
@@ -1517,6 +1794,77 @@
 
     window.addEventListener("hashchange", handleHashRoute);
 
+    // Team Builder actions
+    document.getElementById("chkTeamOwnedOnly")?.addEventListener("change", (e) => {
+      builderOwnedOnly = Boolean(e.target.checked);
+      renderTeamBuilder();
+    });
+    document.getElementById("btnSaveCustomTeam")?.addEventListener("click", () => {
+      if (!builderSlots.some(Boolean)) {
+        showToast(T().tbToastEmpty);
+        return;
+      }
+      const nameEl = document.getElementById("inputTeamName");
+      const rawName = (nameEl?.value || "").trim() || `Equipo ${(appState.customTeams || []).length + 1}`;
+      const newTeam = {
+        id: `team_${Date.now()}`,
+        name: rawName.slice(0, 60),
+        members: [...builderSlots]
+      };
+      commitState({ ...appState, customTeams: [newTeam, ...(appState.customTeams || [])].slice(0, 12) });
+      if (nameEl) nameEl.value = "";
+      showToast(T().tbToastSaved);
+    });
+    document.getElementById("btnShareCustomTeam")?.addEventListener("click", async () => {
+      const ids = builderSlots.filter(Boolean);
+      if (!ids.length) {
+        showToast(T().tbToastEmpty);
+        return;
+      }
+      const shareUrl = `${window.location.origin}${window.location.pathname}#team=${ids.join(",")}`;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", `#team=${ids.join(",")}`);
+      }
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+      } catch (_) {}
+      showToast(T().tbToastShared);
+    });
+    document.getElementById("btnClearCustomTeam")?.addEventListener("click", () => {
+      builderSlots = ["", "", "", ""];
+      const nameEl = document.getElementById("inputTeamName");
+      if (nameEl) nameEl.value = "";
+      renderTeamBuilder();
+    });
+
+    // Vitality & Dailies actions
+    document.querySelectorAll("[data-sp-vit]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cur = computeRegeneratedVitality(appState.vitality, Date.now()).current;
+        const delta = parseInt(btn.dataset.spVit, 10) || 0;
+        const nextVal = Math.max(0, Math.min(240, cur + delta));
+        commitState({ ...appState, vitality: { val: nextVal, max: 240, updated: Date.now() } });
+      });
+    });
+    document.getElementById("btnSpVitFill")?.addEventListener("click", () => {
+      commitState({ ...appState, vitality: { val: 240, max: 240, updated: Date.now() } });
+    });
+    document.getElementById("inputSpVitality")?.addEventListener("change", (e) => {
+      const nextVal = Math.max(0, Math.min(240, parseInt(e.target.value, 10) || 0));
+      commitState({ ...appState, vitality: { val: nextVal, max: 240, updated: Date.now() } });
+    });
+    document.getElementById("spDailiesChecklist")?.addEventListener("change", (e) => {
+      const key = e.target.dataset.spDaily;
+      if (!key) return;
+      commitState({ ...appState, dailies: { ...(appState.dailies || {}), [key]: e.target.checked } });
+    });
+    document.getElementById("btnResetSpDailies")?.addEventListener("click", () => {
+      commitState({
+        ...appState,
+        dailies: { d_vitality: false, d_commissions: false, d_freetime: false, w_breakthrough: false }
+      });
+    });
+
     // Google Drive sync actions
     document.getElementById("btnSpConnectDrive")?.addEventListener("click", () => SPDriveSync.connectGoogleDrive());
     document.getElementById("btnSpSyncNow")?.addEventListener("click", () => SPDriveSync.syncWithDrive(true).catch(() => {}));
@@ -1594,6 +1942,9 @@
     bindEvents();
     renderAll();
     handleHashRoute();
+
+    clearInterval(vitalityTimer);
+    vitalityTimer = setInterval(renderVitalityAndDailies, 60000);
 
     // Auto-sync silencioso si el usuario conectó Drive aquí o en Genshin Impact
     SPDriveSync.triggerAutoStartup();

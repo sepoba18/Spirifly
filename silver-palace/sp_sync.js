@@ -79,7 +79,54 @@
       ownedCharacters: ["detective"],
       favoriteCharacters: [],
       buildChecks: {},
+      customTeams: [],
       lastUpdate: new Date().toISOString()
+    };
+  }
+
+  function sanitizeCustomTeams(rawList) {
+    if (!Array.isArray(rawList)) return [];
+    const out = [];
+    for (let i = 0; i < rawList.length && out.length < 12; i++) {
+      const entry = rawList[i];
+      if (!entry || typeof entry !== "object") continue;
+      const members = Array.isArray(entry.members)
+        ? entry.members.slice(0, 4).map(m => (typeof m === "string" ? m.trim().slice(0, 50) : ""))
+        : [];
+      if (!members.some(Boolean)) continue;
+      while (members.length < 4) members.push("");
+      out.push({
+        id: String(entry.id || `team_${Date.now()}_${i}`).slice(0, 60),
+        name: String(entry.name || "Equipo").trim().slice(0, 60) || "Equipo",
+        members
+      });
+    }
+    return out;
+  }
+
+  function computeRegeneratedVitality(vitalityObj, nowMs) {
+    const v = vitalityObj && typeof vitalityObj === "object" ? vitalityObj : {};
+    const max = 240;
+    const baseVal = Math.max(0, Math.min(max, Number.isFinite(Number(v.val)) ? Math.round(Number(v.val)) : max));
+    const updated = Number(v.updated) > 0 ? Number(v.updated) : (Number(nowMs) || Date.now());
+    const now = Number(nowMs) || Date.now();
+    const MS_PER_POINT = 6 * 60 * 1000;
+    if (baseVal >= max) {
+      return { current: max, max, minutesToFull: 0, isFull: true };
+    }
+    const elapsedMs = Math.max(0, now - updated);
+    const gained = Math.floor(elapsedMs / MS_PER_POINT);
+    const current = Math.min(max, baseVal + gained);
+    if (current >= max) {
+      return { current: max, max, minutesToFull: 0, isFull: true };
+    }
+    const msIntoCurrentPoint = elapsedMs % MS_PER_POINT;
+    const remainingMs = (max - current) * MS_PER_POINT - msIntoCurrentPoint;
+    return {
+      current,
+      max,
+      minutesToFull: Math.max(1, Math.ceil(remainingMs / 60000)),
+      isFull: false
     };
   }
 
@@ -196,6 +243,7 @@
       ownedCharacters: sanitizeIdList(raw.ownedCharacters) || def.ownedCharacters,
       favoriteCharacters: sanitizeIdList(raw.favoriteCharacters) || [],
       buildChecks: sanitizeBuildChecks(raw.buildChecks),
+      customTeams: sanitizeCustomTeams(raw.customTeams),
       lastUpdate: typeof raw.lastUpdate === "string" && !Number.isNaN(Date.parse(raw.lastUpdate))
         ? raw.lastUpdate
         : new Date().toISOString()
@@ -427,10 +475,15 @@
       const b = s.banners;
       const ownedChanged = !(s.ownedCharacters.length === 1 && s.ownedCharacters[0] === "detective");
       const hasChecks = Object.keys(s.buildChecks).length > 0;
+      const hasDailies = Object.values(s.dailies || {}).some(Boolean);
+      const vitChanged = s.vitality.val !== 240;
       return (
         ownedChanged ||
         s.favoriteCharacters.length > 0 ||
         hasChecks ||
+        s.customTeams.length > 0 ||
+        hasDailies ||
+        vitChanged ||
         res.reactorCrystals > 0 ||
         res.repertoirePasses > 0 ||
         res.deductionShots > 0 ||
@@ -560,6 +613,7 @@
     saveState,
     computePullBudget,
     computePitySummary,
+    computeRegeneratedVitality,
     fingerprint,
     SPDriveSync
   };

@@ -30,6 +30,9 @@
   <meta name="twitter:description"
     content="Spirifly: planificador de personajes y armas para Genshin Impact con inventario inteligente, síntesis 3:1, calendario de farmeo, contador de deseos, guías de builds y sincronización con Google Drive." />
   <meta name="twitter:image" content="https://spirifly.app/assets/ui/logo_spirifly.jpg" />
+  <meta name="application-name" content="Spirifly" />
+  <meta name="theme-color" content="#10131b" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <link rel="icon" type="image/x-icon" href="favicon.ico?v=2" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/ui/favicon-32x32.png?v=2" />
   <link rel="icon" type="image/png" sizes="16x16" href="assets/ui/favicon-16x16.png?v=2" />
@@ -347,11 +350,30 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "WebSite",
+        "@type": "Organization",
+        "@id": "https://spirifly.app/#organization",
         "name": "Spirifly",
+        "alternateName": ["Spirifly App", "spirifly.app"],
+        "url": "https://spirifly.app/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://spirifly.app/assets/ui/logo_spirifly.jpg"
+        },
+        "sameAs": [
+          "https://github.com/sepoba18/Spirifly"
+        ]
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://spirifly.app/#website",
+        "name": "Spirifly",
+        "alternateName": ["Spirifly App", "Spirifly Genshin Impact", "Spirifly Silver Palace"],
         "url": "https://spirifly.app/",
         "inLanguage": "es",
-        "description": "Planificador de personajes y armas para Genshin Impact con inventario inteligente, síntesis 3:1, calendario de farmeo, contador de deseos y guías de builds."
+        "publisher": {
+          "@id": "https://spirifly.app/#organization"
+        },
+        "description": "Planificador de personajes y armas para Genshin Impact y hub de builds de Silver Palace con inventario inteligente, síntesis 3:1, calendario de farmeo, contador de deseos y respaldo en Google Drive."
       },
       {
         "@type": "WebApplication",
@@ -367,9 +389,7 @@
           "priceCurrency": "USD"
         },
         "publisher": {
-          "@type": "Organization",
-          "name": "Spirifly",
-          "url": "https://spirifly.app/"
+          "@id": "https://spirifly.app/#organization"
         }
       }
     ]

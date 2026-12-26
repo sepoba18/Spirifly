@@ -1637,3 +1637,228 @@ body {
     white-space: nowrap;
   }
 }
+
+/* Team Builder, Vitality & Daily Routine */
+.sp-builder-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.sp-builder-slot {
+  background: var(--sp-bg-inner);
+  border: 1px dashed rgba(203, 213, 225, 0.28);
+  border-radius: 12px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  transition: border-color 0.16s ease;
+}
+
+.sp-builder-slot.filled {
+  border-style: solid;
+  border-color: rgba(212, 175, 106, 0.45);
+}
+
+.sp-slot-portrait-wrap {
+  width: 92px;
+  height: 112px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(180deg, #273047 0%, #131823 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sp-silver-muted);
+  font-size: 1.8rem;
+  font-weight: 800;
+}
+
+.sp-slot-portrait-wrap.rar-5 {
+  border-color: rgba(212, 175, 106, 0.55);
+}
+
+.sp-slot-portrait-wrap.rar-4 {
+  border-color: rgba(168, 85, 247, 0.55);
+  background: linear-gradient(180deg, #352852 0%, #131823 100%);
+}
+
+.sp-slot-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  transform: scale(1.2);
+  transform-origin: 50% 15%;
+  display: block;
+}
+
+.sp-slot-portrait.is-icon-fallback {
+  object-fit: contain;
+  object-position: center;
+  padding: 14px;
+  transform: none !important;
+}
+
+.sp-slot-meta {
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--sp-silver-muted);
+  min-height: 1.2em;
+}
+
+.sp-analysis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+
+.sp-analysis-box {
+  background: var(--sp-bg-inner);
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+  padding: 0.75rem 0.9rem;
+}
+
+.sp-analysis-box h4 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sp-brass-bright);
+  margin-bottom: 0.45rem;
+}
+
+.sp-role-check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.sp-role-check-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border: 1px solid var(--sp-border);
+  color: var(--sp-silver-muted);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.sp-role-check-badge.ok {
+  border-color: rgba(74, 222, 128, 0.45);
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+}
+
+.sp-role-check-badge.missing {
+  border-color: rgba(250, 204, 21, 0.35);
+  background: rgba(250, 204, 21, 0.08);
+  color: #fde047;
+}
+
+.sp-saved-teams-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 0.7rem;
+}
+
+.sp-saved-team-card {
+  background: var(--sp-bg-inner);
+  border: 1px solid var(--sp-border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.sp-saved-team-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sp-saved-team-avatars {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.sp-saved-mini {
+  width: 44px;
+  height: 54px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 106, 0.45);
+  background: #131823;
+}
+
+.sp-saved-mini img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  transform: scale(1.2);
+  transform-origin: 50% 15%;
+  display: block;
+}
+
+.sp-vit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-top: 0.65rem;
+}
+
+.sp-vit-header strong {
+  font-size: 1.35rem;
+  color: var(--sp-brass-bright);
+}
+
+.sp-dailies-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+/* SEO Character Guide Pages */
+.sp-guide-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  color: var(--sp-silver-muted);
+  margin-bottom: 0.85rem;
+}
+
+.sp-guide-breadcrumb a {
+  color: var(--sp-accent);
+  text-decoration: none;
+}
+
+.sp-guide-breadcrumb a:hover {
+  text-decoration: underline;
+}
+
+.sp-guide-hero {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 780px) {
+  .sp-builder-slots {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Spirifly — Genshin Impact & Silver Palace",
+  "short_name": "Spirifly",
+  "description": "Planificador de farmeo, inventario, deseos, builds meta, Tier List y respaldo en Google Drive para Genshin Impact y Silver Palace.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#10131b",
+  "theme_color": "#10131b",
+  "lang": "es",
+  "categories": ["games", "entertainment", "utilities"],
+  "icons": [
+    {
+      "src": "/assets/ui/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/ui/logo_spirifly.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Genshin Impact",
+      "short_name": "Genshin",
+      "url": "/"
+    },
+    {
+      "name": "Silver Palace",
+      "short_name": "Silver Palace",
+      "url": "/silver-palace/"
+    }
+  ]
+}
