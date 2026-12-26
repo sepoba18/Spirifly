@@ -22,7 +22,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12044002_icon.webp",
       "description": "Adolescence: The character using this Motive gains 14% ATK. Each time they consume stamina, their Ignis DMG increases by 3% for 16s, stacking up to 6 times.",
-      "descriptionEs": "Adolescence: El personaje obtiene +14% de ATK. Cada vez que consume estamina, su Daño Ignis aumenta un 3% durante 16 s (máx. 6 acumulaciones).",
+      "descriptionEs": "Adolescence: El personaje obtiene +14% de ATK. Cada vez que consume estamina, su Daño Ignis aumenta un 3% durante 16 s (máx. 6 cargas).",
       "descriptionEn": "Adolescence: The character using this Motive gains 14% ATK. Each time they consume stamina, their Ignis DMG increases by 3% for 16s, stacking up to 6 times."
     },
     {
@@ -51,9 +51,9 @@
       "identity": "Saviour",
       "isUpcoming": true,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12055001_icon.webp",
-      "description": "Próximo lanzamiento (v1.0 Fase 2). Efecto R1 por confirmar en el juego.",
+      "description": "Upcoming release (v1.0 Phase 2). R1 effect to be confirmed in-game.",
       "descriptionEs": "Próximo lanzamiento (v1.0 Fase 2). Efecto R1 por confirmar en el juego.",
-      "descriptionEn": "Próximo lanzamiento (v1.0 Fase 2). Efecto R1 por confirmar en el juego."
+      "descriptionEn": "Upcoming release (v1.0 Phase 2). R1 effect to be confirmed in-game."
     },
     {
       "name": "The Bullet Mystery",
@@ -121,9 +121,9 @@
       "identity": "Guardian",
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12052001_icon.webp",
-      "description": "Chivalry: The character using this Motive gains 16% Max HP. Whenever they grant a Shield, the ATK of all characters on the team is increased by 5, the Ultimate Charge Efficiency is increased by 5% for 50s.",
+      "description": "Chivalry: The character using this Motive gains 16% Max HP. Whenever they grant a Shield, the ATK of all characters on the team is increased by 5%, the Ultimate Charge Efficiency is increased by 5% for 50s.",
       "descriptionEs": "Chivalry: El personaje obtiene +16% de HP Máximo. Cada vez que otorga un Escudo, el ATK de todo el equipo aumenta en 5% y su Eficiencia de Carga de Ultimate en 5% durante 50 s.",
-      "descriptionEn": "Chivalry: The character using this Motive gains 16% Max HP. Whenever they grant a Shield, the ATK of all characters on the team is increased by 5, the Ultimate Charge Efficiency is increased by 5% for 50s."
+      "descriptionEn": "Chivalry: The character using this Motive gains 16% Max HP. Whenever they grant a Shield, the ATK of all characters on the team is increased by 5%, the Ultimate Charge Efficiency is increased by 5% for 50s."
     },
     {
       "name": "The Cinderella Mystery",
@@ -172,7 +172,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12041001_icon.webp",
       "description": "Curiosity: The character using this Motive gains 14% ATK. Upon using a Skill, their Ignis DMG is increased by 18% for 16s.",
-      "descriptionEs": "Curiosity: El personaje obtiene +14% de ATK. Al usar una Skill, su Daño Ignis aumenta un 18% durante 16 s.",
+      "descriptionEs": "Curiosity: El personaje obtiene +14% de ATK. Al usar una Habilidad, su Daño Ignis aumenta un 18% durante 16 s.",
       "descriptionEn": "Curiosity: The character using this Motive gains 14% ATK. Upon using a Skill, their Ignis DMG is increased by 18% for 16s."
     },
     {
@@ -192,7 +192,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12051001_icon.webp",
       "description": "Doppelganger: The character using this Motive gains 16% ATK. Upon unleashing a Tactical Assault, their Gravitas DMG is increased by 10% for 16s. Upon unleashing a skill, their DMG is increased by 5% for 8s, stacking up to 4 times.",
-      "descriptionEs": "Doppelganger: El personaje obtiene +16% de ATK. Al lanzar un Tactical Assault, su Daño Gravitas aumenta un 10% durante 16 s. Al usar una Skill, su Daño aumenta un 5% durante 8 s (máx. 4 acumulaciones).",
+      "descriptionEs": "Doppelganger: El personaje obtiene +16% de ATK. Al lanzar un Tactical Assault, su Daño Gravitas aumenta un 10% durante 16 s. Al usar una Habilidad, su Daño aumenta un 5% durante 8 s (máx. 4 cargas).",
       "descriptionEn": "Doppelganger: The character using this Motive gains 16% ATK. Upon unleashing a Tactical Assault, their Gravitas DMG is increased by 10% for 16s. Upon unleashing a skill, their DMG is increased by 5% for 8s, stacking up to 4 times."
     },
     {
@@ -202,7 +202,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12046001_icon.webp",
       "description": "Duplicity: The character using this Motive gains 21% Ultimate Charge Efficiency. When they deal Ultimate DMG, the ATK of all characters on the team is increased by 3% for 50s, stacking up to 2 times.",
-      "descriptionEs": "Duplicity: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al infligir daño con su Ultimate, el ATK de todo el equipo aumenta un 3% durante 50 s (máx. 2 acumulaciones).",
+      "descriptionEs": "Duplicity: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al infligir daño con su Ultimate, el ATK de todo el equipo aumenta un 3% durante 50 s (máx. 2 cargas).",
       "descriptionEn": "Duplicity: The character using this Motive gains 21% Ultimate Charge Efficiency. When they deal Ultimate DMG, the ATK of all characters on the team is increased by 3% for 50s, stacking up to 2 times."
     },
     {
@@ -211,9 +211,9 @@
       "identity": "Saviour",
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12045004_icon.webp",
-      "description": "Empty Armour: The character using this Motive gains 21% Ultimate Charge Efficiency. After using a Tactical Assault, gain 4 stacks of Soulless and Heartless. Whenever a character uses a Tactical Assault, consume 1 stacks of Soulless and Heartless to increase that character's ATK by 5% for 20s.",
+      "description": "Empty Armour: The character using this Motive gains 21% Ultimate Charge Efficiency. After using a Tactical Assault, gain 4 stacks of Soulless and Heartless. Whenever a character uses a Tactical Assault, consume 1 stack of Soulless and Heartless to increase that character's ATK by 5% for 20s.",
       "descriptionEs": "Empty Armour: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Tras usar un Tactical Assault, gana 4 cargas de Soulless and Heartless; cuando un aliado usa un Tactical Assault, consume 1 carga para darle +5% de ATK durante 20 s.",
-      "descriptionEn": "Empty Armour: The character using this Motive gains 21% Ultimate Charge Efficiency. After using a Tactical Assault, gain 4 stacks of Soulless and Heartless. Whenever a character uses a Tactical Assault, consume 1 stacks of Soulless and Heartless to increase that character's ATK by 5% for 20s."
+      "descriptionEn": "Empty Armour: The character using this Motive gains 21% Ultimate Charge Efficiency. After using a Tactical Assault, gain 4 stacks of Soulless and Heartless. Whenever a character uses a Tactical Assault, consume 1 stack of Soulless and Heartless to increase that character's ATK by 5% for 20s."
     },
     {
       "name": "The Entwined Fates Mystery",
@@ -272,7 +272,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12046002_icon.webp",
       "description": "Flashbulb: The character using this Motive gains 21% Ultimate Charge Efficiency. Upon unleashing a Skill, all characters on the team gain 3% Fulmen DMG for 50s, stacking up to 2 times.",
-      "descriptionEs": "Flashbulb: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al lanzar una Skill, todo el equipo gana +3% de Daño Fulmen durante 50 s (máx. 2 acumulaciones).",
+      "descriptionEs": "Flashbulb: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al lanzar una Habilidad, todo el equipo gana +3% de Daño Fulmen durante 50 s (máx. 2 cargas).",
       "descriptionEn": "Flashbulb: The character using this Motive gains 21% Ultimate Charge Efficiency. Upon unleashing a Skill, all characters on the team gain 3% Fulmen DMG for 50s, stacking up to 2 times."
     },
     {
@@ -282,7 +282,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12041009_icon.webp",
       "description": "The Fledgling Hatches: The character using this Motive gains 14% increased ATK and 25% increased Skill DMG.",
-      "descriptionEs": "The Fledgling Hatches: El personaje obtiene +14% de ATK y +25% de Daño de Skill.",
+      "descriptionEs": "The Fledgling Hatches: El personaje obtiene +14% de ATK y +25% de Daño de Habilidad.",
       "descriptionEn": "The Fledgling Hatches: The character using this Motive gains 14% increased ATK and 25% increased Skill DMG."
     },
     {
@@ -292,7 +292,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12042002_icon.webp",
       "description": "Formalism: The character using this Motive gains 14% Break DMG. After each dodge, Fulmen DMG increases by 9% for 5s, stacking up to 2 times.",
-      "descriptionEs": "Formalism: El personaje obtiene +14% de Daño Break. Tras cada esquiva, su Daño Fulmen aumenta un 9% durante 5 s (máx. 2 acumulaciones).",
+      "descriptionEs": "Formalism: El personaje obtiene +14% de Daño de Ruptura (Break). Tras cada esquiva, su Daño Fulmen aumenta un 9% durante 5 s (máx. 2 cargas).",
       "descriptionEn": "Formalism: The character using this Motive gains 14% Break DMG. After each dodge, Fulmen DMG increases by 9% for 5s, stacking up to 2 times."
     },
     {
@@ -312,7 +312,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12042001_icon.webp",
       "description": "Heartbeat: The character using this Motive gains 14% ATK. When providing healing, all characters on the team gain 1% ATK and 1.6% Ultimate Charge Efficiency for 50s, stacking up to 3 times.",
-      "descriptionEs": "Heartbeat: El personaje obtiene +14% de ATK. Al curar, todo el equipo gana +1% de ATK y +1.6% de Eficiencia de Carga de Ultimate durante 50 s (máx. 3 acumulaciones).",
+      "descriptionEs": "Heartbeat: El personaje obtiene +14% de ATK. Al curar, todo el equipo gana +1% de ATK y +1.6% de Eficiencia de Carga de Ultimate durante 50 s (máx. 3 cargas).",
       "descriptionEn": "Heartbeat: The character using this Motive gains 14% ATK. When providing healing, all characters on the team gain 1% ATK and 1.6% Ultimate Charge Efficiency for 50s, stacking up to 3 times."
     },
     {
@@ -341,9 +341,9 @@
       "identity": "Saviour",
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12045001_icon.webp",
-      "description": "The Ivory Tower: The character using this Motive gains 21% Ultimate Charge Efficiency. Upon unleashing a Tactical Assault or a skill, all characters on the team gain 1 stacks of Concentration. Each stack increases each character's ATK by 3% for 50s, stacking up to 2 times.",
-      "descriptionEs": "The Ivory Tower: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al lanzar un Tactical Assault o una Skill, todo el equipo gana 1 carga de Concentration (+3% de ATK c/u durante 50 s, máx. 2 cargas).",
-      "descriptionEn": "The Ivory Tower: The character using this Motive gains 21% Ultimate Charge Efficiency. Upon unleashing a Tactical Assault or a skill, all characters on the team gain 1 stacks of Concentration. Each stack increases each character's ATK by 3% for 50s, stacking up to 2 times."
+      "description": "The Ivory Tower: The character using this Motive gains 21% Ultimate Charge Efficiency. Upon unleashing a Tactical Assault or a skill, all characters on the team gain 1 stack of Concentration. Each stack increases each character's ATK by 3% for 50s, stacking up to 2 times.",
+      "descriptionEs": "The Ivory Tower: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al lanzar un Tactical Assault o una Habilidad, todo el equipo gana 1 carga de Concentration (+3% de ATK cada una durante 50 s, máx. 2 cargas).",
+      "descriptionEn": "The Ivory Tower: The character using this Motive gains 21% Ultimate Charge Efficiency. Upon unleashing a Tactical Assault or a skill, all characters on the team gain 1 stack of Concentration. Each stack increases each character's ATK by 3% for 50s, stacking up to 2 times."
     },
     {
       "name": "The Little Mermaid Mystery",
@@ -351,9 +351,9 @@
       "identity": "Victim",
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12054001_icon.webp",
-      "description": "Little Mermaid: The character using this Motive gains +21% Ultimate Charge Efficiency. Upon unleashing a Tactical Assault or an Ultimate, they gain 1 stacks of Hopeless Love. Each stack increases the ATK of all characters on the team by 4% for 50s, stacking up to 2 times.",
-      "descriptionEs": "Little Mermaid: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al usar un Tactical Assault o Ultimate, gana 1 carga de Hopeless Love (+4% de ATK al equipo c/u durante 50 s, máx. 2 cargas).",
-      "descriptionEn": "Little Mermaid: The character using this Motive gains +21% Ultimate Charge Efficiency. Upon unleashing a Tactical Assault or an Ultimate, they gain 1 stacks of Hopeless Love. Each stack increases the ATK of all characters on the team by 4% for 50s, stacking up to 2 times."
+      "description": "Little Mermaid: The character using this Motive gains +21% Ultimate Charge Efficiency. Upon unleashing a Tactical Assault or an Ultimate, they gain 1 stack of Hopeless Love. Each stack increases the ATK of all characters on the team by 4% for 50s, stacking up to 2 times.",
+      "descriptionEs": "Little Mermaid: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al usar un Tactical Assault o Ultimate, gana 1 carga de Hopeless Love (+4% de ATK al equipo cada una durante 50 s, máx. 2 cargas).",
+      "descriptionEn": "Little Mermaid: The character using this Motive gains +21% Ultimate Charge Efficiency. Upon unleashing a Tactical Assault or an Ultimate, they gain 1 stack of Hopeless Love. Each stack increases the ATK of all characters on the team by 4% for 50s, stacking up to 2 times."
     },
     {
       "name": "The Little Red Riding Hood Mystery",
@@ -362,7 +362,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12053002_icon.webp",
       "description": "Little Red Riding Hood: The character using this Motive gains 14% ATK. For 16s after unleashing their Ultimate, each time they deal damage, they gain 2% ATK, stacking up to 8 times.",
-      "descriptionEs": "Little Red Riding Hood: El personaje obtiene +14% de ATK. Durante 16 s tras lanzar su Ultimate, cada vez que inflige daño gana +2% de ATK (máx. 8 acumulaciones).",
+      "descriptionEs": "Little Red Riding Hood: El personaje obtiene +14% de ATK. Durante 16 s tras lanzar su Ultimate, cada vez que inflige daño gana +2% de ATK (máx. 8 cargas).",
       "descriptionEn": "Little Red Riding Hood: The character using this Motive gains 14% ATK. For 16s after unleashing their Ultimate, each time they deal damage, they gain 2% ATK, stacking up to 8 times."
     },
     {
@@ -372,7 +372,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12055002_icon.webp",
       "description": "Love and Death: The character using this Motive gains 30% Ultimate Charge Efficiency. After using a Tactical Assault, their Ferrugo DMG is increased by 10% for 16s. Each time their Skill deals damage, all characters on the team gain 2% ATK for 50s, stacking up to 5 times.",
-      "descriptionEs": "Love and Death: El personaje obtiene +30% de Eficiencia de Carga de Ultimate. Tras usar un Tactical Assault, su Daño Ferrugo aumenta un 10% durante 16 s. Cada vez que su Skill inflige daño, todo el equipo gana +2% de ATK durante 50 s (máx. 5 acumulaciones).",
+      "descriptionEs": "Love and Death: El personaje obtiene +30% de Eficiencia de Carga de Ultimate. Tras usar un Tactical Assault, su Daño Ferrugo aumenta un 10% durante 16 s. Cada vez que su Habilidad inflige daño, todo el equipo gana +2% de ATK durante 50 s (máx. 5 cargas).",
       "descriptionEn": "Love and Death: The character using this Motive gains 30% Ultimate Charge Efficiency. After using a Tactical Assault, their Ferrugo DMG is increased by 10% for 16s. Each time their Skill deals damage, all characters on the team gain 2% ATK for 50s, stacking up to 5 times."
     },
     {
@@ -381,19 +381,9 @@
       "identity": "Hero",
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12041002_icon.webp",
-      "description": "Lucidity: The character using this Motive gains 15% Ultimate Charge Efficiency. When the character is on the field, they gain 15% ATK .",
+      "description": "Lucidity: The character using this Motive gains 15% Ultimate Charge Efficiency. When the character is on the field, they gain 15% ATK.",
       "descriptionEs": "Lucidity: El personaje obtiene +15% de Eficiencia de Carga de Ultimate. Mientras está en el campo de batalla, gana +15% de ATK.",
-      "descriptionEn": "Lucidity: The character using this Motive gains 15% Ultimate Charge Efficiency. When the character is on the field, they gain 15% ATK ."
-    },
-    {
-      "name": "The Lucidity Mystery",
-      "rarity": 4,
-      "identity": "Hero",
-      "isUpcoming": false,
-      "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12041003_icon.webp",
-      "description": "Lucidity: The character using this Motive gains 15% Ultimate Charge Efficiency. When the character is on the field, they gain 15% ATK .",
-      "descriptionEs": "Lucidity: El personaje obtiene +15% de Eficiencia de Carga de Ultimate. Mientras está en el campo de batalla, gana +15% de ATK.",
-      "descriptionEn": "Lucidity: The character using this Motive gains 15% Ultimate Charge Efficiency. When the character is on the field, they gain 15% ATK ."
+      "descriptionEn": "Lucidity: The character using this Motive gains 15% Ultimate Charge Efficiency. When the character is on the field, they gain 15% ATK."
     },
     {
       "name": "The Mechanical Creations Mystery",
@@ -402,7 +392,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12043002_icon.webp",
       "description": "Mechanical Creations: The character using this Motive gains 21% Ultimate Charge Efficiency. When the character unleashes a skill, all characters on the team gain 5% ATK for 50s.",
-      "descriptionEs": "Mechanical Creations: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al lanzar una Skill, todo el equipo gana +5% de ATK durante 50 s.",
+      "descriptionEs": "Mechanical Creations: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al lanzar una Habilidad, todo el equipo gana +5% de ATK durante 50 s.",
       "descriptionEn": "Mechanical Creations: The character using this Motive gains 21% Ultimate Charge Efficiency. When the character unleashes a skill, all characters on the team gain 5% ATK for 50s."
     },
     {
@@ -412,7 +402,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12043001_icon.webp",
       "description": "Office: The character using this Motive gains 14% ATK. Upon unleashing a skill, their Glacies damage is increased by 6%, stacking up to 3 times for 10s.",
-      "descriptionEs": "Office: El personaje obtiene +14% de ATK. Al lanzar una Skill, su Daño Glacies aumenta un 6% durante 10 s (máx. 3 acumulaciones).",
+      "descriptionEs": "Office: El personaje obtiene +14% de ATK. Al lanzar una Habilidad, su Daño Glacies aumenta un 6% durante 10 s (máx. 3 cargas).",
       "descriptionEn": "Office: The character using this Motive gains 14% ATK. Upon unleashing a skill, their Glacies damage is increased by 6%, stacking up to 3 times for 10s."
     },
     {
@@ -432,7 +422,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12045005_icon.webp",
       "description": "Palace of Thought: The character using this Motive gains 14% ATK. After using a Charged Attack, their Basic Attack DMG and Skill DMG increase by 18% for 6s.",
-      "descriptionEs": "Palace of Thought: El personaje obtiene +14% de ATK. Tras usar un Ataque Cargado, su Daño de Ataque Básico y de Skill aumenta un 18% durante 6 s.",
+      "descriptionEs": "Palace of Thought: El personaje obtiene +14% de ATK. Tras usar un Ataque Cargado, su Daño de Ataque Básico y de Habilidad aumenta un 18% durante 6 s.",
       "descriptionEn": "Palace of Thought: The character using this Motive gains 14% ATK. After using a Charged Attack, their Basic Attack DMG and Skill DMG increase by 18% for 6s."
     },
     {
@@ -441,9 +431,9 @@
       "identity": "Hero",
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12051003_icon.webp",
-      "description": "Peter Pan: The character using this Motive gains 14% ATK. Upon unleashing a Tactical Assault, they gain 4 stacks of Childlike Innocence. Each stack increases their Skill DMG by 6% for 16s. Lose 1 stacks every 4s.",
-      "descriptionEs": "Peter Pan: El personaje obtiene +14% de ATK. Al lanzar un Tactical Assault, gana 4 cargas de Childlike Innocence (+6% de Daño de Skill c/u durante 16 s; pierde 1 carga cada 4 s).",
-      "descriptionEn": "Peter Pan: The character using this Motive gains 14% ATK. Upon unleashing a Tactical Assault, they gain 4 stacks of Childlike Innocence. Each stack increases their Skill DMG by 6% for 16s. Lose 1 stacks every 4s."
+      "description": "Peter Pan: The character using this Motive gains 14% ATK. Upon unleashing a Tactical Assault, they gain 4 stacks of Childlike Innocence. Each stack increases their Skill DMG by 6% for 16s. Lose 1 stack every 4s.",
+      "descriptionEs": "Peter Pan: El personaje obtiene +14% de ATK. Al lanzar un Tactical Assault, gana 4 cargas de Childlike Innocence (+6% de Daño de Habilidad cada una durante 16 s; pierde 1 carga cada 4 s).",
+      "descriptionEn": "Peter Pan: The character using this Motive gains 14% ATK. Upon unleashing a Tactical Assault, they gain 4 stacks of Childlike Innocence. Each stack increases their Skill DMG by 6% for 16s. Lose 1 stack every 4s."
     },
     {
       "name": "The Pincers Mystery",
@@ -452,7 +442,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12032002_icon.webp",
       "description": "Pincers: The character using this Motive gains 8% increased ATK. After defeating a monster, gain 2% increased DMG for 20s, stacking up to 5 times. Gaining another stack refreshes the duration.",
-      "descriptionEs": "Pincers: El personaje obtiene +8% de ATK. Tras derrotar un enemigo, gana +2% de Daño durante 20 s (máx. 5 acumulaciones; reinicia duración).",
+      "descriptionEs": "Pincers: El personaje obtiene +8% de ATK. Tras derrotar un enemigo, gana +2% de Daño durante 20 s (máx. 5 cargas; reinicia duración).",
       "descriptionEn": "Pincers: The character using this Motive gains 8% increased ATK. After defeating a monster, gain 2% increased DMG for 20s, stacking up to 5 times. Gaining another stack refreshes the duration."
     },
     {
@@ -462,7 +452,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12045006_icon.webp",
       "description": "The Progenitor: The character using this Motive gains 21% Ultimate Charge Efficiency and 25.2% increased Skill DMG.",
-      "descriptionEs": "The Progenitor: El personaje obtiene +21% de Eficiencia de Carga de Ultimate y +25.2% de Daño de Skill.",
+      "descriptionEs": "The Progenitor: El personaje obtiene +21% de Eficiencia de Carga de Ultimate y +25.2% de Daño de Habilidad.",
       "descriptionEn": "The Progenitor: The character using this Motive gains 21% Ultimate Charge Efficiency and 25.2% increased Skill DMG."
     },
     {
@@ -472,7 +462,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12044001_icon.webp",
       "description": "Prosperity: The character using this Motive gains 21% Ultimate Charge Efficiency. When the character deals DMG, all characters on the team gain 1% ATK for 50s, stacking up to 5 times.",
-      "descriptionEs": "Prosperity: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al infligir daño, todo el equipo gana +1% de ATK durante 50 s (máx. 5 acumulaciones).",
+      "descriptionEs": "Prosperity: El personaje obtiene +21% de Eficiencia de Carga de Ultimate. Al infligir daño, todo el equipo gana +1% de ATK durante 50 s (máx. 5 cargas).",
       "descriptionEn": "Prosperity: The character using this Motive gains 21% Ultimate Charge Efficiency. When the character deals DMG, all characters on the team gain 1% ATK for 50s, stacking up to 5 times."
     },
     {
@@ -562,7 +552,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12042008_icon.webp",
       "description": "Shadows of Yesteryear: The character using this Motive gains 14% ATK. If the character has been off-field for more than 10s, their next Tactical Assault deals 25.2% more Skill DMG for 20s.",
-      "descriptionEs": "Shadows of Yesteryear: El personaje obtiene +14% de ATK. Si estuvo fuera de campo más de 10 s, su próximo Tactical Assault inflige +25.2% de Daño de Skill durante 20 s.",
+      "descriptionEs": "Shadows of Yesteryear: El personaje obtiene +14% de ATK. Si estuvo fuera de campo más de 10 s, su próximo Tactical Assault inflige +25.2% de Daño de Habilidad durante 20 s.",
       "descriptionEn": "Shadows of Yesteryear: The character using this Motive gains 14% ATK. If the character has been off-field for more than 10s, their next Tactical Assault deals 25.2% more Skill DMG for 20s."
     },
     {
@@ -572,7 +562,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12042005_icon.webp",
       "description": "Silent Rain: The character using this Motive gains 21% ATK. When the character applies a pulling effect to an enemy, all team characters' Gravitas DMG increases by 3% for 50s, stacking up to 2 times.",
-      "descriptionEs": "Silent Rain: El personaje obtiene +21% de ATK. Cuando aplica un efecto de atracción (pull) a un enemigo, el Daño Gravitas de todo el equipo aumenta un 3% durante 50 s (máx. 2 acumulaciones).",
+      "descriptionEs": "Silent Rain: El personaje obtiene +21% de ATK. Cuando aplica un efecto de atracción a un enemigo, el Daño Gravitas de todo el equipo aumenta un 3% durante 50 s (máx. 2 cargas).",
       "descriptionEn": "Silent Rain: The character using this Motive gains 21% ATK. When the character applies a pulling effect to an enemy, all team characters' Gravitas DMG increases by 3% for 50s, stacking up to 2 times."
     },
     {
@@ -602,7 +592,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12034002_icon.webp",
       "description": "Soft Songs: The character using this Motive gains 8% increased ATK. After a successful parry, gain 10% increased DMG for 20s. Gaining another stack refreshes the duration.",
-      "descriptionEs": "Soft Songs: El personaje obtiene +8% de ATK. Tras un parry exitoso, gana +10% de Daño durante 20 s (reinicia duración).",
+      "descriptionEs": "Soft Songs: El personaje obtiene +8% de ATK. Tras un bloqueo perfecto (parry), gana +10% de Daño durante 20 s (reinicia duración).",
       "descriptionEn": "Soft Songs: The character using this Motive gains 8% increased ATK. After a successful parry, gain 10% increased DMG for 20s. Gaining another stack refreshes the duration."
     },
     {
@@ -652,7 +642,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12043003_icon.webp",
       "description": "Undying Flesh: The character using this Motive gains 14% increased ATK. After unleashing a skill, gain 18% increased DMG for 20s. Gaining another stack refreshes the duration.",
-      "descriptionEs": "Undying Flesh: El personaje obtiene +14% de ATK. Tras lanzar una Skill, gana +18% de Daño durante 20 s (reinicia duración).",
+      "descriptionEs": "Undying Flesh: El personaje obtiene +14% de ATK. Tras lanzar una Habilidad, gana +18% de Daño durante 20 s (reinicia duración).",
       "descriptionEn": "Undying Flesh: The character using this Motive gains 14% increased ATK. After unleashing a skill, gain 18% increased DMG for 20s. Gaining another stack refreshes the duration."
     },
     {
@@ -662,7 +652,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12053003_icon.webp",
       "description": "Unrecognised Gear: The character using this Motive gains 20% Break DMG. When a Charged Attack hits, their Break DMG increases by 10% for 20s. When a skill hits, Alba DMG increases by 3% for 5s, stacking up to 9 times.",
-      "descriptionEs": "Unrecognised Gear: El personaje obtiene +20% de Daño Break. Al golpear con un Ataque Cargado, su Daño Break aumenta un 10% durante 20 s. Al golpear con una Skill, su Daño Alba aumenta un 3% durante 5 s (máx. 9 acumulaciones).",
+      "descriptionEs": "Unrecognised Gear: El personaje obtiene +20% de Daño de Ruptura (Break). Al golpear con un Ataque Cargado, su Daño de Ruptura (Break) aumenta un 10% durante 20 s. Al golpear con una Habilidad, su Daño Alba aumenta un 3% durante 5 s (máx. 9 cargas).",
       "descriptionEn": "Unrecognised Gear: The character using this Motive gains 20% Break DMG. When a Charged Attack hits, their Break DMG increases by 10% for 20s. When a skill hits, Alba DMG increases by 3% for 5s, stacking up to 9 times."
     },
     {
@@ -692,7 +682,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12044005_icon.webp",
       "description": "Wings Between Towers: The character using this Motive gains 14% ATK. After their Skills deal damage 20 times, their Charged Attack DMG increases by 25.2% for 20s.",
-      "descriptionEs": "Wings Between Towers: El personaje obtiene +14% de ATK. Tras infligir daño con Skills 20 veces, su Daño de Ataque Cargado aumenta un 25.2% durante 20 s.",
+      "descriptionEs": "Wings Between Towers: El personaje obtiene +14% de ATK. Tras infligir daño con Habilidades 20 veces, su Daño de Ataque Cargado aumenta un 25.2% durante 20 s.",
       "descriptionEn": "Wings Between Towers: The character using this Motive gains 14% ATK. After their Skills deal damage 20 times, their Charged Attack DMG increases by 25.2% for 20s."
     },
     {
@@ -722,7 +712,7 @@
       "isUpcoming": false,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/motives/12045002_icon.webp",
       "description": "The Would-Be Adult: The character using this Motive gains 14% Break DMG. When a Charged Attack hits, Radiatio DMG increases by 3% for 5s, stacking up to 6 times. Gaining another stack refreshes the duration.",
-      "descriptionEs": "The Would-Be Adult: El personaje obtiene +14% de Daño Break. Al golpear con un Ataque Cargado, su Daño Radiatio aumenta un 3% durante 5 s (máx. 6 acumulaciones; reinicia duración).",
+      "descriptionEs": "The Would-Be Adult: El personaje obtiene +14% de Daño de Ruptura (Break). Al golpear con un Ataque Cargado, su Daño Radiatio aumenta un 3% durante 5 s (máx. 6 cargas; reinicia duración).",
       "descriptionEn": "The Would-Be Adult: The character using this Motive gains 14% Break DMG. When a Charged Attack hits, Radiatio DMG increases by 3% for 5s, stacking up to 6 times. Gaining another stack refreshes the duration."
     }
   ],
@@ -739,14 +729,14 @@
       "name": "Centuries of Wisdom",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/implements/9_icon.webp",
-      "description": "When the holder deals Alba Skill DMG, they gain 1 stacks of Precise Planning for 5s. Gaining additional stacks refreshes the duration. Upon reaching 9 stacks of Precise Planning, all Precise Planning stacks are consumed, granting a 24% Break DMG bonus for 20s.",
-      "descriptionEs": "Al infligir daño de Skill Alba, gana 1 carga de Precise Planning por 5 s (reinicia duración). Al llegar a 9 cargas, se consumen para otorgar +24% de Daño Break durante 20 s.",
-      "descriptionEn": "When the holder deals Alba Skill DMG, they gain 1 stacks of Precise Planning for 5s. Gaining additional stacks refreshes the duration. Upon reaching 9 stacks of Precise Planning, all Precise Planning stacks are consumed, granting a 24% Break DMG bonus for 20s."
+      "description": "When the holder deals Alba Skill DMG, they gain 1 stack of Precise Planning for 5s. Gaining additional stacks refreshes the duration. Upon reaching 9 stacks of Precise Planning, all Precise Planning stacks are consumed, granting a 24% Break DMG bonus for 20s.",
+      "descriptionEs": "Al infligir daño de Habilidad Alba, gana 1 carga de Precise Planning durante 5 s (reinicia duración). Al llegar a 9 cargas, se consumen para otorgar +24% de Daño de Ruptura (Break) durante 20 s.",
+      "descriptionEn": "When the holder deals Alba Skill DMG, they gain 1 stack of Precise Planning for 5s. Gaining additional stacks refreshes the duration. Upon reaching 9 stacks of Precise Planning, all Precise Planning stacks are consumed, granting a 24% Break DMG bonus for 20s."
     },
     {
       "name": "City Grime Alliance",
       "rarity": 5,
-      "icon": "https://cdn.prydwen.gg/images/silver-palace/implements/16_icon.webp",
+      "icon": "https://cdn.prydwen.gg/images/silver-palace/implements/14_icon.webp",
       "description": "When dealing Glacies DMG, gain 1 Floral Cluster, up to a maximum of 10. Upon granting a shield to a character in the team, consume all Floral Cluster. Each Floral Cluster increases the target's ATK by 1% and Ultimate Charge Efficiency by 1.5% for 50s.",
       "descriptionEs": "Al infligir daño Glacies, gana 1 Floral Cluster (máx. 10). Al otorgar un escudo a un aliado, consume todas las cargas; cada una aumenta el ATK del objetivo en 1% y su Eficiencia de Carga de Ultimate en 1.5% durante 50 s.",
       "descriptionEn": "When dealing Glacies DMG, gain 1 Floral Cluster, up to a maximum of 10. Upon granting a shield to a character in the team, consume all Floral Cluster. Each Floral Cluster increases the target's ATK by 1% and Ultimate Charge Efficiency by 1.5% for 50s."
@@ -756,16 +746,16 @@
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/implements/6_icon.webp",
       "description": "Increases the holder's Break Exploit by 220. When the holder's Break Exploit exceeds 500, their Break DMG increases by 8.4%.",
-      "descriptionEs": "Aumenta el Break Exploit del portador en 220. Cuando supera 500 de Break Exploit, su Daño Break aumenta un 8.4%.",
+      "descriptionEs": "Aumenta el Break Exploit del portador en 220. Cuando supera 500 de Break Exploit, su Daño de Ruptura (Break) aumenta un 8.4%.",
       "descriptionEn": "Increases the holder's Break Exploit by 220. When the holder's Break Exploit exceeds 500, their Break DMG increases by 8.4%."
     },
     {
       "name": "Elitism",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/implements/8_icon.webp",
-      "description": "Whenever the holder unleashes a Skill, they gain 1 stacks of Lightning. Each stack of Lightning increases the holder's Break DMG by 12% for 20s. Stacks up to 2 times.",
-      "descriptionEs": "Cada vez que el portador lanza una Skill, gana 1 carga de Lightning (+12% de Daño Break c/u durante 20 s, máx. 2 acumulaciones).",
-      "descriptionEn": "Whenever the holder unleashes a Skill, they gain 1 stacks of Lightning. Each stack of Lightning increases the holder's Break DMG by 12% for 20s. Stacks up to 2 times."
+      "description": "Whenever the holder unleashes a Skill, they gain 1 stack of Lightning. Each stack of Lightning increases the holder's Break DMG by 12% for 20s. Stacks up to 2 times.",
+      "descriptionEs": "Cada vez que el portador lanza una Habilidad, gana 1 carga de Lightning (+12% de Daño de Ruptura (Break) cada una durante 20 s, máx. 2 cargas).",
+      "descriptionEn": "Whenever the holder unleashes a Skill, they gain 1 stack of Lightning. Each stack of Lightning increases the holder's Break DMG by 12% for 20s. Stacks up to 2 times."
     },
     {
       "name": "Embers and Flame",
@@ -788,7 +778,7 @@
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/implements/10_icon.webp",
       "description": "Hitting an enemy with a Skill or successfully dodging an enemy's Red Flash Attack grants 1 or 3 stacks of All In respectively. Each stack of All In increases the character's Break DMG by 8% for 5s, stacking up to 3 times.",
-      "descriptionEs": "Golpear con una Skill o esquivar un ataque Red Flash otorga 1 o 3 cargas de All In respectivamente. Cada carga aumenta el Daño Break en 8% durante 5 s (máx. 3 acumulaciones).",
+      "descriptionEs": "Golpear con una Habilidad o esquivar un ataque Red Flash otorga 1 o 3 cargas de All In respectivamente. Cada carga aumenta el Daño de Ruptura (Break) en 8% durante 5 s (máx. 3 cargas).",
       "descriptionEn": "Hitting an enemy with a Skill or successfully dodging an enemy's Red Flash Attack grants 1 or 3 stacks of All In respectively. Each stack of All In increases the character's Break DMG by 8% for 5s, stacking up to 3 times."
     },
     {
@@ -804,7 +794,7 @@
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/implements/7_icon.webp",
       "description": "Dealing DMG increases the character's Resonance CRIT Multiplier by 13.5% for 16s, stacking up to 3 times.",
-      "descriptionEs": "Infligir daño aumenta el Multiplicador CRIT de Resonancia del personaje en 13.5% durante 16 s (máx. 3 acumulaciones).",
+      "descriptionEs": "Infligir daño aumenta el Multiplicador CRIT de Resonancia del personaje en 13.5% durante 16 s (máx. 3 cargas).",
       "descriptionEn": "Dealing DMG increases the character's Resonance CRIT Multiplier by 13.5% for 16s, stacking up to 3 times."
     },
     {
@@ -812,7 +802,7 @@
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/implements/1_icon.webp",
       "description": "Unleashing a Tactical Assault increases the character's Skill DMG by 15%. If the character's CRIT Rate is above 50%, also increases the character's DMG by 12% for 16s.",
-      "descriptionEs": "Lanzar un Tactical Assault aumenta el Daño de Skill en 15%. Si la Prob. CRIT del personaje supera el 50%, también aumenta su Daño en 12% durante 16 s.",
+      "descriptionEs": "Lanzar un Tactical Assault aumenta el Daño de Habilidad en 15%. Si la Prob. CRIT del personaje supera el 50%, también aumenta su Daño en 12% durante 16 s.",
       "descriptionEn": "Unleashing a Tactical Assault increases the character's Skill DMG by 15%. If the character's CRIT Rate is above 50%, also increases the character's DMG by 12% for 16s."
     },
     {
@@ -874,7 +864,7 @@
       "subStat": "Ignis DMG Bonus",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805175_icon.webp",
       "description": "When Ultimate DMG hits an enemy, it inflicts Miracle Fade on the target for 15s. Critical hits against enemies affected by Miracle Fade increase Ignis DMG by 24%.",
-      "descriptionEs": "Cuando el daño de Ultimate golpea, aplica Miracle Fade por 15 s. Los golpes críticos contra enemigos con Miracle Fade aumentan el Daño Ignis en 24%.",
+      "descriptionEs": "Cuando el daño de Ultimate golpea, aplica Miracle Fade durante 15 s. Los golpes críticos contra enemigos con Miracle Fade aumentan el Daño Ignis en 24%.",
       "descriptionEn": "When Ultimate DMG hits an enemy, it inflicts Miracle Fade on the target for 15s. Critical hits against enemies affected by Miracle Fade increase Ignis DMG by 24%."
     },
     {
@@ -914,7 +904,7 @@
       "subStat": "Ignis DMG Bonus",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805265_icon.webp",
       "description": "After consuming Stamina, the holder gains 24% Ignis DMG for 16s.",
-      "descriptionEs": "Tras consumir Estamina, el portador gana +24% de Daño Ignis durante 16 s.",
+      "descriptionEs": "Tras consumir estamina, el portador gana +24% de Daño Ignis durante 16 s.",
       "descriptionEn": "After consuming Stamina, the holder gains 24% Ignis DMG for 16s."
     },
     {
@@ -923,9 +913,9 @@
       "mainStat": "ATK %",
       "subStat": "Ultimate Charge Efficiency",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805235_icon.webp",
-      "description": "Grants 1 stacks of Veil Dance whenever the holder unleashes a Basic Attack or skill. Each stack increases their Glacies DMG dealt by 3% for 16s, stacking up to 5 times. Each time Veil Dance reaches 5 stacks, the holder gains Pomegranate Kiss, increasing their DMG dealt by 8% for 16s.",
-      "descriptionEs": "Otorga 1 carga de Veil Dance al usar Ataque Básico o Skill (+3% Daño Glacies c/u por 16 s, máx. 5). Al llegar a 5 cargas, gana Pomegranate Kiss (+8% de Daño por 16 s).",
-      "descriptionEn": "Grants 1 stacks of Veil Dance whenever the holder unleashes a Basic Attack or skill. Each stack increases their Glacies DMG dealt by 3% for 16s, stacking up to 5 times. Each time Veil Dance reaches 5 stacks, the holder gains Pomegranate Kiss, increasing their DMG dealt by 8% for 16s."
+      "description": "Grants 1 stack of Veil Dance whenever the holder unleashes a Basic Attack or skill. Each stack increases their Glacies DMG dealt by 3% for 16s, stacking up to 5 times. Each time Veil Dance reaches 5 stacks, the holder gains Pomegranate Kiss, increasing their DMG dealt by 8% for 16s.",
+      "descriptionEs": "Otorga 1 carga de Veil Dance al usar Ataque Básico o Habilidad (+3% Daño Glacies cada una durante 16 s, máx. 5). Al llegar a 5 cargas, gana Pomegranate Kiss (+8% de Daño durante 16 s).",
+      "descriptionEn": "Grants 1 stack of Veil Dance whenever the holder unleashes a Basic Attack or skill. Each stack increases their Glacies DMG dealt by 3% for 16s, stacking up to 5 times. Each time Veil Dance reaches 5 stacks, the holder gains Pomegranate Kiss, increasing their DMG dealt by 8% for 16s."
     },
     {
       "name": "Resurrected Monstrosity",
@@ -943,9 +933,9 @@
       "mainStat": "HP %",
       "subStat": "Ultimate Charge Efficiency",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805285_icon.webp",
-      "description": "When the holder unleashes their Tactical Assault, increases all team characters' Ultimate Charge Efficiency by 15% for 50s. When the holder provides healing, they also grant the recipient 1 stacks of Heartfelt Elegy. Each stack increases the recipient's ATK by 2% for 50s, stacking up to 5 times.",
-      "descriptionEs": "Al lanzar un Tactical Assault, aumenta la Eficiencia de Carga de Ultimate del equipo en 15% durante 50 s. Al curar, otorga 1 carga de Heartfelt Elegy (+2% de ATK al receptor por 50 s, máx. 5 cargas).",
-      "descriptionEn": "When the holder unleashes their Tactical Assault, increases all team characters' Ultimate Charge Efficiency by 15% for 50s. When the holder provides healing, they also grant the recipient 1 stacks of Heartfelt Elegy. Each stack increases the recipient's ATK by 2% for 50s, stacking up to 5 times."
+      "description": "When the holder unleashes their Tactical Assault, increases all team characters' Ultimate Charge Efficiency by 15% for 50s. When the holder provides healing, they also grant the recipient 1 stack of Heartfelt Elegy. Each stack increases the recipient's ATK by 2% for 50s, stacking up to 5 times.",
+      "descriptionEs": "Al lanzar un Tactical Assault, aumenta la Eficiencia de Carga de Ultimate del equipo en 15% durante 50 s. Al curar, otorga 1 carga de Heartfelt Elegy (+2% de ATK al receptor durante 50 s, máx. 5 cargas).",
+      "descriptionEn": "When the holder unleashes their Tactical Assault, increases all team characters' Ultimate Charge Efficiency by 15% for 50s. When the holder provides healing, they also grant the recipient 1 stack of Heartfelt Elegy. Each stack increases the recipient's ATK by 2% for 50s, stacking up to 5 times."
     },
     {
       "name": "Song of the Paladin",
@@ -954,7 +944,7 @@
       "subStat": "Alba DMG Bonus",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805245_icon.webp",
       "description": "When a Charged Attack hits a target, it applies Anticipated Weakness for 20s. Each time a Skill hits a target with Anticipated Weakness, Alba DMG increases by 3% for 10s, stacking up to 8 times.",
-      "descriptionEs": "Al golpear con un Ataque Cargado, aplica Anticipated Weakness por 20 s. Cada golpe de Skill contra ese objetivo aumenta el Daño Alba en 3% durante 10 s (máx. 8 acumulaciones).",
+      "descriptionEs": "Al golpear con un Ataque Cargado, aplica Anticipated Weakness durante 20 s. Cada golpe de Habilidad contra ese objetivo aumenta el Daño Alba en 3% durante 10 s (máx. 8 cargas).",
       "descriptionEn": "When a Charged Attack hits a target, it applies Anticipated Weakness for 20s. Each time a Skill hits a target with Anticipated Weakness, Alba DMG increases by 3% for 10s, stacking up to 8 times."
     },
     {
@@ -974,7 +964,7 @@
       "subStat": "Ultimate Charge Efficiency",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805305_icon.webp",
       "description": "When the holder deals Glacies DMG while off-field, all characters on the team gain a stack of Aria. Each stack of Aria increases ATK by 4% for 50s, stacking up to 3 times.",
-      "descriptionEs": "Cuando el portador inflige daño Glacies fuera del campo, todo el equipo gana 1 carga de Aria (+4% de ATK c/u por 50 s, máx. 3 acumulaciones).",
+      "descriptionEs": "Cuando el portador inflige daño Glacies fuera del campo, todo el equipo gana 1 carga de Aria (+4% de ATK cada una durante 50 s, máx. 3 cargas).",
       "descriptionEn": "When the holder deals Glacies DMG while off-field, all characters on the team gain a stack of Aria. Each stack of Aria increases ATK by 4% for 50s, stacking up to 3 times."
     },
     {
@@ -984,7 +974,7 @@
       "subStat": "Radiatio DMG Bonus",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72705165_icon.webp",
       "description": "When a Tactical Assault hits a target, it applies Fatal Shadow for 20s. Each time a Charged Attack hits a target with Fatal Shadow, Radiatio DMG increases by 4% for 5s, stacking up to 6 times.",
-      "descriptionEs": "Al golpear con un Tactical Assault, aplica Fatal Shadow por 20 s. Cada golpe de Ataque Cargado contra ese objetivo aumenta el Daño Radiatio en 4% durante 5 s (máx. 6 acumulaciones).",
+      "descriptionEs": "Al golpear con un Tactical Assault, aplica Fatal Shadow durante 20 s. Cada golpe de Ataque Cargado contra ese objetivo aumenta el Daño Radiatio en 4% durante 5 s (máx. 6 cargas).",
       "descriptionEn": "When a Tactical Assault hits a target, it applies Fatal Shadow for 20s. Each time a Charged Attack hits a target with Fatal Shadow, Radiatio DMG increases by 4% for 5s, stacking up to 6 times."
     },
     {
@@ -1014,7 +1004,7 @@
       "subStat": "Ultimate Charge Efficiency",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72405055_icon.webp",
       "description": "Each time an Ultimate deals Ferrugo DMG, all characters on the team gain 2% ATK for 50s, stacking up to 6 times.",
-      "descriptionEs": "Cada vez que una Ultimate inflige daño Ferrugo, todo el equipo gana +2% de ATK durante 50 s (máx. 6 acumulaciones).",
+      "descriptionEs": "Cada vez que una Ultimate inflige daño Ferrugo, todo el equipo gana +2% de ATK durante 50 s (máx. 6 cargas).",
       "descriptionEn": "Each time an Ultimate deals Ferrugo DMG, all characters on the team gain 2% ATK for 50s, stacking up to 6 times."
     },
     {
@@ -1034,7 +1024,7 @@
       "subStat": "Gravitas DMG Bonus",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72405085_icon.webp",
       "description": "When a character's Skill hits an enemy, it inflicts Pessimism on the target for 8s. CRIT DMG dealt to enemies affected by Pessimism is increased by 57.6%.",
-      "descriptionEs": "Cuando una Skill golpea, aplica Pessimism por 8 s. El Daño CRIT infligido contra enemigos con Pessimism aumenta en 57.6%.",
+      "descriptionEs": "Cuando una Habilidad golpea, aplica Pessimism durante 8 s. El Daño CRIT infligido contra enemigos con Pessimism aumenta en 57.6%.",
       "descriptionEn": "When a character's Skill hits an enemy, it inflicts Pessimism on the target for 8s. CRIT DMG dealt to enemies affected by Pessimism is increased by 57.6%."
     },
     {
@@ -1044,7 +1034,7 @@
       "subStat": "Ultimate Charge Efficiency",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72405075_icon.webp",
       "description": "Upon unleashing their Skill, Tactical Assault, or Ultimate, the holder gains 1 Testing Records stacks, lasting 10s and stacking up to 3 times. When the holder deals Alba DMG, all Testing Records stacks are consumed, with each stack increasing all team characters' ATK by 4% for 50s.",
-      "descriptionEs": "Al usar Skill, Tactical Assault o Ultimate, gana 1 carga de Testing Records por 10 s (máx. 3). Al infligir daño Alba, consume las cargas y cada una aumenta el ATK del equipo en 4% durante 50 s.",
+      "descriptionEs": "Al usar Habilidad, Tactical Assault o Ultimate, gana 1 carga de Testing Records durante 10 s (máx. 3). Al infligir daño Alba, consume las cargas y cada una aumenta el ATK del equipo en 4% durante 50 s.",
       "descriptionEn": "Upon unleashing their Skill, Tactical Assault, or Ultimate, the holder gains 1 Testing Records stacks, lasting 10s and stacking up to 3 times. When the holder deals Alba DMG, all Testing Records stacks are consumed, with each stack increasing all team characters' ATK by 4% for 50s."
     },
     {
@@ -1053,9 +1043,9 @@
       "mainStat": "ATK %",
       "subStat": "Gravitas DMG Bonus",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805195_icon.webp",
-      "description": "The holder gains Black Cat upon unleashing their Tactical Assault, increasing their Gravitas DMG by 10% for 16s. With every 3 skills used, they gain 1 stacks of Crimson Mask, increasing their Skill DMG by 7% for 16s and stacking up to 2 times. When the holder unleashes their Ultimate, each stack of Black Cat and Crimson Mask increases their Ultimate DMG by 5%, up to a maximum of 15%, lasting 5s.",
-      "descriptionEs": "Gana Black Cat al usar Tactical Assault (+10% Daño Gravitas por 16 s). Cada 3 Skills usadas, gana Crimson Mask (+7% Daño de Skill por 16 s, máx. 2). Al lanzar Ultimate, cada carga aumenta el Daño de Ultimate en 5% (máx. 15%) por 5 s.",
-      "descriptionEn": "The holder gains Black Cat upon unleashing their Tactical Assault, increasing their Gravitas DMG by 10% for 16s. With every 3 skills used, they gain 1 stacks of Crimson Mask, increasing their Skill DMG by 7% for 16s and stacking up to 2 times. When the holder unleashes their Ultimate, each stack of Black Cat and Crimson Mask increases their Ultimate DMG by 5%, up to a maximum of 15%, lasting 5s."
+      "description": "The holder gains Black Cat upon unleashing their Tactical Assault, increasing their Gravitas DMG by 10% for 16s. With every 3 skills used, they gain 1 stack of Crimson Mask, increasing their Skill DMG by 7% for 16s and stacking up to 2 times. When the holder unleashes their Ultimate, each stack of Black Cat and Crimson Mask increases their Ultimate DMG by 5%, up to a maximum of 15%, lasting 5s.",
+      "descriptionEs": "Gana Black Cat al usar Tactical Assault (+10% Daño Gravitas durante 16 s). Cada 3 Habilidades usadas, gana Crimson Mask (+7% Daño de Habilidad durante 16 s, máx. 2). Al lanzar Ultimate, cada carga aumenta el Daño de Ultimate en 5% (máx. 15%) durante 5 s.",
+      "descriptionEn": "The holder gains Black Cat upon unleashing their Tactical Assault, increasing their Gravitas DMG by 10% for 16s. With every 3 skills used, they gain 1 stack of Crimson Mask, increasing their Skill DMG by 7% for 16s and stacking up to 2 times. When the holder unleashes their Ultimate, each stack of Black Cat and Crimson Mask increases their Ultimate DMG by 5%, up to a maximum of 15%, lasting 5s."
     },
     {
       "name": "The Price of Safe Passage",
@@ -1084,7 +1074,7 @@
       "subStat": "Ultimate Charge Efficiency",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805255_icon.webp",
       "description": "When the holder deals Ignis DMG to an enemy with their Ultimate, all characters on the team gain a stack of Sanguine Step. Each stack of Sanguine Step increases Ignis DMG by 4% for 50s, stacking up to 3 times.",
-      "descriptionEs": "Cuando el portador inflige daño Ignis con su Ultimate, todo el equipo gana 1 carga de Sanguine Step (+4% de Daño Ignis por 50 s, máx. 3 acumulaciones).",
+      "descriptionEs": "Cuando el portador inflige daño Ignis con su Ultimate, todo el equipo gana 1 carga de Sanguine Step (+4% de Daño Ignis durante 50 s, máx. 3 cargas).",
       "descriptionEn": "When the holder deals Ignis DMG to an enemy with their Ultimate, all characters on the team gain a stack of Sanguine Step. Each stack of Sanguine Step increases Ignis DMG by 4% for 50s, stacking up to 3 times."
     },
     {
@@ -1113,9 +1103,9 @@
       "mainStat": "ATK %",
       "subStat": "Fulmen DMG Bonus",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805215_icon.webp",
-      "description": "Basic Attack hits grant 1 stacks of Chivalrous Dream. Upon accumulating 5 stacks, trigger Fearless Blade, increasing Fulmen DMG by 24% for 8s. A successful dodge or parry immediately grants 5 stacks of Chivalrous Dream.",
-      "descriptionEs": "Los Ataques Básicos otorgan 1 carga de Chivalrous Dream; con 5 cargas activa Fearless Blade (+24% Daño Fulmen por 8 s). Esquivar o hacer parry otorga 5 cargas al instante.",
-      "descriptionEn": "Basic Attack hits grant 1 stacks of Chivalrous Dream. Upon accumulating 5 stacks, trigger Fearless Blade, increasing Fulmen DMG by 24% for 8s. A successful dodge or parry immediately grants 5 stacks of Chivalrous Dream."
+      "description": "Basic Attack hits grant 1 stack of Chivalrous Dream. Upon accumulating 5 stacks, trigger Fearless Blade, increasing Fulmen DMG by 24% for 8s. A successful dodge or parry immediately grants 5 stacks of Chivalrous Dream.",
+      "descriptionEs": "Los Ataques Básicos otorgan 1 carga de Chivalrous Dream; con 5 cargas activa Fearless Blade (+24% Daño Fulmen durante 8 s). Esquivar o bloquear (parry) otorga 5 cargas al instante.",
+      "descriptionEn": "Basic Attack hits grant 1 stack of Chivalrous Dream. Upon accumulating 5 stacks, trigger Fearless Blade, increasing Fulmen DMG by 24% for 8s. A successful dodge or parry immediately grants 5 stacks of Chivalrous Dream."
     },
     {
       "name": "Until Death Do Us Part",
@@ -1124,7 +1114,7 @@
       "subStat": "Ignis DMG Bonus",
       "icon": "https://cdn.prydwen.gg/images/silver-palace/epiphanies/72805185_icon.webp",
       "description": "Each time the holder unleashes a skill, their Ignis DMG increases by 8% for 16s, stacking up to 3 times.",
-      "descriptionEs": "Cada vez que el portador lanza una Skill, su Daño Ignis aumenta un 8% durante 16 s (máx. 3 acumulaciones).",
+      "descriptionEs": "Cada vez que el portador lanza una Habilidad, su Daño Ignis aumenta un 8% durante 16 s (máx. 3 cargas).",
       "descriptionEn": "Each time the holder unleashes a skill, their Ignis DMG increases by 8% for 16s, stacking up to 3 times."
     },
     {
@@ -1169,16 +1159,16 @@
       "name": "Blaze Salts",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501034_icon.webp",
-      "description": "After using a Tactical Assault, the holder gains Scorch for 20s. While Scorch is active, a successful parry or dodge grants 1 stacks of Anticipation. The first time the holder accumulates 8 stacks of Anticipation, 8 stacks of Anticipation are consumed to trigger Flame Burst, granting a 12% Ignis DMG Bonus for 10s.",
-      "descriptionEs": "Tras usar un Tactical Assault, gana Scorch por 20 s. Con Scorch activo, un parry o esquiva otorga 1 carga de Anticipation; al llegar a 8 cargas se consumen para activar Flame Burst (+12% Bono de Daño Ignis por 10 s).",
-      "descriptionEn": "After using a Tactical Assault, the holder gains Scorch for 20s. While Scorch is active, a successful parry or dodge grants 1 stacks of Anticipation. The first time the holder accumulates 8 stacks of Anticipation, 8 stacks of Anticipation are consumed to trigger Flame Burst, granting a 12% Ignis DMG Bonus for 10s."
+      "description": "After using a Tactical Assault, the holder gains Scorch for 20s. While Scorch is active, a successful parry or dodge grants 1 stack of Anticipation. The first time the holder accumulates 8 stacks of Anticipation, 8 stacks of Anticipation are consumed to trigger Flame Burst, granting a 12% Ignis DMG Bonus for 10s.",
+      "descriptionEs": "Tras usar un Tactical Assault, gana Scorch durante 20 s. Con Scorch activo, un bloqueo (parry) o esquiva otorga 1 carga de Anticipation; al llegar a 8 cargas se consumen para activar Flame Burst (+12% Bono de Daño Ignis durante 10 s).",
+      "descriptionEn": "After using a Tactical Assault, the holder gains Scorch for 20s. While Scorch is active, a successful parry or dodge grants 1 stack of Anticipation. The first time the holder accumulates 8 stacks of Anticipation, 8 stacks of Anticipation are consumed to trigger Flame Burst, granting a 12% Ignis DMG Bonus for 10s."
     },
     {
       "name": "Concentrated Nitric Acid",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501023_icon.webp",
       "description": "Gain Nitric Acid for 20s after using a Tactical Assault. During this time, it changes to Volatilisation if your current HP falls below 80%. Nitric Acid: Increases your Resonance CRIT by 7.2%. Volatilisation: Reduces your DEF by 15%.",
-      "descriptionEs": "Otorga Nitric Acid por 20 s tras usar Tactical Assault (+7.2% CRIT de Resonancia). Cambia a Volatilisation (-15% DEF) si tu HP actual cae bajo el 80%.",
+      "descriptionEs": "Otorga Nitric Acid durante 20 s tras usar Tactical Assault (+7.2% CRIT de Resonancia). Cambia a Volatilisation (-15% DEF) si tu HP actual cae bajo el 80%.",
       "descriptionEn": "Gain Nitric Acid for 20s after using a Tactical Assault. During this time, it changes to Volatilisation if your current HP falls below 80%. Nitric Acid: Increases your Resonance CRIT by 7.2%. Volatilisation: Reduces your DEF by 15%."
     },
     {
@@ -1193,9 +1183,9 @@
       "name": "Galena",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501002_icon.webp",
-      "description": "For 20s after using a Tactical Assault, gain 1 stacks of Anticipation on a Perfect Dodge. The first time you accumulate 6 stacks of Anticipation during this period, increase all team characters' Resonance CRIT Multiplier by 14.4% for 50s.",
-      "descriptionEs": "Durante 20 s tras usar Tactical Assault, un Perfect Dodge otorga 1 carga de Anticipation. Al juntar 6 cargas por primera vez, todo el equipo gana +14.4% de Multiplicador CRIT de Resonancia por 50 s.",
-      "descriptionEn": "For 20s after using a Tactical Assault, gain 1 stacks of Anticipation on a Perfect Dodge. The first time you accumulate 6 stacks of Anticipation during this period, increase all team characters' Resonance CRIT Multiplier by 14.4% for 50s."
+      "description": "For 20s after using a Tactical Assault, gain 1 stack of Anticipation on a Perfect Dodge. The first time you accumulate 6 stacks of Anticipation during this period, increase all team characters' Resonance CRIT Multiplier by 14.4% for 50s.",
+      "descriptionEs": "Durante 20 s tras usar Tactical Assault, un Esquiva Perfecta otorga 1 carga de Anticipation. Al juntar 6 cargas por primera vez, todo el equipo gana +14.4% de Multiplicador CRIT de Resonancia durante 50 s.",
+      "descriptionEn": "For 20s after using a Tactical Assault, gain 1 stack of Anticipation on a Perfect Dodge. The first time you accumulate 6 stacks of Anticipation during this period, increase all team characters' Resonance CRIT Multiplier by 14.4% for 50s."
     },
     {
       "name": "Galmei",
@@ -1210,7 +1200,7 @@
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501028_icon.webp",
       "description": "After using a Tactical Assault, the holder gains Jupiter for 12s. While Jupiter is active, the holder gains a stack of Stardust every second. Jupiter expires when the holder is attacked or Stardust reaches 12 stacks, triggering Comet Impact and consuming all Stardust to grant a Gravitas DMG Bonus equal to the number of Stardust stacks consumed × 1% for 10s.",
-      "descriptionEs": "Tras usar Tactical Assault, gana Jupiter por 12 s y obtiene 1 carga de Stardust por segundo. Al ser golpeado o llegar a 12 cargas, detona Comet Impact y otorga 1% de Daño Gravitas por cada carga consumida durante 10 s.",
+      "descriptionEs": "Tras usar Tactical Assault, gana Jupiter durante 12 s y obtiene 1 carga de Stardust por segundo. Al ser golpeado o llegar a 12 cargas, detona Comet Impact y otorga 1% de Daño Gravitas por cada carga consumida durante 10 s.",
       "descriptionEn": "After using a Tactical Assault, the holder gains Jupiter for 12s. While Jupiter is active, the holder gains a stack of Stardust every second. Jupiter expires when the holder is attacked or Stardust reaches 12 stacks, triggering Comet Impact and consuming all Stardust to grant a Gravitas DMG Bonus equal to the number of Stardust stacks consumed × 1% for 10s."
     },
     {
@@ -1225,16 +1215,16 @@
       "name": "Heavy Black Lead",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501022_icon.webp",
-      "description": "For 20s after using a Tactical Assault, gain 1 stacks of Anticipation on a successful parry. The first time you accumulate 6 stacks of Anticipation during this period, increase all team characters' CRIT DMG by 14.4% for 50s.",
-      "descriptionEs": "Durante 20 s tras usar Tactical Assault, un parry exitoso otorga 1 carga de Anticipation. Al juntar 6 cargas por primera vez, todo el equipo gana +14.4% de Daño CRIT por 50 s.",
-      "descriptionEn": "For 20s after using a Tactical Assault, gain 1 stacks of Anticipation on a successful parry. The first time you accumulate 6 stacks of Anticipation during this period, increase all team characters' CRIT DMG by 14.4% for 50s."
+      "description": "For 20s after using a Tactical Assault, gain 1 stack of Anticipation on a successful parry. The first time you accumulate 6 stacks of Anticipation during this period, increase all team characters' CRIT DMG by 14.4% for 50s.",
+      "descriptionEs": "Durante 20 s tras usar Tactical Assault, un bloqueo perfecto (parry) otorga 1 carga de Anticipation. Al juntar 6 cargas por primera vez, todo el equipo gana +14.4% de Daño CRIT durante 50 s.",
+      "descriptionEn": "For 20s after using a Tactical Assault, gain 1 stack of Anticipation on a successful parry. The first time you accumulate 6 stacks of Anticipation during this period, increase all team characters' CRIT DMG by 14.4% for 50s."
     },
     {
       "name": "Hexogen",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501010_icon.webp",
       "description": "Gain Detonator for 20s after using a Tactical Assault. During this time, it changes to Misfire if your current HP falls below 80%. Detonator: Increases your CRIT Rate by 7.2%. Misfire: Reduces your DEF by 15%.",
-      "descriptionEs": "Otorga Detonator por 20 s tras usar Tactical Assault (+7.2% Prob. CRIT). Cambia a Misfire (-15% DEF) si tu HP actual cae bajo el 80%.",
+      "descriptionEs": "Otorga Detonator durante 20 s tras usar Tactical Assault (+7.2% Prob. CRIT). Cambia a Misfire (-15% DEF) si tu HP actual cae bajo el 80%.",
       "descriptionEn": "Gain Detonator for 20s after using a Tactical Assault. During this time, it changes to Misfire if your current HP falls below 80%. Detonator: Increases your CRIT Rate by 7.2%. Misfire: Reduces your DEF by 15%."
     },
     {
@@ -1242,7 +1232,7 @@
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501020_icon.webp",
       "description": "Gain Compression for 20s after using a Tactical Assault. After using the E Skill 8 times in total, Compression transforms into Internal Combustion. Compression: Reduces ATK by 10% and increases Skill DMG by 17.2%. Internal Combustion: Reduces ATK by 10% and increases Ultimate DMG by 17.2%.",
-      "descriptionEs": "Gana Compression por 20 s tras usar Tactical Assault (-10% ATK, +17.2% Daño de Skill). Tras usar la Skill E 8 veces en total, se transforma en Internal Combustion (-10% ATK, +17.2% Daño de Ultimate).",
+      "descriptionEs": "Gana Compression durante 20 s tras usar Tactical Assault (-10% ATK, +17.2% Daño de Habilidad). Tras usar la Habilidad (E) 8 veces en total, se transforma en Internal Combustion (-10% ATK, +17.2% Daño de Ultimate).",
       "descriptionEn": "Gain Compression for 20s after using a Tactical Assault. After using the E Skill 8 times in total, Compression transforms into Internal Combustion. Compression: Reduces ATK by 10% and increases Skill DMG by 17.2%. Internal Combustion: Reduces ATK by 10% and increases Ultimate DMG by 17.2%."
     },
     {
@@ -1250,7 +1240,7 @@
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501027_icon.webp",
       "description": "Triggers after using a Tactical Assault, granting Baptism to all characters on the team for 50s. Baptism: Converts HP loss from Bleed/Blood Sacrifice into HP restoration. Grants 1 additional stacks whenever Baptism is applied.",
-      "descriptionEs": "Tras usar Tactical Assault, otorga Baptism a todo el equipo por 50 s: convierte la pérdida de HP de Bleed/Blood Sacrifice en curación y otorga 1 carga adicional al aplicarse.",
+      "descriptionEs": "Tras usar Tactical Assault, otorga Baptism a todo el equipo durante 50 s: convierte la pérdida de HP de Bleed/Blood Sacrifice en curación y otorga 1 carga adicional al aplicarse.",
       "descriptionEn": "Triggers after using a Tactical Assault, granting Baptism to all characters on the team for 50s. Baptism: Converts HP loss from Bleed/Blood Sacrifice into HP restoration. Grants 1 additional stacks whenever Baptism is applied."
     },
     {
@@ -1258,7 +1248,7 @@
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501019_icon.webp",
       "description": "For 20s after using a Tactical Assault, immediately gain a stack each of Polymorphic State, Composite State, and Mimetic State. When all stacks of Polymorphic State, Composite State, and Mimetic State have been consumed, regain a stack of each. Polymorphic State: Consumed when unleashing a skill, increasing the Resonance CRIT Multiplier of that skill's DMG by 7.2%. Composite State: Consumed when unleashing a Basic Attack, increasing the Resonance CRIT Multiplier of that Basic Attack's DMG by 7.2%. Mimetic State: Consumed when unleashing a Charged Basic Attack, increasing the Resonance CRIT Multiplier of that Charged Basic Attack's DMG by 7.2%.",
-      "descriptionEs": "Durante 20 s tras usar Tactical Assault, gana 1 carga de Polymorphic, Composite y Mimetic State (se recargan al consumir las tres): aumentan en 7.2% el Multiplicador CRIT de Resonancia de Skill, Ataque Básico y Básico Cargado respectivamente.",
+      "descriptionEs": "Durante 20 s tras usar Tactical Assault, gana 1 carga de Polymorphic, Composite y Mimetic State (se recargan al consumir las tres): aumentan en 7.2% el Multiplicador CRIT de Resonancia de Habilidad, Ataque Básico y Básico Cargado respectivamente.",
       "descriptionEn": "For 20s after using a Tactical Assault, immediately gain a stack each of Polymorphic State, Composite State, and Mimetic State. When all stacks of Polymorphic State, Composite State, and Mimetic State have been consumed, regain a stack of each. Polymorphic State: Consumed when unleashing a skill, increasing the Resonance CRIT Multiplier of that skill's DMG by 7.2%. Composite State: Consumed when unleashing a Basic Attack, increasing the Resonance CRIT Multiplier of that Basic Attack's DMG by 7.2%. Mimetic State: Consumed when unleashing a Charged Basic Attack, increasing the Resonance CRIT Multiplier of that Charged Basic Attack's DMG by 7.2%."
     },
     {
@@ -1289,33 +1279,33 @@
       "name": "Tiger's Eye",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501018_icon.webp",
-      "description": "For 20s after using a Tactical Assault, gain 1 stacks of Predation whenever a skill hits, up to 20 stacks. Each stack of Predation increases Charged Attack CRIT DMG by 0.72%.",
-      "descriptionEs": "Durante 20 s tras usar Tactical Assault, cada impacto de Skill otorga 1 carga de Predation (máx. 20; +0.72% Daño CRIT de Ataque Cargado por carga).",
-      "descriptionEn": "For 20s after using a Tactical Assault, gain 1 stacks of Predation whenever a skill hits, up to 20 stacks. Each stack of Predation increases Charged Attack CRIT DMG by 0.72%."
+      "description": "For 20s after using a Tactical Assault, gain 1 stack of Predation whenever a skill hits, up to 20 stacks. Each stack of Predation increases Charged Attack CRIT DMG by 0.72%.",
+      "descriptionEs": "Durante 20 s tras usar Tactical Assault, cada impacto de Habilidad otorga 1 carga de Predation (máx. 20; +0.72% Daño CRIT de Ataque Cargado por carga).",
+      "descriptionEn": "For 20s after using a Tactical Assault, gain 1 stack of Predation whenever a skill hits, up to 20 stacks. Each stack of Predation increases Charged Attack CRIT DMG by 0.72%."
     },
     {
       "name": "Titanite",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501029_icon.webp",
-      "description": "When equipped alongside Jupiter, gain an additional 1 stacks of Stardust per second. If you have 12 stacks of Stardust when this effect triggers, regain 1 stacks of Jupiter afterwards.",
+      "description": "When equipped alongside Jupiter, gain an additional 1 stack of Stardust per second. If you have 12 stacks of Stardust when this effect triggers, regain 1 stack of Jupiter afterwards.",
       "descriptionEs": "Al equiparse junto con Jupiter, gana 1 carga adicional de Stardust por segundo. Si ya tiene 12 cargas al activarse, recupera 1 carga de Jupiter.",
-      "descriptionEn": "When equipped alongside Jupiter, gain an additional 1 stacks of Stardust per second. If you have 12 stacks of Stardust when this effect triggers, regain 1 stacks of Jupiter afterwards."
+      "descriptionEn": "When equipped alongside Jupiter, gain an additional 1 stack of Stardust per second. If you have 12 stacks of Stardust when this effect triggers, regain 1 stack of Jupiter afterwards."
     },
     {
       "name": "Tourmaline",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501031_icon.webp",
-      "description": "After using a Tactical Assault, the holder gains Thundercall for 20s. While Thundercall is active, Basic Attacks grant 1 stacks of Conductivity on hit, with a cooldown of 1s. When Conductivity reaches 16 stacks, all Conductivity is consumed to trigger Lightning Strike, granting a 12% Fulmen DMG Bonus for 10s.",
-      "descriptionEs": "Tras usar Tactical Assault, gana Thundercall por 20 s: los Ataques Básicos otorgan 1 carga de Conductivity al golpear (CD 1 s). Con 16 cargas detona Lightning Strike (+12% Daño Fulmen por 10 s).",
-      "descriptionEn": "After using a Tactical Assault, the holder gains Thundercall for 20s. While Thundercall is active, Basic Attacks grant 1 stacks of Conductivity on hit, with a cooldown of 1s. When Conductivity reaches 16 stacks, all Conductivity is consumed to trigger Lightning Strike, granting a 12% Fulmen DMG Bonus for 10s."
+      "description": "After using a Tactical Assault, the holder gains Thundercall for 20s. While Thundercall is active, Basic Attacks grant 1 stack of Conductivity on hit, with a cooldown of 1s. When Conductivity reaches 16 stacks, all Conductivity is consumed to trigger Lightning Strike, granting a 12% Fulmen DMG Bonus for 10s.",
+      "descriptionEs": "Tras usar Tactical Assault, gana Thundercall durante 20 s: los Ataques Básicos otorgan 1 carga de Conductivity al golpear (CD 1 s). Con 16 cargas detona Lightning Strike (+12% Daño Fulmen durante 10 s).",
+      "descriptionEn": "After using a Tactical Assault, the holder gains Thundercall for 20s. While Thundercall is active, Basic Attacks grant 1 stack of Conductivity on hit, with a cooldown of 1s. When Conductivity reaches 16 stacks, all Conductivity is consumed to trigger Lightning Strike, granting a 12% Fulmen DMG Bonus for 10s."
     },
     {
       "name": "Wolframite",
       "rarity": 5,
       "icon": "https://cdn.prydwen.gg/images/silver-palace/catalysts/21501005_icon.webp",
-      "description": "Gain Bleed for 10s after using a Tactical Assault. Bleed: Lose 1% HP and gain 1 stacks of Devotion every second. Upon leaving the battlefield, each stack of Devotion grants all characters on the team a 0.3% ATK Bonus for 50s.",
-      "descriptionEs": "Gana Bleed por 10 s tras usar Tactical Assault (pierde 1% HP y gana 1 carga de Devotion por segundo). Al salir del campo, cada carga otorga +0.3% de ATK a todo el equipo durante 50 s.",
-      "descriptionEn": "Gain Bleed for 10s after using a Tactical Assault. Bleed: Lose 1% HP and gain 1 stacks of Devotion every second. Upon leaving the battlefield, each stack of Devotion grants all characters on the team a 0.3% ATK Bonus for 50s."
+      "description": "Gain Bleed for 10s after using a Tactical Assault. Bleed: Lose 1% HP and gain 1 stack of Devotion every second. Upon leaving the battlefield, each stack of Devotion grants all characters on the team a 0.3% ATK Bonus for 50s.",
+      "descriptionEs": "Gana Bleed durante 10 s tras usar Tactical Assault (pierde 1% HP y gana 1 carga de Devotion por segundo). Al salir del campo, cada carga otorga +0.3% de ATK a todo el equipo durante 50 s.",
+      "descriptionEn": "Gain Bleed for 10s after using a Tactical Assault. Bleed: Lose 1% HP and gain 1 stack of Devotion every second. Upon leaving the battlefield, each stack of Devotion grants all characters on the team a 0.3% ATK Bonus for 50s."
     }
   ],
   "categoryIcons": {

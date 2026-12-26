@@ -76,8 +76,44 @@
         standard: { pity: 0, guaranteed: false, totalPulls: 0, history: [] }
       },
       notes: "",
+      ownedCharacters: ["detective"],
+      favoriteCharacters: [],
+      buildChecks: {},
       lastUpdate: new Date().toISOString()
     };
+  }
+
+  function sanitizeIdList(rawList) {
+    if (!Array.isArray(rawList)) return null;
+    const seen = new Set();
+    const out = [];
+    for (let i = 0; i < rawList.length && out.length < 100; i++) {
+      const id = typeof rawList[i] === "string" ? rawList[i].trim().slice(0, 50) : "";
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      out.push(id);
+    }
+    return out;
+  }
+
+  function sanitizeBuildChecks(rawMap) {
+    if (!rawMap || typeof rawMap !== "object" || Array.isArray(rawMap)) return {};
+    const out = {};
+    Object.keys(rawMap).slice(0, 100).forEach(k => {
+      const id = String(k || "").trim().slice(0, 50);
+      const entry = rawMap[k];
+      if (!id || !entry || typeof entry !== "object") return;
+      const clean = {
+        motive: Boolean(entry.motive),
+        implements: Boolean(entry.implements),
+        epiphany: Boolean(entry.epiphany),
+        catalysts: Boolean(entry.catalysts)
+      };
+      if (clean.motive || clean.implements || clean.epiphany || clean.catalysts) {
+        out[id] = clean;
+      }
+    });
+    return out;
   }
 
   function sanitizeBannerState(raw, fallback) {
@@ -157,6 +193,9 @@
         standard: sanitizeBannerState(banners.standard, def.banners.standard)
       },
       notes: typeof raw.notes === "string" ? raw.notes.slice(0, 2000) : "",
+      ownedCharacters: sanitizeIdList(raw.ownedCharacters) || def.ownedCharacters,
+      favoriteCharacters: sanitizeIdList(raw.favoriteCharacters) || [],
+      buildChecks: sanitizeBuildChecks(raw.buildChecks),
       lastUpdate: typeof raw.lastUpdate === "string" && !Number.isNaN(Date.parse(raw.lastUpdate))
         ? raw.lastUpdate
         : new Date().toISOString()
@@ -257,6 +296,22 @@
       return Core.isDriveTokenFresh(storage);
     }
 
+    static isLinked() {
+      return Core.isDriveLinked(storage);
+    }
+
+    static getEmail() {
+      return Core.getDriveEmail(storage);
+    }
+
+    static isAutoResolveEnabled() {
+      return Core.isAutoResolveEnabled(storage);
+    }
+
+    static setAutoResolveEnabled(enabled) {
+      Core.setAutoResolveEnabled(storage, enabled);
+    }
+
     static connectGoogleDrive() {
       if (typeof global.google === "undefined" || !global.google.accounts || !global.google.accounts.oauth2) {
         this.setStatus("error", "El servicio de Google Identity aún está cargando. Intenta en unos segundos.");
@@ -266,45 +321,76 @@
         tokenClient = global.google.accounts.oauth2.initTokenClient({
           client_id: DRIVE_CONFIG.defaultClientId,
           scope: DRIVE_CONFIG.appDataScope,
+          error_callback: () => {
+            this.setStatus("auth", "No se completó el acceso a Google. Pulsa Sincronizar para reintentar.");
+          },
           callback: async (tokenResponse) => {
             if (!tokenResponse || tokenResponse.error) {
               this.setStatus("auth", (tokenResponse && tokenResponse.error) || "Autorización cancelada");
               return;
             }
             Core.saveDriveToken(storage, tokenResponse);
-            storage.setItem(SP_STORAGE_KEYS.DRIVE_LINKED, "true");
-            storage.setItem("teyvat_drive_linked", "true");
+            Core.setDriveLinked(storage, true);
             try {
               const infoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
                 headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
               });
               if (infoRes.ok) {
                 const info = await infoRes.json();
-                if (info && info.email) storage.setItem("gdrive_user_email", info.email);
+                if (info && info.email) Core.setDriveEmail(storage, info.email);
               }
             } catch (_) {}
             this.syncWithDrive(true).catch(() => {});
           }
         });
       }
-      tokenClient.requestAccessToken({ prompt: "" });
+      const savedEmail = this.getEmail();
+      const reqOpts = savedEmail ? { login_hint: savedEmail } : {};
+      this.setStatus("auth", "Completa el acceso en la ventana de Google.");
+      try {
+        tokenClient.requestAccessToken(reqOpts);
+      } catch (_) {
+        this.setStatus("error", "Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes.");
+        return false;
+      }
       return true;
     }
 
     static disconnectGoogleDrive() {
-      storage.removeItem(SP_STORAGE_KEYS.DRIVE_LINKED);
+      clearTimeout(this._scheduled);
+      const token = storage.getItem("gdrive_access_token");
+      if (token && typeof global.google !== "undefined" && global.google.accounts && global.google.accounts.oauth2) {
+        try {
+          global.google.accounts.oauth2.revoke(token, () => {});
+        } catch (_) {}
+      }
+      Core.setDriveLinked(storage, false);
       storage.removeItem(SP_STORAGE_KEYS.BASE_HASH);
       storage.removeItem(SP_STORAGE_KEYS.PENDING);
+      storage.removeItem(SP_STORAGE_KEYS.LAST_SYNC);
+      this._lastConflict = null;
       Core.clearDriveToken(storage);
       this.setStatus("local", "Desconectado de Google Drive");
     }
 
+    static triggerAutoStartup() {
+      if (!this.isLinked()) {
+        this.setStatus("local");
+        return;
+      }
+      if (this.tokenIsFresh()) {
+        this.syncWithDrive(false).catch(() => {});
+      } else {
+        this.setStatus("auth", "Sesión expirada: pulsa Sincronizar para renovar");
+      }
+    }
+
     static scheduleSync() {
       clearTimeout(this._scheduled);
-      if (this.tokenIsFresh() && storage.getItem(SP_STORAGE_KEYS.DRIVE_LINKED) === "true") {
+      if (this.tokenIsFresh() && this.isLinked()) {
         this.setStatus("pending");
         this._scheduled = setTimeout(() => this.syncWithDrive(false).catch(() => {}), 1500);
-      } else if (storage.getItem(SP_STORAGE_KEYS.DRIVE_LINKED) === "true") {
+      } else if (this.isLinked()) {
         this.setStatus("auth", "Sesión expirada: pulsa Sincronizar para renovar");
       } else {
         this.setStatus("local");
@@ -339,7 +425,12 @@
       const s = sanitizeState(stateObj);
       const res = s.resources;
       const b = s.banners;
+      const ownedChanged = !(s.ownedCharacters.length === 1 && s.ownedCharacters[0] === "detective");
+      const hasChecks = Object.keys(s.buildChecks).length > 0;
       return (
+        ownedChanged ||
+        s.favoriteCharacters.length > 0 ||
+        hasChecks ||
         res.reactorCrystals > 0 ||
         res.repertoirePasses > 0 ||
         res.deductionShots > 0 ||
@@ -353,8 +444,9 @@
     }
 
     static syncWithDrive(isUserTriggered) {
+      if (this.status === "conflict" && !isUserTriggered) return Promise.resolve({ status: this.status });
       if (!this.tokenIsFresh()) {
-        this.setStatus(storage.getItem(SP_STORAGE_KEYS.DRIVE_LINKED) === "true" ? "auth" : "local");
+        this.setStatus(this.isLinked() ? "auth" : "local");
         if (isUserTriggered) this.connectGoogleDrive();
         return Promise.resolve({ status: this.status });
       }
@@ -403,10 +495,12 @@
 
         const baseHash = storage.getItem(SP_STORAGE_KEYS.BASE_HASH);
         const pending = storage.getItem(SP_STORAGE_KEYS.PENDING) === "true";
+        const autoResolve = this.isAutoResolveEnabled();
+        const hasLocal = this.hasMeaningfulData(local);
         const remoteTime = Date.parse(remote.payload.lastUpdate) || 0;
         const localTime = Date.parse(local.lastUpdate) || 0;
 
-        if ((!this.hasMeaningfulData(local) && !pending) || (!pending && baseHash === localHash && remoteTime > localTime)) {
+        if ((!hasLocal && !pending) || (autoResolve && !pending && (!baseHash || baseHash === localHash) && remoteTime > localTime)) {
           saveState(remote.payload, { skipStamp: true });
           storage.setItem(SP_STORAGE_KEYS.BASE_HASH, remote.fingerprint);
           storage.removeItem(SP_STORAGE_KEYS.PENDING);
@@ -415,7 +509,7 @@
           return;
         }
 
-        if (pending && (!baseHash || baseHash === remote.fingerprint || localTime >= remoteTime)) {
+        if (pending && (!baseHash || baseHash === remote.fingerprint || (autoResolve && localTime >= remoteTime))) {
           await this._uploadRemote(token, remote.id, local);
           storage.setItem(SP_STORAGE_KEYS.BASE_HASH, localHash);
           storage.removeItem(SP_STORAGE_KEYS.PENDING);
@@ -469,6 +563,24 @@
     fingerprint,
     SPDriveSync
   };
+
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("online", () => SPDriveSync.triggerAutoStartup());
+    if (typeof document !== "undefined" && document.addEventListener) {
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") SPDriveSync.triggerAutoStartup();
+      });
+    }
+    window.addEventListener("focus", () => {
+      if (SPDriveSync.isLinked()) {
+        const lastFocus = parseInt(storage.getItem("gdrive_last_focus_sync") || "0", 10);
+        if (Date.now() - lastFocus > 60000) {
+          storage.setItem("gdrive_last_focus_sync", String(Date.now()));
+          SPDriveSync.triggerAutoStartup();
+        }
+      }
+    });
+  }
 
   Core.registerGameAdapter(GAME_ID, {
     game_id: GAME_ID,

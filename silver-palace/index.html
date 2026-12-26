@@ -33,7 +33,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/ui/favicon-32x32.png?v=2" />
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/ui/favicon-16x16.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/ui/apple-touch-icon.png?v=2" />
-  <link rel="stylesheet" href="sp_styles.css?v=1.0.1" />
+  <link rel="stylesheet" href="sp_styles.css?v=1.2.0" />
   <link rel="stylesheet" href="../assets/privacy.css?v=1" />
   <script src="../assets/privacy.js?v=2"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4245858516736505"
@@ -116,16 +116,25 @@
       <div class="sp-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.85rem;">
           <div>
-            <h2>Directorio de Personajes y Builds Meta (v1.0)</h2>
-            <p class="sp-muted">Filtra por atributo Reactor, Identidad de Motive o rol de combate. Toca cualquier ficha para ver su equipo BiS completo.</p>
+            <h2 data-i18n="rosterTitle">Directorio de Personajes y Builds Meta (v1.0)</h2>
+            <p class="sp-muted" data-i18n="rosterSub">Filtra por atributo Reactor, Identidad de Motive o rol de combate. Toca cualquier ficha para ver su equipo BiS completo y arte en grande.</p>
           </div>
           <span id="spRosterCount" class="sp-tag"></span>
         </div>
 
         <div class="sp-filters">
           <div>
-            <label class="sp-label" for="filterSearch">Buscar</label>
+            <label class="sp-label" for="filterSearch" data-i18n="lblSearch">Buscar</label>
             <input type="search" id="filterSearch" class="sp-input" placeholder="Ej. Cinderella, Tinsley, Doppelganger..." />
+          </div>
+          <div>
+            <label class="sp-label" for="filterCollection" data-i18n="lblCollection">Colección</label>
+            <select id="filterCollection" class="sp-select">
+              <button><selectedcontent></selectedcontent></button>
+              <option value="all">Todos</option>
+              <option value="owned">Mis personajes (Tengo)</option>
+              <option value="favorite">Favoritos (★)</option>
+            </select>
           </div>
           <div>
             <label class="sp-label" for="filterRarity" data-i18n="lblRarity">Rareza</label>
@@ -158,7 +167,7 @@
             </select>
           </div>
           <div style="display:flex;align-items:flex-end;">
-            <button type="button" id="btnResetFilters" class="sp-btn sp-btn-secondary" style="width:100%;">Limpiar Filtros</button>
+            <button type="button" id="btnResetFilters" class="sp-btn sp-btn-secondary" style="width:100%;" data-i18n="btnResetFilters">Limpiar Filtros</button>
           </div>
         </div>
       </div>
@@ -217,7 +226,7 @@
             </select>
           </div>
           <div style="display:flex;align-items:flex-end;">
-            <button type="button" id="btnResetItemFilters" class="sp-btn sp-btn-secondary" style="width:100%;">Limpiar</button>
+            <button type="button" id="btnResetItemFilters" class="sp-btn sp-btn-secondary" style="width:100%;" data-i18n="btnClear">Limpiar</button>
           </div>
         </div>
       </div>
@@ -244,9 +253,9 @@
         <div class="sp-role-pills" id="tierRolePills" role="group" aria-label="Filtrar por rol">
           <button type="button" class="sp-role-pill active" data-tier-role="all">Todos</button>
           <button type="button" class="sp-role-pill" data-tier-role="Striker">Striker (DPS)</button>
-          <button type="button" class="sp-role-pill" data-tier-role="Breaker">Breaker (Stun)</button>
-          <button type="button" class="sp-role-pill" data-tier-role="Support">Support (Buffer)</button>
-          <button type="button" class="sp-role-pill" data-tier-role="Sustain">Sustain (Healer)</button>
+          <button type="button" class="sp-role-pill" data-tier-role="Breaker">Breaker (Ruptura)</button>
+          <button type="button" class="sp-role-pill" data-tier-role="Support">Support (Soporte)</button>
+          <button type="button" class="sp-role-pill" data-tier-role="Sustain">Sustain (Curación)</button>
         </div>
 
         <div id="spTierMatrix" class="sp-tier-matrix"></div>
@@ -264,19 +273,19 @@
     <!-- TAB 4: MECÁNICAS 1.0 -->
     <section id="panel-mechanics" class="sp-panel">
       <div class="sp-card">
-        <h2>Los 4 Pilares de Equipamiento</h2>
-        <p class="sp-muted" style="margin-bottom:0.9rem;">Entender cómo funcionan estas 4 piezas y el bloqueo por Identidad en los Motives evita desperdiciar recursos en el día 1.</p>
+        <h2 data-i18n="mechGearTitle">Los 4 Pilares de Equipamiento</h2>
+        <p class="sp-muted" style="margin-bottom:0.9rem;" data-i18n="mechGearSub">Entender cómo funcionan estas 4 piezas y el bloqueo por Identidad en los Motives evita desperdiciar recursos en el día 1.</p>
         <div id="spGearPillarsGrid" class="sp-grid-2"></div>
       </div>
 
       <div class="sp-card">
-        <h2>7 Atributos Reactor y Reacciones de Resonancia</h2>
-        <p class="sp-muted" style="margin-bottom:0.9rem;">Al llenar el medidor Reactor de un atributo se activa su efecto de Resonancia. Usar 2 o 3 personajes del mismo atributo acelera drásticamente la carga.</p>
+        <h2 data-i18n="mechElTitle">7 Atributos Reactor y Reacciones de Resonancia</h2>
+        <p class="sp-muted" style="margin-bottom:0.9rem;" data-i18n="mechElSub">Al llenar el medidor Reactor de un atributo se activa su efecto de Resonancia. Usar 2 o 3 personajes del mismo atributo acelera drásticamente la carga.</p>
         <div id="spElementsGrid" class="sp-grid-2"></div>
       </div>
 
       <div class="sp-card">
-        <h2>Las 6 Identidades de Combate (Regla de Motives)</h2>
+        <h2 data-i18n="mechIdTitle">Las 6 Identidades de Combate (Regla de Motives)</h2>
         <div id="spIdentitiesGrid" class="sp-grid-2" style="margin-top:0.75rem;"></div>
       </div>
     </section>
@@ -284,59 +293,83 @@
     <!-- TAB 5: CUENTA Y GOOGLE DRIVE -->
     <section id="panel-sync" class="sp-panel">
       <div class="sp-card">
-        <h2>Respaldo en tu Google Drive (Privado y Sin Servidor)</h2>
-        <p class="sp-muted" style="margin-bottom:0.9rem;">
-          Funciona igual que la sección de Genshin Impact: Spirifly no guarda tus datos en ningún servidor propio. Al conectar tu cuenta de Google, tu progreso de Silver Palace se respalda directamente en tu carpeta privada <code>appDataFolder</code> bajo el archivo <code>spirifly_silver_palace_backup.json</code>, separado de tu respaldo de Genshin (<code>spirifly_genshin_backup.json</code>).
+        <h2 data-i18n="syncTitle">Respaldo en tu Google Drive (Unificado con Genshin Impact)</h2>
+        <p class="sp-muted" style="margin-bottom:0.9rem;" data-i18n="syncDesc">
+          Funciona igual que en Genshin Impact y comparte tu misma sesión de Google: si ya conectaste tu cuenta en Genshin, aquí se sincroniza automáticamente (y viceversa). Spirifly no guarda tus datos en servidores propios: Silver Palace usa su archivo privado <code>spirifly_silver_palace_backup.json</code> en <code>appDataFolder</code>, totalmente separado de Genshin (<code>spirifly_genshin_backup.json</code>), para que puedas jugar uno o ambos juegos sin mezclar datos.
         </p>
 
-        <div class="sp-build-box" style="margin-bottom:1rem;">
-          <h4>Estado Actual</h4>
+        <div class="sp-build-box" style="margin-bottom:0.85rem;">
+          <h4 data-i18n="syncStatusHeading">Estado Actual</h4>
           <p><strong id="spSyncStatusText">Solo local</strong></p>
           <p class="sp-muted" id="spDriveEmail" style="margin-top:0.25rem;"></p>
           <p class="sp-muted" id="spDriveLastSync"></p>
+          <div class="sp-sync-summary-grid" id="spSyncSummaryGrid">
+            <div class="sp-sync-stat">
+              <strong id="spStatOwned">1</strong>
+              <span data-i18n="statOwnedLbl">Mis personajes</span>
+            </div>
+            <div class="sp-sync-stat">
+              <strong id="spStatFavs">0</strong>
+              <span data-i18n="statFavsLbl">Favoritos</span>
+            </div>
+            <div class="sp-sync-stat">
+              <strong id="spStatChecks">0</strong>
+              <span data-i18n="statChecksLbl">Checks de build</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sp-build-box" style="margin-bottom:1rem;">
+          <label class="sp-switch-row" for="chkSpAutoResolve">
+            <div>
+              <h4 style="margin-bottom:0.15rem;" data-i18n="syncAutoTitle">Auto-resolver conflictos con la copia más reciente</h4>
+              <p class="sp-muted" style="font-size:0.78rem;" data-i18n="syncAutoSub">Si está activado (igual que en Genshin), al entrar desde otro dispositivo descarga la versión más nueva automáticamente si no tienes cambios locales pendientes.</p>
+            </div>
+            <input type="checkbox" id="chkSpAutoResolve" checked />
+          </label>
         </div>
 
         <div id="spConflictBox" class="sp-build-box" style="display:none;border-color:var(--sp-red);margin-bottom:1rem;">
-          <h4 style="color:var(--sp-red);">Conflicto Detectado entre Navegador y Google Drive</h4>
-          <p class="sp-muted" style="margin-bottom:0.65rem;">Tanto este navegador como tu Google Drive tienen cambios distintos. Elige qué versión conservar:</p>
+          <h4 style="color:var(--sp-red);" data-i18n="syncConflictTitle">Conflicto Detectado entre Navegador y Google Drive</h4>
+          <p class="sp-muted" style="margin-bottom:0.65rem;" data-i18n="syncConflictSub">Tanto este navegador como tu Google Drive tienen cambios distintos. Elige qué versión conservar:</p>
           <div class="sp-btn-row">
-            <button type="button" id="btnSpUseDrive" class="sp-btn sp-btn-primary">Usar copia de Google Drive</button>
-            <button type="button" id="btnSpUseLocal" class="sp-btn sp-btn-brass">Mantener copia local y subirla</button>
+            <button type="button" id="btnSpUseDrive" class="sp-btn sp-btn-primary" data-i18n="btnUseDrive">Usar copia de Google Drive</button>
+            <button type="button" id="btnSpUseLocal" class="sp-btn sp-btn-brass" data-i18n="btnUseLocal">Mantener copia local y subirla</button>
           </div>
         </div>
 
         <div class="sp-btn-row">
-          <button type="button" id="btnSpConnectDrive" class="sp-btn sp-btn-primary">Conectar Google Drive</button>
-          <button type="button" id="btnSpSyncNow" class="sp-btn sp-btn-brass">Sincronizar Ahora</button>
-          <button type="button" id="btnSpDisconnectDrive" class="sp-btn sp-btn-secondary">Desconectar</button>
+          <button type="button" id="btnSpConnectDrive" class="sp-btn sp-btn-primary" data-i18n="btnConnectDrive">Conectar Google Drive</button>
+          <button type="button" id="btnSpSyncNow" class="sp-btn sp-btn-brass" data-i18n="btnSyncNow">Sincronizar Ahora</button>
+          <button type="button" id="btnSpDisconnectDrive" class="sp-btn sp-btn-secondary" data-i18n="btnDisconnectDrive">Desconectar</button>
         </div>
       </div>
 
       <div class="sp-card">
-        <h3>Respaldo Manual en Archivo JSON</h3>
-        <p class="sp-muted" style="margin-bottom:0.85rem;">También puedes descargar o importar tu progreso de Silver Palace como archivo local.</p>
+        <h3 data-i18n="manualBackupTitle">Respaldo Manual en Archivo JSON</h3>
+        <p class="sp-muted" style="margin-bottom:0.85rem;" data-i18n="manualBackupSub">También puedes descargar o importar tu progreso de Silver Palace (colección, favoritos, checklist de builds y futuros módulos de farmeo) como archivo local.</p>
         <div class="sp-btn-row">
-          <button type="button" id="btnSpExportJson" class="sp-btn sp-btn-secondary">Exportar JSON</button>
-          <button type="button" id="btnSpImportJson" class="sp-btn sp-btn-secondary">Importar JSON</button>
+          <button type="button" id="btnSpExportJson" class="sp-btn sp-btn-secondary" data-i18n="btnExportJson">Exportar JSON</button>
+          <button type="button" id="btnSpImportJson" class="sp-btn sp-btn-secondary" data-i18n="btnImportJson">Importar JSON</button>
           <input type="file" id="fileSpImportJson" accept="application/json" hidden />
-          <button type="button" id="btnSpResetLocal" class="sp-btn sp-btn-danger">Reiniciar datos de Silver Palace</button>
+          <button type="button" id="btnSpResetLocal" class="sp-btn sp-btn-danger" data-i18n="btnResetLocal">Reiniciar datos de Silver Palace</button>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="sp-footer">
-    <p>Spirifly es un proyecto independiente para la comunidad. No está afiliado ni respaldado por Elementa Games, Silver Studio ni HoYoverse.</p>
+    <p data-i18n="footerDisclaimer">Spirifly es un proyecto independiente para la comunidad. No está afiliado ni respaldado por Elementa Games, Silver Studio ni HoYoverse.</p>
     <div class="sp-footer-links">
       <a href="/">Spirifly Genshin Impact</a>
-      <a href="/personajes/">Guías Genshin</a>
-      <a href="/privacy">Política de Privacidad</a>
-      <a href="/terms">Términos de Uso</a>
-      <a href="/cookies">Política de Cookies</a>
-      <a href="/guide">Guía de uso</a>
-      <a href="/about">Proyecto y contacto</a>
-      <button type="button" class="privacy-link" data-privacy-settings>Preferencias de analítica</button>
-      <button type="button" class="privacy-link" data-ad-privacy hidden>Privacidad de anuncios</button>
+      <a href="/personajes/" data-i18n="ftrGenshinGuides">Guías Genshin</a>
+      <a href="/privacy" data-i18n="ftrPrivacy">Política de Privacidad</a>
+      <a href="/terms" data-i18n="ftrTerms">Términos de Uso</a>
+      <a href="/cookies" data-i18n="ftrCookies">Política de Cookies</a>
+      <a href="/guide" data-i18n="ftrGuide">Guía de uso</a>
+      <a href="/about" data-i18n="ftrAbout">Proyecto y contacto</a>
+      <button type="button" class="privacy-link" data-privacy-settings data-i18n="ftrAnalytics">Preferencias de analítica</button>
+      <button type="button" class="privacy-link" data-ad-privacy hidden data-i18n="ftrAds">Privacidad de anuncios</button>
     </div>
   </footer>
 
@@ -354,14 +387,28 @@
     </div>
   </div>
 
+  <!-- LIGHTBOX DE ARTE COMPLETO -->
+  <div id="spArtLightbox" class="sp-art-lightbox" role="dialog" aria-modal="true" aria-labelledby="spArtLightboxTitle">
+    <div class="sp-art-lightbox-bar">
+      <span id="spArtLightboxTitle" class="sp-art-lightbox-title"></span>
+      <div class="sp-btn-row">
+        <button type="button" class="sp-btn sp-btn-brass" id="btnToggleArtZoom">Zoom 1.6x</button>
+        <button type="button" class="sp-modal-close" id="btnCloseArtLightbox" aria-label="Cerrar">&times;</button>
+      </div>
+    </div>
+    <div class="sp-art-lightbox-stage">
+      <img id="spArtLightboxImg" class="sp-art-lightbox-img" src="" alt="" referrerpolicy="no-referrer" />
+    </div>
+  </div>
+
   <div id="spToast" class="sp-toast" role="status" aria-live="polite"></div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="../assets/spirifly_core.js?v=1.0.0"></script>
-  <script src="sp_data.js?v=1.0.1"></script>
-  <script src="sp_items_data.js?v=1.0.0"></script>
-  <script src="sp_sync.js?v=1.1.0"></script>
-  <script src="sp_app.js?v=1.0.2"></script>
+  <script src="../assets/spirifly_core.js?v=1.1.0"></script>
+  <script src="sp_data.js?v=1.1.0"></script>
+  <script src="sp_items_data.js?v=1.1.1"></script>
+  <script src="sp_sync.js?v=1.2.0"></script>
+  <script src="sp_app.js?v=1.2.0"></script>
 </body>
 
 </html>

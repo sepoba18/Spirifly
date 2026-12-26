@@ -1,5 +1,5 @@
 // =====================================================================
-// INTERFAZ INTERACTIVA SILVER PALACE — MVP LANZAMIENTO v1.0
+// INTERFAZ INTERACTIVA SILVER PALACE — VERSIÓN 1.2
 // =====================================================================
 (function () {
   "use strict";
@@ -10,22 +10,18 @@
   if (!DATA || !SYNC) return;
 
   const {
-    SP_CONSTANTS,
     SP_ELEMENTS,
     SP_IDENTITIES,
     SP_ROLES,
     SP_GEAR_PILLARS,
     SP_CHARACTERS,
-    SP_META_TEAMS,
-    DEFAULT_DAILIES
+    SP_META_TEAMS
   } = DATA;
 
   const {
     SP_STORAGE_KEYS,
     loadState,
     saveState,
-    computePullBudget,
-    computePitySummary,
     SPDriveSync
   } = SYNC;
 
@@ -37,12 +33,12 @@
     if (savedLang === "en" || savedLang === "es") spLang = savedLang;
   } catch (_) {}
   let activeTierRole = "all";
-  let activeBanner = "repertoire";
   let modalCharId = null;
   let toastTimer = null;
 
   const SP_UI_COPY = {
     es: {
+      docTitle: "Spirifly Silver Palace — Builds Meta 1.0, Motives, Ítems y Mecánicas",
       heroKicker: "Guía de Lanzamiento · Versión 1.0",
       heroTitle: "Guía de Builds, Motives e Ítems de Silver Palace",
       heroDesc: "Todo lo esencial para armar tus personajes y entender el equipamiento sin perder recursos en tus primeros días:",
@@ -57,23 +53,139 @@
       tabItems: "Motives e Ítems",
       tabMechanics: "Mecánicas 1.0",
       tabSync: "Google Drive",
+      rosterTitle: "Directorio de Personajes y Builds Meta (v1.0)",
+      rosterSub: "Filtra por atributo Reactor, Identidad de Motive o rol de combate. Toca cualquier ficha para ver su equipo BiS completo y arte en grande.",
+      lblSearch: "Buscar",
+      searchPlaceholder: "Ej. Cinderella, Tinsley, Doppelganger...",
+      lblCollection: "Colección",
+      colAll: "Todos",
+      colOwned: "Mis personajes (Tengo)",
+      colFav: "Favoritos (★)",
+      lblRarity: "Rareza",
+      rarityAll: "Todas",
+      rarity5: "★ 5 Estrellas (5★)",
+      rarity4: "★ 4 Estrellas (4★)",
+      lblAttr: "Atributo",
+      attrAll: "Todos los atributos",
+      lblId: "Identidad (Motive)",
+      idAll: "Todas las identidades",
+      lblRole: "Rol",
+      roleAll: "Todos los roles",
+      btnResetFilters: "Limpiar Filtros",
+      rosterCount: (n, total) => `${n} de ${total} personajes`,
+      noChars: "No hay personajes que coincidan con los filtros actuales.",
+      btnOpenBuild: "Ver Build Completa",
+      btnOwned: "Lo tengo",
+      btnNotOwned: "No lo tengo",
+      btnFav: "Favorito",
+      zoomFullArt: "Ver arte completo",
+      zoomIn: "Zoom 1.6x",
+      zoomOut: "Ajustar (1x)",
       tierTitle: "Tier List de Lanzamiento (v1.0)",
       tierSub: "Clasificación basada en el rendimiento en endgame (Thought Experiment) a P0. Toca cualquier personaje para ver su build completa.",
       tierAllRole: "Todos",
+      tierRoleLabel: { Striker: "Striker (DPS)", Breaker: "Breaker (Ruptura)", Support: "Support (Soporte)", Sustain: "Sustain (Curación)" },
+      tierCorner: "Tier \\ Rol",
       metaTeamsTitle: "Mejores Equipos Meta 1.0",
       metaTeamsSub: "Composiciones probadas de lanzamiento (Mobalytics, Prydwen, Silver Palace Meta) con opciones F2P y reemplazos recomendados. Toca cualquier retrato para abrir su build.",
+      altsLabel: "Reemplazos",
+      noTierChars: "No hay personajes para este filtro de rol/atributo.",
       itemsTitle: "Armería e Ítems de Silver Palace (v1.0)",
       itemsSub: "Explora los Motives (armas), Implements (sets de 4 piezas), Epiphanies y Catalysts con sus efectos en español e inglés.",
-      lblRarity: "Rareza",
-      lblAttr: "Atributo",
-      lblId: "Identidad (Motive)",
-      lblRole: "Rol",
       lblSearchItem: "Buscar Ítem",
+      itemSearchPlaceholder: "Ej. Doppelganger, Embers, Red Shoes...",
       lblCat: "Categoría",
+      catAll: "Todas las categorías",
+      catMotives: "Motives (Armas)",
+      catImplements: "Implements (Sets 4 pzs)",
+      catEpiphanies: "Epiphanies",
+      catCatalysts: "Catalysts (Reactor)",
       lblItemRarity: "Rareza",
-      lblItemId: "Identidad (Motives)"
+      itemRar5: "★ 5★ (Dorado)",
+      itemRar4: "★ 4★ (Morado)",
+      itemRar3: "★ 3★ (Azul)",
+      lblItemId: "Identidad (Motives)",
+      btnClear: "Limpiar",
+      itemsCount: (n, total) => `${n} de ${total} ítems`,
+      noItems: "No hay ítems que coincidan con la búsqueda.",
+      mechGearTitle: "Los 4 Pilares de Equipamiento",
+      mechGearSub: "Entender cómo funcionan estas 4 piezas y el bloqueo por Identidad en los Motives evita desperdiciar recursos en el día 1.",
+      mechElTitle: "7 Atributos Reactor y Reacciones de Resonancia",
+      mechElSub: "Al llenar el medidor Reactor de un atributo se activa su efecto de Resonancia. Usar 2 o 3 personajes del mismo atributo acelera drásticamente la carga.",
+      mechIdTitle: "Las 6 Identidades de Combate (Regla de Motives)",
+      syncTitle: "Respaldo en tu Google Drive (Unificado con Genshin Impact)",
+      syncDescHtml: "Funciona igual que en Genshin Impact y comparte tu misma sesión de Google: si ya conectaste tu cuenta en Genshin, aquí se sincroniza automáticamente (y viceversa). Spirifly no guarda tus datos en servidores propios: Silver Palace usa su archivo privado <code>spirifly_silver_palace_backup.json</code> en <code>appDataFolder</code>, totalmente separado de Genshin (<code>spirifly_genshin_backup.json</code>), para que puedas jugar uno o ambos juegos sin mezclar datos.",
+      syncStatusHeading: "Estado Actual",
+      statOwnedLbl: "Mis personajes",
+      statFavsLbl: "Favoritos",
+      statChecksLbl: "Checks de build",
+      syncAutoTitle: "Auto-resolver conflictos con la copia más reciente",
+      syncAutoSub: "Si está activado (igual que en Genshin), al entrar desde otro dispositivo descarga la versión más nueva automáticamente si no tienes cambios locales pendientes.",
+      syncConflictTitle: "Conflicto Detectado entre Navegador y Google Drive",
+      syncConflictSub: "Tanto este navegador como tu Google Drive tienen cambios distintos. Elige qué versión conservar:",
+      btnUseDrive: "Usar copia de Google Drive",
+      btnUseLocal: "Mantener copia local y subirla",
+      btnConnectDrive: "Conectar Google Drive",
+      btnSyncNow: "Sincronizar Ahora",
+      btnDisconnectDrive: "Desconectar",
+      manualBackupTitle: "Respaldo Manual en Archivo JSON",
+      manualBackupSub: "También puedes descargar o importar tu progreso de Silver Palace (colección, favoritos, checklist de builds y futuros módulos de farmeo) como archivo local.",
+      btnExportJson: "Exportar JSON",
+      btnImportJson: "Importar JSON",
+      btnResetLocal: "Reiniciar datos de Silver Palace",
+      statusLabels: {
+        local: "Solo local",
+        synced: "Drive sincronizado",
+        pending: "Cambios pendientes",
+        syncing: "Sincronizando...",
+        auth: "Reconectar Google",
+        conflict: "Conflicto de copia",
+        error: "Error de Drive"
+      },
+      accountConnected: (email) => `Cuenta conectada: ${email}`,
+      accountNone: "Ninguna cuenta de Google vinculada todavía.",
+      lastSyncFmt: (t) => `Última sincronización: ${t}`,
+      lastSyncNone: "Aún no sincronizado con la nube.",
+      modalSub: (ch, elTag) => `${ch.rarity}★ · ${ch.element} (${elTag}) · Identidad ${ch.identity} · Rol ${ch.role} · Tier ${ch.tier}`,
+      modalTitle: (name) => `${name} — Build Meta v1.0`,
+      idRuleTitle: "Regla de Identidad de Motive",
+      idRuleBody: (name, id) => `<strong>${escapeHtml(name)}</strong> es <strong>${escapeHtml(id)}</strong>. Equípale un Motive también <strong>${escapeHtml(id)}</strong> para activar su pasiva (si no coinciden, solo da HP y ATK base).`,
+      motiveBoxTitle: "Motive Recomendado",
+      implBoxTitle: "Implements (Set de 4 piezas)",
+      epiBoxTitle: "Epiphany",
+      catBoxTitle: "Catalysts (Reactor)",
+      altLabel: "Alternativa",
+      seeInArmory: "Ver en Armería",
+      statsHeading: "Prioridad de Stats y Habilidades",
+      statsLbl: "Stats",
+      skillsLbl: "Habilidades",
+      checkHeading: "Mi progreso de build (guardado en Google Drive)",
+      chkMotive: "Motive listo",
+      chkImpl: "Implements 4/4",
+      chkEpi: "Epiphany lista",
+      chkCat: "Catalysts 3/3",
+      teamsHeading: "Equipos Recomendados",
+      teamsNote: "Basados en guías de lanzamiento 1.0 (Mobalytics, Prydwen, Silver Palace Meta) y balance Striker + Breaker + Support + Sustain. Toca cualquier compañero para ver su build:",
+      closeLabel: "Cerrar",
+      footerDisclaimer: "Spirifly es un proyecto independiente para la comunidad. No está afiliado ni respaldado por Elementa Games, Silver Studio ni HoYoverse.",
+      ftrGenshinGuides: "Guías Genshin",
+      ftrPrivacy: "Política de Privacidad",
+      ftrTerms: "Términos de Uso",
+      ftrCookies: "Política de Cookies",
+      ftrGuide: "Guía de uso",
+      ftrAbout: "Proyecto y contacto",
+      ftrAnalytics: "Preferencias de analítica",
+      ftrAds: "Privacidad de anuncios",
+      toastResetConfirm: "¿Seguro que quieres reiniciar tus datos locales de Silver Palace?",
+      toastResetDone: "Datos locales de Silver Palace reiniciados.",
+      toastImportOk: "Respaldo de Silver Palace importado con éxito.",
+      toastImportErr: "El archivo JSON no es válido.",
+      toastDriveLoaded: "Se cargó el respaldo desde Google Drive.",
+      toastDriveUploaded: "Se subió tu respaldo local a Google Drive.",
+      toastDriveDisconnected: "Desconectado de Google Drive."
     },
     en: {
+      docTitle: "Spirifly Silver Palace — Meta 1.0 Builds, Motives, Items & Mechanics",
       heroKicker: "Global Launch Guide · Version 1.0",
       heroTitle: "Silver Palace Builds, Motives & Items Guide",
       heroDesc: "Everything essential to build your characters properly and understand gear synergies from day one:",
@@ -88,43 +200,219 @@
       tabItems: "Motives & Items",
       tabMechanics: "Mechanics 1.0",
       tabSync: "Google Drive",
+      rosterTitle: "Character Directory & Meta Builds (v1.0)",
+      rosterSub: "Filter by Reactor Attribute, Motive Identity, or combat role. Tap any card to open their full BiS build and high-res artwork.",
+      lblSearch: "Search",
+      searchPlaceholder: "e.g. Cinderella, Tinsley, Doppelganger...",
+      lblCollection: "Collection",
+      colAll: "All",
+      colOwned: "My Characters (Owned)",
+      colFav: "Favorites (★)",
+      lblRarity: "Rarity",
+      rarityAll: "All",
+      rarity5: "★ 5-Star (5★)",
+      rarity4: "★ 4-Star (4★)",
+      lblAttr: "Attribute",
+      attrAll: "All attributes",
+      lblId: "Identity (Motive)",
+      idAll: "All identities",
+      lblRole: "Role",
+      roleAll: "All roles",
+      btnResetFilters: "Clear Filters",
+      rosterCount: (n, total) => `${n} of ${total} characters`,
+      noChars: "No characters match the current filters.",
+      btnOpenBuild: "View Full Build",
+      btnOwned: "Owned",
+      btnNotOwned: "Mark Owned",
+      btnFav: "Favorite",
+      zoomFullArt: "Full Art",
+      zoomIn: "Zoom 1.6x",
+      zoomOut: "Fit (1x)",
       tierTitle: "Launch Tier List (v1.0)",
       tierSub: "Ranked by endgame performance (Thought Experiment) at P0. Click any character to view their full build.",
       tierAllRole: "All",
+      tierRoleLabel: { Striker: "Striker (DPS)", Breaker: "Breaker (Stunner)", Support: "Support (Amplifier)", Sustain: "Sustain (Healer)" },
+      tierCorner: "Tier \\ Role",
       metaTeamsTitle: "Best Meta Teams (v1.0)",
       metaTeamsSub: "Proven launch lineups (Mobalytics, Prydwen, Silver Palace Meta) with F2P options and recommended substitutes. Click any portrait to open their build.",
+      altsLabel: "Substitutes",
+      noTierChars: "No characters match the selected role/attribute.",
       itemsTitle: "Silver Palace Armory & Items (v1.0)",
       itemsSub: "Browse Motives (weapons), Implements (4-piece sets), Epiphanies, and Catalysts with full effects in English & Spanish.",
-      lblRarity: "Rarity",
-      lblAttr: "Attribute",
-      lblId: "Identity (Motive)",
-      lblRole: "Role",
       lblSearchItem: "Search Item",
+      itemSearchPlaceholder: "e.g. Doppelganger, Embers, Red Shoes...",
       lblCat: "Category",
+      catAll: "All categories",
+      catMotives: "Motives (Weapons)",
+      catImplements: "Implements (4-pc Sets)",
+      catEpiphanies: "Epiphanies",
+      catCatalysts: "Catalysts (Reactor)",
       lblItemRarity: "Rarity",
-      lblItemId: "Identity (Motives)"
+      itemRar5: "★ 5★ (Gold)",
+      itemRar4: "★ 4★ (Purple)",
+      itemRar3: "★ 3★ (Blue)",
+      lblItemId: "Identity (Motives)",
+      btnClear: "Clear",
+      itemsCount: (n, total) => `${n} of ${total} items`,
+      noItems: "No items match your filters.",
+      mechGearTitle: "The 4 Gear Pillars",
+      mechGearSub: "Understanding these 4 slots and the Motive Identity lock prevents wasted resources on day one.",
+      mechElTitle: "7 Reactor Attributes & Resonance Reactions",
+      mechElSub: "Filling an attribute's Reactor gauge triggers its Resonance effect. Running 2–3 matching teammates greatly speeds up gauge gain.",
+      mechIdTitle: "The 6 Combat Identities (Motive Rule)",
+      syncTitle: "Google Drive Backup (Unified with Genshin Impact)",
+      syncDescHtml: "Works the exact same way as Genshin Impact and shares your Google session: if you already signed in on Genshin, Silver Palace syncs automatically (and vice versa). Spirifly stores nothing on its own servers: Silver Palace uses its private file <code>spirifly_silver_palace_backup.json</code> inside <code>appDataFolder</code>, completely separate from Genshin (<code>spirifly_genshin_backup.json</code>), so you can play either or both games cleanly.",
+      syncStatusHeading: "Current Status",
+      statOwnedLbl: "Owned characters",
+      statFavsLbl: "Favorites",
+      statChecksLbl: "Build checks",
+      syncAutoTitle: "Auto-resolve conflicts with the newest backup",
+      syncAutoSub: "When enabled (same as Genshin), opening Spirifly on another device automatically pulls the newer copy as long as no local edits are pending.",
+      syncConflictTitle: "Conflict Detected Between Browser & Google Drive",
+      syncConflictSub: "Both this browser and your Google Drive have different changes. Choose which copy to keep:",
+      btnUseDrive: "Use Google Drive copy",
+      btnUseLocal: "Keep local copy & upload",
+      btnConnectDrive: "Connect Google Drive",
+      btnSyncNow: "Sync Now",
+      btnDisconnectDrive: "Disconnect",
+      manualBackupTitle: "Manual JSON File Backup",
+      manualBackupSub: "You can also export or import your Silver Palace progress (collection, favorites, build checklists, and future farming modules) as a local file.",
+      btnExportJson: "Export JSON",
+      btnImportJson: "Import JSON",
+      btnResetLocal: "Reset Silver Palace data",
+      statusLabels: {
+        local: "Local only",
+        synced: "Drive synced",
+        pending: "Pending changes",
+        syncing: "Syncing...",
+        auth: "Reconnect Google",
+        conflict: "Backup conflict",
+        error: "Drive error"
+      },
+      accountConnected: (email) => `Connected account: ${email}`,
+      accountNone: "No Google account linked yet.",
+      lastSyncFmt: (t) => `Last sync: ${t}`,
+      lastSyncNone: "Not synced to the cloud yet.",
+      modalSub: (ch, elTag) => `${ch.rarity}★ · ${ch.element} (${elTag}) · ${ch.identity} Identity · ${ch.role} · Tier ${localizeTier(ch.tier)}`,
+      modalTitle: (name) => `${name} — Meta Build v1.0`,
+      idRuleTitle: "Motive Identity Match Rule",
+      idRuleBody: (name, id) => {
+        const art = /^[AEIOU]/i.test(id) ? "an" : "a";
+        return `<strong>${escapeHtml(name)}</strong> is <strong>${escapeHtml(id)}</strong>. Equip ${art} <strong>${escapeHtml(id)}</strong> Motive to trigger its passive (mismatched Motives only grant base HP and ATK).`;
+      },
+      motiveBoxTitle: "Recommended Motive",
+      implBoxTitle: "Implements (4-Piece Set)",
+      epiBoxTitle: "Epiphany",
+      catBoxTitle: "Catalysts (Reactor)",
+      altLabel: "Alternative",
+      seeInArmory: "View in Armory",
+      statsHeading: "Stat & Skill Priority",
+      statsLbl: "Stats",
+      skillsLbl: "Skills",
+      checkHeading: "My build checklist (saved to Google Drive)",
+      chkMotive: "Motive ready",
+      chkImpl: "Implements 4/4",
+      chkEpi: "Epiphany ready",
+      chkCat: "Catalysts 3/3",
+      teamsHeading: "Recommended Teams",
+      teamsNote: "Based on v1.0 launch guides (Mobalytics, Prydwen, Silver Palace Meta) balancing Striker + Breaker + Support + Sustain. Click any teammate to open their build:",
+      closeLabel: "Close",
+      footerDisclaimer: "Spirifly is an independent community project. Not affiliated with or endorsed by Elementa Games, Silver Studio, or HoYoverse.",
+      ftrGenshinGuides: "Genshin Guides",
+      ftrPrivacy: "Privacy Policy",
+      ftrTerms: "Terms of Use",
+      ftrCookies: "Cookie Policy",
+      ftrGuide: "User Guide",
+      ftrAbout: "About & Contact",
+      ftrAnalytics: "Analytics preferences",
+      ftrAds: "Ad privacy",
+      toastResetConfirm: "Are you sure you want to reset your local Silver Palace data?",
+      toastResetDone: "Local Silver Palace data has been reset.",
+      toastImportOk: "Silver Palace backup imported successfully.",
+      toastImportErr: "Invalid JSON file.",
+      toastDriveLoaded: "Backup loaded from Google Drive.",
+      toastDriveUploaded: "Local backup uploaded to Google Drive.",
+      toastDriveDisconnected: "Disconnected from Google Drive."
     }
   };
 
-  function applyLanguage() {
-    const copy = SP_UI_COPY[spLang] || SP_UI_COPY.es;
-    document.querySelectorAll("[data-sp-lang]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.spLang === spLang);
-    });
-    const navMap = { builds: copy.tabBuilds, tierlist: copy.tabTierlist, items: copy.tabItems, mechanics: copy.tabMechanics, sync: copy.tabSync };
-    document.querySelectorAll(".sp-nav-btn").forEach(btn => {
-      if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab];
-    });
-    const tEl = document.getElementById("spItemsTitle");
-    const sEl = document.getElementById("spItemsSub");
-    if (tEl) tEl.textContent = copy.itemsTitle;
-    if (sEl) sEl.textContent = copy.itemsSub;
-    const allRoleBtn = document.querySelector('[data-tier-role="all"]');
-    if (allRoleBtn) allRoleBtn.textContent = copy.tierAllRole;
-    document.querySelectorAll("[data-i18n]").forEach(el => {
-      const k = el.dataset.i18n;
-      if (copy[k]) el.textContent = copy[k];
-    });
+  function T() {
+    return SP_UI_COPY[spLang] || SP_UI_COPY.es;
+  }
+
+  const STAT_SKILL_MAP_ES = {
+    "CRIT Rate": "Prob. CRIT",
+    "CRIT Rate (50%+)": "Prob. CRIT (50%+)",
+    "CRIT DMG": "Daño CRIT",
+    "CRIT DMG (150%+)": "Daño CRIT (150%+)",
+    "ATK%": "ATK%",
+    "HP%": "HP%",
+    "Ignis DMG%": "Daño Ignis%",
+    "Glacies DMG%": "Daño Glacies%",
+    "Fulmen DMG%": "Daño Fulmen%",
+    "Radiatio DMG%": "Daño Radiatio%",
+    "Skill DMG%": "Daño de Habilidad%",
+    "Stun / Break": "Aturdimiento / Ruptura",
+    "Ultimate Charge Efficiency": "Eficiencia Carga Ultimate",
+    "Ultimate Charge": "Carga de Ultimate",
+    "Healing / Shield%": "Curación / Escudo%",
+    "Healing Bonus": "Bono de Curación",
+    "Amplitude Coefficient": "Coef. Amplitud",
+    "Amplitude / Ignis DMG%": "Amplitud / Daño Ignis%",
+    "Amplitude": "Amplitud",
+    "Resonance / Amplitude": "Resonancia / Amplitud",
+    "CRIT DMG / Support": "Daño CRIT / Soporte",
+    "Por confirmar en v1.1": "Por confirmar en v1.1",
+    "Basic Attack": "Ataque Básico",
+    "Skill": "Habilidad",
+    "Skill (Raven Slayer)": "Habilidad (Raven Slayer)",
+    "Charged / Skill": "Cargado / Habilidad",
+    "Ultimate": "Ultimate",
+    "Tactical Assault": "Tactical Assault"
+  };
+
+  function localizeTier(tier) {
+    if (spLang === "en" && tier === "Próximo") return "Upcoming";
+    return tier;
+  }
+
+  function localizeBuildText(text) {
+    if (!text) return "";
+    if (spLang !== "en") return text;
+    return String(text)
+      .replace(/\(4 pzs\)/g, "(4 pcs)")
+      .replace(/Signature gratuita/g, "Free Signature")
+      .replace(/5★ alternativa de daño/g, "5★ DMG alternative")
+      .replace(/Por confirmar en v1\.1/g, "TBD in v1.1")
+      .replace(/Motives Guardian 5★\/4★/g, "5★/4★ Guardian Motives");
+  }
+
+  function localizeToken(tok) {
+    if (spLang === "en") {
+      return tok === "Por confirmar en v1.1" ? "TBD in v1.1" : tok;
+    }
+    return STAT_SKILL_MAP_ES[tok] || tok;
+  }
+
+  function localizeCharName(ch) {
+    return (spLang === "en" && ch.nameEn) ? ch.nameEn : ch.name;
+  }
+
+  function localizeBannerType(ch) {
+    return (spLang === "en" && ch.bannerTypeEn) ? ch.bannerTypeEn : ch.bannerType;
+  }
+
+  function localizeCharSummary(ch) {
+    return (spLang === "en" && ch.summaryEn) ? ch.summaryEn : ch.summary;
+  }
+
+  function localizeElementTag(elInfo) {
+    return (spLang === "en" && elInfo.tagEn) ? elInfo.tagEn : elInfo.tagEs;
+  }
+
+  function localizeRoleLabel(roleInfo) {
+    if (spLang === "en") return roleInfo.labelEn || roleInfo.label;
+    return roleInfo.labelEs || roleInfo.label;
   }
 
   function escapeHtml(text) {
@@ -154,6 +442,54 @@
     if (reRender) renderAll();
   }
 
+  function isOwned(charId) {
+    return Array.isArray(appState.ownedCharacters) && appState.ownedCharacters.includes(charId);
+  }
+
+  function isFav(charId) {
+    return Array.isArray(appState.favoriteCharacters) && appState.favoriteCharacters.includes(charId);
+  }
+
+  function toggleOwned(charId) {
+    const cur = new Set(appState.ownedCharacters || []);
+    if (cur.has(charId)) cur.delete(charId);
+    else cur.add(charId);
+    commitState({ ...appState, ownedCharacters: Array.from(cur) });
+    if (modalCharId === charId) openBuildModal(charId, false);
+  }
+
+  function toggleFav(charId) {
+    const cur = new Set(appState.favoriteCharacters || []);
+    if (cur.has(charId)) cur.delete(charId);
+    else cur.add(charId);
+    commitState({ ...appState, favoriteCharacters: Array.from(cur) });
+    if (modalCharId === charId) openBuildModal(charId, false);
+  }
+
+  function getCharChecks(charId) {
+    const map = appState.buildChecks || {};
+    const entry = map[charId] || {};
+    return {
+      motive: Boolean(entry.motive),
+      implements: Boolean(entry.implements),
+      epiphany: Boolean(entry.epiphany),
+      catalysts: Boolean(entry.catalysts)
+    };
+  }
+
+  function toggleBuildCheck(charId, key, checked) {
+    const nextMap = { ...(appState.buildChecks || {}) };
+    const cur = getCharChecks(charId);
+    cur[key] = Boolean(checked);
+    if (cur.motive || cur.implements || cur.epiphany || cur.catalysts) {
+      nextMap[charId] = cur;
+    } else {
+      delete nextMap[charId];
+    }
+    commitState({ ...appState, buildChecks: nextMap }, false);
+    renderSyncSummary();
+  }
+
   function resolveItemMatches(category, text) {
     const list = Array.isArray(ITEMS[category]) ? ITEMS[category] : [];
     if (!text) return [];
@@ -168,25 +504,70 @@
     return fallbackIcon || cats[category] || "";
   }
 
-  function renderImgTag(src, alt, cls) {
+  function getItemDesc(item) {
+    if (!item) return "";
+    return spLang === "en"
+      ? (item.descriptionEn || item.description || "")
+      : (item.descriptionEs || item.description || "");
+  }
+
+  function renderImgTag(src, alt, cls, lazy = true) {
     if (!src) return "";
-    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt || "")}" class="${escapeHtml(cls || "")}" loading="lazy" referrerpolicy="no-referrer" />`;
+    const loadingAttr = lazy ? 'loading="lazy"' : 'decoding="async"';
+    return `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt || "")}" class="${escapeHtml(cls || "")}" ${loadingAttr} referrerpolicy="no-referrer" />`;
   }
 
-  function switchTab(tabId) {
-    const valid = ["builds", "tierlist", "items", "mechanics", "sync"];
-    activeTab = valid.includes(tabId) ? tabId : "builds";
-    try { localStorage.setItem(SP_STORAGE_KEYS.ACTIVE_TAB, activeTab); } catch (_) {}
+  function applyLanguage() {
+    const copy = T();
+    document.documentElement.lang = spLang;
+    if (copy.docTitle) document.title = copy.docTitle;
+    document.querySelectorAll("[data-sp-lang]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.spLang === spLang);
+    });
+    const navMap = {
+      builds: copy.tabBuilds,
+      tierlist: copy.tabTierlist,
+      items: copy.tabItems,
+      mechanics: copy.tabMechanics,
+      sync: copy.tabSync
+    };
     document.querySelectorAll(".sp-nav-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.tab === activeTab);
+      if (navMap[btn.dataset.tab]) btn.textContent = navMap[btn.dataset.tab];
     });
-    document.querySelectorAll(".sp-panel").forEach(panel => {
-      panel.classList.toggle("active", panel.id === `panel-${activeTab}`);
-    });
-  }
+    const tEl = document.getElementById("spItemsTitle");
+    const sEl = document.getElementById("spItemsSub");
+    if (tEl) tEl.textContent = copy.itemsTitle;
+    if (sEl) sEl.textContent = copy.itemsSub;
 
-  // --- HERO KPIS ---
-  function renderHeroStats() {}
+    const searchEl = document.getElementById("filterSearch");
+    if (searchEl) searchEl.placeholder = copy.searchPlaceholder;
+    const itemSearchEl = document.getElementById("filterItemSearch");
+    if (itemSearchEl) itemSearchEl.placeholder = copy.itemSearchPlaceholder;
+
+    const allRoleBtn = document.querySelector('[data-tier-role="all"]');
+    if (allRoleBtn) allRoleBtn.textContent = copy.tierAllRole;
+    Object.entries(copy.tierRoleLabel).forEach(([k, lbl]) => {
+      const btn = document.querySelector(`[data-tier-role="${k}"]`);
+      if (btn) btn.textContent = lbl;
+    });
+
+    const closeBtn = document.getElementById("btnCloseBuildModal");
+    if (closeBtn) closeBtn.setAttribute("aria-label", copy.closeLabel);
+    const closeLbBtn = document.getElementById("btnCloseArtLightbox");
+    if (closeLbBtn) closeLbBtn.setAttribute("aria-label", copy.closeLabel);
+
+    const syncDescEl = document.querySelector('[data-i18n="syncDesc"]');
+    if (syncDescEl) syncDescEl.innerHTML = copy.syncDescHtml;
+
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.dataset.i18n;
+      if (k === "syncDesc") return;
+      if (typeof copy[k] === "string") el.textContent = copy[k];
+    });
+
+    populateFilterSelects(true);
+    updateZoomBtnText();
+  }
 
   function createRichOption(value, text, iconUrl) {
     const opt = document.createElement("option");
@@ -205,92 +586,195 @@
     return opt;
   }
 
-  // --- TAB 1: BUILDS Y PERSONAJES ---
-  function populateFilterSelects() {
-    const elSelect = document.getElementById("filterElement");
-    const tierElSelect = document.getElementById("filterTierElement");
-    const idSelect = document.getElementById("filterIdentity");
-    const itemIdSelect = document.getElementById("filterItemIdentity");
-    const roleSelect = document.getElementById("filterRole");
-
-    [elSelect, tierElSelect].forEach(sel => {
-      if (sel && sel.options.length <= 1) {
-        Object.values(SP_ELEMENTS).forEach(el => {
-          sel.appendChild(createRichOption(el.id, `${el.label} (${el.tagEs})`, el.icon));
-        });
+  function rebuildSelect(selectId, optionsSpec) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const prev = sel.value || "all";
+    const supportsBaseSelect = (() => {
+      try {
+        return typeof CSS !== "undefined" && CSS.supports && CSS.supports("appearance", "base-select");
+      } catch (_) {
+        return false;
       }
+    })();
+    sel.innerHTML = "";
+    if (supportsBaseSelect) {
+      const btn = document.createElement("button");
+      const sc = document.createElement("selectedcontent");
+      btn.appendChild(sc);
+      sel.appendChild(btn);
+    }
+    optionsSpec.forEach(o => {
+      sel.appendChild(createRichOption(o.value, o.label, o.icon));
     });
-    [idSelect, itemIdSelect].forEach(sel => {
-      if (sel && sel.options.length <= 1) {
-        Object.values(SP_IDENTITIES).forEach(idObj => {
-          sel.appendChild(createRichOption(idObj.id, idObj.label, idObj.icon));
-        });
-      }
-    });
-    if (roleSelect && roleSelect.options.length <= 1) {
-      Object.values(SP_ROLES).forEach(role => {
-        roleSelect.appendChild(createRichOption(role.id, role.label, role.icon));
-      });
+    if (Array.from(sel.options).some(opt => opt.value === prev)) {
+      sel.value = prev;
     }
   }
 
+  function populateFilterSelects(force = false) {
+    const copy = T();
+    if (!force && document.getElementById("filterElement")?.options.length > 1) return;
+
+    rebuildSelect("filterCollection", [
+      { value: "all", label: copy.colAll },
+      { value: "owned", label: copy.colOwned },
+      { value: "favorite", label: copy.colFav }
+    ]);
+    rebuildSelect("filterRarity", [
+      { value: "all", label: copy.rarityAll },
+      { value: "5", label: copy.rarity5 },
+      { value: "4", label: copy.rarity4 }
+    ]);
+    const elOptions = [
+      { value: "all", label: copy.attrAll },
+      ...Object.values(SP_ELEMENTS).map(el => ({
+        value: el.id,
+        label: `${el.label} (${localizeElementTag(el)})`,
+        icon: el.icon
+      }))
+    ];
+    rebuildSelect("filterElement", elOptions);
+    rebuildSelect("filterTierElement", elOptions);
+
+    const idOptions = [
+      { value: "all", label: copy.idAll },
+      ...Object.values(SP_IDENTITIES).map(idObj => ({
+        value: idObj.id,
+        label: idObj.label,
+        icon: idObj.icon
+      }))
+    ];
+    rebuildSelect("filterIdentity", idOptions);
+    rebuildSelect("filterItemIdentity", idOptions);
+
+    rebuildSelect("filterRole", [
+      { value: "all", label: copy.roleAll },
+      ...Object.values(SP_ROLES).map(role => ({
+        value: role.id,
+        label: localizeRoleLabel(role),
+        icon: role.icon
+      }))
+    ]);
+
+    rebuildSelect("filterItemCategory", [
+      { value: "all", label: copy.catAll },
+      { value: "motives", label: copy.catMotives },
+      { value: "implements", label: copy.catImplements },
+      { value: "epiphanies", label: copy.catEpiphanies },
+      { value: "catalysts", label: copy.catCatalysts }
+    ]);
+    rebuildSelect("filterItemRarity", [
+      { value: "all", label: copy.rarityAll },
+      { value: "5", label: copy.itemRar5 },
+      { value: "4", label: copy.itemRar4 },
+      { value: "3", label: copy.itemRar3 }
+    ]);
+  }
+
+  function switchTab(tabId, updateHash = true) {
+    const valid = ["builds", "tierlist", "items", "mechanics", "sync"];
+    activeTab = valid.includes(tabId) ? tabId : "builds";
+    try { localStorage.setItem(SP_STORAGE_KEYS.ACTIVE_TAB, activeTab); } catch (_) {}
+    document.querySelectorAll(".sp-nav-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tab === activeTab);
+    });
+    document.querySelectorAll(".sp-panel").forEach(panel => {
+      panel.classList.toggle("active", panel.id === `panel-${activeTab}`);
+    });
+    if (updateHash && window.history && window.history.replaceState && !modalCharId) {
+      window.history.replaceState(null, "", `#${activeTab}`);
+    }
+  }
+
+  function navigateToArmoryItem(itemName) {
+    closeBuildModal(false);
+    switchTab("items");
+    const s = document.getElementById("filterItemSearch");
+    if (s) s.value = itemName;
+    ["filterItemCategory", "filterItemRarity", "filterItemIdentity"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = "all";
+    });
+    renderItemsGallery();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  // --- TAB 1: BUILDS Y PERSONAJES ---
   function renderRoster() {
     const grid = document.getElementById("spRosterGrid");
     if (!grid) return;
+    const copy = T();
 
     const query = (document.getElementById("filterSearch")?.value || "").trim().toLowerCase();
+    const collection = document.getElementById("filterCollection")?.value || "all";
     const rarity = document.getElementById("filterRarity")?.value || "all";
     const element = document.getElementById("filterElement")?.value || "all";
     const identity = document.getElementById("filterIdentity")?.value || "all";
     const role = document.getElementById("filterRole")?.value || "all";
 
     const filtered = SP_CHARACTERS.filter(c => {
+      if (collection === "owned" && !isOwned(c.id)) return false;
+      if (collection === "favorite" && !isFav(c.id)) return false;
       if (rarity !== "all" && String(c.rarity) !== rarity) return false;
       if (element !== "all" && c.element !== element) return false;
       if (identity !== "all" && c.identity !== identity) return false;
       if (role !== "all" && c.role !== role) return false;
       if (query) {
-        const haystack = `${c.name} ${c.element} ${c.identity} ${c.role} ${c.build.motiveBis} ${c.build.implements}`.toLowerCase();
+        const haystack = `${c.name} ${c.nameEn || ""} ${c.element} ${c.identity} ${c.role} ${c.build.motiveBis} ${c.build.implements}`.toLowerCase();
         if (!haystack.includes(query)) return false;
       }
       return true;
     });
 
     const countEl = document.getElementById("spRosterCount");
-    if (countEl) countEl.textContent = `${filtered.length} de ${SP_CHARACTERS.length} personajes`;
+    if (countEl) countEl.textContent = copy.rosterCount(filtered.length, SP_CHARACTERS.length);
 
     if (!filtered.length) {
-      grid.innerHTML = `<div class="sp-card"><p class="sp-muted">No hay personajes que coincidan con los filtros actuales.</p></div>`;
+      grid.innerHTML = `<div class="sp-card" style="grid-column:1/-1;"><p class="sp-muted">${escapeHtml(copy.noChars)}</p></div>`;
       return;
     }
 
     grid.innerHTML = filtered.map(c => {
-      const elInfo = SP_ELEMENTS[c.element] || { color: "#94a3b8", tagEs: c.element, icon: "" };
+      const elInfo = SP_ELEMENTS[c.element] || { color: "#94a3b8", tagEs: c.element, tagEn: c.element, icon: "" };
       const idInfo = SP_IDENTITIES[c.identity] || { label: c.identity, icon: "" };
       const roleInfo = SP_ROLES[c.role] || { label: c.role, icon: "" };
-      const tierClass = c.tier === "SS" ? "tier-ss" : c.tier === "S" ? "tier-s" : c.tier === "A" ? "tier-a" : "";
-      const inPlan = appState.plans.some(p => p.charId === c.id);
+      const tierClass = c.tier === "SS" ? "tier-ss" : c.tier === "S+" ? "tier-splus" : c.tier === "S" ? "tier-s" : c.tier === "A" ? "tier-a" : "";
+      const owned = isOwned(c.id);
+      const fav = isFav(c.id);
       const motiveIcon = resolveItemIcon("motives", c.build.motiveBis, idInfo.icon);
       const implIcon = resolveItemIcon("implements", c.build.implements, ITEMS.categoryIcons?.implements);
+      const charName = localizeCharName(c);
+      const avatarCls = c.isIconFallback ? "sp-char-avatar is-icon-fallback" : "sp-char-avatar";
+
       return `
         <article class="sp-char-card">
           <div>
             <div class="sp-char-head">
-              <div style="display:flex;gap:0.75rem;align-items:center;min-width:0;">
-                <div class="sp-char-avatar-wrap rar-${c.rarity}">
-                  ${renderImgTag(c.image, c.name, "sp-char-avatar")}
+              <div style="display:flex;gap:0.8rem;align-items:flex-start;min-width:0;flex:1;">
+                <div class="sp-char-avatar-wrap rar-${c.rarity}" data-action="open-build" data-char="${escapeHtml(c.id)}" title="${escapeHtml(copy.btnOpenBuild)}">
+                  ${renderImgTag(c.image, charName, avatarCls, false)}
                 </div>
-                <div style="min-width:0;">
-                  <div class="sp-char-name">${escapeHtml(c.name)}</div>
-                  <div class="sp-char-rarity">${"★".repeat(c.rarity)} · ${escapeHtml(c.bannerType)}</div>
+                <div style="min-width:0;flex:1;">
+                  <div class="sp-char-name">${escapeHtml(charName)}</div>
+                  <div class="sp-char-rarity">${"★".repeat(c.rarity)} · ${escapeHtml(localizeBannerType(c))}</div>
+                  <div class="sp-char-quick-actions">
+                    <button type="button" class="sp-mini-toggle ${owned ? "is-owned" : ""}" data-action="toggle-owned" data-char="${escapeHtml(c.id)}" aria-pressed="${owned}">
+                      <span>${owned ? "✓" : "+"}</span>
+                      <span>${escapeHtml(owned ? copy.btnOwned : copy.btnNotOwned)}</span>
+                    </button>
+                    <button type="button" class="sp-mini-toggle ${fav ? "is-fav" : ""}" data-action="toggle-fav" data-char="${escapeHtml(c.id)}" aria-pressed="${fav}" aria-label="${escapeHtml(copy.btnFav)}" title="${escapeHtml(copy.btnFav)}">
+                      <span>${fav ? "★" : "☆"}</span>
+                    </button>
+                  </div>
                 </div>
               </div>
-              <span class="sp-tier-badge ${tierClass}">Tier ${escapeHtml(c.tier)}</span>
+              <span class="sp-tier-badge ${tierClass}">Tier ${escapeHtml(localizeTier(c.tier))}</span>
             </div>
-            <div class="sp-badges" style="margin:0.65rem 0;">
+            <div class="sp-badges" style="margin:0.7rem 0;">
               <span class="sp-tag" style="border-color:${escapeHtml(elInfo.color)};color:${escapeHtml(elInfo.color)};">
                 ${renderImgTag(elInfo.icon, c.element, "sp-inline-icon")}
-                <span>${escapeHtml(c.element)} (${escapeHtml(elInfo.tagEs)})</span>
+                <span>${escapeHtml(c.element)} (${escapeHtml(localizeElementTag(elInfo))})</span>
               </span>
               <span class="sp-tag">
                 ${renderImgTag(idInfo.icon, c.identity, "sp-inline-icon")}
@@ -301,107 +785,177 @@
                 <span>${escapeHtml(c.role)}</span>
               </span>
             </div>
-            <p class="sp-muted" style="font-size:0.82rem;margin-bottom:0.65rem;">${escapeHtml(c.summary)}</p>
+            <p class="sp-muted" style="font-size:0.82rem;margin-bottom:0.65rem;">${escapeHtml(localizeCharSummary(c))}</p>
             <div class="sp-char-bis">
               <div class="sp-bis-row">
                 ${renderImgTag(motiveIcon, c.build.motiveBis, "sp-item-thumb")}
-                <div><strong>Motive BiS:</strong> ${escapeHtml(c.build.motiveBis)}</div>
+                <div><strong>Motive BiS:</strong> ${escapeHtml(localizeBuildText(c.build.motiveBis))}</div>
               </div>
               <div class="sp-bis-row">
                 ${renderImgTag(implIcon, c.build.implements, "sp-item-thumb")}
-                <div><strong>Implements:</strong> ${escapeHtml(c.build.implements)}</div>
+                <div><strong>Implements:</strong> ${escapeHtml(localizeBuildText(c.build.implements))}</div>
               </div>
             </div>
           </div>
           <div class="sp-btn-row">
-            <button type="button" class="sp-btn sp-btn-primary" style="width:100%;" data-action="open-build" data-char="${escapeHtml(c.id)}">Ver Build Completa</button>
+            <button type="button" class="sp-btn sp-btn-primary" style="width:100%;" data-action="open-build" data-char="${escapeHtml(c.id)}">${escapeHtml(copy.btnOpenBuild)}</button>
           </div>
         </article>
       `;
     }).join("");
   }
 
-  function openBuildModal(charId) {
+  function renderBuildItemEffectBox(matches) {
+    if (!matches.length) return "";
+    const copy = T();
+    const first = matches[0];
+    const desc = getItemDesc(first);
+    if (!desc) return "";
+    return `
+      <div class="sp-modal-item-effect">
+        <strong>${escapeHtml(first.name)}:</strong> ${escapeHtml(desc)}
+      </div>
+      <button type="button" class="sp-armory-link-btn" data-armory-search="${escapeHtml(first.name)}">${escapeHtml(copy.seeInArmory)} →</button>
+    `;
+  }
+
+  function openBuildModal(charId, updateHash = true) {
     const ch = SP_CHARACTERS.find(c => c.id === charId);
     const modal = document.getElementById("spBuildModal");
     const body = document.getElementById("spBuildModalBody");
     if (!ch || !modal || !body) return;
     modalCharId = ch.id;
-    const elInfo = SP_ELEMENTS[ch.element] || { color: "#94a3b8", resonanceName: "", tagEs: ch.element, icon: "" };
+    const copy = T();
+    const elInfo = SP_ELEMENTS[ch.element] || { color: "#94a3b8", tagEs: ch.element, tagEn: ch.element, icon: "" };
     const idInfo = SP_IDENTITIES[ch.identity] || { label: ch.identity, icon: "" };
-    const roleInfo = SP_ROLES[ch.role] || { label: ch.role, icon: "" };
-    const inPlan = appState.plans.some(p => p.charId === ch.id);
+    const roleInfo = SP_ROLES[ch.role] || { label: cRole(ch.role), icon: "" };
+    const charName = localizeCharName(ch);
 
-    const motiveBisIcon = resolveItemIcon("motives", ch.build.motiveBis, idInfo.icon);
+    const motiveBisMatches = resolveItemMatches("motives", ch.build.motiveBis);
     const motiveAltMatches = resolveItemMatches("motives", ch.build.motiveAlt);
-    const implIcon = resolveItemIcon("implements", ch.build.implements, ITEMS.categoryIcons?.implements);
-    const epiIcon = resolveItemIcon("epiphanies", ch.build.epiphany, ITEMS.categoryIcons?.epiphanies);
+    const implMatches = resolveItemMatches("implements", ch.build.implements);
+    const epiMatches = resolveItemMatches("epiphanies", ch.build.epiphany);
     const catMatches = resolveItemMatches("catalysts", ch.build.catalysts);
+
+    const motiveBisIcon = motiveBisMatches.length ? motiveBisMatches[0].icon : idInfo.icon;
+    const implIcon = implMatches.length ? implMatches[0].icon : ITEMS.categoryIcons?.implements;
+    const epiIcon = epiMatches.length ? epiMatches[0].icon : ITEMS.categoryIcons?.epiphanies;
     const catIcon = catMatches.length ? catMatches[0].icon : ITEMS.categoryIcons?.catalysts;
 
-    document.getElementById("spBuildModalTitle").textContent = `${ch.name} — Build Meta v1.0`;
-    document.getElementById("spBuildModalSub").textContent = `${ch.rarity}★ · ${ch.element} (${elInfo.tagEs}) · Identidad ${ch.identity} · Rol ${ch.role} · Tier ${ch.tier}`;
+    const owned = isOwned(ch.id);
+    const fav = isFav(ch.id);
+    const checks = getCharChecks(ch.id);
+    const canZoom = Boolean(ch.fullImage);
+    const portraitCls = ch.isIconFallback ? "sp-modal-portrait is-icon-fallback" : "sp-modal-portrait";
+
+    document.getElementById("spBuildModalTitle").textContent = copy.modalTitle(charName);
+    document.getElementById("spBuildModalSub").textContent = copy.modalSub(ch, localizeElementTag(elInfo));
 
     body.innerHTML = `
       <div class="sp-modal-hero">
-        ${renderImgTag(ch.image, ch.name, "sp-modal-portrait")}
-        <div style="flex:1;min-width:220px;">
-          <div class="sp-badges" style="margin-bottom:0.5rem;">
-            <span class="sp-tag" style="border-color:${escapeHtml(elInfo.color)};color:${escapeHtml(elInfo.color)};">${renderImgTag(elInfo.icon, ch.element, "sp-inline-icon")} ${escapeHtml(ch.element)}</span>
-            <span class="sp-tag">${renderImgTag(idInfo.icon, ch.identity, "sp-inline-icon")} ${escapeHtml(ch.identity)}</span>
-            <span class="sp-tag">${renderImgTag(roleInfo.icon, ch.role, "sp-inline-icon")} ${escapeHtml(ch.role)}</span>
+        <div class="sp-modal-portrait-wrap rar-${ch.rarity} ${canZoom ? "can-zoom" : ""}" ${canZoom ? `data-open-art="${escapeHtml(ch.id)}"` : ""}>
+          ${renderImgTag(ch.image, charName, portraitCls, false)}
+          ${canZoom ? `<button type="button" class="sp-portrait-zoom-btn" data-open-art="${escapeHtml(ch.id)}">🔍 ${escapeHtml(copy.zoomFullArt)}</button>` : ""}
+        </div>
+        <div style="flex:1;min-width:230px;display:flex;flex-direction:column;gap:0.65rem;justify-content:space-between;">
+          <div>
+            <div class="sp-badges" style="margin-bottom:0.55rem;">
+              <span class="sp-tag" style="border-color:${escapeHtml(elInfo.color)};color:${escapeHtml(elInfo.color)};">${renderImgTag(elInfo.icon, ch.element, "sp-inline-icon")} ${escapeHtml(ch.element)}</span>
+              <span class="sp-tag">${renderImgTag(idInfo.icon, ch.identity, "sp-inline-icon")} ${escapeHtml(ch.identity)}</span>
+              <span class="sp-tag">${renderImgTag(roleInfo.icon, ch.role, "sp-inline-icon")} ${escapeHtml(ch.role)}</span>
+            </div>
+            <div class="sp-char-quick-actions" style="margin-top:0;margin-bottom:0.55rem;">
+              <button type="button" class="sp-mini-toggle ${owned ? "is-owned" : ""}" data-modal-owned="${escapeHtml(ch.id)}">
+                <span>${owned ? "✓" : "+"}</span>
+                <span>${escapeHtml(owned ? copy.btnOwned : copy.btnNotOwned)}</span>
+              </button>
+              <button type="button" class="sp-mini-toggle ${fav ? "is-fav" : ""}" data-modal-fav="${escapeHtml(ch.id)}">
+                <span>${fav ? "★" : "☆"}</span>
+                <span>${escapeHtml(copy.btnFav)}</span>
+              </button>
+            </div>
+            <p class="sp-muted" style="font-size:0.84rem;line-height:1.48;">${escapeHtml(localizeCharSummary(ch))}</p>
           </div>
           <div class="sp-build-box" style="border-color:rgba(212,175,106,0.4);margin-bottom:0;">
-            <h4>Regla de Identidad de Motive</h4>
-            <p class="sp-muted"><strong>${escapeHtml(ch.name)}</strong> es <strong>${escapeHtml(ch.identity)}</strong>. Equípale un Motive también <strong>${escapeHtml(ch.identity)}</strong> para activar su pasiva (si no coinciden, solo da HP y ATK base).</p>
+            <h4>${escapeHtml(copy.idRuleTitle)}</h4>
+            <p class="sp-muted" style="font-size:0.82rem;">${copy.idRuleBody(charName, ch.identity)}</p>
           </div>
         </div>
       </div>
+
       <div class="sp-grid-2">
         <div class="sp-build-box" style="display:flex;gap:0.75rem;align-items:flex-start;">
           ${renderImgTag(motiveBisIcon, ch.build.motiveBis, "sp-item-thumb-lg")}
-          <div>
-            <h4>Motive Recomendado</h4>
-            <p><strong>BiS:</strong> ${escapeHtml(ch.build.motiveBis)}</p>
-            <p class="sp-muted" style="margin-top:0.3rem;"><strong>Alternativa:</strong> ${escapeHtml(ch.build.motiveAlt)}</p>
-            ${motiveAltMatches.length ? `<div style="display:flex;gap:0.35rem;margin-top:0.4rem;">${motiveAltMatches.slice(0, 3).map(m => renderImgTag(m.icon, m.name, "sp-item-thumb")).join("")}</div>` : ""}
+          <div style="min-width:0;flex:1;">
+            <h4>${escapeHtml(copy.motiveBoxTitle)}</h4>
+            <p style="font-size:0.86rem;"><strong>BiS:</strong> ${escapeHtml(localizeBuildText(ch.build.motiveBis))}</p>
+            <p class="sp-muted" style="margin-top:0.25rem;font-size:0.8rem;"><strong>${escapeHtml(copy.altLabel)}:</strong> ${escapeHtml(localizeBuildText(ch.build.motiveAlt))}</p>
+            ${motiveAltMatches.length ? `<div style="display:flex;gap:0.35rem;margin-top:0.35rem;flex-wrap:wrap;">${motiveAltMatches.slice(0, 3).map(m => renderImgTag(m.icon, m.name, "sp-item-thumb")).join("")}</div>` : ""}
+            ${renderBuildItemEffectBox(motiveBisMatches)}
           </div>
         </div>
         <div class="sp-build-box" style="display:flex;gap:0.75rem;align-items:flex-start;">
           ${renderImgTag(implIcon, ch.build.implements, "sp-item-thumb-lg")}
-          <div>
-            <h4>Implements (Set de 4 piezas)</h4>
-            <p>${escapeHtml(ch.build.implements)}</p>
+          <div style="min-width:0;flex:1;">
+            <h4>${escapeHtml(copy.implBoxTitle)}</h4>
+            <p style="font-size:0.86rem;">${escapeHtml(localizeBuildText(ch.build.implements))}</p>
+            ${renderBuildItemEffectBox(implMatches)}
           </div>
         </div>
         <div class="sp-build-box" style="display:flex;gap:0.75rem;align-items:flex-start;">
           ${renderImgTag(epiIcon, ch.build.epiphany, "sp-item-thumb-lg")}
-          <div>
-            <h4>Epiphany</h4>
-            <p>${escapeHtml(ch.build.epiphany)}</p>
+          <div style="min-width:0;flex:1;">
+            <h4>${escapeHtml(copy.epiBoxTitle)}</h4>
+            <p style="font-size:0.86rem;">${escapeHtml(localizeBuildText(ch.build.epiphany))}</p>
+            ${renderBuildItemEffectBox(epiMatches)}
           </div>
         </div>
         <div class="sp-build-box" style="display:flex;gap:0.75rem;align-items:flex-start;">
           ${renderImgTag(catIcon, ch.build.catalysts, "sp-item-thumb-lg")}
-          <div>
-            <h4>Catalysts (Reactor)</h4>
-            <p>${escapeHtml(ch.build.catalysts)}</p>
-            ${catMatches.length > 1 ? `<div style="display:flex;gap:0.35rem;margin-top:0.4rem;">${catMatches.map(m => renderImgTag(m.icon, m.name, "sp-item-thumb")).join("")}</div>` : ""}
+          <div style="min-width:0;flex:1;">
+            <h4>${escapeHtml(copy.catBoxTitle)}</h4>
+            <p style="font-size:0.86rem;">${escapeHtml(localizeBuildText(ch.build.catalysts))}</p>
+            ${catMatches.length > 1 ? `<div style="display:flex;gap:0.35rem;margin-top:0.35rem;flex-wrap:wrap;">${catMatches.map(m => renderImgTag(m.icon, m.name, "sp-item-thumb")).join("")}</div>` : ""}
+            ${renderBuildItemEffectBox(catMatches)}
           </div>
         </div>
       </div>
+
       <div class="sp-build-box">
-        <h4>Prioridad de Stats y Habilidades</h4>
-        <p><strong>Stats:</strong> ${escapeHtml(ch.build.statPriority.join(" > "))}</p>
-        <p style="margin-top:0.35rem;"><strong>Skills:</strong> ${escapeHtml(ch.build.skillPriority.join(" > "))}</p>
+        <h4>${escapeHtml(copy.statsHeading)}</h4>
+        <p style="font-size:0.86rem;"><strong>${escapeHtml(copy.statsLbl)}:</strong> ${escapeHtml(ch.build.statPriority.map(localizeToken).join(" > "))}</p>
+        <p style="margin-top:0.35rem;font-size:0.86rem;"><strong>${escapeHtml(copy.skillsLbl)}:</strong> ${escapeHtml(ch.build.skillPriority.map(localizeToken).join(" > "))}</p>
       </div>
+
       <div class="sp-build-box">
-        <h4>Equipos Recomendados</h4>
-        <p class="sp-muted" style="font-size:0.78rem;margin-bottom:0.5rem;">Basados en guías de lanzamiento 1.0 (Mobalytics, Prydwen, Silver Palace Meta) y balance Striker + Breaker + Support + Sustain. Toca cualquier compañero para ver su build:</p>
+        <h4>${escapeHtml(copy.checkHeading)}</h4>
+        <div class="sp-check-grid">
+          <label class="sp-check-pill">
+            <input type="checkbox" data-build-check="motive" ${checks.motive ? "checked" : ""} />
+            <span>${escapeHtml(copy.chkMotive)}</span>
+          </label>
+          <label class="sp-check-pill">
+            <input type="checkbox" data-build-check="implements" ${checks.implements ? "checked" : ""} />
+            <span>${escapeHtml(copy.chkImpl)}</span>
+          </label>
+          <label class="sp-check-pill">
+            <input type="checkbox" data-build-check="epiphany" ${checks.epiphany ? "checked" : ""} />
+            <span>${escapeHtml(copy.chkEpi)}</span>
+          </label>
+          <label class="sp-check-pill">
+            <input type="checkbox" data-build-check="catalysts" ${checks.catalysts ? "checked" : ""} />
+            <span>${escapeHtml(copy.chkCat)}</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="sp-build-box">
+        <h4>${escapeHtml(copy.teamsHeading)}</h4>
+        <p class="sp-muted" style="font-size:0.78rem;margin-bottom:0.5rem;">${escapeHtml(copy.teamsNote)}</p>
         <div class="sp-teams-list">
           ${ch.build.teams.map(team => {
-            const label = typeof team === "string" ? "Equipo" : team.label;
-            const memberIds = typeof team === "string" ? [] : (team.members || []);
+            const label = (spLang === "en" && team.labelEn) ? team.labelEn : team.label;
+            const memberIds = team.members || [];
             return `
               <div class="sp-team-row">
                 <div class="sp-team-label">${escapeHtml(label)}</div>
@@ -411,10 +965,14 @@
                     if (!mate) return "";
                     const mateEl = SP_ELEMENTS[mate.element] || { color: "#94a3b8" };
                     const isSelf = mate.id === ch.id;
+                    const mateName = localizeCharName(mate);
+                    const mateCls = mate.isIconFallback ? "sp-team-avatar is-icon-fallback" : "sp-team-avatar";
                     return `
-                      <button type="button" class="sp-team-member-btn ${isSelf ? "is-current" : ""}" data-team-char="${escapeHtml(mate.id)}" title="Ver build de ${escapeHtml(mate.name)}">
-                        ${renderImgTag(mate.image, mate.name, `sp-team-avatar rar-${mate.rarity}`)}
-                        <span class="sp-team-member-name">${escapeHtml(mate.name)}</span>
+                      <button type="button" class="sp-team-member-btn ${isSelf ? "is-current" : ""}" data-team-char="${escapeHtml(mate.id)}" title="${escapeHtml(mateName)}">
+                        <div class="sp-team-avatar-wrap rar-${mate.rarity}">
+                          ${renderImgTag(mate.image, mateName, mateCls, false)}
+                        </div>
+                        <span class="sp-team-member-name">${escapeHtml(mateName)}</span>
                         <span class="sp-team-member-role" style="color:${escapeHtml(mateEl.color)};">${escapeHtml(mate.element)} · ${escapeHtml(mate.role)}</span>
                       </button>
                     `;
@@ -427,6 +985,24 @@
       </div>
     `;
 
+    body.querySelectorAll("[data-open-art]").forEach(el => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openArtLightbox(el.dataset.openArt);
+      });
+    });
+    body.querySelectorAll("[data-modal-owned]").forEach(btn => {
+      btn.addEventListener("click", () => toggleOwned(btn.dataset.modalOwned));
+    });
+    body.querySelectorAll("[data-modal-fav]").forEach(btn => {
+      btn.addEventListener("click", () => toggleFav(btn.dataset.modalFav));
+    });
+    body.querySelectorAll("[data-build-check]").forEach(inp => {
+      inp.addEventListener("change", () => toggleBuildCheck(ch.id, inp.dataset.buildCheck, inp.checked));
+    });
+    body.querySelectorAll("[data-armory-search]").forEach(btn => {
+      btn.addEventListener("click", () => navigateToArmoryItem(btn.dataset.armorySearch));
+    });
     body.querySelectorAll("[data-team-char]").forEach(btn => {
       btn.addEventListener("click", () => {
         const targetId = btn.dataset.teamChar;
@@ -435,324 +1011,58 @@
     });
 
     modal.classList.add("open");
+    if (updateHash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", `#char=${encodeURIComponent(ch.id)}`);
+    }
   }
 
-  function closeBuildModal() {
+  function cRole(role) {
+    return role;
+  }
+
+  function closeBuildModal(restoreHash = true) {
     const modal = document.getElementById("spBuildModal");
     if (modal) modal.classList.remove("open");
     modalCharId = null;
+    if (restoreHash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", `#${activeTab}`);
+    }
   }
 
-  function addCharacterToPlan(charId) {
-    if (appState.plans.some(p => p.charId === charId)) {
-      showToast("Este personaje ya está en tu planificador.");
-      return;
-    }
+  function updateZoomBtnText() {
+    const img = document.getElementById("spArtLightboxImg");
+    const btn = document.getElementById("btnToggleArtZoom");
+    if (!img || !btn) return;
+    const copy = T();
+    btn.textContent = img.classList.contains("is-zoomed") ? copy.zoomOut : copy.zoomIn;
+  }
+
+  function openArtLightbox(charId) {
     const ch = SP_CHARACTERS.find(c => c.id === charId);
-    if (!ch) return;
-    const next = {
-      ...appState,
-      plans: [
-        ...appState.plans,
-        {
-          charId: ch.id,
-          owned: false,
-          curLevel: 1,
-          tarLevel: 60,
-          motive: ch.build.motiveBis,
-          checks: { motive: false, implements: false, epiphany: false, catalysts: false }
-        }
-      ]
-    };
-    commitState(next);
-    showToast(`${ch.name} añadido a tu planificador.`);
+    const lb = document.getElementById("spArtLightbox");
+    const img = document.getElementById("spArtLightboxImg");
+    const title = document.getElementById("spArtLightboxTitle");
+    if (!ch || !ch.fullImage || !lb || !img || !title) return;
+    title.textContent = localizeCharName(ch);
+    img.src = ch.fullImage;
+    img.alt = localizeCharName(ch);
+    img.classList.remove("is-zoomed");
+    updateZoomBtnText();
+    lb.classList.add("open");
   }
 
-  // --- TAB 2: PLANIFICADOR & VITALIDAD ---
-  function renderPlanner() {
-    const vitVal = appState.vitality.val;
-    const vitInput = document.getElementById("inputVitalityVal");
-    const vitBar = document.getElementById("vitalityProgressBar");
-    const vitLabel = document.getElementById("vitalityStatusLabel");
-    if (vitInput) vitInput.value = String(vitVal);
-    if (vitBar) vitBar.style.width = `${Math.min(100, Math.round((vitVal / 240) * 100))}%`;
-    if (vitLabel) {
-      vitLabel.textContent = vitVal >= 240
-        ? "Vitalidad al máximo (240/240) — ¡Hora de farmear Implement Overhaul o jefes!"
-        : `Disponible: ${vitVal} / 240 de Vitalidad`;
-    }
-
-    const r = appState.resources;
-    const setVal = (id, val) => {
-      const el = document.getElementById(id);
-      if (el && document.activeElement !== el) el.value = String(val);
-    };
-    setVal("resReactorCrystals", r.reactorCrystals);
-    setVal("resRepertoirePasses", r.repertoirePasses);
-    setVal("resDeductionShots", r.deductionShots);
-    setVal("resOunce", r.ounce);
-
-    const notesEl = document.getElementById("spPlannerNotes");
-    if (notesEl && document.activeElement !== notesEl) {
-      notesEl.value = appState.notes || "";
-    }
-
-    // Dailies
-    const dailiesWrap = document.getElementById("spDailiesList");
-    if (dailiesWrap) {
-      dailiesWrap.innerHTML = DEFAULT_DAILIES.map(item => {
-        const checked = Boolean(appState.dailies[item.id]);
-        return `
-          <label class="sp-check-pill">
-            <input type="checkbox" data-daily="${escapeHtml(item.id)}" ${checked ? "checked" : ""} />
-            <span style="${checked ? "text-decoration:line-through;color:var(--sp-silver-muted);" : ""}">${escapeHtml(item.label)}</span>
-          </label>
-        `;
-      }).join("");
-    }
-
-    // Plans
-    const listWrap = document.getElementById("spPlansList");
-    if (!listWrap) return;
-    if (!appState.plans.length) {
-      listWrap.innerHTML = `<p class="sp-muted">Aún no tienes personajes en tu planificador. Agrega uno arriba o desde la pestaña Builds.</p>`;
-      return;
-    }
-
-    listWrap.innerHTML = appState.plans.map((plan, idx) => {
-      const ch = SP_CHARACTERS.find(c => c.id === plan.charId) || {
-        name: plan.charId,
-        image: "",
-        rarity: 5,
-        element: "Gravitas",
-        identity: "Hero",
-        role: "Striker",
-        build: { motiveBis: "", implements: "", epiphany: "", catalysts: "" }
-      };
-      const doneCount = Object.values(plan.checks || {}).filter(Boolean).length;
-      const motiveIcon = resolveItemIcon("motives", plan.motive || ch.build.motiveBis, SP_IDENTITIES[ch.identity]?.icon);
-      const implIcon = resolveItemIcon("implements", ch.build.implements, ITEMS.categoryIcons?.implements);
-      const epiIcon = resolveItemIcon("epiphanies", ch.build.epiphany, ITEMS.categoryIcons?.epiphanies);
-      const catIcon = resolveItemIcon("catalysts", ch.build.catalysts, ITEMS.categoryIcons?.catalysts);
-      return `
-        <div class="sp-plan-item" data-plan-idx="${idx}">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.55rem;">
-            <div style="display:flex;align-items:center;gap:0.65rem;">
-              ${renderImgTag(ch.image, ch.name, "sp-plan-avatar")}
-              <div>
-                <strong style="color:#ffffff;font-size:1rem;">${escapeHtml(ch.name)}</strong>
-                <div class="sp-muted" style="font-size:0.8rem;">${ch.rarity}★ · ${escapeHtml(ch.element)} · ${escapeHtml(ch.identity)} · ${escapeHtml(ch.role)}</div>
-              </div>
-            </div>
-            <div class="sp-btn-row">
-              <button type="button" class="sp-btn sp-btn-secondary" data-plan-action="build" data-char="${escapeHtml(plan.charId)}">Ver BiS</button>
-              <button type="button" class="sp-btn sp-btn-danger" data-plan-action="remove" data-idx="${idx}">Quitar</button>
-            </div>
-          </div>
-
-          <div class="sp-filters" style="margin-bottom:0.45rem;">
-            <label style="display:flex;align-items:center;gap:0.45rem;font-size:0.84rem;padding-top:1.1rem;cursor:pointer;">
-              <input type="checkbox" data-plan-field="owned" data-idx="${idx}" ${plan.owned ? "checked" : ""} />
-              <span>Ya lo tengo en cuenta</span>
-            </label>
-            <div>
-              <label class="sp-label">Nivel Actual</label>
-              <input type="number" min="1" max="90" class="sp-input" data-plan-field="curLevel" data-idx="${idx}" value="${plan.curLevel}" />
-            </div>
-            <div>
-              <label class="sp-label">Nivel Meta</label>
-              <input type="number" min="1" max="90" class="sp-input" data-plan-field="tarLevel" data-idx="${idx}" value="${plan.tarLevel}" />
-            </div>
-            <div>
-              <label class="sp-label">Motive objetivo / equipado</label>
-              <input type="text" class="sp-input" data-plan-field="motive" data-idx="${idx}" value="${escapeHtml(plan.motive)}" placeholder="${escapeHtml(ch.build.motiveBis)}" />
-            </div>
-          </div>
-
-          <div style="font-size:0.76rem;color:var(--sp-brass-bright);font-weight:700;margin-top:0.3rem;">Checklist de Equipo (${doneCount}/4 completado)</div>
-          <div class="sp-check-grid">
-            <label class="sp-check-pill">
-              <input type="checkbox" data-plan-check="motive" data-idx="${idx}" ${plan.checks.motive ? "checked" : ""} />
-              ${renderImgTag(motiveIcon, "Motive", "sp-inline-icon")}
-              <span>Motive (${escapeHtml(ch.identity)})</span>
-            </label>
-            <label class="sp-check-pill">
-              <input type="checkbox" data-plan-check="implements" data-idx="${idx}" ${plan.checks.implements ? "checked" : ""} />
-              ${renderImgTag(implIcon, "Implements", "sp-inline-icon")}
-              <span>Implements 4/4</span>
-            </label>
-            <label class="sp-check-pill">
-              <input type="checkbox" data-plan-check="epiphany" data-idx="${idx}" ${plan.checks.epiphany ? "checked" : ""} />
-              ${renderImgTag(epiIcon, "Epiphany", "sp-inline-icon")}
-              <span>Epiphany</span>
-            </label>
-            <label class="sp-check-pill">
-              <input type="checkbox" data-plan-check="catalysts" data-idx="${idx}" ${plan.checks.catalysts ? "checked" : ""} />
-              ${renderImgTag(catIcon, "Catalysts", "sp-inline-icon")}
-              <span>Catalysts 3/3</span>
-            </label>
-          </div>
-        </div>
-      `;
-    }).join("");
-  }
-
-  // --- TAB 3: DESEOS & PITY (80/100) ---
-  function renderWishes() {
-    const bannerMeta = SP_CONSTANTS.BANNERS[activeBanner] || SP_CONSTANTS.BANNERS.repertoire;
-    const bState = appState.banners[activeBanner] || { pity: 0, guaranteed: false, totalPulls: 0, history: [] };
-    const summary = computePitySummary(bState, activeBanner);
-    const budget = computePullBudget(appState.resources);
-
-    document.querySelectorAll("[data-banner-btn]").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.bannerBtn === activeBanner);
-      btn.classList.toggle("sp-btn-primary", btn.dataset.bannerBtn === activeBanner);
-      btn.classList.toggle("sp-btn-secondary", btn.dataset.bannerBtn !== activeBanner);
-    });
-
-    const titleEl = document.getElementById("wishBannerTitle");
-    const noteEl = document.getElementById("wishBannerNote");
-    if (titleEl) titleEl.textContent = bannerMeta.name;
-    if (noteEl) noteEl.textContent = `${bannerMeta.featuredCurrent} — ${bannerMeta.note}`;
-
-    const pityCountEl = document.getElementById("wishPityCount");
-    const pityBarEl = document.getElementById("wishPityBar");
-    const statusBadge = document.getElementById("wishGuaranteeStatus");
-    const next5El = document.getElementById("wishToNext5");
-    const featEl = document.getElementById("wishToFeatured");
-    const totalEl = document.getElementById("wishTotalRegistered");
-    const inputManualPity = document.getElementById("inputManualPity");
-
-    if (pityCountEl) pityCountEl.textContent = `${summary.pity} / ${summary.pityCap}`;
-    if (pityBarEl) pityBarEl.style.width = `${summary.progressPct}%`;
-    if (statusBadge) {
-      if (activeBanner === "repertoire") {
-        statusBadge.textContent = summary.guaranteed ? "Próximo 5★ GARANTIZADO" : "En 50/50";
-        statusBadge.style.color = summary.guaranteed ? "var(--sp-green)" : "var(--sp-brass-bright)";
-      } else {
-        statusBadge.textContent = "Banner directo (80 pity)";
-        statusBadge.style.color = "var(--sp-accent)";
-      }
-    }
-    if (next5El) next5El.textContent = `${summary.toNext5Star} tiradas`;
-    if (featEl) featEl.textContent = `${summary.toGuaranteedFeatured} tiradas`;
-    if (totalEl) totalEl.textContent = `${bState.totalPulls} tiradas`;
-    if (inputManualPity && document.activeElement !== inputManualPity) {
-      inputManualPity.value = String(bState.pity);
-    }
-
-    const chkGuaranteed = document.getElementById("chkManualGuaranteed");
-    if (chkGuaranteed) {
-      chkGuaranteed.checked = Boolean(bState.guaranteed);
-      chkGuaranteed.disabled = activeBanner !== "repertoire";
-    }
-
-    const r = appState.resources;
-    const setWishRes = (id, val) => {
-      const el = document.getElementById(id);
-      if (el && document.activeElement !== el) el.value = String(val);
-    };
-    setWishRes("wishResCrystals", r.reactorCrystals);
-    setWishRes("wishResPasses", r.repertoirePasses);
-    setWishRes("wishResShots", r.deductionShots);
-
-    // Budget calculator output
-    const calcSummary = document.getElementById("wishBudgetSummary");
-    if (calcSummary) {
-      const available = activeBanner === "monologue" ? budget.monologueTotalPulls : budget.repertoireTotalPulls;
-      const missingFor5 = Math.max(0, summary.toNext5Star - available);
-      const missingForFeat = Math.max(0, summary.toGuaranteedFeatured - available);
-      calcSummary.innerHTML = `
-        <div class="sp-build-box">
-          <h4>Capacidad de Tiradas Actuales</h4>
-          <p><strong>${budget.pullsFromCrystals}</strong> tiradas desde ${budget.crystals.toLocaleString("es-CL")} Reactor Crystals (160 c/u)</p>
-          <p class="sp-muted">Resto hacia la siguiente tirada: faltan <strong>${budget.crystalsForNextPull}</strong> cristales.</p>
-          <p style="margin-top:0.45rem;"><strong>Total Repertoire:</strong> ${budget.repertoireTotalPulls} tiradas (cristales + pases)</p>
-          <p><strong>Total Monologue:</strong> ${budget.monologueTotalPulls} tiradas (cristales + Deduction Shots)</p>
-        </div>
-        <div class="sp-build-box">
-          <h4>Proyección sobre ${escapeHtml(bannerMeta.shortName)}</h4>
-          <p>${missingFor5 === 0
-            ? `<span style="color:var(--sp-green);font-weight:700;">✅ Te alcanza para el próximo 5★ (sobran ${available - summary.toNext5Star} tiradas).</span>`
-            : `Te faltan <strong>${missingFor5}</strong> tiradas (${(missingFor5 * 160).toLocaleString("es-CL")} cristales) para llegar al pity de 80.`
-          }</p>
-          <p style="margin-top:0.35rem;">${missingForFeat === 0
-            ? `<span style="color:var(--sp-green);font-weight:700;">✅ Garantía dura cubierta (${summary.toGuaranteedFeatured} necesarias).</span>`
-            : `Para garantía dura del promocional faltan <strong>${missingForFeat}</strong> tiradas (${(missingForFeat * 160).toLocaleString("es-CL")} cristales).`
-          }</p>
-        </div>
-      `;
-    }
-
-    // Pull history
-    const histEl = document.getElementById("wishHistoryList");
-    if (histEl) {
-      if (!bState.history.length) {
-        histEl.innerHTML = `<p class="sp-muted">Sin 5★ registrados en ${escapeHtml(bannerMeta.shortName)} todavía.</p>`;
-      } else {
-        histEl.innerHTML = bState.history.map((item, idx) => `
-          <div class="sp-history-row">
-            <div>
-              <strong style="color:${item.won5050 ? "var(--sp-brass-bright)" : "var(--sp-red)"};">${escapeHtml(item.name)}</strong>
-              <span class="sp-muted" style="margin-left:0.45rem;">Pity ${item.pity} · ${item.won5050 ? "Promocional / Ganado" : "50/50 Perdido"} · ${escapeHtml(item.date)}</span>
-            </div>
-            <button type="button" class="sp-btn sp-btn-danger" style="padding:0.25rem 0.55rem;font-size:0.74rem;" data-del-wish="${idx}">Eliminar</button>
-          </div>
-        `).join("");
-      }
-    }
-  }
-
-  function addPulls(count) {
-    const b = appState.banners[activeBanner];
-    const next = {
-      ...appState,
-      banners: {
-        ...appState.banners,
-        [activeBanner]: {
-          ...b,
-          pity: Math.min(100, b.pity + count),
-          totalPulls: b.totalPulls + count
-        }
-      }
-    };
-    commitState(next);
-  }
-
-  function register5Star(wonFeatured) {
-    const b = appState.banners[activeBanner];
-    const nameInput = document.getElementById("input5StarName");
-    const customName = (nameInput?.value || "").trim() || (wonFeatured ? "5★ Promocional" : "5★ Permanente (50/50)");
-    const pityUsed = Math.max(1, b.pity || 1);
-    const entry = {
-      id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      name: customName,
-      pity: pityUsed,
-      won5050: wonFeatured,
-      date: new Date().toISOString().slice(0, 10)
-    };
-    const nextGuaranteed = activeBanner === "repertoire" ? !wonFeatured : false;
-    const next = {
-      ...appState,
-      banners: {
-        ...appState.banners,
-        [activeBanner]: {
-          ...b,
-          pity: 0,
-          guaranteed: nextGuaranteed,
-          history: [entry, ...b.history]
-        }
-      }
-    };
-    if (nameInput) nameInput.value = "";
-    commitState(next);
-    showToast(`Registrado: ${customName} en pity ${pityUsed}.`);
+  function closeArtLightbox() {
+    const lb = document.getElementById("spArtLightbox");
+    const img = document.getElementById("spArtLightboxImg");
+    if (lb) lb.classList.remove("open");
+    if (img) img.classList.remove("is-zoomed");
   }
 
   // --- TAB 1B: MOTIVES E ÍTEMS ---
   function renderItemsGallery() {
     const grid = document.getElementById("spItemsGrid");
     if (!grid) return;
+    const copy = T();
 
     const query = (document.getElementById("filterItemSearch")?.value || "").trim().toLowerCase();
     const category = document.getElementById("filterItemCategory")?.value || "all";
@@ -784,10 +1094,10 @@
 
     const countEl = document.getElementById("spItemsCount");
     const totalAll = (ITEMS.motives?.length || 0) + (ITEMS.implements?.length || 0) + (ITEMS.epiphanies?.length || 0) + (ITEMS.catalysts?.length || 0);
-    if (countEl) countEl.textContent = spLang === "en" ? `${allItems.length} of ${totalAll} items` : `${allItems.length} de ${totalAll} ítems`;
+    if (countEl) countEl.textContent = copy.itemsCount(allItems.length, totalAll);
 
     if (!allItems.length) {
-      grid.innerHTML = `<div class="sp-card" style="grid-column:1/-1;"><p class="sp-muted">${spLang === "en" ? "No items match your filters." : "No hay ítems que coincidan con la búsqueda."}</p></div>`;
+      grid.innerHTML = `<div class="sp-card" style="grid-column:1/-1;"><p class="sp-muted">${escapeHtml(copy.noItems)}</p></div>`;
       return;
     }
 
@@ -803,9 +1113,7 @@
       if (it.subStat) {
         extraBadges.push(`<span class="sp-tag">Sub: ${escapeHtml(it.subStat)}</span>`);
       }
-      const descText = spLang === "en"
-        ? (it.descriptionEn || it.description || "Description pending.")
-        : (it.descriptionEs || it.description || "Sin descripción registrada.");
+      const descText = getItemDesc(it) || (spLang === "en" ? "Description pending." : "Sin descripción registrada.");
       return `
         <article class="sp-item-card">
           <div class="sp-item-card-head">
@@ -831,6 +1139,7 @@
   function renderTierList() {
     const matrixEl = document.getElementById("spTierMatrix");
     if (!matrixEl) return;
+    const copy = T();
 
     const elFilter = document.getElementById("filterTierElement")?.value || "all";
     const tiers = [
@@ -844,9 +1153,9 @@
 
     const roleCols = [
       { key: "Striker", title: "DPS", sub: "Striker", icon: SP_ROLES.Striker?.icon || "" },
-      { key: "Breaker", title: "Breaker", sub: "Stunner", icon: SP_ROLES.Breaker?.icon || "" },
-      { key: "Support", title: "Support", sub: "Amplifier", icon: SP_ROLES.Support?.icon || "" },
-      { key: "Sustain", title: "Sustain", sub: "Healer", icon: SP_ROLES.Sustain?.icon || "" }
+      { key: "Breaker", title: "Breaker", sub: spLang === "en" ? "Stunner" : "Ruptura", icon: SP_ROLES.Breaker?.icon || "" },
+      { key: "Support", title: "Support", sub: spLang === "en" ? "Amplifier" : "Soporte", icon: SP_ROLES.Support?.icon || "" },
+      { key: "Sustain", title: "Sustain", sub: spLang === "en" ? "Healer" : "Curación", icon: SP_ROLES.Sustain?.icon || "" }
     ].filter(r => activeTierRole === "all" || r.key === activeTierRole);
 
     matrixEl.style.setProperty("--role-cols", String(roleCols.length));
@@ -859,10 +1168,10 @@
 
     const headHtml = `
       <div class="sp-tier-grid-head">
-        <div class="sp-tier-corner">${spLang === "en" ? "Tier \\ Role" : "Tier \\ Rol"}</div>
+        <div class="sp-tier-corner">${escapeHtml(copy.tierCorner)}</div>
         ${roleCols.map(r => `
           <div class="sp-tier-role-head">
-            ${renderImgTag(r.icon, r.title, "")}
+            ${renderImgTag(r.icon, r.title, "", false)}
             <div>
               <strong>${escapeHtml(r.title)}</strong>
               <span> (${escapeHtml(r.sub)})</span>
@@ -885,15 +1194,19 @@
             const chars = tierChars.filter(c => c.role === r.key);
             return `
               <div class="sp-tier-cell ${chars.length ? "" : "is-empty"}">
-                <span class="sp-tier-mobile-badge">${renderImgTag(r.icon, r.title, "sp-inline-icon")} ${escapeHtml(r.title)} (${escapeHtml(r.sub)})</span>
+                <span class="sp-tier-mobile-badge">${renderImgTag(r.icon, r.title, "sp-inline-icon", false)} ${escapeHtml(r.title)} (${escapeHtml(r.sub)})</span>
                 ${chars.length ? chars.map(c => {
                   const elInfo = SP_ELEMENTS[c.element] || { icon: "" };
+                  const cName = localizeCharName(c);
+                  const portraitCls = c.isIconFallback ? "sp-tier-portrait is-icon-fallback" : "sp-tier-portrait";
                   return `
-                    <button type="button" class="sp-tier-char rar-${c.rarity}" data-tier-char="${escapeHtml(c.id)}" title="${escapeHtml(c.name)} — ${escapeHtml(r.title)}">
-                      ${renderImgTag(c.image, c.name, "sp-tier-portrait")}
-                      <span class="sp-tier-char-name">${escapeHtml(c.name)}</span>
+                    <button type="button" class="sp-tier-char rar-${c.rarity}" data-tier-char="${escapeHtml(c.id)}" title="${escapeHtml(cName)} — ${escapeHtml(r.title)}">
+                      <div class="sp-tier-portrait-wrap">
+                        ${renderImgTag(c.image, cName, portraitCls, false)}
+                      </div>
+                      <span class="sp-tier-char-name">${escapeHtml(cName)}</span>
                       <span class="sp-tier-char-meta">
-                        ${renderImgTag(elInfo.icon, c.element, "sp-inline-icon")}
+                        ${renderImgTag(elInfo.icon, c.element, "sp-inline-icon", false)}
                         <span>${c.rarity}★</span>
                       </span>
                       ${c.tierTag ? `<span class="sp-tier-tag">${escapeHtml(c.tierTag)}</span>` : ""}
@@ -907,7 +1220,9 @@
       `;
     }).join("");
 
-    matrixEl.innerHTML = (rowsHtml ? headHtml + rowsHtml : `<div class="sp-card"><p class="sp-muted">${spLang === "en" ? "No characters match the selected role/attribute." : "No hay personajes para este filtro de rol/atributo."}</p></div>`);
+    matrixEl.innerHTML = rowsHtml
+      ? headHtml + rowsHtml
+      : `<div class="sp-card"><p class="sp-muted">${escapeHtml(copy.noTierChars)}</p></div>`;
 
     matrixEl.querySelectorAll("[data-tier-char]").forEach(btn => {
       btn.addEventListener("click", () => openBuildModal(btn.dataset.tierChar));
@@ -917,36 +1232,43 @@
   function renderMetaTeams() {
     const grid = document.getElementById("spMetaTeamsGrid");
     if (!grid) return;
+    const copy = T();
     const teams = Array.isArray(SP_META_TEAMS) ? SP_META_TEAMS : [];
     grid.innerHTML = teams.map(team => {
       const title = spLang === "en" ? team.nameEn : team.nameEs;
       const desc = spLang === "en" ? team.descEn : team.descEs;
-      const altsLabel = spLang === "en" ? "Substitutes" : "Reemplazos";
+      const badge = (spLang === "en" && team.badgeEn) ? team.badgeEn : team.badge;
+      const synergy = (spLang === "en" && team.synergyEn) ? team.synergyEn : team.synergy;
+      const alts = (spLang === "en" && team.altsEn) ? team.altsEn : team.alts;
       return `
         <article class="sp-meta-team-card">
           <div class="sp-meta-team-head">
             <div>
               <h3>${escapeHtml(title)}</h3>
-              <span class="sp-muted" style="font-size:0.78rem;">${escapeHtml(team.synergy)}</span>
+              <span class="sp-muted" style="font-size:0.78rem;">${escapeHtml(synergy)}</span>
             </div>
-            <span class="sp-tier-badge tier-s">${escapeHtml(team.badge)}</span>
+            <span class="sp-tier-badge tier-s">${escapeHtml(badge)}</span>
           </div>
           <div class="sp-team-members">
             ${team.members.map(mid => {
               const mate = SP_CHARACTERS.find(x => x.id === mid);
               if (!mate) return "";
               const mateEl = SP_ELEMENTS[mate.element] || { color: "#94a3b8" };
+              const mateName = localizeCharName(mate);
+              const mateCls = mate.isIconFallback ? "sp-team-avatar is-icon-fallback" : "sp-team-avatar";
               return `
-                <button type="button" class="sp-team-member-btn" data-meta-char="${escapeHtml(mate.id)}" title="${escapeHtml(mate.name)}">
-                  ${renderImgTag(mate.image, mate.name, `sp-team-avatar rar-${mate.rarity}`)}
-                  <span class="sp-team-member-name">${escapeHtml(mate.name)}</span>
+                <button type="button" class="sp-team-member-btn" data-meta-char="${escapeHtml(mate.id)}" title="${escapeHtml(mateName)}">
+                  <div class="sp-team-avatar-wrap rar-${mate.rarity}">
+                    ${renderImgTag(mate.image, mateName, mateCls, false)}
+                  </div>
+                  <span class="sp-team-member-name">${escapeHtml(mateName)}</span>
                   <span class="sp-team-member-role" style="color:${escapeHtml(mateEl.color)};">${escapeHtml(mate.element)} · ${escapeHtml(mate.role)}</span>
                 </button>
               `;
             }).join("")}
           </div>
           <p class="sp-muted" style="font-size:0.83rem;line-height:1.48;">${escapeHtml(desc)}</p>
-          <div class="sp-meta-team-alts"><strong>${escapeHtml(altsLabel)}:</strong> ${escapeHtml(team.alts)}</div>
+          <div class="sp-meta-team-alts"><strong>${escapeHtml(copy.altsLabel)}:</strong> ${escapeHtml(alts)}</div>
         </article>
       `;
     }).join("");
@@ -959,43 +1281,40 @@
   // --- TAB 4: MECÁNICAS 1.0 ---
   function renderMechanics() {
     const gearWrap = document.getElementById("spGearPillarsGrid");
-    if (gearWrap && !gearWrap.dataset.rendered) {
-      gearWrap.dataset.rendered = "1";
+    if (gearWrap) {
       gearWrap.innerHTML = SP_GEAR_PILLARS.map(p => `
         <article class="sp-build-box" style="display:flex;gap:0.75rem;align-items:flex-start;">
-          ${renderImgTag(p.icon, p.name, "sp-item-thumb-lg")}
+          ${renderImgTag(p.icon, spLang === "en" ? p.nameEn : p.name, "sp-item-thumb-lg")}
           <div>
-            <h4>${escapeHtml(p.name)}</h4>
-            <p style="font-size:0.78rem;color:var(--sp-accent);font-weight:700;margin-bottom:0.35rem;">${escapeHtml(p.slots)} · ${escapeHtml(p.rule)}</p>
-            <p class="sp-muted">${escapeHtml(p.summary)}</p>
+            <h4>${escapeHtml(spLang === "en" ? p.nameEn : p.name)}</h4>
+            <p style="font-size:0.78rem;color:var(--sp-accent);font-weight:700;margin-bottom:0.35rem;">${escapeHtml(spLang === "en" ? p.slotsEn : p.slots)} · ${escapeHtml(spLang === "en" ? p.ruleEn : p.rule)}</p>
+            <p class="sp-muted">${escapeHtml(spLang === "en" ? p.summaryEn : p.summary)}</p>
           </div>
         </article>
       `).join("");
     }
 
     const elWrap = document.getElementById("spElementsGrid");
-    if (elWrap && !elWrap.dataset.rendered) {
-      elWrap.dataset.rendered = "1";
+    if (elWrap) {
       elWrap.innerHTML = Object.values(SP_ELEMENTS).map(el => `
         <article class="sp-build-box" style="border-left:3px solid ${escapeHtml(el.color)};display:flex;gap:0.75rem;align-items:flex-start;">
           ${renderImgTag(el.icon, el.label, "sp-item-thumb")}
           <div>
-            <h4 style="color:${escapeHtml(el.color)};">${escapeHtml(el.label)} (${escapeHtml(el.tagEs)}) — ${escapeHtml(el.resonanceName)}</h4>
-            <p class="sp-muted">${escapeHtml(el.resonanceDesc)}</p>
+            <h4 style="color:${escapeHtml(el.color)};">${escapeHtml(el.label)} (${escapeHtml(localizeElementTag(el))}) — ${escapeHtml(el.resonanceName)}</h4>
+            <p class="sp-muted">${escapeHtml(spLang === "en" ? el.resonanceDescEn : el.resonanceDesc)}</p>
           </div>
         </article>
       `).join("");
     }
 
     const idWrap = document.getElementById("spIdentitiesGrid");
-    if (idWrap && !idWrap.dataset.rendered) {
-      idWrap.dataset.rendered = "1";
+    if (idWrap) {
       idWrap.innerHTML = Object.values(SP_IDENTITIES).map(idObj => `
         <article class="sp-build-box" style="display:flex;gap:0.75rem;align-items:flex-start;">
           ${renderImgTag(idObj.icon, idObj.label, "sp-item-thumb")}
           <div>
             <h4>${escapeHtml(idObj.label)}</h4>
-            <p class="sp-muted">${escapeHtml(idObj.desc)}</p>
+            <p class="sp-muted">${escapeHtml(spLang === "en" ? idObj.descEn : idObj.desc)}</p>
           </div>
         </article>
       `).join("");
@@ -1003,57 +1322,82 @@
   }
 
   // --- TAB 5: GOOGLE DRIVE SYNC ---
+  function renderSyncSummary() {
+    const ownedEl = document.getElementById("spStatOwned");
+    const favsEl = document.getElementById("spStatFavs");
+    const checksEl = document.getElementById("spStatChecks");
+    if (ownedEl) ownedEl.textContent = String((appState.ownedCharacters || []).length);
+    if (favsEl) favsEl.textContent = String((appState.favoriteCharacters || []).length);
+    if (checksEl) {
+      let total = 0;
+      Object.values(appState.buildChecks || {}).forEach(entry => {
+        if (!entry) return;
+        ["motive", "implements", "epiphany", "catalysts"].forEach(k => {
+          if (entry[k]) total++;
+        });
+      });
+      checksEl.textContent = String(total);
+    }
+  }
+
   function renderDriveStatus(status, message) {
+    const copy = T();
     const dot = document.getElementById("spDriveDot");
     const pillText = document.getElementById("spDrivePillText");
     const statusBox = document.getElementById("spSyncStatusText");
     const emailEl = document.getElementById("spDriveEmail");
     const lastSyncEl = document.getElementById("spDriveLastSync");
     const conflictBox = document.getElementById("spConflictBox");
+    const autoChk = document.getElementById("chkSpAutoResolve");
+    const btnConnect = document.getElementById("btnSpConnectDrive");
+    const btnSync = document.getElementById("btnSpSyncNow");
+    const btnDisconnect = document.getElementById("btnSpDisconnectDrive");
 
-    const st = status || SPDriveSync.status || "local";
-    const labels = {
-      local: "Solo local",
-      synced: "Drive sincronizado",
-      pending: "Cambios pendientes",
-      syncing: "Sincronizando...",
-      auth: "Reconectar Google",
-      conflict: "Conflicto de copia",
-      error: "Error de Drive"
-    };
+    const isLinked = SPDriveSync.isLinked();
+    const st = status || SPDriveSync.status || (isLinked ? (SPDriveSync.tokenIsFresh() ? "pending" : "auth") : "local");
+    const label = copy.statusLabels[st] || copy.statusLabels.local;
 
-    if (dot) {
-      dot.className = `sp-drive-dot ${st}`;
-    }
-    if (pillText) {
-      pillText.textContent = labels[st] || "Drive";
-    }
-    if (statusBox) {
-      statusBox.textContent = message || SPDriveSync.statusMessage || labels[st] || "Solo en navegador";
-    }
+    if (dot) dot.className = `sp-drive-dot ${st}`;
+    if (pillText) pillText.textContent = label;
+    if (statusBox) statusBox.textContent = message || SPDriveSync.statusMessage || label;
     if (emailEl) {
-      const email = localStorage.getItem("gdrive_user_email");
-      emailEl.textContent = email ? `Cuenta conectada: ${email}` : "Ninguna cuenta de Google vinculada todavía.";
+      const email = SPDriveSync.getEmail();
+      emailEl.textContent = email ? copy.accountConnected(email) : copy.accountNone;
     }
     if (lastSyncEl) {
       const last = localStorage.getItem(SP_STORAGE_KEYS.LAST_SYNC);
-      lastSyncEl.textContent = last ? `Última sincronización: ${last}` : "Aún no sincronizado con la nube.";
+      lastSyncEl.textContent = last ? copy.lastSyncFmt(last) : copy.lastSyncNone;
     }
-    if (conflictBox) {
-      conflictBox.style.display = st === "conflict" ? "block" : "none";
-    }
+    if (conflictBox) conflictBox.style.display = st === "conflict" ? "block" : "none";
+    if (autoChk) autoChk.checked = SPDriveSync.isAutoResolveEnabled();
+    if (btnConnect) btnConnect.style.display = (!isLinked || st === "auth") ? "inline-flex" : "none";
+    if (btnSync) btnSync.style.display = isLinked ? "inline-flex" : "none";
+    if (btnDisconnect) btnDisconnect.style.display = isLinked ? "inline-flex" : "none";
+    renderSyncSummary();
   }
 
   function renderAll() {
-    renderHeroStats();
     renderRoster();
     renderTierList();
     renderMetaTeams();
     renderItemsGallery();
-    renderPlanner();
-    renderWishes();
     renderMechanics();
     renderDriveStatus();
+  }
+
+  function handleHashRoute() {
+    const raw = (window.location.hash || "").replace(/^#/, "");
+    if (!raw) return;
+    if (raw.startsWith("char=")) {
+      const cid = decodeURIComponent(raw.slice(5));
+      if (SP_CHARACTERS.some(c => c.id === cid)) {
+        openBuildModal(cid, false);
+      }
+      return;
+    }
+    if (["builds", "tierlist", "items", "mechanics", "sync"].includes(raw)) {
+      switchTab(raw, false);
+    }
   }
 
   function bindEvents() {
@@ -1068,9 +1412,8 @@
         spLang = btn.dataset.spLang === "en" ? "en" : "es";
         try { localStorage.setItem("spirifly_sp_lang", spLang); } catch (_) {}
         applyLanguage();
-        renderTierList();
-        renderMetaTeams();
-        renderItemsGallery();
+        renderAll();
+        if (modalCharId) openBuildModal(modalCharId, false);
       });
     });
 
@@ -1086,22 +1429,37 @@
     });
     document.getElementById("filterTierElement")?.addEventListener("change", renderTierList);
 
-    // Quick Drive Pill
+    // Quick Drive Pill (paridad con Genshin)
     document.getElementById("btnSpDrivePill")?.addEventListener("click", () => {
-      if (localStorage.getItem(SP_STORAGE_KEYS.DRIVE_LINKED) === "true" && SPDriveSync.tokenIsFresh()) {
-        SPDriveSync.syncWithDrive(true).catch(() => {});
-      } else {
+      if (!SPDriveSync.isLinked()) {
         switchTab("sync");
+        return;
       }
+      if (!SPDriveSync.tokenIsFresh()) {
+        SPDriveSync.connectGoogleDrive();
+        return;
+      }
+      SPDriveSync.syncWithDrive(true).catch(() => {});
     });
 
-    // Filters
-    ["filterSearch", "filterRarity", "filterElement", "filterIdentity", "filterRole"].forEach(id => {
+    // Roster filters
+    ["filterSearch", "filterCollection", "filterRarity", "filterElement", "filterIdentity", "filterRole"].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener(id === "filterSearch" ? "input" : "change", renderRoster);
     });
 
+    document.getElementById("btnResetFilters")?.addEventListener("click", () => {
+      const s = document.getElementById("filterSearch");
+      if (s) s.value = "";
+      ["filterCollection", "filterRarity", "filterElement", "filterIdentity", "filterRole"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "all";
+      });
+      renderRoster();
+    });
+
+    // Items filters
     ["filterItemSearch", "filterItemCategory", "filterItemRarity", "filterItemIdentity"].forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -1117,184 +1475,68 @@
       renderItemsGallery();
     });
 
-    document.getElementById("btnResetFilters")?.addEventListener("click", () => {
-      ["filterSearch"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
-      ["filterRarity", "filterElement", "filterIdentity", "filterRole"].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = "all";
-      });
-      renderRoster();
-    });
-
-    // Roster actions
+    // Roster card actions
     document.getElementById("spRosterGrid")?.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-action]");
       if (!btn) return;
       const charId = btn.dataset.char;
       if (btn.dataset.action === "open-build") openBuildModal(charId);
-      if (btn.dataset.action === "toggle-plan") {
-        if (appState.plans.some(p => p.charId === charId)) {
-          switchTab("planner");
-        } else {
-          addCharacterToPlan(charId);
-        }
-      }
+      if (btn.dataset.action === "toggle-owned") toggleOwned(charId);
+      if (btn.dataset.action === "toggle-fav") toggleFav(charId);
     });
 
-    // Modal close
-    document.getElementById("btnCloseBuildModal")?.addEventListener("click", closeBuildModal);
+    // Modal & Lightbox close
+    document.getElementById("btnCloseBuildModal")?.addEventListener("click", () => closeBuildModal());
     document.getElementById("spBuildModal")?.addEventListener("click", (e) => {
       if (e.target.id === "spBuildModal") closeBuildModal();
     });
-
-    // Vitality quick buttons & input
-    document.querySelectorAll("[data-vit-delta]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const delta = parseInt(btn.dataset.vitDelta, 10) || 0;
-        const nextVal = Math.max(0, Math.min(240, appState.vitality.val + delta));
-        commitState({ ...appState, vitality: { val: nextVal, max: 240, updated: Date.now() } });
-      });
+    document.getElementById("btnCloseArtLightbox")?.addEventListener("click", closeArtLightbox);
+    document.getElementById("spArtLightbox")?.addEventListener("click", (e) => {
+      if (e.target.id === "spArtLightbox" || e.target.classList.contains("sp-art-lightbox-stage")) {
+        closeArtLightbox();
+      }
     });
-    document.getElementById("btnVitFill")?.addEventListener("click", () => {
-      commitState({ ...appState, vitality: { val: 240, max: 240, updated: Date.now() } });
-    });
-    document.getElementById("inputVitalityVal")?.addEventListener("change", (e) => {
-      const val = Math.max(0, Math.min(240, parseInt(e.target.value, 10) || 0));
-      commitState({ ...appState, vitality: { val, max: 240, updated: Date.now() } });
-    });
-
-    // Resource inputs (shared between planner & wish budget)
-    const resourceMap = {
-      resReactorCrystals: "reactorCrystals",
-      resRepertoirePasses: "repertoirePasses",
-      resDeductionShots: "deductionShots",
-      resOunce: "ounce",
-      wishResCrystals: "reactorCrystals",
-      wishResPasses: "repertoirePasses",
-      wishResShots: "deductionShots"
+    const toggleZoom = () => {
+      const img = document.getElementById("spArtLightboxImg");
+      if (!img) return;
+      img.classList.toggle("is-zoomed");
+      updateZoomBtnText();
     };
-    Object.entries(resourceMap).forEach(([elId, field]) => {
-      document.getElementById(elId)?.addEventListener("input", (e) => {
-        const val = Math.max(0, parseInt(e.target.value, 10) || 0);
-        commitState({
-          ...appState,
-          resources: { ...appState.resources, [field]: val }
-        }, true);
-      });
-    });
+    document.getElementById("btnToggleArtZoom")?.addEventListener("click", toggleZoom);
+    document.getElementById("spArtLightboxImg")?.addEventListener("click", toggleZoom);
 
-    // Add char to planner
-    document.getElementById("btnPlannerAddChar")?.addEventListener("click", () => {
-      const sel = document.getElementById("plannerAddCharSelect");
-      if (sel && sel.value) addCharacterToPlan(sel.value);
-    });
-
-    // Plan items delegation
-    const plansWrap = document.getElementById("spPlansList");
-    plansWrap?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-plan-action]");
-      if (!btn) return;
-      if (btn.dataset.planAction === "build") openBuildModal(btn.dataset.char);
-      if (btn.dataset.planAction === "remove") {
-        const idx = parseInt(btn.dataset.idx, 10);
-        const plans = appState.plans.filter((_, i) => i !== idx);
-        commitState({ ...appState, plans });
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      const lb = document.getElementById("spArtLightbox");
+      if (lb && lb.classList.contains("open")) {
+        closeArtLightbox();
+      } else if (modalCharId) {
+        closeBuildModal();
       }
     });
-    plansWrap?.addEventListener("change", (e) => {
-      const target = e.target;
-      const idx = parseInt(target.dataset.idx, 10);
-      if (Number.isNaN(idx) || !appState.plans[idx]) return;
-      const plans = appState.plans.map(p => ({ ...p, checks: { ...p.checks } }));
-      if (target.dataset.planField) {
-        const f = target.dataset.planField;
-        if (f === "owned") plans[idx].owned = target.checked;
-        else if (f === "curLevel" || f === "tarLevel") plans[idx][f] = Math.max(1, Math.min(90, parseInt(target.value, 10) || 1));
-        else if (f === "motive") plans[idx].motive = target.value;
-      } else if (target.dataset.planCheck) {
-        plans[idx].checks[target.dataset.planCheck] = target.checked;
-      }
-      commitState({ ...appState, plans });
-    });
 
-    // Dailies & Notes
-    document.getElementById("spDailiesList")?.addEventListener("change", (e) => {
-      const key = e.target.dataset.daily;
-      if (!key) return;
-      commitState({
-        ...appState,
-        dailies: { ...appState.dailies, [key]: e.target.checked }
-      });
-    });
-    document.getElementById("btnResetDailies")?.addEventListener("click", () => {
-      commitState({
-        ...appState,
-        dailies: { d_vitality: false, d_commissions: false, d_freetime: false, w_breakthrough: false }
-      });
-      showToast("Checklist diario reiniciado.");
-    });
-    document.getElementById("spPlannerNotes")?.addEventListener("input", (e) => {
-      commitState({ ...appState, notes: e.target.value }, false);
-    });
-
-    // Wishes
-    document.querySelectorAll("[data-banner-btn]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        activeBanner = btn.dataset.bannerBtn;
-        renderWishes();
-      });
-    });
-    document.getElementById("btnPullOne")?.addEventListener("click", () => addPulls(1));
-    document.getElementById("btnPullTen")?.addEventListener("click", () => addPulls(10));
-    document.getElementById("btnReg5Win")?.addEventListener("click", () => register5Star(true));
-    document.getElementById("btnReg5Lose")?.addEventListener("click", () => register5Star(false));
-    document.getElementById("inputManualPity")?.addEventListener("change", (e) => {
-      const cap = activeBanner === "repertoire" ? 100 : 80;
-      const val = Math.max(0, Math.min(cap, parseInt(e.target.value, 10) || 0));
-      const b = appState.banners[activeBanner];
-      commitState({
-        ...appState,
-        banners: { ...appState.banners, [activeBanner]: { ...b, pity: val } }
-      });
-    });
-    document.getElementById("chkManualGuaranteed")?.addEventListener("change", (e) => {
-      const b = appState.banners[activeBanner];
-      commitState({
-        ...appState,
-        banners: { ...appState.banners, [activeBanner]: { ...b, guaranteed: e.target.checked } }
-      });
-    });
-    document.getElementById("wishHistoryList")?.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-del-wish]");
-      if (!btn) return;
-      const idx = parseInt(btn.dataset.delWish, 10);
-      const b = appState.banners[activeBanner];
-      commitState({
-        ...appState,
-        banners: {
-          ...appState.banners,
-          [activeBanner]: { ...b, history: b.history.filter((_, i) => i !== idx) }
-        }
-      });
-    });
+    window.addEventListener("hashchange", handleHashRoute);
 
     // Google Drive sync actions
     document.getElementById("btnSpConnectDrive")?.addEventListener("click", () => SPDriveSync.connectGoogleDrive());
     document.getElementById("btnSpSyncNow")?.addEventListener("click", () => SPDriveSync.syncWithDrive(true).catch(() => {}));
     document.getElementById("btnSpDisconnectDrive")?.addEventListener("click", () => {
       SPDriveSync.disconnectGoogleDrive();
-      showToast("Desconectado de Google Drive.");
+      showToast(T().toastDriveDisconnected);
+    });
+    document.getElementById("chkSpAutoResolve")?.addEventListener("change", (e) => {
+      SPDriveSync.setAutoResolveEnabled(e.target.checked);
     });
     document.getElementById("btnSpUseDrive")?.addEventListener("click", async () => {
       await SPDriveSync.resolveConflict("drive");
       appState = loadState();
       renderAll();
-      showToast("Se cargó el respaldo desde Google Drive.");
+      showToast(T().toastDriveLoaded);
     });
     document.getElementById("btnSpUseLocal")?.addEventListener("click", async () => {
       await SPDriveSync.resolveConflict("local");
       renderAll();
-      showToast("Se subió tu respaldo local a Google Drive.");
+      showToast(T().toastDriveUploaded);
     });
 
     // Export / Import / Reset
@@ -1318,44 +1560,43 @@
         try {
           const parsed = JSON.parse(evt.target.result);
           commitState(parsed);
-          showToast("Respaldo de Silver Palace importado con éxito.");
+          showToast(T().toastImportOk);
         } catch (_) {
-          showToast("El archivo JSON no es válido.");
+          showToast(T().toastImportErr);
         }
       };
       reader.readAsText(file);
     });
     document.getElementById("btnSpResetLocal")?.addEventListener("click", () => {
-      if (!window.confirm("¿Seguro que quieres reiniciar tus datos locales de Silver Palace?")) return;
+      if (!window.confirm(T().toastResetConfirm)) return;
       commitState(SYNC.createDefaultState());
-      showToast("Datos locales de Silver Palace reiniciados.");
+      showToast(T().toastResetDone);
     });
   }
 
   function init() {
-    populateFilterSelects();
     applyLanguage();
     SPDriveSync.onStatusChange((status, message) => {
       renderDriveStatus(status, message);
       if (status === "synced") {
         appState = loadState();
-        renderHeroStats();
-        renderPlanner();
-        renderWishes();
+        renderRoster();
+        renderSyncSummary();
+        if (modalCharId) openBuildModal(modalCharId, false);
       }
     });
 
     try {
       const savedTab = localStorage.getItem(SP_STORAGE_KEYS.ACTIVE_TAB);
-      if (savedTab) switchTab(savedTab);
+      if (savedTab) switchTab(savedTab, false);
     } catch (_) {}
 
     bindEvents();
     renderAll();
+    handleHashRoute();
 
-    if (localStorage.getItem(SP_STORAGE_KEYS.DRIVE_LINKED) === "true" && SPDriveSync.tokenIsFresh()) {
-      SPDriveSync.syncWithDrive(false).catch(() => {});
-    }
+    // Auto-sync silencioso si el usuario conectó Drive aquí o en Genshin Impact
+    SPDriveSync.triggerAutoStartup();
   }
 
   if (document.readyState === "loading") {

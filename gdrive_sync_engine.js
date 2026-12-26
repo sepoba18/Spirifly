@@ -603,6 +603,49 @@
 
   let _gisTokenClient = null;
 
+  function isSharedDriveLinked() {
+    if (Core && typeof Core.isDriveLinked === "function") return Core.isDriveLinked(localStorage);
+    return localStorage.getItem("teyvat_drive_linked") === "true" ||
+      localStorage.getItem("spirifly_drive_linked") === "true" ||
+      localStorage.getItem("spirifly_sp_drive_linked") === "true";
+  }
+
+  function setSharedDriveLinked(linked) {
+    if (Core && typeof Core.setDriveLinked === "function") {
+      Core.setDriveLinked(localStorage, linked);
+      return;
+    }
+    if (linked) {
+      localStorage.setItem("teyvat_drive_linked", "true");
+      localStorage.setItem("spirifly_drive_linked", "true");
+      localStorage.setItem("spirifly_sp_drive_linked", "true");
+    } else {
+      localStorage.setItem("teyvat_drive_linked", "false");
+      localStorage.removeItem("spirifly_drive_linked");
+      localStorage.removeItem("spirifly_sp_drive_linked");
+    }
+  }
+
+  function getSharedDriveEmail() {
+    if (Core && typeof Core.getDriveEmail === "function") return Core.getDriveEmail(localStorage);
+    return localStorage.getItem("teyvat_drive_email") || localStorage.getItem("gdrive_user_email") || "";
+  }
+
+  function setSharedDriveEmail(email) {
+    if (Core && typeof Core.setDriveEmail === "function") {
+      Core.setDriveEmail(localStorage, email);
+      return;
+    }
+    const clean = String(email || "").trim();
+    if (clean) {
+      localStorage.setItem("teyvat_drive_email", clean);
+      localStorage.setItem("gdrive_user_email", clean);
+    } else {
+      localStorage.removeItem("teyvat_drive_email");
+      localStorage.removeItem("gdrive_user_email");
+    }
+  }
+
   function initGoogleTokenClient() {
     if (typeof google === "undefined" || !google.accounts || !google.accounts.oauth2) {
       return null;
@@ -629,7 +672,7 @@
             localStorage.setItem("gdrive_access_token", token);
             localStorage.setItem("gdrive_token_timestamp", String(Date.now()));
             localStorage.setItem("gdrive_token_expires_at", String(Date.now() + (Number(tokenResponse.expires_in) || 3600) * 1000 - 60000));
-            localStorage.setItem("teyvat_drive_linked", "true");
+            setSharedDriveLinked(true);
 
             // Obtener email del usuario autenticado
             try {
@@ -639,7 +682,7 @@
               if (infoRes.ok) {
                 const info = await infoRes.json();
                 if (info.email) {
-                  localStorage.setItem("teyvat_drive_email", info.email);
+                  setSharedDriveEmail(info.email);
                 }
               }
             } catch (err) {
@@ -667,7 +710,7 @@
    * Si el token caducó o no existe, mantiene el guardado local 100% activo sin interrumpir jamás al usuario.
    */
   function triggerAutomaticDriveStartup() {
-    if (localStorage.getItem("teyvat_drive_linked") === "true") {
+    if (isSharedDriveLinked()) {
       const token = localStorage.getItem("gdrive_access_token");
       const tokenTime = parseInt(localStorage.getItem("gdrive_token_timestamp") || "0", 10);
       const isFresh = GoogleDriveSyncEngine.tokenIsFresh();
@@ -687,7 +730,7 @@
     window.addEventListener('online', triggerAutomaticDriveStartup);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') triggerAutomaticDriveStartup(); });
     window.addEventListener("focus", () => {
-      if (localStorage.getItem("teyvat_drive_linked") === "true") {
+      if (isSharedDriveLinked()) {
         const lastSync = parseInt(localStorage.getItem("gdrive_last_focus_sync") || "0", 10);
         if (Date.now() - lastSync > 60000) {
           localStorage.setItem("gdrive_last_focus_sync", String(Date.now()));
@@ -704,7 +747,7 @@
     }
     const client = initGoogleTokenClient();
     if (client) {
-      const savedEmail = localStorage.getItem("teyvat_drive_email") || "";
+      const savedEmail = getSharedDriveEmail();
       const requestOptions = {};
       if (savedEmail) {
         requestOptions.login_hint = savedEmail;
@@ -735,8 +778,8 @@
     localStorage.removeItem("spirifly_sync_base_hash");
     localStorage.removeItem("spirifly_sync_local_hash");
     GoogleDriveSyncEngine.status = 'local';
-    localStorage.setItem("teyvat_drive_linked", "false");
-    localStorage.removeItem("teyvat_drive_email");
+    setSharedDriveLinked(false);
+    setSharedDriveEmail("");
     localStorage.removeItem("teyvat_last_sync");
     if (typeof showSynthToast === "function") {
       showSynthToast("Cuenta de Google desconectada.");
@@ -1175,7 +1218,7 @@
 
     static scheduleSync() {
       localStorage.setItem('spirifly_sync_pending', 'true');
-      this.setStatus(this.tokenIsFresh() ? 'pending' : (localStorage.getItem('teyvat_drive_linked') === 'true' ? 'auth' : 'local'));
+      this.setStatus(this.tokenIsFresh() ? 'pending' : (isSharedDriveLinked() ? 'auth' : 'local'));
       clearTimeout(this._scheduled);
       if (this.tokenIsFresh()) this._scheduled = setTimeout(() => this.syncWithDrive().catch(() => {}), 1500);
     }
@@ -1183,7 +1226,7 @@
     static syncWithDrive(isUserTriggered = false) {
       if (this.status === 'conflict' && !isUserTriggered) return Promise.resolve();
       if (!this.tokenIsFresh()) {
-        this.setStatus(localStorage.getItem('teyvat_drive_linked') === 'true' ? 'auth' : 'local');
+        this.setStatus(isSharedDriveLinked() ? 'auth' : 'local');
         if (isUserTriggered) connectGoogleDrive();
         return Promise.resolve();
       }
@@ -1461,8 +1504,8 @@
     const btnDisconnect = document.getElementById("btnDisconnectGoogleDrive");
     const btnSyncNow = document.getElementById("btnSyncDriveNow");
 
-    const savedEmail = localStorage.getItem("teyvat_drive_email") || "";
-    const isLinked = localStorage.getItem("teyvat_drive_linked") === "true";
+    const savedEmail = getSharedDriveEmail();
+    const isLinked = isSharedDriveLinked();
     const lastSync = localStorage.getItem("teyvat_last_sync") || "--";
     const syncStatus = !isLinked ? 'local' : (!GoogleDriveSyncEngine.tokenIsFresh() ? 'auth' : GoogleDriveSyncEngine.status || (localStorage.getItem('spirifly_sync_pending') ? 'pending' : 'ready'));
     const statusLabels = {local:'Guardado local', auth:'Renovar acceso a Google', ready:'Google Drive conectado', syncing:'Sincronizando…', pending:'Cambios pendientes de sincronizar', synced:'Sincronizado con Google Drive', conflict:'Revisa las dos versiones para continuar', error:'No se pudo sincronizar. Reintenta'};
@@ -1530,7 +1573,7 @@
           e.preventDefault();
           e.stopPropagation();
         }
-        const isLinked = localStorage.getItem("teyvat_drive_linked") === "true";
+        const isLinked = isSharedDriveLinked();
         if (!isLinked) {
           showDriveToast("Conectando con Google Drive... Completa el acceso en la ventana emergente.", "info");
           connectGoogleDrive();

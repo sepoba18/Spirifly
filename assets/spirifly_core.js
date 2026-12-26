@@ -43,14 +43,19 @@
   const OAUTH_CONFIG = {
     defaultClientId: '862973166451-jemrhst4kj0fnr9ik1b4s51kvdjc8koi.apps.googleusercontent.com',
     appDataScope: 'https://www.googleapis.com/auth/drive.appdata email',
+    linkKeys: ['spirifly_drive_linked', 'teyvat_drive_linked', 'spirifly_sp_drive_linked'],
+    autoResolveKey: 'gdrive_auto_resolve_conflict',
     tokenKeys: {
       accessToken: 'gdrive_access_token',
       timestamp: 'gdrive_token_timestamp',
       expiresAt: 'gdrive_token_expires_at',
       email: 'gdrive_user_email',
+      legacyEmail: 'teyvat_drive_email',
       clientId: 'gdrive_client_id'
     }
   };
+
+  const DRIVE_LINK_KEYS = OAUTH_CONFIG.linkKeys;
 
   const GAME_ADAPTERS = new Map();
 
@@ -182,6 +187,56 @@
     store.removeItem(OAUTH_CONFIG.tokenKeys.timestamp);
     store.removeItem(OAUTH_CONFIG.tokenKeys.expiresAt);
     store.removeItem(OAUTH_CONFIG.tokenKeys.email);
+    store.removeItem(OAUTH_CONFIG.tokenKeys.legacyEmail);
+  }
+
+  function isDriveLinked(rawStorage) {
+    const store = createSafeStorage(rawStorage);
+    return DRIVE_LINK_KEYS.some(function (k) {
+      return store.getItem(k) === 'true';
+    });
+  }
+
+  function setDriveLinked(rawStorage, linked) {
+    const store = createSafeStorage(rawStorage);
+    if (linked) {
+      DRIVE_LINK_KEYS.forEach(function (k) {
+        store.setItem(k, 'true');
+      });
+    } else {
+      store.setItem('teyvat_drive_linked', 'false');
+      store.removeItem('spirifly_drive_linked');
+      store.removeItem('spirifly_sp_drive_linked');
+    }
+  }
+
+  function getDriveEmail(rawStorage) {
+    const store = createSafeStorage(rawStorage);
+    return store.getItem(OAUTH_CONFIG.tokenKeys.email) ||
+      store.getItem(OAUTH_CONFIG.tokenKeys.legacyEmail) ||
+      '';
+  }
+
+  function setDriveEmail(rawStorage, email) {
+    const store = createSafeStorage(rawStorage);
+    const clean = String(email || '').trim();
+    if (clean) {
+      store.setItem(OAUTH_CONFIG.tokenKeys.email, clean);
+      store.setItem(OAUTH_CONFIG.tokenKeys.legacyEmail, clean);
+    } else {
+      store.removeItem(OAUTH_CONFIG.tokenKeys.email);
+      store.removeItem(OAUTH_CONFIG.tokenKeys.legacyEmail);
+    }
+  }
+
+  function isAutoResolveEnabled(rawStorage) {
+    const store = createSafeStorage(rawStorage);
+    return store.getItem(OAUTH_CONFIG.autoResolveKey) !== 'false';
+  }
+
+  function setAutoResolveEnabled(rawStorage, enabled) {
+    const store = createSafeStorage(rawStorage);
+    store.setItem(OAUTH_CONFIG.autoResolveKey, String(Boolean(enabled)));
   }
 
   function stableSort(obj, ignoreKeys) {
@@ -345,6 +400,7 @@
   return {
     GAMES: GAMES,
     OAUTH_CONFIG: OAUTH_CONFIG,
+    DRIVE_LINK_KEYS: DRIVE_LINK_KEYS,
     normalizeGameId: normalizeGameId,
     getGameConfig: getGameConfig,
     listGames: listGames,
@@ -358,6 +414,12 @@
     isDriveTokenFresh: isDriveTokenFresh,
     saveDriveToken: saveDriveToken,
     clearDriveToken: clearDriveToken,
+    isDriveLinked: isDriveLinked,
+    setDriveLinked: setDriveLinked,
+    getDriveEmail: getDriveEmail,
+    setDriveEmail: setDriveEmail,
+    isAutoResolveEnabled: isAutoResolveEnabled,
+    setAutoResolveEnabled: setAutoResolveEnabled,
     stableSort: stableSort,
     sha256Fingerprint: sha256Fingerprint,
     driveRequest: driveRequest,

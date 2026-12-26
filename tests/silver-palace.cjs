@@ -21,11 +21,19 @@ async function run() {
   assert.ok(spItems.epiphanies.length >= 25, "Debe incluir las Epiphanies con icono");
   assert.ok(spItems.catalysts.length >= 20, "Debe incluir los Catalysts con icono");
   for (const listName of ["motives", "implements", "epiphanies", "catalysts"]) {
+    const seenNames = new Set();
+    const seenIcons = new Set();
     for (const item of spItems[listName]) {
+      assert.ok(!seenNames.has(item.name), `Nombre duplicado en ${listName}: ${item.name}`);
+      seenNames.add(item.name);
       assert.ok(item.icon, `Falta icono en ${listName}: ${item.name}`);
+      assert.ok(!seenIcons.has(item.icon), `Icono duplicado en ${listName}: ${item.name} (${item.icon})`);
+      seenIcons.add(item.icon);
       assert.ok(item.description && item.description.length > 0, `Falta descripción en ${listName}: ${item.name}`);
       assert.ok(item.descriptionEs && item.descriptionEs.length > 0, `Falta descripción ES en ${listName}: ${item.name}`);
       assert.ok(item.descriptionEn && item.descriptionEn.length > 0, `Falta descripción EN en ${listName}: ${item.name}`);
+      assert.ok(!/[áéíóúñ¿¡]/i.test(item.descriptionEn), `Texto en español dentro de descriptionEn (${item.name})`);
+      assert.ok(!/\b1 stacks\b/i.test(item.descriptionEn), `Grammar typo "1 stacks" en ${item.name}`);
     }
   }
 
@@ -43,6 +51,19 @@ async function run() {
     assert.ok(spData.SP_IDENTITIES[ch.identity], `Identidad inválida en ${ch.name}: ${ch.identity}`);
     assert.ok(spData.SP_ROLES[ch.role], `Rol inválido en ${ch.name}: ${ch.role}`);
     assert.ok(ch.build && ch.build.motiveBis && ch.build.implements && ch.build.epiphany, `Build incompleta en ${ch.name}`);
+    if (ch.id !== "bunsen") {
+      for (const field of ["motiveBis", "motiveAlt"]) {
+        const matchedMotives = spItems.motives.filter(m => ch.build[field].toLowerCase().includes(m.name.toLowerCase()));
+        assert.ok(matchedMotives.length >= 1, `Motive no encontrado en catálogo para ${ch.name} (${field}): ${ch.build[field]}`);
+        for (const m of matchedMotives) {
+          assert.equal(m.identity, ch.identity, `Contradicción de Identidad en ${ch.name} (${ch.identity}): ${m.name} es ${m.identity}`);
+        }
+      }
+      for (const [cat, field] of [["implements", "implements"], ["epiphanies", "epiphany"], ["catalysts", "catalysts"]]) {
+        const matches = spItems[cat].filter(it => ch.build[field].toLowerCase().includes(it.name.toLowerCase()));
+        assert.ok(matches.length >= 1, `Ítem ${cat} no encontrado en catálogo para ${ch.name} (${field}): ${ch.build[field]}`);
+      }
+    }
     assert.ok(Array.isArray(ch.build.teams) && ch.build.teams.length >= 1, `Faltan equipos recomendados en ${ch.name}`);
     for (const team of ch.build.teams) {
       assert.ok(team.label && Array.isArray(team.members) && team.members.length === 4, `Equipo inválido en ${ch.name}`);
@@ -125,16 +146,28 @@ async function run() {
   assert.equal(mono.toNext5Star, 30);
   assert.equal(mono.toGuaranteedFeatured, 30);
 
-  // Guardado local y respaldo en Google Drive aislado
+  // Guardado local y respaldo en Google Drive aislado (sesión compartida desde Genshin)
   mockStorage.setItem("gdrive_access_token", "token_ok");
   mockStorage.setItem("gdrive_token_timestamp", String(Date.now()));
-  mockStorage.setItem("spirifly_sp_drive_linked", "true");
+  mockStorage.setItem("teyvat_drive_linked", "true");
+  mockStorage.setItem("teyvat_drive_email", "usuario@test.com");
+  assert.equal(SP_SYNC.SPDriveSync.isLinked(), true, "Debe detectar sesión vinculada desde Genshin");
+  assert.equal(SP_SYNC.SPDriveSync.getEmail(), "usuario@test.com", "Debe leer el correo compartido desde Genshin");
   const s0 = SP_SYNC.createDefaultState();
   assert.equal(s0.game_id, "silver_palace");
   assert.equal(s0.game, "silver-palace");
   s0.resources.reactorCrystals = 1600;
   s0.banners.repertoire.pity = 42;
+  s0.ownedCharacters = ["detective", "cinderella", "cinderella", "  "];
+  s0.favoriteCharacters = ["cinderella", "tinsley"];
+  s0.buildChecks = { cinderella: { motive: true, implements: true, epiphany: false, catalysts: false } };
   SP_SYNC.saveState(s0);
+  const reloaded = SP_SYNC.loadState();
+  assert.deepEqual(Array.from(reloaded.ownedCharacters), ["detective", "cinderella"], "Debe deduplicar y sanitizar ownedCharacters");
+  assert.deepEqual(Array.from(reloaded.favoriteCharacters), ["cinderella", "tinsley"]);
+  assert.equal(reloaded.buildChecks.cinderella.motive, true);
+  assert.equal(reloaded.buildChecks.cinderella.implements, true);
+  assert.equal(reloaded.buildChecks.cinderella.epiphany, false);
   assert.ok(store.has("spirifly_sp_state_v1"));
   assert.ok(!store.has("main-inventory"), "No debe tocar almacenamiento de Genshin");
 
@@ -142,6 +175,9 @@ async function run() {
   assert.ok(driveFiles.has("spirifly_silver_palace_backup.json"));
   assert.ok(!driveFiles.has("spirifly_genshin_backup.json"), "No debe escribir en el archivo de Genshin");
   assert.equal(driveFiles.get("spirifly_silver_palace_backup.json").payload.banners.repertoire.pity, 42);
+  assert.deepEqual(Array.from(driveFiles.get("spirifly_silver_palace_backup.json").payload.ownedCharacters), ["detective", "cinderella"]);
+  assert.deepEqual(Array.from(driveFiles.get("spirifly_silver_palace_backup.json").payload.favoriteCharacters), ["cinderella", "tinsley"]);
+  assert.equal(driveFiles.get("spirifly_silver_palace_backup.json").payload.buildChecks.cinderella.motive, true);
 
   // 3. Validar HTML/SEO de silver-palace/index.html
   const html = fs.readFileSync(path.join(root, "silver-palace", "index.html"), "utf8");
@@ -150,7 +186,9 @@ async function run() {
   assert.match(html, /<html lang="es">/i);
   assert.ok(html.includes('rel="canonical" href="https://spirifly.app/silver-palace/"'));
   assert.ok(html.includes('src="../assets/privacy.js?v=2"'));
-  assert.ok(html.includes('src="../assets/spirifly_core.js?v=1.0.0"'), "Debe cargar el núcleo compartido spirifly_core.js");
+  assert.ok(html.includes('src="../assets/spirifly_core.js?v=1.1.0"'), "Debe cargar el núcleo compartido spirifly_core.js");
+  assert.ok(html.includes('id="spArtLightbox"'), "Debe incluir el lightbox de arte completo");
+  assert.ok(html.includes('id="chkSpAutoResolve"'), "Debe incluir el toggle de auto-resolución de Drive");
   assert.ok(html.includes('https://accounts.google.com/gsi/client'));
   const localHtmlLinks = [...html.matchAll(/href=["']([^"']+\.html(?:[?#][^"']*)?)["']/gi)]
     .map(m => m[1])
