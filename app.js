@@ -4557,12 +4557,9 @@ async function renderWishesDashboard() {
 
   // 1. Cargar deseos crudos estrictamente para el UID de la cuenta activa
   if (typeof WishEngine !== "undefined") {
-    if (state.activeWishUid && state.activeWishUid !== "default") {
-      let stored = await WishEngine.loadWishesFromStorage(state.activeWishUid);
-      state.rawWishes = stored || [];
-    } else {
-      state.rawWishes = [];
-    }
+    const activeUid = state.activeWishUid || "default";
+    const stored = await WishEngine.loadWishesFromStorage(activeUid);
+    state.rawWishes = stored || [];
   } else {
     state.rawWishes = [];
   }
