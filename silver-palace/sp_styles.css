@@ -614,8 +614,17 @@ body {
   flex-shrink: 0;
 }
 
-.sp-item-thumb[src*="/assets/implements/"],
+.sp-item-thumb[src*="/assets/implements/"] {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  object-fit: cover;
+  background: #141517;
+}
+
 .sp-item-thumb-lg[src*="/assets/implements/"] {
+  width: 72px;
+  height: 72px;
   padding: 0;
   object-fit: cover;
   background: #141517;
@@ -677,6 +686,18 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+.sp-item-card-img-box:has(img[src*="/assets/implements/"]) {
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  overflow: hidden;
+  background: #141517;
+}
+
+.sp-item-card-img-box img[src*="/assets/implements/"] {
+  object-fit: cover;
 }
 
 .sp-item-card-name {
