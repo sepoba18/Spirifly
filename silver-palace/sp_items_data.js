@@ -720,7 +720,7 @@
     {
       "name": "Born With a Silver Spoon",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/born-with-a-silver-spoon.webp?v=2",
+      "icon": "/silver-palace/assets/implements/born-with-a-silver-spoon.webp?v=3",
       "description": "Increases the holder's Ultimate Charge Efficiency by 18%. When the holder unleashes their Ultimate, increases all team characters' ATK by 12% for 50s.",
       "descriptionEs": "Aumenta la Eficiencia de Carga de Ultimate del portador en 18%. Al lanzar su Ultimate, aumenta el ATK de todos los aliados en 12% durante 50 s.",
       "descriptionEn": "Increases the holder's Ultimate Charge Efficiency by 18%. When the holder unleashes their Ultimate, increases all team characters' ATK by 12% for 50s."
@@ -728,7 +728,7 @@
     {
       "name": "Centuries of Wisdom",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/centuries-of-wisdom.webp?v=2",
+      "icon": "/silver-palace/assets/implements/centuries-of-wisdom.webp?v=3",
       "description": "When the holder deals Alba Skill DMG, they gain 1 stack of Precise Planning for 5s. Gaining additional stacks refreshes the duration. Upon reaching 9 stacks of Precise Planning, all Precise Planning stacks are consumed, granting a 24% Break DMG bonus for 20s.",
       "descriptionEs": "Al infligir daño de Habilidad Alba, gana 1 carga de Precise Planning durante 5 s (reinicia duración). Al llegar a 9 cargas, se consumen para otorgar +24% de Daño de Ruptura (Break) durante 20 s.",
       "descriptionEn": "When the holder deals Alba Skill DMG, they gain 1 stack of Precise Planning for 5s. Gaining additional stacks refreshes the duration. Upon reaching 9 stacks of Precise Planning, all Precise Planning stacks are consumed, granting a 24% Break DMG bonus for 20s."
@@ -736,7 +736,7 @@
     {
       "name": "City Grime Alliance",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/city-grime-alliance.webp?v=2",
+      "icon": "/silver-palace/assets/implements/city-grime-alliance.webp?v=3",
       "description": "When dealing Glacies DMG, gain 1 Floral Cluster, up to a maximum of 10. Upon granting a shield to a character in the team, consume all Floral Cluster. Each Floral Cluster increases the target's ATK by 1% and Ultimate Charge Efficiency by 1.5% for 50s.",
       "descriptionEs": "Al infligir daño Glacies, gana 1 Floral Cluster (máx. 10). Al otorgar un escudo a un aliado, consume todas las cargas; cada una aumenta el ATK del objetivo en 1% y su Eficiencia de Carga de Ultimate en 1.5% durante 50 s.",
       "descriptionEn": "When dealing Glacies DMG, gain 1 Floral Cluster, up to a maximum of 10. Upon granting a shield to a character in the team, consume all Floral Cluster. Each Floral Cluster increases the target's ATK by 1% and Ultimate Charge Efficiency by 1.5% for 50s."
@@ -744,7 +744,7 @@
     {
       "name": "Cogs of the City",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/cogs-of-the-city.webp?v=2",
+      "icon": "/silver-palace/assets/implements/cogs-of-the-city.webp?v=3",
       "description": "Increases the holder's Break Exploit by 220. When the holder's Break Exploit exceeds 500, their Break DMG increases by 8.4%.",
       "descriptionEs": "Aumenta el Break Exploit del portador en 220. Cuando supera 500 de Break Exploit, su Daño de Ruptura (Break) aumenta un 8.4%.",
       "descriptionEn": "Increases the holder's Break Exploit by 220. When the holder's Break Exploit exceeds 500, their Break DMG increases by 8.4%."
@@ -752,7 +752,7 @@
     {
       "name": "Elitism",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/elitism.webp?v=2",
+      "icon": "/silver-palace/assets/implements/elitism.webp?v=3",
       "description": "Whenever the holder unleashes a Skill, they gain 1 stack of Lightning. Each stack of Lightning increases the holder's Break DMG by 12% for 20s. Stacks up to 2 times.",
       "descriptionEs": "Cada vez que el portador lanza una Habilidad, gana 1 carga de Lightning (+12% de Daño de Ruptura (Break) cada una durante 20 s, máx. 2 cargas).",
       "descriptionEn": "Whenever the holder unleashes a Skill, they gain 1 stack of Lightning. Each stack of Lightning increases the holder's Break DMG by 12% for 20s. Stacks up to 2 times."
@@ -760,7 +760,7 @@
     {
       "name": "Embers and Flame",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/embers-and-flame.webp?v=2",
+      "icon": "/silver-palace/assets/implements/embers-and-flame.webp?v=3",
       "description": "After unleashing an Ultimate, the holder's CRIT DMG is increased by 48% for 20s.",
       "descriptionEs": "Tras lanzar una Ultimate, el Daño CRIT del portador aumenta en 48% durante 20 s.",
       "descriptionEn": "After unleashing an Ultimate, the holder's CRIT DMG is increased by 48% for 20s."
@@ -768,7 +768,7 @@
     {
       "name": "Flora and Fate",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/flora-and-fate.webp?v=2",
+      "icon": "/silver-palace/assets/implements/flora-and-fate.webp?v=3",
       "description": "When dealing Ignis DMG, the holder increases the ATK of all other characters on the team who share the same Reactor Attribute by 12% for 50s.",
       "descriptionEs": "Al infligir daño Ignis, el portador aumenta en 12% durante 50 s el ATK de todos los aliados que compartan su mismo Atributo Reactor.",
       "descriptionEn": "When dealing Ignis DMG, the holder increases the ATK of all other characters on the team who share the same Reactor Attribute by 12% for 50s."
@@ -776,7 +776,7 @@
     {
       "name": "Hey, Jack",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/hey-jack.webp?v=2",
+      "icon": "/silver-palace/assets/implements/hey-jack.webp?v=3",
       "description": "Hitting an enemy with a Skill or successfully dodging an enemy's Red Flash Attack grants 1 or 3 stacks of All In respectively. Each stack of All In increases the character's Break DMG by 8% for 5s, stacking up to 3 times.",
       "descriptionEs": "Golpear con una Habilidad o esquivar un ataque Red Flash otorga 1 o 3 cargas de All In respectivamente. Cada carga aumenta el Daño de Ruptura (Break) en 8% durante 5 s (máx. 3 cargas).",
       "descriptionEn": "Hitting an enemy with a Skill or successfully dodging an enemy's Red Flash Attack grants 1 or 3 stacks of All In respectively. Each stack of All In increases the character's Break DMG by 8% for 5s, stacking up to 3 times."
@@ -784,7 +784,7 @@
     {
       "name": "Hippocratic Oath",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/hippocratic-oath.webp?v=2",
+      "icon": "/silver-palace/assets/implements/hippocratic-oath.webp?v=3",
       "description": "When the holder restores HP, all team members' ATK increases by 7% for 50s. After the holder unleashes an Ultimate, all team members' Ultimate Charge Efficiency increases by 7% for 50s.",
       "descriptionEs": "Cuando el portador restaura HP, el ATK del equipo aumenta 7% durante 50 s. Tras lanzar una Ultimate, la Eficiencia de Carga de Ultimate del equipo aumenta 7% durante 50 s.",
       "descriptionEn": "When the holder restores HP, all team members' ATK increases by 7% for 50s. After the holder unleashes an Ultimate, all team members' Ultimate Charge Efficiency increases by 7% for 50s."
@@ -792,7 +792,7 @@
     {
       "name": "Illusion of Life",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/illusion-of-life.webp?v=2",
+      "icon": "/silver-palace/assets/implements/illusion-of-life.webp?v=3",
       "description": "Dealing DMG increases the character's Resonance CRIT Multiplier by 13.5% for 16s, stacking up to 3 times.",
       "descriptionEs": "Infligir daño aumenta el Multiplicador CRIT de Resonancia del personaje en 13.5% durante 16 s (máx. 3 cargas).",
       "descriptionEn": "Dealing DMG increases the character's Resonance CRIT Multiplier by 13.5% for 16s, stacking up to 3 times."
@@ -800,7 +800,7 @@
     {
       "name": "Queen's Divine Right",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/queens-divine-right.webp?v=2",
+      "icon": "/silver-palace/assets/implements/queens-divine-right.webp?v=3",
       "description": "Unleashing a Tactical Assault increases the character's Skill DMG by 15%. If the character's CRIT Rate is above 50%, also increases the character's DMG by 12% for 16s.",
       "descriptionEs": "Lanzar un Tactical Assault aumenta el Daño de Habilidad en 15%. Si la Prob. CRIT del personaje supera el 50%, también aumenta su Daño en 12% durante 16 s.",
       "descriptionEn": "Unleashing a Tactical Assault increases the character's Skill DMG by 15%. If the character's CRIT Rate is above 50%, also increases the character's DMG by 12% for 16s."
@@ -808,7 +808,7 @@
     {
       "name": "Retainer's Code",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/retainers-code.webp?v=2",
+      "icon": "/silver-palace/assets/implements/retainers-code.webp?v=3",
       "description": "Unleashing a Tactical Assault grants Elegance to the entire team, increasing Ultimate Charge Efficiency by 10.5% for 50s. If the holder gains a Shield while Elegance is active, all team members gain 7% ATK for 50s.",
       "descriptionEs": "Lanzar un Tactical Assault otorga Elegance al equipo (+10.5% de Eficiencia de Carga de Ultimate durante 50 s). Si el portador recibe un Escudo con Elegance activo, el equipo gana +7% de ATK durante 50 s.",
       "descriptionEn": "Unleashing a Tactical Assault grants Elegance to the entire team, increasing Ultimate Charge Efficiency by 10.5% for 50s. If the holder gains a Shield while Elegance is active, all team members gain 7% ATK for 50s."
@@ -816,7 +816,7 @@
     {
       "name": "Séance Whispers",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/seance-whispers.webp?v=2",
+      "icon": "/silver-palace/assets/implements/seance-whispers.webp?v=3",
       "description": "If the holder's Ultimate Charge Efficiency is at least 125%, using a Tactical Assault increases all team characters' Resonance CRIT Multiplier by 20.2% for 50s.",
       "descriptionEs": "Si la Eficiencia de Carga de Ultimate del portador es de al menos 125%, usar un Tactical Assault aumenta el Multiplicador CRIT de Resonancia de todo el equipo en 20.2% durante 50 s.",
       "descriptionEn": "If the holder's Ultimate Charge Efficiency is at least 125%, using a Tactical Assault increases all team characters' Resonance CRIT Multiplier by 20.2% for 50s."
@@ -824,7 +824,7 @@
     {
       "name": "The Hunter and the Hunted",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/the-hunter-and-the-hunted.webp?v=2",
+      "icon": "/silver-palace/assets/implements/the-hunter-and-the-hunted.webp?v=3",
       "description": "When the holder's Ultimate Charge Efficiency is at least 150%, their ATK is further increased by 12%.",
       "descriptionEs": "Cuando la Eficiencia de Carga de Ultimate del portador es de al menos 150%, su ATK aumenta un 12% adicional.",
       "descriptionEn": "When the holder's Ultimate Charge Efficiency is at least 150%, their ATK is further increased by 12%."
@@ -832,7 +832,7 @@
     {
       "name": "The Pre-Argent Light",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/the-pre-argent-light.webp?v=2",
+      "icon": "/silver-palace/assets/implements/the-pre-argent-light.webp?v=3",
       "description": "If the holder's Ultimate Charge Efficiency is at least 125%, using a Tactical Assault increases all team characters' CRIT DMG by 20.2% for 50s.",
       "descriptionEs": "Si la Eficiencia de Carga de Ultimate del portador es de al menos 125%, usar un Tactical Assault aumenta el Daño CRIT de todo el equipo en 20.2% durante 50 s.",
       "descriptionEn": "If the holder's Ultimate Charge Efficiency is at least 125%, using a Tactical Assault increases all team characters' CRIT DMG by 20.2% for 50s."
@@ -840,7 +840,7 @@
     {
       "name": "To Serve and Protect",
       "rarity": 5,
-      "icon": "/silver-palace/assets/implements/to-serve-and-protect.webp?v=2",
+      "icon": "/silver-palace/assets/implements/to-serve-and-protect.webp?v=3",
       "description": "Increases the holder's Resonance CRIT Multiplier by 28.8%. When the holder's Resonance CRIT Rate is at least 50%, they also gain Thunderous Fury, further increasing their Resonance CRIT Multiplier by 28.8%.",
       "descriptionEs": "Aumenta el Multiplicador CRIT de Resonancia del portador en 28.8%. Si su Prob. CRIT de Resonancia es al menos 50%, gana Thunderous Fury, aumentando su Multiplicador CRIT de Resonancia en 28.8% adicional.",
       "descriptionEn": "Increases the holder's Resonance CRIT Multiplier by 28.8%. When the holder's Resonance CRIT Rate is at least 50%, they also gain Thunderous Fury, further increasing their Resonance CRIT Multiplier by 28.8%."

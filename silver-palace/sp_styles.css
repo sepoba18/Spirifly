@@ -614,6 +614,13 @@ body {
   flex-shrink: 0;
 }
 
+.sp-item-thumb[src*="/assets/implements/"],
+.sp-item-thumb-lg[src*="/assets/implements/"] {
+  padding: 0;
+  object-fit: cover;
+  background: #141517;
+}
+
 .sp-items-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
