@@ -498,7 +498,7 @@
 
   const ROTATION_PRESETS = {
     anastasya_cryo: {
-      name: 'Anastasya (Cryo Carry — v7.3)',
+      name: 'Anastasia (Conducto Estelar — v7.3)',
       enemyLevel: 100,
       baseResPct: 10,
       resShredPct: 40,
@@ -517,29 +517,30 @@
         ]
       },
       setupA: {
-        label: 'Silverdawn R1 (BiS)',
+        label: 'Alba Argéntea R1 (BiS)',
         charLevel: 90,
         scalingStat: 2450,
-        em: 120,
+        em: 140,
         critRate: 85,
         critDmg: 235,
         dmgBonusPct: 96,
-        reactionBonusPct: 0
+        reactionBonusPct: 25
       },
       setupB: {
-        label: 'Arco 4★ F2P R5',
+        label: 'Visión de Jade R5 (F2P)',
         charLevel: 90,
         scalingStat: 2100,
-        em: 80,
+        em: 100,
         critRate: 75,
         critDmg: 195,
         dmgBonusPct: 80,
-        reactionBonusPct: 0
+        reactionBonusPct: 15
       },
       actions: [
-        { name: 'Habilidad Elemental (E)', talentPct: 265, hits: 2, animFrames: 95, hitlagFrames: 0, reaction: 'melt_rev', isDirectTalent: false },
-        { name: 'Definitiva (Q)', talentPct: 420, hits: 3, animFrames: 150, hitlagFrames: 0, reaction: 'melt_rev', isDirectTalent: false },
-        { name: 'Ataques Cargados / Combo', talentPct: 215, hits: 5, animFrames: 420, hitlagFrames: 18, reaction: 'none', isDirectTalent: false }
+        { name: 'Habilidad Elemental (E)', talentPct: 265, hits: 2, animFrames: 95, hitlagFrames: 0, reaction: 'stellar_conduct', isDirectTalent: true },
+        { name: 'Procs Conducto Estelar', talentPct: 0, hits: 5, animFrames: 260, hitlagFrames: 0, reaction: 'stellar_conduct', isDirectTalent: false },
+        { name: 'Definitiva (Q)', talentPct: 420, hits: 3, animFrames: 150, hitlagFrames: 0, reaction: 'stellar_conduct', isDirectTalent: true },
+        { name: 'Ataques Cargados / Combo', talentPct: 215, hits: 5, animFrames: 160, hitlagFrames: 18, reaction: 'none', isDirectTalent: false }
       ]
     },
     mitya_stellar: {
@@ -789,7 +790,7 @@
   };
 
   const STELLAR_CHAR_IDS = new Set([
-    'anastasya', 'danica', 'mitya', 'sandrone', 'odette', 'vesna', 'valeriy'
+    'anastasya', 'danica', 'mitya', 'sandrone', 'odette', 'vesna', 'valeriy', 'alyosha', 'traveler_cryo'
   ]);
   const LUNAR_CHAR_IDS = new Set([
     'flins', 'ineffa', 'nefer', 'lauma', 'zibai', 'columbina', 'linnea'
@@ -802,7 +803,14 @@
     xilonen: { atkPct: 0, flatAtk: 0, dmgBonusPct: 40, em: 0, resShredPct: 36, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
     citlali: { atkPct: 0, flatAtk: 0, dmgBonusPct: 40, em: 0, resShredPct: 20, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 5 },
     nahida: { atkPct: 0, flatAtk: 0, dmgBonusPct: 0, em: 200, resShredPct: 30, defShredPct: 0, critRatePct: 0, isSustain: false, burstCost: 50, particles: 3 },
-    danica: { atkPct: 18, flatAtk: 0, dmgBonusPct: 28, em: 60, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 70, particles: 4 },
+    danica: { atkPct: 20, flatAtk: 0, dmgBonusPct: 25, em: 0, resShredPct: 20, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 70, particles: 4 },
+    odette: { atkPct: 0, flatAtk: 0, dmgBonusPct: 30, em: 120, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: false, burstCost: 60, particles: 4 },
+    vodyanitsa: { atkPct: 20, flatAtk: 0, dmgBonusPct: 28, em: 0, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
+    alyosha: { atkPct: 25, flatAtk: 0, dmgBonusPct: 25, em: 80, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: false, burstCost: 70, particles: 4 },
+    valeriy: { atkPct: 20, flatAtk: 0, dmgBonusPct: 20, em: 60, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 3.5 },
+    durin: { atkPct: 20, flatAtk: 0, dmgBonusPct: 25, em: 0, resShredPct: 20, defShredPct: 0, critRatePct: 0, isSustain: false, burstCost: 60, particles: 4 },
+    iansan: { atkPct: 25, flatAtk: 690, dmgBonusPct: 0, em: 0, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 70, particles: 4 },
+    nicole: { atkPct: 20, flatAtk: 0, dmgBonusPct: 35, em: 0, resShredPct: 15, defShredPct: 0, critRatePct: 0, isSustain: false, burstCost: 60, particles: 4 },
     columbina: { atkPct: 0, flatAtk: 0, dmgBonusPct: 38, em: 90, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
     chevreuse: { atkPct: 40, flatAtk: 0, dmgBonusPct: 0, em: 0, resShredPct: 40, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
     escoffier: { atkPct: 0, flatAtk: 0, dmgBonusPct: 20, em: 0, resShredPct: 40, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
@@ -825,7 +833,10 @@
     { id: 'millelith', match: /tenacidad|millelith/i, bonuses: { atkPct: 20 } },
     { id: 'deepwood', match: /recuerdos del bosque|deepwood/i, bonuses: { resShredPct: 30 } },
     { id: 'instructor', match: /instructor/i, bonuses: { em: 120 } },
-    { id: 'song', match: /sonata de anta[ñn]o|song of days/i, bonuses: { flatAtk: 140 } }
+    { id: 'song', match: /sonata de anta[ñn]o|song of days/i, bonuses: { flatAtk: 140 } },
+    { id: 'furnace', match: /heart of the furnace|coraz[oó]n de la forja|coraz[oó]n del horno/i, bonuses: { atkPct: 12, reactionBonusPct: 50 } },
+    { id: 'silken', match: /silken moon|serenata de la luna/i, bonuses: { em: 120 } },
+    { id: 'celestial_gift', match: /celestial gift|don celestial/i, bonuses: { atkPct: 20, dmgBonusPct: 15 } }
   ];
 
   function detectElementalResonances(members) {
@@ -942,7 +953,7 @@
 
   function _detectArtifactBuffs(setName) {
     const matchedIds = [];
-    const out = { atkPct: 0, flatAtk: 0, dmgBonusPct: 0, em: 0, resShredPct: 0, defShredPct: 0, critRatePct: 0, matchedIds: matchedIds };
+    const out = { atkPct: 0, flatAtk: 0, dmgBonusPct: 0, em: 0, resShredPct: 0, defShredPct: 0, critRatePct: 0, reactionBonusPct: 0, matchedIds: matchedIds };
     const text = String(setName || '');
     for (let i = 0; i < ARTIFACT_TEAM_BUFFS.length; i++) {
       const rule = ARTIFACT_TEAM_BUFFS[i];
@@ -956,6 +967,7 @@
         out.resShredPct += Number(b.resShredPct) || 0;
         out.defShredPct += Number(b.defShredPct) || 0;
         out.critRatePct += Number(b.critRatePct) || 0;
+        out.reactionBonusPct += Number(b.reactionBonusPct) || 0;
       }
     }
     return out;
@@ -1040,7 +1052,14 @@
     { match: /reminiscencia|shimenawa/i, bonus: { dmgBonusPct: 50 } },
     { match: /c[aá]scara|husk/i, bonus: { defPct: 24, dmgBonusPct: 24 } },
     { match: /fragmento de la armon[ií]a|harmonic whimsy/i, bonus: { dmgBonusPct: 54 } },
-    { match: /coraz[oó]n de las profundidades|heart of depth/i, bonus: { dmgBonusPct: 30 } }
+    { match: /coraz[oó]n de las profundidades|heart of depth/i, bonus: { dmgBonusPct: 30 } },
+    { match: /desencanto en las sombras|disenchantment in deep shadows/i, bonus: { atkPct: 18, reactionBonusPct: 40 } },
+    { match: /scarlet proof/i, bonus: { atkPct: 18, critRatePct: 16, reactionBonusPct: 40 } },
+    { match: /vientos alzantes|a day carved from rising winds/i, bonus: { atkPct: 18, critRatePct: 20, dmgBonusPct: 25 } },
+    { match: /night of the sky/i, bonus: { em: 80, critRatePct: 30, reactionBonusPct: 20 } },
+    { match: /long night'?s oath/i, bonus: { dmgBonusPct: 60 } },
+    { match: /finale of the deep galleries/i, bonus: { dmgBonusPct: 60 } },
+    { match: /empyrean sojourn|traves[ií]a emp[ií]rea/i, bonus: { dmgBonusPct: 25 } }
   ];
 
   function getTalentBoostForId(id, externalBoosts) {
@@ -1144,7 +1163,7 @@
     const scale = 1 + (r - 1) * 0.25;
     const w = String(weaponName || '').toLowerCase();
     const personal = { atkPct: 0, flatBaseAtk: 0, em: 0, critRatePct: 0, critDmgPct: 0, dmgBonusPct: 0, erPct: 0 };
-    const team = { atkPct: 0, dmgBonusPct: 0, extraClearParticles: 0 };
+    const team = { atkPct: 0, dmgBonusPct: 0, em: 0, extraClearParticles: 0 };
     let baseAtkEst = 542;
 
     if (/mil soles abrasadores|blazing sun/i.test(w)) {
@@ -1179,6 +1198,23 @@
       baseAtkEst = 608;
       personal.critDmgPct += 66.2;
       personal.atkPct += Math.round(20 * scale);
+    } else if (/marea de la primavera|torrents of spring/i.test(w)) {
+      baseAtkEst = 674;
+      personal.atkPct += 49.6;
+      team.dmgBonusPct += Math.round(20 * scale);
+    } else if (/colmillo leoardiente|blazing lionfang/i.test(w)) {
+      baseAtkEst = 510;
+      personal.erPct += 45.9;
+      personal.atkPct += Math.round(16 * scale);
+    } else if (/visi[oó]n de jade|jade vista/i.test(w)) {
+      baseAtkEst = 510;
+      personal.critDmgPct += 55.1;
+      personal.dmgBonusPct += Math.round(16 * scale);
+    } else if (/eleg[ií]a del fin|elegy for the end/i.test(w)) {
+      baseAtkEst = 608;
+      personal.erPct += 55.1;
+      team.em += Math.round(100 * scale);
+      team.atkPct += Math.round(20 * scale);
     } else if (/rito del flujo|tome of the eternal/i.test(w)) {
       baseAtkEst = 542;
       personal.critDmgPct += 88.2;
@@ -1643,6 +1679,7 @@
       defIgnorePct: Number(extraBuffs.defIgnorePct) || 0,
       critRatePct: Number(extraBuffs.critRatePct) || 0,
       critDmgPct: 0,
+      reactionBonusPct: 0,
       extraElectroParticles: 0,
       extraClearParticles: 0
     };
@@ -1686,7 +1723,7 @@
       teamBuffs.flatAtk += profileFlatAtk + cMod.team.flatAtk;
       teamBuffs.dmgBonusPct += (Number(profile.dmgBonusPct) || 0) + cMod.team.dmgBonusPct + wMod.team.dmgBonusPct;
       teamBuffs.pyroDmgPct += cMod.team.pyroDmgPct;
-      teamBuffs.em += (Number(profile.em) || 0) + cMod.team.em;
+      teamBuffs.em += (Number(profile.em) || 0) + cMod.team.em + (Number(wMod.team.em) || 0);
       teamBuffs.resShredPct += (Number(profile.resShredPct) || 0) + cMod.team.resShredPct;
       teamBuffs.defShredPct += (Number(profile.defShredPct) || 0) + cMod.team.defShredPct;
       teamBuffs.critRatePct += (Number(profile.critRatePct) || 0) + cMod.team.critRatePct;
@@ -1713,6 +1750,7 @@
         teamBuffs.resShredPct += Number(rb.resShredPct) || 0;
         teamBuffs.defShredPct += Number(rb.defShredPct) || 0;
         teamBuffs.critRatePct += Number(rb.critRatePct) || 0;
+        teamBuffs.reactionBonusPct += Number(rb.reactionBonusPct) || 0;
       }
     }
 
@@ -1811,7 +1849,7 @@
         critRate: effCr / 100,
         critDmg: effCd / 100,
         reaction: act.reaction || 'none',
-        reactionBonusPct: (Number(m.reactionBonusPct) || 0) + mods.artMod.personal.reactionBonusPct,
+        reactionBonusPct: (Number(m.reactionBonusPct) || 0) + mods.artMod.personal.reactionBonusPct + teamBuffs.reactionBonusPct,
         isDirectTalent: Boolean(act.isDirectTalent),
         baseResPct: baseResPct,
         resShredPct: teamBuffs.resShredPct,
@@ -2077,15 +2115,43 @@
       id: 'anastasya_stellar',
       name: 'Anastasia Estelar',
       subtitle: 'Conducto Estelar · v7.3',
-      tag: 'v7.3',
-      memberIds: ['anastasya', 'danica', 'mitya', 'xilonen']
+      tag: 'T0 · 7.3',
+      memberIds: ['anastasya', 'danica', 'mitya', 'odette']
     },
     mitya_stellar: {
       id: 'mitya_stellar',
-      name: 'Mitya Premium',
-      subtitle: 'Estelar + Hydro · v7.2',
-      tag: 'Meta',
-      memberIds: ['mitya', 'sandrone', 'columbina', 'xilonen']
+      name: 'Mitya Carry Estelar',
+      subtitle: 'Conducto Estelar · v7.3',
+      tag: 'T0 · 7.3',
+      memberIds: ['mitya', 'anastasya', 'sucrose', 'valeriy']
+    },
+    vesna_stellar_swirl: {
+      id: 'vesna_stellar_swirl',
+      name: 'Vesna Torbellino',
+      subtitle: 'Torbellino Estelar · v7.3',
+      tag: 'T0 · 7.3',
+      memberIds: ['vesna', 'anastasya', 'odette', 'vodyanitsa']
+    },
+    skirk_freeze: {
+      id: 'skirk_freeze',
+      name: 'Skirk Freeze',
+      subtitle: 'Congelado Premium',
+      tag: 'Freeze',
+      memberIds: ['skirk', 'escoffier', 'furina', 'vodyanitsa']
+    },
+    varesa_overload: {
+      id: 'varesa_overload',
+      name: 'Varesa Sobrecarga',
+      subtitle: 'Núcleo Sobrecarga',
+      tag: 'Sobrecarga',
+      memberIds: ['varesa', 'durin', 'chevreuse', 'iansan']
+    },
+    flins_lunar: {
+      id: 'flins_lunar',
+      name: 'Flins Lunar',
+      subtitle: 'Cargado Lunar',
+      tag: 'Lunar',
+      memberIds: ['flins', 'columbina', 'ineffa', 'sucrose']
     },
     mavuika_melt: {
       id: 'mavuika_melt',
@@ -2098,7 +2164,7 @@
       id: 'neuvillette_hyper',
       name: 'Neuvillette Hyper',
       subtitle: 'Cargados Hydro',
-      tag: 'T0',
+      tag: 'T1.5',
       memberIds: ['neuvillette', 'furina', 'kazuha', 'xilonen']
     },
     arlecchino_vape: {

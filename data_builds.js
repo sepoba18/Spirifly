@@ -1,6 +1,6 @@
 // =========================================================================
-// SPIRIFLY - BASE DE DATOS DE BUILDS Y THEORYCRAFTING (GENSHIN 7.2)
-// Auditoría 7.2 verificada con fuentes reales y spirifly_builds MCP (2026-12-07)
+// SPIRIFLY - BASE DE DATOS DE BUILDS Y THEORYCRAFTING (GENSHIN 7.3)
+// Auditoría 7.3 verificada con fuentes reales y spirifly_builds MCP (2026-12-30)
 // =========================================================================
 const CHARACTER_BUILDS_DB = [
   {
@@ -1595,12 +1595,12 @@ const CHARACTER_BUILDS_DB = [
       },
       {
         "name": "Freeze Principiante",
-        "comp": "Kaeya • Rosaria • Bárbara • Sacarosa",
+        "comp": "Kaeya • Rosaria • Bárbara • Sucrose",
         "members": [
           "Kaeya",
           "Rosaria",
           "Bárbara",
-          "Sacarosa"
+          "Sucrose"
         ]
       }
     ],
@@ -10275,6 +10275,17 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
+        "name": "Conducto Estelar 7.3 (Dánica)",
+        "members": [
+          "Wriothesley",
+          "Dánica",
+          "Yae Miko",
+          "Odette"
+        ],
+        "comp": "Wriothesley • Dánica • Yae Miko • Odette",
+        "note": "Mejor variante de Conducto Estelar para Wriothesley en v7.3 gracias al escudo y reducción de RES de Dánica."
+      },
+      {
         "name": "Conducto Estelar Meta 7.2",
         "members": [
           "Wriothesley",
@@ -10284,28 +10295,6 @@ const CHARACTER_BUILDS_DB = [
         ],
         "comp": "Wriothesley • Yae Miko • Odette • Alyosha",
         "note": "Driver Cryo principal para Conducto Estelar con Desencanto en las Sombras Profundas."
-      },
-      {
-        "name": "Conducto Estelar Mitya & Diona",
-        "members": [
-          "Wriothesley",
-          "Yae Miko",
-          "Mitya",
-          "Diona"
-        ],
-        "comp": "Wriothesley • Yae Miko • Mitya • Diona",
-        "note": "Composición cómoda de Conducto Estelar con escudo, curación y bufos de Diona + sub-DPS de Mitya y Yae Miko."
-      },
-      {
-        "name": "Freeze Premium Escoffier",
-        "members": [
-          "Wriothesley",
-          "Escoffier",
-          "Furina",
-          "Vodyanitsa"
-        ],
-        "comp": "Wriothesley • Escoffier • Furina • Vodyanitsa",
-        "note": "Escoffier y Vodyanitsa reducen RES y potencian el daño Cryo continuo en Freeze."
       }
     ],
     "recommendedPanel": {
@@ -10393,8 +10382,8 @@ const CHARACTER_BUILDS_DB = [
     },
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-12-07",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://keqingmains.com/q/wriothesley-quickguide/",
@@ -10403,7 +10392,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/Wriothesley-Best-Builds",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo principal actualizado al meta 7.3 con Dánica."
+      ]
     }
   },
   {
@@ -11568,6 +11560,17 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
+        "name": "Carry Dual Estelar 7.3",
+        "members": [
+          "Anastasia",
+          "Dánica",
+          "Yae Miko",
+          "Odette"
+        ],
+        "comp": "Anastasia • Dánica • Yae Miko • Odette",
+        "note": "Aplicación Electro constante fuera de campo para Anastasia en Modo Honor dentro del meta v7.3."
+      },
+      {
         "name": "Conducto Estelar Premium 7.2",
         "members": [
           "Sandrone",
@@ -11588,17 +11591,6 @@ const CHARACTER_BUILDS_DB = [
         ],
         "comp": "Mitya • Yae Miko • Odette • Valeri",
         "note": "Doble Electro Estelar con gran sinergia off-field junto a Odette y Valeri."
-      },
-      {
-        "name": "Aceleración Clásica",
-        "members": [
-          "Alhaitham",
-          "Yae Miko",
-          "Nahida",
-          "Kuki Shinobu"
-        ],
-        "comp": "Alhaitham • Yae Miko • Nahida • Kuki Shinobu",
-        "note": "Doble Dendro/Electro de alto daño constante en Aceleración."
       }
     ],
     "recommendedPanel": {
@@ -11686,8 +11678,8 @@ const CHARACTER_BUILDS_DB = [
     },
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-12-07",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://keqingmains.com/q/yae-quickguide/",
@@ -11696,7 +11688,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/327533",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo 7.3 actualizado con Anastasia y Dánica."
+      ]
     }
   },
   {
@@ -12604,6 +12599,17 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Ataques Normales (Cargados) > Definitiva (Q) > Habilidad Elemental (E)",
     "metaTeams": [
       {
+        "name": "Conducto Estelar 7.3 con Dánica",
+        "members": [
+          "Sandrone",
+          "Dánica",
+          "Yae Miko",
+          "Odette"
+        ],
+        "comp": "Sandrone • Dánica • Yae Miko • Odette",
+        "note": "Dánica eleva la comodidad y el daño de Sandrone con escudo, Electro fuera de campo y reducción de RES."
+      },
+      {
         "name": "Conducto Estelar Premium",
         "members": [
           "Sandrone",
@@ -12642,8 +12648,8 @@ const CHARACTER_BUILDS_DB = [
     },
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/382107",
@@ -12651,7 +12657,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/297465",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo 7.3 actualizado con Dánica."
+      ]
     }
   },
   {
@@ -13854,6 +13863,17 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales (Ignorar)",
     "metaTeams": [
       {
+        "name": "Conducto Estelar 7.3 (Anastasia & Dánica)",
+        "members": [
+          "Cyno",
+          "Anastasia",
+          "Dánica",
+          "Odette"
+        ],
+        "comp": "Cyno • Anastasia • Dánica • Odette",
+        "note": "Mejor techo de Cyno en v7.3: Anastasia (Modo Amor), Dánica (escudo/shred) y Odette sostienen Conducto Estelar."
+      },
+      {
         "name": "Conducto Estelar 7.2",
         "members": [
           "Cyno",
@@ -13874,17 +13894,6 @@ const CHARACTER_BUILDS_DB = [
         ],
         "comp": "Cyno • Odette • Yae Miko • Mitya",
         "note": "Variante ofensiva con Mitya y Odette maximizando las reacciones de Conducto Estelar en ventana extendida."
-      },
-      {
-        "name": "Quickbloom Clásico",
-        "members": [
-          "Cyno",
-          "Nahida",
-          "Furina",
-          "Baizhu"
-        ],
-        "comp": "Cyno • Nahida • Furina • Baizhu",
-        "note": "Combina Aceleración y Sobreflorecimiento continuo durante toda la Definitiva."
       }
     ],
     "benchmarks": {
@@ -13903,8 +13912,8 @@ const CHARACTER_BUILDS_DB = [
     },
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-12-07",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://keqingmains.com/q/cyno-quickguide/",
@@ -13913,7 +13922,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/315233",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo principal actualizado al meta 7.3 con Anastasia y Dánica."
+      ]
     }
   },
   {
@@ -14563,12 +14575,12 @@ const CHARACTER_BUILDS_DB = [
       {
         "name": "Yaoyao Alhaitham Quicken",
         "members": [
-          "Alhacén",
+          "Alhaitham",
           "Yae Miko",
           "Fischl",
           "Yaoyao"
         ],
-        "comp": "Alhacén • Yae Miko • Fischl • Yaoyao"
+        "comp": "Alhaitham • Yae Miko • Fischl • Yaoyao"
       },
       {
         "name": "Yaoyao Nilou Bloom",
@@ -15235,6 +15247,17 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
+        "name": "Anastasia Hypercarry 7.3",
+        "members": [
+          "Anastasia",
+          "Dánica",
+          "Alyosha",
+          "Odette"
+        ],
+        "comp": "Anastasia • Dánica • Alyosha • Odette",
+        "note": "Alyosha potencia el daño personal de Anastasia en Modo Honor en equipos de Conducto Estelar v7.3."
+      },
+      {
         "name": "Conducto Estelar Premium con Sandrone",
         "members": [
           "Sandrone",
@@ -15276,8 +15299,8 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Definitiva (Q) >> Habilidad Elemental (E) >>> Ataques Normales",
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/606884",
@@ -15285,7 +15308,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/297465",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo 7.3 actualizado con Anastasia y Dánica."
+      ]
     }
   },
   {
@@ -15375,6 +15401,17 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
+        "name": "Torbellino Estelar Premium 7.3 (Anastasia)",
+        "members": [
+          "Vesna",
+          "Anastasia",
+          "Odette",
+          "Vodyanitsa"
+        ],
+        "comp": "Vesna • Anastasia • Odette • Vodyanitsa",
+        "note": "Techo de Torbellino Estelar en v7.3 con Anastasia fuera de campo (Modo Amor) y curación/buff de Vodyanitsa."
+      },
+      {
         "name": "Torbellino Estelar Premium",
         "members": [
           "Vesna",
@@ -15416,8 +15453,8 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Habilidad Elemental (E) ≥ Definitiva (Q) >>> Ataques Normales",
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://www.prydwen.gg/genshin-impact/characters/vesna",
@@ -15426,7 +15463,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/606901",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo premium 7.3 añadido manteniendo a Odette en todas las variantes."
+      ]
     }
   },
   {
@@ -15514,6 +15554,17 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
+        "name": "Vesna + Anastasia Torbellino Estelar (7.3)",
+        "members": [
+          "Vesna",
+          "Anastasia",
+          "Odette",
+          "Vodyanitsa"
+        ],
+        "comp": "Vesna • Anastasia • Odette • Vodyanitsa",
+        "note": "Variante de Torbellino Estelar v7.3 con Vodyanitsa aportando curación y bono de daño."
+      },
+      {
         "name": "Skirk Freeze BiS",
         "members": [
           "Skirk",
@@ -15555,8 +15606,8 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Habilidad Elemental (E) >>> Definitiva (Q) >>> Ataques Normales",
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://keqingmains.com/q/vodyanitsa-quickguide/",
@@ -15565,7 +15616,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/606400",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo 7.3 actualizado con Anastasia."
+      ]
     }
   },
   {
@@ -16939,6 +16993,17 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
+        "name": "Conducto Estelar Techo 7.3",
+        "members": [
+          "Anastasia",
+          "Dánica",
+          "Mitya",
+          "Odette"
+        ],
+        "comp": "Anastasia • Dánica • Mitya • Odette",
+        "note": "Mejor equipo de Conducto Estelar en v7.3; Odette porta Heart of the Furnace (4p) si Dánica usa Tenacidad."
+      },
+      {
         "name": "Conducto Estelar Core",
         "members": [
           "Sandrone",
@@ -16980,8 +17045,8 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Habilidad Elemental (E) >> Definitiva (Q) >>> Ataques Normales",
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/606893",
@@ -16989,7 +17054,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/297465",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo techo 7.3 actualizado con Anastasia y Dánica."
+      ]
     }
   },
   {
@@ -18218,12 +18286,12 @@ const CHARACTER_BUILDS_DB = [
       {
         "name": "Dori Hyperbloom Battery",
         "members": [
-          "Alhacén",
+          "Alhaitham",
           "Dori",
           "Nahida",
           "Xingqiu"
         ],
-        "comp": "Alhacén • Dori • Nahida • Xingqiu"
+        "comp": "Alhaitham • Dori • Nahida • Xingqiu"
       },
       {
         "name": "Dori Aggravate Energy",
@@ -20622,10 +20690,10 @@ const CHARACTER_BUILDS_DB = [
         "members": [
           "Nilou",
           "Collei",
-          "Viajera",
+          "Viajero Dendro",
           "Kokomi"
         ],
-        "comp": "Nilou • Collei • Viajera • Kokomi"
+        "comp": "Nilou • Collei • Viajero Dendro • Kokomi"
       },
       {
         "name": "Keqing Aggravate Collei",
@@ -21982,6 +22050,17 @@ const CHARACTER_BUILDS_DB = [
     },
     "metaTeams": [
       {
+        "name": "Conducto Estelar 7.3 (con Anastasia)",
+        "members": [
+          "Anastasia",
+          "Viajero Cryo",
+          "Odette",
+          "Mitya"
+        ],
+        "comp": "Anastasia • Viajero Cryo • Odette • Mitya",
+        "note": "Habilitación dual Estelar Cryo en v7.3 potenciando a Anastasia y Mitya en Conducto Estelar."
+      },
+      {
         "name": "Torbellino Estelar con Mizuki",
         "members": [
           "Viajero Cryo",
@@ -22020,8 +22099,8 @@ const CHARACTER_BUILDS_DB = [
     },
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/613906",
@@ -22029,7 +22108,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/297465",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo 7.3 actualizado con Anastasia y Mitya."
+      ]
     }
   },
   {
@@ -22110,11 +22192,11 @@ const CHARACTER_BUILDS_DB = [
     "metaTeams": [
       {
         "name": "Kinich Burning / Burgeon",
-        "comp": "Kinich • Viajero • Émilie • Bennett",
+        "comp": "Kinich • Viajero • Emilie • Bennett",
         "members": [
           "Kinich",
           "Viajero",
-          "Émilie",
+          "Emilie",
           "Bennett"
         ]
       },
@@ -22258,6 +22340,28 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Ataques Normales (Cargado) > Habilidad Elemental (E) > Definitiva (Q)",
     "metaTeams": [
       {
+        "name": "Conducto Estelar Techo 7.3",
+        "members": [
+          "Mitya",
+          "Anastasia",
+          "Odette",
+          "Dánica"
+        ],
+        "comp": "Mitya • Anastasia • Odette • Dánica",
+        "note": "Techo actual en v7.3: sinergia completa de Conducto Estelar entre Anastasia, Dánica, Mitya y Odette."
+      },
+      {
+        "name": "Mitya Carry + Anastasia Soporte (7.3)",
+        "members": [
+          "Mitya",
+          "Anastasia",
+          "Sucrose",
+          "Valeri"
+        ],
+        "comp": "Mitya • Anastasia • Sucrose • Valeri",
+        "note": "Variante de Mitya en campo con Anastasia en Modo Amor, reducción de RES Anemo y escudo Electro de Valeri."
+      },
+      {
         "name": "Conducto Estelar On-Field",
         "members": [
           "Mitya",
@@ -22267,23 +22371,12 @@ const CHARACTER_BUILDS_DB = [
         ],
         "comp": "Mitya • Yae Miko • Odette • Valeri",
         "note": "Equipo principal 7.2: Valeri aporta escudo y buff Electro; Odette sostiene Conducto Estelar."
-      },
-      {
-        "name": "Doble Carry Estelar (Mitya Off-Field)",
-        "members": [
-          "Sandrone",
-          "Mitya",
-          "Yae Miko",
-          "Odette"
-        ],
-        "comp": "Sandrone • Mitya • Yae Miko • Odette",
-        "note": "Mitya mantiene el aura móvil de Polestar para Sandrone."
       }
     ],
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/606906",
@@ -22291,7 +22384,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/297465",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipos propagados al meta 7.3 con Anastasia y Dánica."
+      ]
     },
     "statPriority": {
       "sands": "Maestría Elemental",
@@ -22404,6 +22500,17 @@ const CHARACTER_BUILDS_DB = [
     "talentPriority": "Ataques Normales (Cargado Especial) > Habilidad Elemental (E - Escudo) > Definitiva (Q)",
     "metaTeams": [
       {
+        "name": "Mitya + Anastasia Soporte (7.3)",
+        "members": [
+          "Mitya",
+          "Anastasia",
+          "Sucrose",
+          "Valeri"
+        ],
+        "comp": "Mitya • Anastasia • Sucrose • Valeri",
+        "note": "Valeri aporta escudo y buff Electro para Mitya en campo con Anastasia en Modo Amor."
+      },
+      {
         "name": "Conducto Estelar con Mitya",
         "members": [
           "Mitya",
@@ -22428,8 +22535,8 @@ const CHARACTER_BUILDS_DB = [
     ],
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-30",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/606889",
@@ -22437,7 +22544,10 @@ const CHARACTER_BUILDS_DB = [
         "https://game8.co/games/Genshin-Impact/archives/297465",
         "spirifly_builds MCP"
       ],
-      "pending": []
+      "pending": [],
+      "decisions": [
+        "Equipo 7.3 actualizado con Mitya y Anastasia."
+      ]
     },
     "statPriority": {
       "sands": "ATQ%",
@@ -22472,8 +22582,8 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 5,
     "weaponType": "Claymore",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Danica.png",
-    "tier": "Preliminar 7.3",
-    "role": "Soporte con escudo y reducción de RES / Sub-DPS Conducto Estelar · Preliminar 7.3",
+    "tier": "T0 (SS) Support",
+    "role": "Soporte Electro, Escudo & Reductor de RES Cryo/Electro de Conducto Estelar",
     "roleCategory": "support",
     "scalingType": "ATK",
     "scalingLabel": "ATQ% y Recarga de Energía",
@@ -22482,23 +22592,23 @@ const CHARACTER_BUILDS_DB = [
         "weaponId": "12517",
         "name": "Marea de la Primavera",
         "rarity": 5,
-        "type": "Arma característica",
-        "note": "Mandoble 5★ insignia de v7.3 (Torrents of Spring en EN).",
+        "type": "BiS 5★",
+        "note": "Mandoble insignia de v7.3 (Torrents of Spring en EN). Alto ATQ base y ATQ% para maximizar escudo y buffs de Conducto Estelar.",
         "reviewedNote": true
       },
       {
         "weaponId": "12401",
         "name": "Gran Espada de Favonius",
         "rarity": 4,
-        "type": "Soporte / Energía del equipo",
-        "note": "Opción 4★ más consistente en guías preliminares para cubrir 160–250% de Recarga.",
+        "type": "Mejor 4★ Soporte / Energía",
+        "note": "Opción 4★ más consistente para cubrir Recarga de Energía y alimentar al resto del equipo.",
         "reviewedNote": true
       },
       {
         "weaponId": "12438",
         "name": "Colmillo Leoardiente",
         "rarity": 4,
-        "type": "Arma de evento 7.3 (F2P)",
+        "type": "Mejor 4★ F2P (Evento 7.3)",
         "note": "Mandoble 4★ gratuito del evento principal 7.3 (Blazing Lionfang en EN) con Recarga y bono de ATQ fuera de campo.",
         "reviewedNote": true
       },
@@ -22507,7 +22617,7 @@ const CHARACTER_BUILDS_DB = [
         "name": "Superespada Mágica Suprema",
         "rarity": 4,
         "type": "Alternativa 4★ ATQ% y Recarga",
-        "note": "Alternativa F2P ya disponible en Spirifly.",
+        "note": "Buena alternativa F2P de ATQ% y Recarga de Energía.",
         "reviewedNote": true
       },
       {
@@ -22515,44 +22625,44 @@ const CHARACTER_BUILDS_DB = [
         "name": "Lápida del Lobo",
         "rarity": 5,
         "type": "Alternativa 5★ ATQ%",
-        "note": "Útil para acercarse al umbral alto de ATQ si la Recarga queda cubierta en artefactos.",
+        "note": "Ideal para alcanzar umbrales altos de ATQ si la Recarga queda cubierta mediante artefactos.",
         "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
         "set": "Heart of the Furnace (4 piezas)",
-        "type": "Soporte Conducto Estelar",
-        "bonus": "Set ya existente en Spirifly (15048); opción prioritaria de soporte en guías preliminares si ningún aliado lo lleva.",
+        "type": "BiS Soporte Conducto Estelar",
+        "bonus": "ATQ +18% (2p); +12% ATQ y +50% daño de Conducto/Torbellino Estelar al equipo fuera de campo (4p). Usar si ningún otro aliado lo porta.",
         "reviewedBonus": true
       },
       {
         "set": "Tenacidad de la Geoarmada (4 piezas)",
-        "type": "Alternativa Soporte (ATQ y Escudo)",
-        "bonus": "Alternativa cuando otro compañero ya porta Heart of the Furnace.",
+        "type": "BiS Alternativo Soporte (ATQ y Escudo)",
+        "bonus": "+20% ATQ al equipo y +30% fuerza de escudo. Opción recomendada cuando Odette u otro aliado ya porta Heart of the Furnace.",
         "reviewedBonus": true
       },
       {
         "set": "Desencanto en las Sombras Profundas (4 piezas)",
-        "type": "Sub-DPS / Limpieza en campo",
-        "bonus": "Opción preliminar enfocada en daño personal de Conducto Estelar.",
+        "type": "Variante Sub-DPS / Daño Personal",
+        "bonus": "Alternativa orientada a maximizar el daño personal de Dánica en composiciones de Conducto Estelar.",
         "reviewedBonus": true
       }
     ],
     "mainStats": {
       "sands": "ATQ% / Recarga de Energía%",
       "goblet": "ATQ%",
-      "circlet": "ATQ% (o Prob. Crítica con Favonius)"
+      "circlet": "ATQ% (o Prob. Crítica con Favonius / Sub-DPS)"
     },
     "substatsPriority": [
-      "Recarga de Energía%: 160%–250% según equipo y arma",
-      "ATQ% (meta preliminar alta para maximizar escudo y bono de ATQ)",
-      "Prob. Crítica si porta Gran Espada de Favonius"
+      "Recarga de Energía%: 140%–180% (hasta 200%+ sin Favonius ni doble Electro)",
+      "ATQ% (prioridad máxima para escalar escudo y buff de Conducto Estelar)",
+      "Prob. Crítica / Daño Crítico (priorizar Prob. CRIT si usa Gran Espada de Favonius)"
     ],
     "talentPriority": "Habilidad Elemental (E) > Habilidad Definitiva (Q) > Ataques Normales",
     "metaTeams": [
       {
-        "name": "Soporte de Anastasia (Conducto Estelar)",
+        "name": "Conducto Estelar Techo 7.3 (Anastasia)",
         "members": [
           "Anastasia",
           "Dánica",
@@ -22560,10 +22670,10 @@ const CHARACTER_BUILDS_DB = [
           "Odette"
         ],
         "comp": "Anastasia • Dánica • Mitya • Odette",
-        "note": "Dánica provee escudo, aplicación Electro fuera de campo y reducción de RES Cryo/Electro."
+        "note": "Equipo premium de Conducto Estelar v7.3: Dánica aporta escudo, aplicación Electro constante y reducción de RES Cryo/Electro."
       },
       {
-        "name": "Conducto Estelar con Wriothesley",
+        "name": "Conducto Estelar con Wriothesley (7.3)",
         "members": [
           "Wriothesley",
           "Dánica",
@@ -22571,29 +22681,56 @@ const CHARACTER_BUILDS_DB = [
           "Odette"
         ],
         "comp": "Wriothesley • Dánica • Yae Miko • Odette",
-        "note": "Alternativa sin Anastasia aprovechando la sinergia de Conducto Estelar."
+        "note": "Excelente alternativa sin Anastasia aprovechando el escudo y los buffs de Conducto Estelar de Dánica."
+      },
+      {
+        "name": "Conducto Estelar con Cyno (7.3)",
+        "members": [
+          "Cyno",
+          "Anastasia",
+          "Dánica",
+          "Odette"
+        ],
+        "comp": "Cyno • Anastasia • Dánica • Odette",
+        "note": "Maximiza la duración y supervivencia de Cyno en equipos de Conducto Estelar de v7.3."
       }
     ],
     "review": {
-      "status": "preliminary",
+      "status": "verified",
       "targetVersion": "7.3",
-      "date": "2026-12-14",
+      "date": "2026-12-30",
       "sourceConsulted": true,
-      "hideUnverifiedBenchmarks": true,
+      "hideUnverifiedBenchmarks": false,
+      "sourceUrl": "https://www.icy-veins.com/genshin-impact/danica-guide-best-builds",
       "crossCheckedSources": [
         "https://genshin.hoyoverse.com/es/news/detail/167656",
         "https://www.icy-veins.com/genshin-impact/danica-guide-best-builds",
-        "https://mobalytics.gg/genshin-impact/characters/danica"
+        "https://mobalytics.gg/genshin-impact/characters/danica",
+        "https://www.prydwen.gg/genshin-impact/tier-list",
+        "spirifly_builds MCP"
       ],
-      "pending": [
-        "Validar tras el lanzamiento si Travesía Empírea (15050) entra como opción secundaria frente a Heart of the Furnace / Tenacidad."
-      ],
+      "pending": [],
       "decisions": [
-        "IDs oficiales confirmados en predescarga: Dánica (10000147), Marea de la Primavera (12517), Colmillo Leoardiente (12438).",
-        "La demo oficial (167656) la presenta como jefa de las sirvientas del Palacio Invernal, Electro Mandoble con rol defensivo/soporte y ofensivo en momentos críticos.",
-        "Las guías preliminares coinciden en priorizar E > Q > Normales, acumulación de ATQ% y 160–250% de Recarga; se mantiene el contraste de artefactos como preliminar."
-      ],
-      "sourceUrl": "https://www.icy-veins.com/genshin-impact/danica-guide-best-builds"
+        "Promovida a ficha definitiva v7.3 (T0 SS Soporte) tras el lanzamiento del 16 dic 2026.",
+        "Travesía Empírea (Empyrean Sojourn, 15050) descartado para Dánica: su bono de 4p exige aliados Iluminados (Enlightened) de Liyue (sistema v7.4).",
+        "Confirmado escalado triple ATQ% con 140%–180% ER% según equipo y arma (Marea de la Primavera / Favonius / Colmillo Leoardiente)."
+      ]
+    },
+    "benchmarks": {
+      "hp": "17,000+",
+      "atk": "2,800 – 3,400+ ATQ",
+      "def": "800",
+      "em": "100 – 200 ME (opcional)",
+      "er": "150% – 180% ER",
+      "crit": "40% – 55% CR (con Favonius) / 100%+ CD"
+    },
+    "recommendedPanel": {
+      "hp": "17,000+",
+      "atk": "2,800 – 3,400+ ATQ",
+      "def": "800",
+      "em": "100 – 200 ME (opcional)",
+      "er": "150% – 180% ER",
+      "crit": "40% – 55% CR (con Favonius) / 100%+ CD"
     }
   },
   {
@@ -22606,8 +22743,8 @@ const CHARACTER_BUILDS_DB = [
     "rarity": 5,
     "weaponType": "Bow",
     "icon": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Anastasya.png",
-    "tier": "Preliminar 7.3",
-    "role": "DPS en campo (Honor) / Soporte Estelar fuera de campo (Amor) · Preliminar 7.3",
+    "tier": "T0 (SS) Main DPS",
+    "role": "Main DPS en campo (Modo Honor) / Soporte & Sub-DPS Estelar fuera de campo (Modo Amor)",
     "roleCategory": "main_dps",
     "scalingType": "ATK_CRIT",
     "scalingLabel": "ATQ% y Daño Crítico (Reacciones Estelares)",
@@ -22616,8 +22753,16 @@ const CHARACTER_BUILDS_DB = [
         "weaponId": "15517",
         "name": "Alba Argéntea",
         "rarity": 5,
-        "type": "Arma característica",
-        "note": "Arco 5★ insignia de v7.3 (Silverdawn en EN).",
+        "type": "BiS 5★ (Modo Honor & Amor)",
+        "note": "Arco 5★ insignia de v7.3 (Silverdawn en EN). Maximiza tanto su daño personal en campo como su aporte Estelar.",
+        "reviewedNote": true
+      },
+      {
+        "weaponId": "15503",
+        "name": "Elegía del Fin",
+        "rarity": 5,
+        "type": "BiS 5★ Soporte (Modo Amor)",
+        "note": "Opción 5★ óptima fuera de campo: cubre Recarga de Energía y aporta bono grupal de ATQ% y Maestría Elemental.",
         "reviewedNote": true
       },
       {
@@ -22625,15 +22770,7 @@ const CHARACTER_BUILDS_DB = [
         "name": "Aqua Simulacra",
         "rarity": 5,
         "type": "Alternativa 5★ CRIT",
-        "note": "Opción preliminar por alto Daño Crítico; confirmar interacción con escala y pasiva al salir la ficha oficial.",
-        "reviewedNote": true
-      },
-      {
-        "weaponId": "15512",
-        "name": "El Primer Gran Número de Magia",
-        "rarity": 5,
-        "type": "Alternativa 5★ ATQ / CRIT",
-        "note": "Alternativa preliminar de Daño Crítico y ATQ%.",
+        "note": "Excelente opción de DPS en campo gracias a su alto Daño Crítico y bono de daño general.",
         "reviewedNote": true
       },
       {
@@ -22641,45 +22778,60 @@ const CHARACTER_BUILDS_DB = [
         "name": "Estrella Invernal",
         "rarity": 5,
         "type": "Alternativa 5★ Prob. Crítica",
-        "note": "Vigilar no sobrepasar 100% de Prob. Crítica al combinar con Advenimiento de una Época (4p).",
+        "note": "Muy fuerte en Modo Honor; vigilar no sobrepasar 100% Prob. Crítica junto a Advenimiento de una Época (4p).",
+        "reviewedNote": true
+      },
+      {
+        "weaponId": "15435",
+        "name": "Visión de Jade",
+        "rarity": 4,
+        "type": "Mejor 4★ F2P (DPS)",
+        "note": "Mejor alternativa 4★ de daño (Jade Vista R5) para jugar a Anastasia en campo.",
         "reviewedNote": true
       },
       {
         "weaponId": "15401",
         "name": "Arco de Favonius",
         "rarity": 4,
-        "type": "Alternativa 4★ Soporte (Modo Amor)",
-        "note": "Útil en rol fuera de campo si el equipo necesita energía adicional.",
+        "type": "Mejor 4★ Soporte (Modo Amor)",
+        "note": "Excelente fuera de campo para facilitar las rotaciones de energía en equipos Estelares exigentes.",
         "reviewedNote": true
       }
     ],
     "bestArtifacts": [
       {
         "set": "Advenimiento de una Época (4 piezas)",
-        "type": "Principal preliminar (Set nuevo 7.3)",
-        "bonus": "ATQ +18% (2p); +20% Prob. CRIT de Daño Cryo y +20% adicional si es Destello Estelar (4p).",
+        "type": "BiS On-Field DPS (Modo Honor · 7.3)",
+        "bonus": "ATQ +18% (2p); +20% Prob. CRIT de Daño Cryo y +20% adicional en Destello Estelar (4p), permitiendo Tiara de Daño Crítico.",
+        "reviewedBonus": true
+      },
+      {
+        "set": "Heart of the Furnace (4 piezas)",
+        "type": "BiS Soporte Off-Field (Modo Amor)",
+        "bonus": "ATQ +18% (2p); +12% ATQ y +50% daño de Conducto/Torbellino Estelar para todo el equipo incluso fuera de campo (4p).",
         "reviewedBonus": true
       },
       {
         "set": "Desencanto en las Sombras Profundas (4 piezas)",
-        "type": "Alternativa / Sub-DPS Estelar",
-        "bonus": "Set ya existente en Spirifly (15046); recomendado por guías preliminares cuando se juega Conducto Estelar.",
+        "type": "Alternativa Sub-DPS / Conducto Estelar",
+        "bonus": "Alternativa sólida cuando se prioriza daño personal en reacciones de Conducto Estelar.",
         "reviewedBonus": true
       }
     ],
     "mainStats": {
-      "sands": "ATQ%",
+      "sands": "ATQ% (Honor) / Recarga de Energía% o ATQ% (Amor)",
       "goblet": "ATQ% / Bono de Daño Cryo",
-      "circlet": "Daño Crítico / Prob. Crítica"
+      "circlet": "Daño Crítico (con Advenimiento 4p) / Prob. Crítica"
     },
     "substatsPriority": [
-      "Prob. Crítica / Daño Crítico (cuidar tope de Prob. Crítica si usa Advenimiento de una Época 4p)",
-      "ATQ% > Recarga de Energía% > Maestría Elemental"
+      "Recarga de Energía%: ~110% Modo Honor / ~140% Modo Amor",
+      "Prob. Crítica (máx. ~60% base con Advenimiento 4p) / Daño Crítico",
+      "ATQ% > Maestría Elemental"
     ],
     "talentPriority": "Habilidad Elemental (E) > Habilidad Definitiva (Q) > Ataques Normales",
     "metaTeams": [
       {
-        "name": "Conducto Estelar Snezhnaya (Preliminar)",
+        "name": "Conducto Estelar Premium (Meta 7.3)",
         "members": [
           "Anastasia",
           "Dánica",
@@ -22687,42 +22839,70 @@ const CHARACTER_BUILDS_DB = [
           "Odette"
         ],
         "comp": "Anastasia • Dánica • Mitya • Odette",
-        "note": "Núcleo preliminar de Conducto Estelar con Dánica aportando escudo, Electro fuera de campo y reducción de RES Cryo/Electro."
+        "note": "Equipo techo de v7.3: Dánica aporta escudo y reducción de RES Cryo/Electro, mientras Odette y Mitya amplifican Conducto Estelar."
       },
       {
-        "name": "Carry Dual Estelar (Preliminar)",
+        "name": "Anastasia Hypercarry Flexible (7.3)",
         "members": [
           "Anastasia",
           "Dánica",
-          "Yae Miko",
+          "Alyosha",
           "Odette"
         ],
-        "comp": "Anastasia • Dánica • Yae Miko • Odette",
-        "note": "Enfocado en Anastasia modo Honor en campo con aplicación Electro constante."
+        "comp": "Anastasia • Dánica • Alyosha • Odette",
+        "note": "Variante centrada en el daño personal de Anastasia en Modo Honor; Yae Miko es alternativa directa a Alyosha."
+      },
+      {
+        "name": "Torbellino Estelar con Vesna (7.3)",
+        "members": [
+          "Anastasia",
+          "Vesna",
+          "Odette",
+          "Vodyanitsa"
+        ],
+        "comp": "Anastasia • Vesna • Odette • Vodyanitsa",
+        "note": "Anastasia opera como soporte/sub-DPS Estelar fuera de campo (Modo Amor) potenciando el Torbellino Estelar de Vesna."
       }
     ],
     "review": {
-      "status": "preliminary",
+      "status": "verified",
       "targetVersion": "7.3",
-      "date": "2026-12-14",
+      "date": "2026-12-30",
       "sourceConsulted": true,
-      "hideUnverifiedBenchmarks": true,
+      "hideUnverifiedBenchmarks": false,
+      "sourceUrl": "https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds",
       "crossCheckedSources": [
         "https://genshin.hoyoverse.com/es/news/detail/167566",
         "https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds",
-        "https://mobalytics.gg/genshin-impact/characters/anastasya"
+        "https://mobalytics.gg/genshin-impact/characters/anastasya",
+        "https://www.prydwen.gg/genshin-impact/tier-list",
+        "spirifly_builds MCP"
       ],
-      "pending": [
-        "Validar requisitos exactos de Recarga de Energía y tope de Prob. Crítica tras el lanzamiento del 16 dic 2026."
-      ],
+      "pending": [],
       "decisions": [
-        "IDs oficiales confirmados en predescarga: Anastasia (10000149), Alba Argéntea (15517), Advenimiento de una Época (15049).",
-        "La demo oficial (167566) confirma rol dual Cryo Arco (modo Honor en campo y modo Amor fuera de campo) alrededor de reacciones Estelares.",
-        "Las guías preliminares divergen entre Advenimiento de una Época (4p) y Desencanto en las Sombras Profundas (4p) según rol en campo vs sub-DPS; se mantienen ambas como preliminares."
-      ],
-      "sourceUrl": "https://www.icy-veins.com/genshin-impact/anastasya-guide-best-builds"
+        "Promovida a ficha definitiva v7.3 (T0 SS) tras el lanzamiento del 16 dic 2026.",
+        "Confirmados Advenimiento de una Época (4p) para Modo Honor (on-field) y Heart of the Furnace (4p) para Modo Amor (off-field).",
+        "Confirmados Visión de Jade (15435) como mejor 4★ F2P de daño y Elegía del Fin (15503) / Arco de Favonius (15401) para Modo Amor."
+      ]
+    },
+    "benchmarks": {
+      "hp": "16,000+",
+      "atk": "2,100 – 2,500+ ATQ",
+      "def": "750",
+      "em": "100 – 200 ME",
+      "er": "110% (Honor) / 140% (Amor)",
+      "crit": "55% – 60% CR (+40% set) / 210%+ CD"
+    },
+    "recommendedPanel": {
+      "hp": "16,000+",
+      "atk": "2,100 – 2,500+ ATQ",
+      "def": "750",
+      "em": "100 – 200 ME",
+      "er": "110% (Honor) / 140% (Amor)",
+      "crit": "55% – 60% CR (+40% set) / 210%+ CD"
     }
   }
+
 ];
 
 // Completar fichas sin recurrir a estadísticas ni talentos genéricos.

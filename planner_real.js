@@ -1318,6 +1318,34 @@ function renderRosterModalGrid() {
 
 
 
+function matchesPlannerCharAlias(search, plain) {
+  if (!search || !plain) return false;
+  const s = search.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+  const p = plain.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (p.includes(s)) return true;
+  const aliasPairs = [
+    [["columbina", "damselette"], ["colombina", "columbina"]],
+    [["anastasya", "anastasia", "tsaritsa", "zarina"], ["anastasia", "anastasya"]],
+    [["danica"], ["danica"]],
+    [["valeriy", "valeri"], ["valeri", "valeriy"]],
+    [["sucrose", "sacarosa"], ["sacarosa", "sucrose"]],
+    [["arlechino", "arlecchino"], ["arlecchino"]],
+    [["scaramouche", "wanderer"], ["trotamundos", "wanderer"]],
+    [["childe", "tartaglia"], ["tartaglia"]],
+    [["baal", "ei", "raiden"], ["raiden"]],
+    [["alhaitham", "alhacen"], ["alhacen", "alhaitham"]],
+    [["marionette", "sandrone"], ["sandrone"]],
+    [["traveler", "traveller", "aether", "lumine", "viajera", "viajero"], ["viajero"]]
+  ];
+  for (let i = 0; i < aliasPairs.length; i++) {
+    const [queries, targets] = aliasPairs[i];
+    if (queries.some(q => q.includes(s) || s.includes(q)) && targets.some(t => p.includes(t))) {
+      return true;
+    }
+  }
+  return false;
+}
+
   const filtered = allAvailableChars.filter((ch) => {
     if (f.element && ch.element !== f.element) return false;
     if (f.weapon && ch.weapon !== f.weapon) return false;
@@ -1327,16 +1355,7 @@ function renderRosterModalGrid() {
       const curLang = (typeof state !== "undefined" && state.lang) || "es";
       const plain = ch.name.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       const trans = (typeof getCharacterTranslatedName === "function") ? getCharacterTranslatedName(ch.name, curLang).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
-      let matches = plain.includes(search) || trans.includes(search) || (ch.sharedProgression === "traveler" && ["traveler", "traveller", "aether", "lumine", "viajera"].some(alias => alias.includes(search)));
-      if (!matches) {
-        if (search === "columbina" && plain.includes("colombina")) matches = true;
-        else if (search === "arlechino" && plain.includes("arlecchino")) matches = true;
-        else if (search === "scaramouche" && plain.includes("trotamundos")) matches = true;
-        else if (search === "childe" && plain.includes("tartaglia")) matches = true;
-        else if (search === "baal" && plain.includes("raiden")) matches = true;
-        else if (search === "alhaitham" && plain.includes("alhacen")) matches = true;
-        else if (search === "marionette" && plain.includes("sandrone")) matches = true;
-      }
+      let matches = plain.includes(search) || trans.includes(search) || matchesPlannerCharAlias(search, plain) || (ch.sharedProgression === "traveler" && ["traveler", "traveller", "aether", "lumine", "viajera"].some(alias => alias.includes(search)));
       if (!matches) return false;
     }
     return true;
@@ -2989,7 +3008,8 @@ function renderCharacterWeaponPlanner() {
     const dispCharPlanKey = (typeof getCharacterTranslatedName === "function") ? getCharacterTranslatedName(plan.key, curLang) : plan.key;
     if (search) {
       const plain = `${plan.key} ${dispCharPlanKey} ${plan.notes || ""}`.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      if (!plain.includes(search)) return;
+      const aliasHit = typeof matchesPlannerCharAlias === "function" ? matchesPlannerCharAlias(search, plain) : false;
+      if (!plain.includes(search) && !aliasHit) return;
     }
 
     // Mostrar las metas incluso cuando el plan está pausado.

@@ -823,7 +823,7 @@ function ensureBuildsBundlesLoaded() {
   if (hasBuildsDataLoaded()) return Promise.resolve();
   if (_buildsBundlePromise) return _buildsBundlePromise;
   _buildsBundlePromise = loadScriptOnce("assets/data/simulator-original.js?v=2.10.13")
-    .then(() => loadScriptOnce("data_builds.js?v=2.10.14"))
+    .then(() => loadScriptOnce("data_builds.js?v=2.10.15"))
     .then(() => {
       if (document.getElementById("tcSimCharSelect")) {
         populateTheorycraftSimulatorSelect();
@@ -3631,6 +3631,17 @@ function renderTheorycraft() {
     "raiden": ["baal", "ei", "shogun", "inazuma"],
     "alhaitham": ["alhacen", "haitham"],
     "alhacen": ["alhaitham", "haitham"],
+    "anastasia": ["anastasya", "tsaritsa", "zarina", "arconte cryo", "snezhnaya"],
+    "anastasya": ["anastasia", "tsaritsa", "zarina", "arconte cryo", "snezhnaya"],
+    "tsaritsa": ["anastasia", "anastasya"],
+    "zarina": ["anastasia", "anastasya"],
+    "danica": ["danica", "dánica"],
+    "valeriy": ["valeri"],
+    "valeri": ["valeriy"],
+    "sucrose": ["sacarosa"],
+    "sacarosa": ["sucrose"],
+    "traveler cryo": ["viajero cryo"],
+    "viajero cryo": ["traveler cryo"],
     "mizuki": ["yumemizuki", "yumemizuki mizuki"],
     "kokomi": ["sangonomiya kokomi", "sangonomiya"],
     "kazuha": ["kaedehara kazuha", "kaedehara"],
@@ -3680,6 +3691,13 @@ function renderTheorycraft() {
     const aliasMatched = aliases.some((al) => {
       const cleanAl = normalizeSearch(al);
       return nameEs.includes(cleanAl) || nameEn.includes(cleanAl) || idStr.includes(cleanAl);
+    }) || Object.entries(SEARCH_ALIASES).some(([k, list]) => {
+      const cleanK = normalizeSearch(k);
+      if (!cleanK.startsWith(q) && !q.includes(cleanK)) return false;
+      return list.some((al) => {
+        const cleanAl = normalizeSearch(al);
+        return nameEs.includes(cleanAl) || nameEn.includes(cleanAl) || idStr.includes(cleanAl);
+      });
     });
 
     return aliasMatched;
@@ -8540,7 +8558,13 @@ function initTheoryRotations() {
       const items = sortedBuilds.filter((b) => {
         if (activeFilter !== "ALL" && b.element !== activeFilter) return false;
         if (!q) return true;
-        return normalizeLookup((b.name && b.name.es) || b.id).includes(q) || normalizeLookup(b.element).includes(q);
+        const nEs = normalizeLookup((b.name && b.name.es) || b.id);
+        const nEn = normalizeLookup((b.name && b.name.en) || "");
+        const nId = normalizeLookup(b.id || "");
+        return nEs.includes(q) || nEn.includes(q) || nId.includes(q) || normalizeLookup(b.element).includes(q)
+          || ((q.includes("anastas") || q.includes("tsarits") || q.includes("zarina")) && nId === "anastasya")
+          || (q.includes("danic") && nId === "danica")
+          || (q.includes("valer") && nId === "valeriy");
       });
       pickerGrid.innerHTML = items.map((b) => {
         const name = (b.name && b.name.es) || b.id;
