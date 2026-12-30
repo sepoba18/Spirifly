@@ -462,10 +462,11 @@
     }
 
     /**
-     * Importa un archivo JSON a la cuenta activa
+     * Importa un archivo JSON a la cuenta activa con validación estricta
      */
     static importSingleAccount(accountId, jsonString) {
       const accId = accountId || this.getActiveAccountId();
+      const isPlainObj = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
       let data;
       try {
         data = JSON.parse(jsonString);
@@ -473,14 +474,61 @@
         throw new Error("El archivo no contiene un formato JSON válido.");
       }
 
-      if (data.format !== "SEELIE_ACCOUNT_BACKUP" && !data.inventory && !data.goals) {
-        throw new Error("Archivo de respaldo incompatible o corrupto.");
+      if (!isPlainObj(data)) {
+        throw new Error("El archivo de respaldo debe contener un objeto JSON válido.");
       }
 
-      if (data.settings) localStorage.setItem(`${accId}-settings`, JSON.stringify(data.settings));
-      if (data.inventory) localStorage.setItem(`${accId}-inventory`, JSON.stringify(data.inventory));
-      if (data.goals) localStorage.setItem(`${accId}-goals`, JSON.stringify(data.goals));
-      if (data.resin) localStorage.setItem(`${accId}-resin`, JSON.stringify(data.resin));
+      const hasFormat = data.format === "SEELIE_ACCOUNT_BACKUP";
+      const hasSettings = data.settings !== undefined;
+      const hasInventory = data.inventory !== undefined;
+      const hasGoals = data.goals !== undefined;
+      const hasResin = data.resin !== undefined;
+
+      if (!hasInventory && !hasGoals && !hasSettings && !hasResin) {
+        throw new Error(hasFormat
+          ? "El respaldo no contiene secciones de cuenta válidas."
+          : "Archivo de respaldo incompatible o corrupto.");
+      }
+
+      if (hasSettings && !isPlainObj(data.settings)) {
+        throw new Error("La sección 'settings' del respaldo no es un objeto válido.");
+      }
+      if (hasInventory && !isPlainObj(data.inventory)) {
+        throw new Error("La sección 'inventory' del respaldo no es un objeto válido.");
+      }
+      if (hasGoals && !Array.isArray(data.goals)) {
+        throw new Error("La sección 'goals' del respaldo debe ser una lista válida.");
+      }
+      if (hasResin && !isPlainObj(data.resin)) {
+        throw new Error("La sección 'resin' del respaldo no es un objeto válido.");
+      }
+
+      let cleanSettings = null;
+      if (hasSettings) {
+        cleanSettings = Object.assign({}, data.settings);
+        if (cleanSettings.ar !== undefined) {
+          const arNum = Number(cleanSettings.ar);
+          if (!Number.isInteger(arNum) || arNum < 1 || arNum > 60) {
+            throw new Error("El valor de AR en el respaldo debe estar entre 1 y 60.");
+          }
+          cleanSettings.ar = arNum;
+        }
+        if (cleanSettings.wl !== undefined) {
+          const wlNum = Number(cleanSettings.wl);
+          if (!Number.isInteger(wlNum) || wlNum < 0 || wlNum > 9) {
+            throw new Error("El valor de WL en el respaldo debe estar entre 0 y 9.");
+          }
+          cleanSettings.wl = wlNum;
+        }
+        if (cleanSettings.server !== undefined && typeof cleanSettings.server !== "string") {
+          throw new Error("El servidor en el respaldo no es válido.");
+        }
+      }
+
+      if (cleanSettings) localStorage.setItem(`${accId}-settings`, JSON.stringify(cleanSettings));
+      if (hasInventory) localStorage.setItem(`${accId}-inventory`, JSON.stringify(data.inventory));
+      if (hasGoals) localStorage.setItem(`${accId}-goals`, JSON.stringify(data.goals));
+      if (hasResin) localStorage.setItem(`${accId}-resin`, JSON.stringify(data.resin));
 
       // Recargar cuenta activa
       this.switchAccount(accId, true);
@@ -772,17 +820,23 @@
         });
       } catch (e) {}
     }
-    localStorage.removeItem("gdrive_access_token");
-    localStorage.removeItem("gdrive_token_timestamp");
-    localStorage.removeItem("gdrive_token_expires_at");
+    if (Core && typeof Core.clearDriveToken === "function") {
+      Core.clearDriveToken(localStorage);
+    } else {
+      localStorage.removeItem("gdrive_access_token");
+      localStorage.removeItem("gdrive_token_timestamp");
+      localStorage.removeItem("gdrive_token_expires_at");
+    }
     localStorage.removeItem("spirifly_sync_base_hash");
     localStorage.removeItem("spirifly_sync_local_hash");
+    localStorage.removeItem("spirifly_sync_pending");
+    localStorage.removeItem("spirifly_legacy_backup_cleaned");
     GoogleDriveSyncEngine.status = 'local';
     setSharedDriveLinked(false);
     setSharedDriveEmail("");
     localStorage.removeItem("teyvat_last_sync");
     if (typeof showSynthToast === "function") {
-      showSynthToast("Cuenta de Google desconectada.");
+      showSynthToast("Cuenta de Google desconectada (sesión compartida de Spirifly).");
     }
     renderMultiAccountUI();
   }
@@ -1027,6 +1081,8 @@
       if (!response.ok) {
         if (response.status === 401) {
           localStorage.removeItem('gdrive_access_token');
+          localStorage.removeItem('gdrive_token_timestamp');
+          localStorage.removeItem('gdrive_token_expires_at');
           this.setStatus('auth');
           const error = new Error('La sesión de Google venció. Pulsa Sincronizar ahora para renovar el acceso.');
           error.status = 401;
@@ -1721,15 +1777,20 @@
       btnDelete.addEventListener("click", () => {
         const active = AccountManager.getActiveAccountId();
         if (active === "main") {
-          alert("No se puede eliminar la cuenta principal (main).");
+          showDriveToast("No se puede eliminar la cuenta principal (main).", "warning");
           return;
         }
         const names = AccountManager.getAccountNamesMap();
+        const activeUid = AccountManager.getAccountUid(active);
         const modal = document.getElementById("modalDeleteAccount");
         const msgEl = document.getElementById("lblDeleteAccountPrompt");
         if (modal) {
           if (msgEl) {
-            msgEl.textContent = `¿Estás seguro de que deseas eliminar permanentemente la "${names[active] || active}"? Todos sus objetivos, inventario y configuraciones se borrarán.`;
+            const baseMsg = `¿Estás seguro de que deseas eliminar permanentemente la cuenta "${names[active] || active}"? Se borrarán sus objetivos, inventario, resina y configuraciones locales.`;
+            const wishNote = activeUid
+              ? ` El historial de deseos importado del UID ${activeUid} se conservará por separado en el gestor de deseos.`
+              : "";
+            msgEl.textContent = baseMsg + wishNote;
           }
           modal.classList.add("open");
         }
@@ -1747,7 +1808,7 @@
         try {
           AccountManager.deleteAccount(active);
         } catch (e) {
-          alert(e.message);
+          showDriveToast(e.message || "No se pudo eliminar la cuenta.", "error");
         }
       });
     }
@@ -1783,7 +1844,7 @@
               showSynthToast("✅ Cuenta importada con éxito.");
             }
           } catch (err) {
-            alert("Error al importar cuenta: " + err.message);
+            showDriveToast("Error al importar cuenta: " + (err && err.message ? err.message : "archivo inválido"), "error");
           }
         };
         reader.readAsText(file);

@@ -483,11 +483,18 @@ export async function onRequest(context) {
     const ipHash = await sha256Hex(`${ip}:${windowKey}`);
 
     const rateRow = await db
-      .prepare('SELECT request_count FROM submit_rate_limits WHERE ip_hash = ? AND window_key = ?')
+      .prepare(
+        `INSERT INTO submit_rate_limits (ip_hash, window_key, request_count, updated_at)
+         VALUES (?, ?, 1, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
+         ON CONFLICT(ip_hash, window_key) DO UPDATE SET
+           request_count = request_count + 1,
+           updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')
+         RETURNING request_count`
+      )
       .bind(ipHash, windowKey)
       .first();
 
-    if (rateRow && rateRow.request_count >= RATE_LIMIT_PER_HOUR) {
+    if (rateRow && rateRow.request_count > RATE_LIMIT_PER_HOUR) {
       return jsonError(
         429,
         'RATE_LIMITED',
@@ -496,17 +503,6 @@ export async function onRequest(context) {
         { 'Retry-After': '3600' }
       );
     }
-
-    await db
-      .prepare(
-        `INSERT INTO submit_rate_limits (ip_hash, window_key, request_count, updated_at)
-         VALUES (?, ?, 1, strftime('%Y-%m-%dT%H:%M:%SZ', 'now'))
-         ON CONFLICT(ip_hash, window_key) DO UPDATE SET
-           request_count = request_count + 1,
-           updated_at = strftime('%Y-%m-%dT%H:%M:%SZ', 'now')`
-      )
-      .bind(ipHash, windowKey)
-      .run();
 
     const statements = [];
     let accepted = 0;

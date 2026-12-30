@@ -334,7 +334,7 @@
     );
   }
 
-  async function uploadDriveFileJson(fileName, payload, token, remoteId, rawStorage, extraMeta) {
+  async function uploadDriveFileJson(fileName, payload, token, remoteId, rawStorage, extraMeta, extraHeaders) {
     const metadata = Object.assign(
       remoteId ? { name: fileName } : { name: fileName, parents: ['appDataFolder'] },
       extraMeta || {}
@@ -348,7 +348,7 @@
       token,
       {
         method: remoteId ? 'PATCH' : 'POST',
-        headers: { 'Content-Type': mp.contentType },
+        headers: Object.assign({ 'Content-Type': mp.contentType }, extraHeaders || {}),
         body: mp.body
       },
       rawStorage

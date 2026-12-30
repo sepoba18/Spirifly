@@ -50,7 +50,11 @@ function createMockD1() {
 
     if (compact.startsWith('INSERT INTO submit_rate_limits')) {
       const key = `${params[0]}:${params[1]}`;
-      rateLimits.set(key, (rateLimits.get(key) || 0) + 1);
+      const nextCount = (rateLimits.get(key) || 0) + 1;
+      rateLimits.set(key, nextCount);
+      if (compact.includes('RETURNING request_count')) {
+        return { request_count: nextCount };
+      }
       return { success: true };
     }
 

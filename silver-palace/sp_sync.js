@@ -418,7 +418,7 @@
       storage.removeItem(SP_STORAGE_KEYS.LAST_SYNC);
       this._lastConflict = null;
       Core.clearDriveToken(storage);
-      this.setStatus("local", "Desconectado de Google Drive");
+      this.setStatus("local", "Desconectado de Google Drive (sesión compartida de Spirifly).");
     }
 
     static triggerAutoStartup() {
@@ -445,6 +445,32 @@
       }
     }
 
+    static async _localSnapshot(payload, label) {
+      if (typeof indexedDB === "undefined") return;
+      const key = `spirifly_sp_recovery_${Date.now()}_${(global.crypto && typeof global.crypto.randomUUID === "function") ? global.crypto.randomUUID() : Math.random().toString(36).slice(2)}`;
+      try {
+        await new Promise((resolve, reject) => {
+          const open = indexedDB.open("spirifly_sp_recovery_v1", 1);
+          open.onupgradeneeded = () => {
+            if (!open.result.objectStoreNames.contains("snapshots")) {
+              open.result.createObjectStore("snapshots", { keyPath: "id" });
+            }
+          };
+          open.onerror = () => reject(new Error("No se pudo abrir el almacenamiento de recuperación."));
+          open.onsuccess = () => {
+            const db = open.result;
+            const tx = db.transaction("snapshots", "readwrite");
+            tx.objectStore("snapshots").add({ id: key, label: label || "Backup local", payload, createdAt: new Date().toISOString() });
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onerror = () => { db.close(); reject(new Error("No se pudo guardar el snapshot de recuperación.")); };
+            tx.onabort = tx.onerror;
+          };
+        });
+      } catch (_) {
+        // No bloquear la sincronización si IndexedDB está restringido por el navegador.
+      }
+    }
+
     static _request(url, token, options) {
       return Core.driveRequest(url, token, options, storage);
     }
@@ -456,17 +482,45 @@
         throw new Error("Se detectaron múltiples archivos de respaldo de Silver Palace en appDataFolder.");
       }
       const file = files[0];
+      let etag = null;
+      let version = file.version || null;
+      try {
+        const metaRes = await fetch(
+          `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(String(file.id))}?fields=id,version,modifiedTime`,
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        if (metaRes && metaRes.ok) {
+          if (metaRes.headers && typeof metaRes.headers.get === "function") {
+            etag = metaRes.headers.get("ETag");
+          }
+          const metaJson = await metaRes.json();
+          if (metaJson && metaJson.version) version = metaJson.version;
+        } else if (metaRes && metaRes.status === 401) {
+          storage.removeItem("gdrive_access_token");
+          storage.removeItem("gdrive_token_expires_at");
+          const err = new Error("La sesión de Google expiró (401). Conecta nuevamente.");
+          err.status = 401;
+          throw err;
+        }
+      } catch (err) {
+        if (err && err.status === 401) throw err;
+      }
       const rawPayload = await Core.downloadDriveFileJson(file.id, token, storage);
       const clean = sanitizeState(rawPayload);
       return {
         id: file.id,
+        version,
+        etag,
         payload: clean,
         fingerprint: await fingerprint(clean)
       };
     }
 
-    static _uploadRemote(token, remoteId, payload) {
-      return Core.uploadDriveFileJson(DRIVE_CONFIG.fileName, payload, token, remoteId, storage);
+    static _uploadRemote(token, remoteOrId, payload) {
+      const remoteId = typeof remoteOrId === "string" ? remoteOrId : (remoteOrId && remoteOrId.id) || null;
+      const etag = (remoteOrId && typeof remoteOrId === "object" && remoteOrId.etag) ? remoteOrId.etag : null;
+      const extraHeaders = remoteId && etag ? { "If-Match": etag } : undefined;
+      return Core.uploadDriveFileJson(DRIVE_CONFIG.fileName, payload, token, remoteId, storage, undefined, extraHeaders);
     }
 
     static hasMeaningfulData(stateObj) {
@@ -554,6 +608,7 @@
         const localTime = Date.parse(local.lastUpdate) || 0;
 
         if ((!hasLocal && !pending) || (autoResolve && !pending && (!baseHash || baseHash === localHash) && remoteTime > localTime)) {
+          await this._localSnapshot(local, "Antes de descargar desde Drive");
           saveState(remote.payload, { skipStamp: true });
           storage.setItem(SP_STORAGE_KEYS.BASE_HASH, remote.fingerprint);
           storage.removeItem(SP_STORAGE_KEYS.PENDING);
@@ -563,7 +618,14 @@
         }
 
         if (pending && (!baseHash || baseHash === remote.fingerprint || (autoResolve && localTime >= remoteTime))) {
-          await this._uploadRemote(token, remote.id, local);
+          await this._localSnapshot(local, "Antes de subir a Drive");
+          const fresh = await this._readRemote(token);
+          if (!fresh || fresh.fingerprint !== remote.fingerprint || (remote.version && fresh.version && fresh.version !== remote.version)) {
+            this.setStatus("conflict", "Otro dispositivo actualizó Drive mientras sincronizabas");
+            if (fresh) this._lastConflict = { local, remote: fresh };
+            return;
+          }
+          await this._uploadRemote(token, fresh, local);
           storage.setItem(SP_STORAGE_KEYS.BASE_HASH, localHash);
           storage.removeItem(SP_STORAGE_KEYS.PENDING);
           storage.setItem(SP_STORAGE_KEYS.LAST_SYNC, new Date().toLocaleString("es-CL"));
@@ -584,6 +646,7 @@
       const token = storage.getItem("gdrive_access_token");
       if (!token || !this._lastConflict) return;
       const { local, remote } = this._lastConflict;
+      await this._localSnapshot(local, `Antes de resolver conflicto (${choice})`);
       if (choice === "drive") {
         saveState(remote.payload, { skipStamp: true });
         storage.setItem(SP_STORAGE_KEYS.BASE_HASH, remote.fingerprint);
@@ -593,7 +656,7 @@
         this.setStatus("synced", "Se aplicó la copia de Google Drive");
       } else if (choice === "local") {
         const localHash = await fingerprint(local);
-        await this._uploadRemote(token, remote.id, local);
+        await this._uploadRemote(token, remote, local);
         storage.setItem(SP_STORAGE_KEYS.BASE_HASH, localHash);
         storage.removeItem(SP_STORAGE_KEYS.PENDING);
         storage.setItem(SP_STORAGE_KEYS.LAST_SYNC, new Date().toLocaleString("es-CL"));
@@ -601,6 +664,38 @@
         this.setStatus("synced", "Se subió tu copia local a Google Drive");
       }
     }
+  }
+
+  function exportStateJson() {
+    const stateObj = loadState();
+    return JSON.stringify({
+      format: "SPIRIFLY_SILVER_PALACE_BACKUP",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state: stateObj
+    }, null, 2);
+  }
+
+  function importStateJson(jsonString) {
+    let parsed;
+    try {
+      parsed = JSON.parse(jsonString);
+    } catch (_) {
+      throw new Error("El archivo no contiene un formato JSON válido.");
+    }
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      throw new Error("El respaldo debe ser un objeto JSON válido.");
+    }
+    const candidate = parsed.format === "SPIRIFLY_SILVER_PALACE_BACKUP" ? parsed.state : parsed;
+    if (!candidate || typeof candidate !== "object" || Array.isArray(candidate)) {
+      throw new Error("Archivo de respaldo de Silver Palace incompatible o corrupto.");
+    }
+    const hasExpected = candidate.resources !== undefined || candidate.banners !== undefined || candidate.plans !== undefined || candidate.ownedCharacters !== undefined;
+    if (!hasExpected) {
+      throw new Error("El archivo no contiene datos válidos de Silver Palace.");
+    }
+    const saved = saveState(candidate);
+    return saved;
   }
 
   const api = {
@@ -611,6 +706,8 @@
     sanitizeState,
     loadState,
     saveState,
+    exportStateJson,
+    importStateJson,
     computePullBudget,
     computePitySummary,
     computeRegeneratedVitality,
