@@ -37,6 +37,10 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* Ocultar flechas toscas / spinners por defecto de inputs numéricos en todos los navegadores */
 input[type="number"]::-webkit-outer-spin-button,
 input[type="number"]::-webkit-inner-spin-button {
