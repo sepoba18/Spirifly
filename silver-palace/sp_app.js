@@ -32,7 +32,32 @@
   try {
     const savedLang = localStorage.getItem("spirifly_sp_lang");
     if (savedLang === "en" || savedLang === "es") spLang = savedLang;
+    const qpLang = (new URLSearchParams(window.location.search).get("lang") || "").trim().toLowerCase();
+    if (qpLang === "en" || qpLang === "es") {
+      spLang = qpLang;
+      localStorage.setItem("spirifly_sp_lang", qpLang);
+    }
   } catch (_) {}
+
+  async function shareSpUrl(url, title, toastMsg) {
+    const isCoarse = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    if (isCoarse && typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: title || document.title, url });
+        return true;
+      } catch (err) {
+        if (err && err.name === "AbortError") return false;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(toastMsg || (spLang === "en" ? "Share link copied!" : "¡Enlace copiado!"));
+      return true;
+    } catch (_) {
+      showToast(url);
+      return false;
+    }
+  }
   let activeTierRole = "all";
   let modalCharId = null;
   let toastTimer = null;
@@ -964,7 +989,8 @@
                 <span>${fav ? "★" : "☆"}</span>
                 <span>${escapeHtml(copy.btnFav)}</span>
               </button>
-              ${ch.id !== "bunsen" ? `<a href="/silver-palace/personajes/${escapeHtml(ch.id.replace(/_/g, "-"))}" class="sp-mini-toggle" style="text-decoration:none;">${escapeHtml(copy.seoGuideBtn)} →</a>` : ""}
+              ${ch.id !== "bunsen" ? `<a href="/silver-palace/${spLang === "en" ? "en/characters" : "personajes"}/${escapeHtml(ch.id.replace(/_/g, "-"))}" class="sp-mini-toggle" style="text-decoration:none;">${escapeHtml(copy.seoGuideBtn)} →</a>` : ""}
+              <button type="button" class="sp-mini-toggle" data-modal-share="${escapeHtml(ch.id)}">🔗 ${escapeHtml(spLang === "en" ? "Share Build" : "Compartir Build")}</button>
             </div>
             <p class="sp-muted" style="font-size:0.84rem;line-height:1.48;">${escapeHtml(localizeCharSummary(ch))}</p>
           </div>
@@ -1088,6 +1114,16 @@
     });
     body.querySelectorAll("[data-modal-fav]").forEach(btn => {
       btn.addEventListener("click", () => toggleFav(btn.dataset.modalFav));
+    });
+    body.querySelectorAll("[data-modal-share]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cid = btn.dataset.modalShare;
+        const slug = cid.replace(/_/g, "-");
+        const url = cid !== "bunsen"
+          ? `${window.location.origin}/silver-palace/${spLang === "en" ? "en/characters" : "personajes"}/${slug}`
+          : `${window.location.origin}/silver-palace/?lang=${spLang}#char=${encodeURIComponent(cid)}`;
+        shareSpUrl(url, `${charName} — Silver Palace | Spirifly`, spLang === "en" ? "Build link copied!" : "Enlace de la build copiado");
+      });
     });
     body.querySelectorAll("[data-build-check]").forEach(inp => {
       inp.addEventListener("change", () => toggleBuildCheck(ch.id, inp.dataset.buildCheck, inp.checked));
@@ -1361,12 +1397,22 @@
           </div>
           <p class="sp-muted" style="font-size:0.83rem;line-height:1.48;">${escapeHtml(desc)}</p>
           <div class="sp-meta-team-alts"><strong>${escapeHtml(copy.altsLabel)}:</strong> ${escapeHtml(alts)}</div>
+          <div class="sp-btn-row" style="margin-top:0.65rem;">
+            <button type="button" class="sp-btn sp-btn-secondary" data-meta-share="${escapeHtml(team.members.join(","))}" style="font-size:0.78rem;padding:0.35rem 0.7rem;">🔗 ${escapeHtml(spLang === "en" ? "Share Team" : "Compartir equipo")}</button>
+          </div>
         </article>
       `;
     }).join("");
 
     grid.querySelectorAll("[data-meta-char]").forEach(btn => {
       btn.addEventListener("click", () => openBuildModal(btn.dataset.metaChar));
+    });
+    grid.querySelectorAll("[data-meta-share]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const ids = btn.dataset.metaShare;
+        const url = `${window.location.origin}/silver-palace/?lang=${spLang}#team=${encodeURIComponent(ids)}`;
+        shareSpUrl(url, "Silver Palace Team — Spirifly", T().tbToastShared);
+      });
     });
   }
 
@@ -1651,16 +1697,17 @@
 
   function handleHashRoute() {
     const raw = (window.location.hash || "").replace(/^#/, "");
-    if (!raw) return;
-    if (raw.startsWith("char=")) {
-      const cid = decodeURIComponent(raw.slice(5));
-      if (SP_CHARACTERS.some(c => c.id === cid)) {
-        openBuildModal(cid, false);
+    const sp = new URLSearchParams(window.location.search || "");
+    const charQ = raw.startsWith("char=") ? decodeURIComponent(raw.slice(5)) : (sp.get("char") || "");
+    if (charQ) {
+      if (SP_CHARACTERS.some(c => c.id === charQ)) {
+        openBuildModal(charQ, false);
       }
       return;
     }
-    if (raw.startsWith("team=")) {
-      const ids = decodeURIComponent(raw.slice(5))
+    const teamQ = raw.startsWith("team=") ? decodeURIComponent(raw.slice(5)) : (sp.get("team") || "");
+    if (teamQ) {
+      const ids = teamQ
         .split(",")
         .map(s => s.trim())
         .filter(id => SP_CHARACTERS.some(c => c.id === id))
@@ -1821,14 +1868,11 @@
         showToast(T().tbToastEmpty);
         return;
       }
-      const shareUrl = `${window.location.origin}${window.location.pathname}#team=${ids.join(",")}`;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?lang=${spLang}#team=${ids.join(",")}`;
       if (window.history && window.history.replaceState) {
-        window.history.replaceState(null, "", `#team=${ids.join(",")}`);
+        window.history.replaceState(null, "", `?lang=${spLang}#team=${ids.join(",")}`);
       }
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-      } catch (_) {}
-      showToast(T().tbToastShared);
+      await shareSpUrl(shareUrl, "Silver Palace Team — Spirifly", T().tbToastShared);
     });
     document.getElementById("btnClearCustomTeam")?.addEventListener("click", () => {
       builderSlots = ["", "", "", ""];

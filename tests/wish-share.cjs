@@ -88,4 +88,12 @@ assert.equal(mizukiMeta.shortName, 'Mizuki');
 assert.equal(mizukiMeta.icon, 'https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Mizuki.png');
 assert.equal(mizukiMeta.splashUrl, 'https://gi.yatta.moe/assets/UI/UI_Gacha_AvatarImg_Mizuki.png');
 
-console.log('PASS: historial vacío, total registrado, métricas ampliadas, selector de héroe e iconos oficiales.');
+const wishShareSrc = fs.readFileSync(path.join(root, 'assets', 'wish-share.js'), 'utf8');
+for (const key of ['shareNativeBtn', 'copyLinkBtn', 'copiedLinkBtn', 'shareText']) {
+  const hits = wishShareSrc.match(new RegExp(`\\b${key}:`, 'g')) || [];
+  assert.equal(hits.length, 5, `wish-share.js debe definir ${key} en los 5 idiomas`);
+}
+assert.ok(wishShareSrc.includes('navigator.share'), 'wish-share.js debe integrar Web Share API nativa');
+assert.ok(!wishShareSrc.includes('alert(t.copyError)'), 'wish-share.js no debe usar alert() nativo para error de copia');
+
+console.log('PASS: historial vacío, total registrado, métricas ampliadas, selector de héroe, iconos oficiales y compartir nativo.');

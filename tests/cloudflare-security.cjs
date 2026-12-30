@@ -163,7 +163,7 @@ async function runTests() {
 
   const charFiles = fs.readdirSync(path.join(root, 'personajes'))
     .filter(f => f.endsWith('.html') && f !== 'index.html');
-  assert.equal(charFiles.length, 42, 'Deben existir exactamente 42 fichas de personajes');
+  assert.equal(charFiles.length, 131, 'Deben existir exactamente 131 fichas de personajes');
 
   for (const file of charFiles) {
     const content = fs.readFileSync(path.join(root, 'personajes', file), 'utf8');
@@ -176,7 +176,7 @@ async function runTests() {
     JSON.parse(ldMatch[1]);
     const words = visibleWordCount(content);
     assert.ok(words >= 550, `${file} tiene solo ${words} palabras (min 550)`);
-    const charLinks = content.match(/href="\/personajes\/[a-z0-9]+"/g) || [];
+    const charLinks = content.match(/href="\/personajes\/[a-z0-9_-]+"/g) || [];
     assert.ok(charLinks.length >= 3, `${file} debe enlazar al menos a 3 fichas de /personajes/`);
   }
 

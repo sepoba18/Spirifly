@@ -12,10 +12,13 @@
   <meta property="og:title" content="Guía y Build de Varka (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta property="og:description" content="Guía actualizada de Varka en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
   <meta property="og:url" content="https://spirifly.app/personajes/varka">
-  <meta property="og:image" content="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Varka.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://spirifly.app/assets/og/chars/varka.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Guía y Build de Varka (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta name="twitter:description" content="Guía actualizada de Varka en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
+  <meta name="twitter:image" content="https://spirifly.app/assets/og/chars/varka.webp">
   <meta name="google-adsense-account" content="ca-pub-4245858516736505">
   <link rel="icon" href="../favicon.ico">
   <link rel="stylesheet" href="../assets/site-info.css?v=4">
@@ -32,9 +35,9 @@
       "@type": "Article",
       "headline": "Guía y Build de Varka (Versión 7.3) - Genshin Impact",
       "description": "Guía actualizada de Varka en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.",
-      "image": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Varka.png",
+      "image": "https://spirifly.app/assets/og/chars/varka.webp",
       "inLanguage": "es",
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-30",
       "mainEntityOfPage": "https://spirifly.app/personajes/varka",
       "author": {
         "@type": "Organization",
@@ -107,6 +110,7 @@
         <div class="char-hero-actions">
           <a href="/?plan=Varka#planner" class="hero-action-btn primary">+ Planificar a Varka</a>
           <a href="/?build=varka#theory" class="hero-action-btn secondary">Comparar en Builds</a>
+          <button type="button" class="hero-action-btn secondary" onclick="navigator.share?navigator.share({title:document.title,url:location.href}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{this.textContent='✓ Enlace copiado'})">Compartir Guía</button>
         </div>
       </div>
     </div>
@@ -360,12 +364,12 @@
       
         <div class="team-card">
           <h4>Hexerei Doble Pyro / Anemo</h4>
-          <p class="team-members">Varka • <a class="team-member-link" href="/personajes/nicole">Nicole</a> • Durin • Prune</p>
+          <p class="team-members">Varka • <a class="team-member-link" href="/personajes/nicole">Nicole</a> • <a class="team-member-link" href="/personajes/durin">Durin</a> • <a class="team-member-link" href="/personajes/prune">Prune</a></p>
           <p class='team-note'>Cumple todos los requisitos Hexerei para maximizar el daño de Varka.</p>
         </div>
         <div class="team-card">
           <h4>Variante F2P Doble Pyro</h4>
-          <p class="team-members">Varka • <a class="team-member-link" href="/personajes/xiangling">Xiangling</a> • Sucrose • <a class="team-member-link" href="/personajes/bennett">Bennett</a></p>
+          <p class="team-members">Varka • <a class="team-member-link" href="/personajes/xiangling">Xiangling</a> • <a class="team-member-link" href="/personajes/sucrose">Sucrose</a> • <a class="team-member-link" href="/personajes/bennett">Bennett</a></p>
           <p class='team-note'>Sacarosa activa el estado Hexerei junto al dúo clásico Pyro.</p>
         </div>
     </section>
@@ -451,6 +455,20 @@
             <span class="related-guide-meta">Pyro · T0 (SS) Support</span>
           </div>
         </a>
+        <a class="related-guide-card" href="/personajes/durin">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Durin.png" alt="Durin" loading="lazy" />
+          <div class="related-guide-info">
+            <span class="related-guide-name">Durin</span>
+            <span class="related-guide-meta">Pyro · T0.5 (S) Sub-DPS</span>
+          </div>
+        </a>
+        <a class="related-guide-card" href="/personajes/prune">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Prune.png" alt="Prune" loading="lazy" />
+          <div class="related-guide-info">
+            <span class="related-guide-name">Prune</span>
+            <span class="related-guide-meta">Anemo · T1 (A+) Support</span>
+          </div>
+        </a>
         <a class="related-guide-card" href="/personajes/xiangling">
           <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xiangling.png" alt="Xiangling" loading="lazy" />
           <div class="related-guide-info">
@@ -458,32 +476,18 @@
             <span class="related-guide-meta">Pyro · T1 (A+) Sub-DPS</span>
           </div>
         </a>
+        <a class="related-guide-card" href="/personajes/sucrose">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Sucrose.png" alt="Sucrose (Sacarosa)" loading="lazy" />
+          <div class="related-guide-info">
+            <span class="related-guide-name">Sucrose (Sacarosa)</span>
+            <span class="related-guide-meta">Anemo · T0 (SS) Support</span>
+          </div>
+        </a>
         <a class="related-guide-card" href="/personajes/bennett">
           <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Bennett.png" alt="Bennett" loading="lazy" />
           <div class="related-guide-info">
             <span class="related-guide-name">Bennett</span>
             <span class="related-guide-meta">Pyro · T0 (SS) Support</span>
-          </div>
-        </a>
-        <a class="related-guide-card" href="/personajes/vesna">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Vesna.png" alt="Vesna" loading="lazy" />
-          <div class="related-guide-info">
-            <span class="related-guide-name">Vesna</span>
-            <span class="related-guide-meta">Anemo · T0 (SS) Main DPS</span>
-          </div>
-        </a>
-        <a class="related-guide-card" href="/personajes/chasca">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chasca.png" alt="Chasca" loading="lazy" />
-          <div class="related-guide-info">
-            <span class="related-guide-name">Chasca</span>
-            <span class="related-guide-meta">Anemo · T1 (A+) Main DPS</span>
-          </div>
-        </a>
-        <a class="related-guide-card" href="/personajes/xianyun">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Liuyun.png" alt="Xianyun (Preservadora de Nubes)" loading="lazy" />
-          <div class="related-guide-info">
-            <span class="related-guide-name">Xianyun (Preservadora de Nubes)</span>
-            <span class="related-guide-meta">Anemo · T1.5 (A) Support</span>
           </div>
         </a>
       </div>

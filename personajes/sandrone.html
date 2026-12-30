@@ -12,10 +12,13 @@
   <meta property="og:title" content="Guía y Build de Sandrone (Marionette) (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta property="og:description" content="Guía actualizada de Sandrone (Marionette) en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
   <meta property="og:url" content="https://spirifly.app/personajes/sandrone">
-  <meta property="og:image" content="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_MarionetteNew.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://spirifly.app/assets/og/chars/sandrone.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Guía y Build de Sandrone (Marionette) (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta name="twitter:description" content="Guía actualizada de Sandrone (Marionette) en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
+  <meta name="twitter:image" content="https://spirifly.app/assets/og/chars/sandrone.webp">
   <meta name="google-adsense-account" content="ca-pub-4245858516736505">
   <link rel="icon" href="../favicon.ico">
   <link rel="stylesheet" href="../assets/site-info.css?v=4">
@@ -32,9 +35,9 @@
       "@type": "Article",
       "headline": "Guía y Build de Sandrone (Marionette) (Versión 7.3) - Genshin Impact",
       "description": "Guía actualizada de Sandrone (Marionette) en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.",
-      "image": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_MarionetteNew.png",
+      "image": "https://spirifly.app/assets/og/chars/sandrone.webp",
       "inLanguage": "es",
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-30",
       "mainEntityOfPage": "https://spirifly.app/personajes/sandrone",
       "author": {
         "@type": "Organization",
@@ -107,6 +110,7 @@
         <div class="char-hero-actions">
           <a href="/?plan=Sandrone#planner" class="hero-action-btn primary">+ Planificar a Sandrone (Marionette)</a>
           <a href="/?build=sandrone#theory" class="hero-action-btn secondary">Comparar en Builds</a>
+          <button type="button" class="hero-action-btn secondary" onclick="navigator.share?navigator.share({title:document.title,url:location.href}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{this.textContent='✓ Enlace copiado'})">Compartir Guía</button>
         </div>
       </div>
     </div>
@@ -348,12 +352,12 @@
       
         <div class="team-card">
           <h4>Conducto Estelar Premium</h4>
-          <p class="team-members">Sandrone • Yae Miko • <a class="team-member-link" href="/personajes/odette">Odette</a> • Alyosha</p>
+          <p class="team-members">Sandrone • <a class="team-member-link" href="/personajes/yae-miko">Yae Miko</a> • <a class="team-member-link" href="/personajes/odette">Odette</a> • <a class="team-member-link" href="/personajes/alyosha">Alyosha</a></p>
           <p class='team-note'>Techo de daño actual de Snezhnaya con Yae Miko C1+, Odette y Alyosha.</p>
         </div>
         <div class="team-card">
           <h4>Conducto Estelar Accesible</h4>
-          <p class="team-members">Sandrone • Beidou • Sucrose • Qiqi</p>
+          <p class="team-members">Sandrone • <a class="team-member-link" href="/personajes/beidou">Beidou</a> • <a class="team-member-link" href="/personajes/sucrose">Sucrose</a> • <a class="team-member-link" href="/personajes/qiqi">Qiqi</a></p>
           <p class='team-note'>Variante F2P haciendo doble cambio con Sacarosa para mantener buffs.</p>
         </div>
     </section>
@@ -432,6 +436,13 @@
       <h2>Sinergias y Guías Relacionadas</h2>
       <p class="guide-block-desc">Explora las fichas de armas, artefactos y materiales de los principales compañeros de equipo para Sandrone (Marionette):</p>
       <div class="related-guides-grid">
+        <a class="related-guide-card" href="/personajes/yae-miko">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Yae.png" alt="Yae Miko" loading="lazy" />
+          <div class="related-guide-info">
+            <span class="related-guide-name">Yae Miko</span>
+            <span class="related-guide-meta">Electro · T0 (SS) Sub-DPS</span>
+          </div>
+        </a>
         <a class="related-guide-card" href="/personajes/odette">
           <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Odette.png" alt="Odette" loading="lazy" />
           <div class="related-guide-info">
@@ -439,32 +450,32 @@
             <span class="related-guide-meta">Cryo · T0 (SS) Sub-DPS</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/anastasya">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Anastasya.png" alt="Anastasia" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/alyosha">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Alyosha.png" alt="Alyosha" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Anastasia</span>
-            <span class="related-guide-meta">Cryo · Preliminar 7.3</span>
+            <span class="related-guide-name">Alyosha</span>
+            <span class="related-guide-meta">Electro · T0.5 (S) Support</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/skirk">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_SkirkNew.png" alt="Skirk" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/beidou">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Beidou.png" alt="Beidou" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Skirk</span>
-            <span class="related-guide-meta">Cryo · T0.5 (S) Main DPS</span>
+            <span class="related-guide-name">Beidou</span>
+            <span class="related-guide-meta">Electro · T1 (A+) Sub-DPS</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/escoffier">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Escoffier.png" alt="Escoffier" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/sucrose">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Sucrose.png" alt="Sucrose (Sacarosa)" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Escoffier</span>
-            <span class="related-guide-meta">Cryo · T0.5 (S) Sub-DPS</span>
+            <span class="related-guide-name">Sucrose (Sacarosa)</span>
+            <span class="related-guide-meta">Anemo · T0 (SS) Support</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/citlali">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Citlali.png" alt="Citlali" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/qiqi">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Qiqi.png" alt="Qiqi" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Citlali</span>
-            <span class="related-guide-meta">Cryo · T0 (SS) Support</span>
+            <span class="related-guide-name">Qiqi</span>
+            <span class="related-guide-meta">Cryo · T0.5 (S) Support</span>
           </div>
         </a>
       </div>

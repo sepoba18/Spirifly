@@ -12,10 +12,13 @@
   <meta property="og:title" content="Guía y Build de Nefer (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta property="og:description" content="Guía actualizada de Nefer en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
   <meta property="og:url" content="https://spirifly.app/personajes/nefer">
-  <meta property="og:image" content="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nefer.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://spirifly.app/assets/og/chars/nefer.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Guía y Build de Nefer (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta name="twitter:description" content="Guía actualizada de Nefer en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
+  <meta name="twitter:image" content="https://spirifly.app/assets/og/chars/nefer.webp">
   <meta name="google-adsense-account" content="ca-pub-4245858516736505">
   <link rel="icon" href="../favicon.ico">
   <link rel="stylesheet" href="../assets/site-info.css?v=4">
@@ -32,9 +35,9 @@
       "@type": "Article",
       "headline": "Guía y Build de Nefer (Versión 7.3) - Genshin Impact",
       "description": "Guía actualizada de Nefer en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.",
-      "image": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nefer.png",
+      "image": "https://spirifly.app/assets/og/chars/nefer.webp",
       "inLanguage": "es",
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-30",
       "mainEntityOfPage": "https://spirifly.app/personajes/nefer",
       "author": {
         "@type": "Organization",
@@ -107,6 +110,7 @@
         <div class="char-hero-actions">
           <a href="/?plan=N%C3%A9fer#planner" class="hero-action-btn primary">+ Planificar a Nefer</a>
           <a href="/?build=nefer#theory" class="hero-action-btn secondary">Comparar en Builds</a>
+          <button type="button" class="hero-action-btn secondary" onclick="navigator.share?navigator.share({title:document.title,url:location.href}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{this.textContent='✓ Enlace copiado'})">Compartir Guía</button>
         </div>
       </div>
     </div>
@@ -372,12 +376,12 @@
       
         <div class="team-card">
           <h4>Florecimiento Lunar Premium</h4>
-          <p class="team-members">Nefer • <a class="team-member-link" href="/personajes/columbina">Columbina</a> • <a class="team-member-link" href="/personajes/lauma">Lauma</a> • Kuki Shinobu</p>
+          <p class="team-members">Nefer • <a class="team-member-link" href="/personajes/columbina">Columbina</a> • <a class="team-member-link" href="/personajes/lauma">Lauma</a> • <a class="team-member-link" href="/personajes/kuki-shinobu">Kuki Shinobu</a></p>
           <p class='team-note'>Lauma + Columbina maximizan núcleos y buff Lunar; Kuki cura.</p>
         </div>
         <div class="team-card">
           <h4>Florecimiento Lunar F2P</h4>
-          <p class="team-members">Nefer • Aino • <a class="team-member-link" href="/personajes/xingqiu">Xingqiu</a> • Kirara</p>
+          <p class="team-members">Nefer • <a class="team-member-link" href="/personajes/aino">Aino</a> • <a class="team-member-link" href="/personajes/xingqiu">Xingqiu</a> • <a class="team-member-link" href="/personajes/kirara">Kirara</a></p>
           <p class='team-note'>Variante accesible sin Lauma ni Columbina.</p>
         </div>
     </section>
@@ -470,6 +474,20 @@
             <span class="related-guide-meta">Dendro · T0 (SS) Support</span>
           </div>
         </a>
+        <a class="related-guide-card" href="/personajes/kuki-shinobu">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Shinobu.png" alt="Kuki Shinobu" loading="lazy" />
+          <div class="related-guide-info">
+            <span class="related-guide-name">Kuki Shinobu</span>
+            <span class="related-guide-meta">Electro · T1.5 (A) Sub-DPS</span>
+          </div>
+        </a>
+        <a class="related-guide-card" href="/personajes/aino">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Aino.png" alt="Aino" loading="lazy" />
+          <div class="related-guide-info">
+            <span class="related-guide-name">Aino</span>
+            <span class="related-guide-meta">Hydro · T1.5 (A) Sub-DPS</span>
+          </div>
+        </a>
         <a class="related-guide-card" href="/personajes/xingqiu">
           <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Xingqiu.png" alt="Xingqiu" loading="lazy" />
           <div class="related-guide-info">
@@ -477,25 +495,11 @@
             <span class="related-guide-meta">Hydro · T1 (A+) Sub-DPS</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/kinich">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kinich.png" alt="Kinich" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/kirara">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Momoka.png" alt="Kirara" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Kinich</span>
-            <span class="related-guide-meta">Dendro · T1 (A+) Main DPS</span>
-          </div>
-        </a>
-        <a class="related-guide-card" href="/personajes/nahida">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nahida.png" alt="Nahida" loading="lazy" />
-          <div class="related-guide-info">
-            <span class="related-guide-name">Nahida</span>
-            <span class="related-guide-meta">Dendro · T1 (A+) Sub-DPS</span>
-          </div>
-        </a>
-        <a class="related-guide-card" href="/personajes/alhaitham">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Alhatham.png" alt="Alhacén (Alhaitham)" loading="lazy" />
-          <div class="related-guide-info">
-            <span class="related-guide-name">Alhacén (Alhaitham)</span>
-            <span class="related-guide-meta">Dendro · T2 (B) Main DPS</span>
+            <span class="related-guide-name">Kirara</span>
+            <span class="related-guide-meta">Dendro · T1.5 (A) Support</span>
           </div>
         </a>
       </div>

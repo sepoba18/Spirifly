@@ -12,10 +12,13 @@
   <meta property="og:title" content="Guía y Build de Vesna (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta property="og:description" content="Guía actualizada de Vesna en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
   <meta property="og:url" content="https://spirifly.app/personajes/vesna">
-  <meta property="og:image" content="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Vesna.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://spirifly.app/assets/og/chars/vesna.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Guía y Build de Vesna (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta name="twitter:description" content="Guía actualizada de Vesna en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
+  <meta name="twitter:image" content="https://spirifly.app/assets/og/chars/vesna.webp">
   <meta name="google-adsense-account" content="ca-pub-4245858516736505">
   <link rel="icon" href="../favicon.ico">
   <link rel="stylesheet" href="../assets/site-info.css?v=4">
@@ -32,9 +35,9 @@
       "@type": "Article",
       "headline": "Guía y Build de Vesna (Versión 7.3) - Genshin Impact",
       "description": "Guía actualizada de Vesna en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.",
-      "image": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Vesna.png",
+      "image": "https://spirifly.app/assets/og/chars/vesna.webp",
       "inLanguage": "es",
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-30",
       "mainEntityOfPage": "https://spirifly.app/personajes/vesna",
       "author": {
         "@type": "Organization",
@@ -107,6 +110,7 @@
         <div class="char-hero-actions">
           <a href="/?plan=Vesna#planner" class="hero-action-btn primary">+ Planificar a Vesna</a>
           <a href="/?build=vesna#theory" class="hero-action-btn secondary">Comparar en Builds</a>
+          <button type="button" class="hero-action-btn secondary" onclick="navigator.share?navigator.share({title:document.title,url:location.href}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{this.textContent='✓ Enlace copiado'})">Compartir Guía</button>
         </div>
       </div>
     </div>
@@ -360,12 +364,12 @@
       
         <div class="team-card">
           <h4>Torbellino Estelar Premium</h4>
-          <p class="team-members">Vesna • Viajero Cryo • <a class="team-member-link" href="/personajes/odette">Odette</a> • Faruzan</p>
+          <p class="team-members">Vesna • <a class="team-member-link" href="/personajes/traveler-cryo">Viajero Cryo</a> • <a class="team-member-link" href="/personajes/odette">Odette</a> • <a class="team-member-link" href="/personajes/faruzan">Faruzan</a></p>
           <p class='team-note'>Con Faruzan C6 maximiza el daño Anemo y mantiene Cryo con Odette.</p>
         </div>
         <div class="team-card">
           <h4>Torbellino Estelar con Curación</h4>
-          <p class="team-members">Vesna • Viajero Cryo • <a class="team-member-link" href="/personajes/odette">Odette</a> • Vodyanitsa</p>
+          <p class="team-members">Vesna • <a class="team-member-link" href="/personajes/traveler-cryo">Viajero Cryo</a> • <a class="team-member-link" href="/personajes/odette">Odette</a> • <a class="team-member-link" href="/personajes/vodyanitsa">Vodyanitsa</a></p>
           <p class='team-note'>Vodyanitsa aporta curación y vórtice en lugar de Faruzan.</p>
         </div>
     </section>
@@ -444,6 +448,13 @@
       <h2>Sinergias y Guías Relacionadas</h2>
       <p class="guide-block-desc">Explora las fichas de armas, artefactos y materiales de los principales compañeros de equipo para Vesna:</p>
       <div class="related-guides-grid">
+        <a class="related-guide-card" href="/personajes/traveler-cryo">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_PlayerGirl.png" alt="Viajero (Cryo)" loading="lazy" />
+          <div class="related-guide-info">
+            <span class="related-guide-name">Viajero (Cryo)</span>
+            <span class="related-guide-meta">Cryo · T0 (SS) Main DPS</span>
+          </div>
+        </a>
         <a class="related-guide-card" href="/personajes/odette">
           <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Odette.png" alt="Odette" loading="lazy" />
           <div class="related-guide-info">
@@ -451,32 +462,18 @@
             <span class="related-guide-meta">Cryo · T0 (SS) Sub-DPS</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/varka">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Varka.png" alt="Varka" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/faruzan">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Faruzan.png" alt="Faruzan" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Varka</span>
-            <span class="related-guide-meta">Anemo · T0.5 (S) Main DPS</span>
+            <span class="related-guide-name">Faruzan</span>
+            <span class="related-guide-meta">Anemo · T0.5 (S) Support</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/chasca">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chasca.png" alt="Chasca" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/vodyanitsa">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Vodyanitsa.png" alt="Vodyanitsa" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Chasca</span>
-            <span class="related-guide-meta">Anemo · T1 (A+) Main DPS</span>
-          </div>
-        </a>
-        <a class="related-guide-card" href="/personajes/xianyun">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Liuyun.png" alt="Xianyun (Preservadora de Nubes)" loading="lazy" />
-          <div class="related-guide-info">
-            <span class="related-guide-name">Xianyun (Preservadora de Nubes)</span>
-            <span class="related-guide-meta">Anemo · T1.5 (A) Support</span>
-          </div>
-        </a>
-        <a class="related-guide-card" href="/personajes/kazuha">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Kazuha.png" alt="Kaedehara Kazuha" loading="lazy" />
-          <div class="related-guide-info">
-            <span class="related-guide-name">Kaedehara Kazuha</span>
-            <span class="related-guide-meta">Anemo · T1 (A+) Support</span>
+            <span class="related-guide-name">Vodyanitsa</span>
+            <span class="related-guide-meta">Hydro · T0.5 (S) Support</span>
           </div>
         </a>
       </div>

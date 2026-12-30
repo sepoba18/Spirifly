@@ -219,6 +219,13 @@ async function run() {
       .map(m => m[1])
       .filter(href => !href.startsWith("http://") && !href.startsWith("https://"));
     assert.equal(gLocalLinks.length, 0, `Enlace interno .html encontrado en ${slug}.html: ${gLocalLinks.join(",")}`);
+
+    const enFile = path.join(root, "silver-palace", "en", "characters", `${slug}.html`);
+    assert.ok(fs.existsSync(enFile), `Falta guía SEO EN para ${ch.name}: ${slug}.html`);
+    const enHtml = fs.readFileSync(enFile, "utf8");
+    assert.ok(enHtml.includes(`rel="canonical" href="https://spirifly.app/silver-palace/en/characters/${slug}"`), `Canonical EN inválido en ${slug}.html`);
+    assert.ok(enHtml.includes(`hreflang="es" href="https://spirifly.app/silver-palace/personajes/${slug}"`), `Falta hreflang ES en guía EN ${slug}.html`);
+    assert.ok(enHtml.includes(`og:image" content="https://spirifly.app/silver-palace/assets/og/chars/${slug}.webp"`), `Falta OG 1200x630 en guía EN ${slug}.html`);
   }
 
   // 5. Validar regeneración de Vitalidad y customTeams en SP_SYNC

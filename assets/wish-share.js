@@ -36,6 +36,10 @@
       copyBtn: "Copiar imagen",
       copiedBtn: "¡Copiada!",
       copyError: "No se pudo copiar al portapapeles.",
+      shareNativeBtn: "Compartir",
+      copyLinkBtn: "Copiar enlace",
+      copiedLinkBtn: "¡Enlace copiado!",
+      shareText: "Mis estadísticas de deseos y pity 5★ en Spirifly",
       download: "Descargar PNG",
       close: "Cerrar",
       error: "No se pudo generar la imagen. Inténtalo nuevamente.",
@@ -88,6 +92,10 @@
       copyBtn: "Copy image",
       copiedBtn: "Copied!",
       copyError: "Could not copy image to clipboard.",
+      shareNativeBtn: "Share",
+      copyLinkBtn: "Copy link",
+      copiedLinkBtn: "Link copied!",
+      shareText: "My Genshin Impact wish & 5★ pity stats on Spirifly",
       download: "Download PNG",
       close: "Close",
       error: "Could not generate the image. Please try again.",
@@ -140,6 +148,10 @@
       copyBtn: "Copiar imagem",
       copiedBtn: "Copiada!",
       copyError: "Não foi possível copiar para a área de transferência.",
+      shareNativeBtn: "Compartilhar",
+      copyLinkBtn: "Copiar link",
+      copiedLinkBtn: "Link copiado!",
+      shareText: "Minhas estatísticas de orações e pity 5★ no Spirifly",
       download: "Baixar PNG",
       close: "Fechar",
       error: "Não foi possível gerar a imagem. Tente novamente.",
@@ -192,6 +204,10 @@
       copyBtn: "画像をコピー",
       copiedBtn: "コピー完了",
       copyError: "画像をコピーできませんでした。",
+      shareNativeBtn: "共有",
+      copyLinkBtn: "リンクをコピー",
+      copiedLinkBtn: "コピーしました！",
+      shareText: "Spiriflyの祈願統計・★5天井サマリー",
       download: "PNGをダウンロード",
       close: "閉じる",
       error: "画像を生成できませんでした。もう一度お試しください。",
@@ -244,6 +260,10 @@
       copyBtn: "이미지 복사",
       copiedBtn: "복사됨!",
       copyError: "클립보드에 복사할 수 없습니다.",
+      shareNativeBtn: "공유",
+      copyLinkBtn: "링크 복사",
+      copiedLinkBtn: "링크 복사됨!",
+      shareText: "Spirifly 기원 통계 & 5성 천장 요약",
       download: "PNG 다운로드",
       close: "닫기",
       error: "이미지를 생성할 수 없습니다. 다시 시도해 주세요.",
@@ -1518,6 +1538,49 @@
       const actions = document.createElement("div");
       actions.className = "wish-share-actions";
 
+      const shareUrl = "https://spirifly.app/#wishes";
+      if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+        const nativeBtn = document.createElement("button");
+        nativeBtn.type = "button";
+        nativeBtn.id = "btnNativeWishShare";
+        nativeBtn.className = "action-btn";
+        nativeBtn.textContent = t.shareNativeBtn;
+        nativeBtn.addEventListener("click", async () => {
+          try {
+            if (currentBlob && typeof File === "function") {
+              const file = new File([currentBlob], download.download || "spirifly-wishes.png", { type: "image/png" });
+              if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: t.button, text: t.shareText, url: shareUrl });
+                return;
+              }
+            }
+            await navigator.share({ title: t.button, text: t.shareText, url: shareUrl });
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+            console.warn("Web Share unavailable:", err);
+          }
+        });
+        actions.append(nativeBtn);
+      }
+
+      if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        const copyLinkBtn = document.createElement("button");
+        copyLinkBtn.type = "button";
+        copyLinkBtn.id = "btnCopyWishLink";
+        copyLinkBtn.className = "action-btn secondary";
+        copyLinkBtn.textContent = t.copyLinkBtn;
+        copyLinkBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(shareUrl);
+            copyLinkBtn.textContent = t.copiedLinkBtn;
+            setTimeout(() => { copyLinkBtn.textContent = t.copyLinkBtn; }, 1800);
+          } catch (err) {
+            console.warn("Copy link failed:", err);
+          }
+        });
+        actions.append(copyLinkBtn);
+      }
+
       const canCopy = typeof navigator !== "undefined"
         && navigator.clipboard
         && typeof navigator.clipboard.write === "function"
@@ -1537,7 +1600,8 @@
             setTimeout(() => { copyBtn.textContent = t.copyBtn; }, 1800);
           } catch (err) {
             console.error("Copy PNG failed:", err);
-            alert(t.copyError);
+            copyBtn.textContent = t.copyError;
+            setTimeout(() => { copyBtn.textContent = t.copyBtn; }, 2200);
           }
         });
         actions.append(copyBtn);

@@ -12,10 +12,13 @@
   <meta property="og:title" content="Guía y Build de Fischl (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta property="og:description" content="Guía actualizada de Fischl en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
   <meta property="og:url" content="https://spirifly.app/personajes/fischl">
-  <meta property="og:image" content="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Fischl.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://spirifly.app/assets/og/chars/fischl.webp">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Guía y Build de Fischl (Versión 7.3) | Materiales y Farmeo en Spirifly">
   <meta name="twitter:description" content="Guía actualizada de Fischl en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.">
+  <meta name="twitter:image" content="https://spirifly.app/assets/og/chars/fischl.webp">
   <meta name="google-adsense-account" content="ca-pub-4245858516736505">
   <link rel="icon" href="../favicon.ico">
   <link rel="stylesheet" href="../assets/site-info.css?v=4">
@@ -32,9 +35,9 @@
       "@type": "Article",
       "headline": "Guía y Build de Fischl (Versión 7.3) - Genshin Impact",
       "description": "Guía actualizada de Fischl en Genshin Impact (7.3). Mejores armas, artefactos, estadísticas, talentos, sinergias y cálculo de materiales en Spirifly.",
-      "image": "https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Fischl.png",
+      "image": "https://spirifly.app/assets/og/chars/fischl.webp",
       "inLanguage": "es",
-      "dateModified": "2026-12-22",
+      "dateModified": "2026-12-30",
       "mainEntityOfPage": "https://spirifly.app/personajes/fischl",
       "author": {
         "@type": "Organization",
@@ -107,6 +110,7 @@
         <div class="char-hero-actions">
           <a href="/?plan=Fischl#planner" class="hero-action-btn primary">+ Planificar a Fischl</a>
           <a href="/?build=fischl#theory" class="hero-action-btn secondary">Comparar en Builds</a>
+          <button type="button" class="hero-action-btn secondary" onclick="navigator.share?navigator.share({title:document.title,url:location.href}).catch(()=>{}):navigator.clipboard&&navigator.clipboard.writeText(location.href).then(()=>{this.textContent='✓ Enlace copiado'})">Compartir Guía</button>
         </div>
       </div>
     </div>
@@ -378,12 +382,12 @@
       
         <div class="team-card">
           <h4>Arlecchino Sobrecarga Hexerei</h4>
-          <p class="team-members"><a class="team-member-link" href="/personajes/arlecchino">Arlecchino</a> • Durin • Fischl • <a class="team-member-link" href="/personajes/chevreuse">Chevreuse</a></p>
+          <p class="team-members"><a class="team-member-link" href="/personajes/arlecchino">Arlecchino</a> • <a class="team-member-link" href="/personajes/durin">Durin</a> • Fischl • <a class="team-member-link" href="/personajes/chevreuse">Chevreuse</a></p>
           <p class='team-note'>Activa el bufo de Aquelarre (+ATQ en Sobrecarga) junto a Durin mientras mantiene Electro continuo.</p>
         </div>
         <div class="team-card">
           <h4>Electrocargado Lunar F2P</h4>
-          <p class="team-members"><a class="team-member-link" href="/personajes/flins">Flins</a> • Aino • Fischl • Sucrose</p>
+          <p class="team-members"><a class="team-member-link" href="/personajes/flins">Flins</a> • <a class="team-member-link" href="/personajes/aino">Aino</a> • Fischl • <a class="team-member-link" href="/personajes/sucrose">Sucrose</a></p>
           <p class='team-note'>Junto a Sucrose habilita Aquelarre otorgando Maestría Elemental extra en equipos de Electrocargado Lunar.</p>
         </div>
         <div class="team-card">
@@ -474,6 +478,13 @@
             <span class="related-guide-meta">Pyro · T1.5 (A) Main DPS</span>
           </div>
         </a>
+        <a class="related-guide-card" href="/personajes/durin">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Durin.png" alt="Durin" loading="lazy" />
+          <div class="related-guide-info">
+            <span class="related-guide-name">Durin</span>
+            <span class="related-guide-meta">Pyro · T0.5 (S) Sub-DPS</span>
+          </div>
+        </a>
         <a class="related-guide-card" href="/personajes/chevreuse">
           <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Chevreuse.png" alt="Chevreuse" loading="lazy" />
           <div class="related-guide-info">
@@ -488,25 +499,18 @@
             <span class="related-guide-meta">Electro · T0 (SS) Main DPS</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/alhaitham">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Alhatham.png" alt="Alhacén (Alhaitham)" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/aino">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Aino.png" alt="Aino" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Alhacén (Alhaitham)</span>
-            <span class="related-guide-meta">Dendro · T2 (B) Main DPS</span>
+            <span class="related-guide-name">Aino</span>
+            <span class="related-guide-meta">Hydro · T1.5 (A) Sub-DPS</span>
           </div>
         </a>
-        <a class="related-guide-card" href="/personajes/nahida">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Nahida.png" alt="Nahida" loading="lazy" />
+        <a class="related-guide-card" href="/personajes/sucrose">
+          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Sucrose.png" alt="Sucrose (Sacarosa)" loading="lazy" />
           <div class="related-guide-info">
-            <span class="related-guide-name">Nahida</span>
-            <span class="related-guide-meta">Dendro · T1 (A+) Sub-DPS</span>
-          </div>
-        </a>
-        <a class="related-guide-card" href="/personajes/zhongli">
-          <img src="https://gi.yatta.moe/assets/UI/UI_AvatarIcon_Zhongli.png" alt="Zhongli" loading="lazy" />
-          <div class="related-guide-info">
-            <span class="related-guide-name">Zhongli</span>
-            <span class="related-guide-meta">Geo · T1.5 (A) Support</span>
+            <span class="related-guide-name">Sucrose (Sacarosa)</span>
+            <span class="related-guide-meta">Anemo · T0 (SS) Support</span>
           </div>
         </a>
       </div>

@@ -7,6 +7,8 @@ const root = path.resolve(__dirname, '..');
 function collectHtmlFiles() {
   const files = [
     'index.html',
+    'en/index.html',
+    'pt/index.html',
     'about.html',
     'guide.html',
     'privacy.html',
@@ -16,7 +18,7 @@ function collectHtmlFiles() {
     'silver-palace/index.html'
   ].filter(rel => fs.existsSync(path.join(root, rel)));
 
-  for (const dir of ['personajes', 'silver-palace/personajes']) {
+  for (const dir of ['personajes', 'silver-palace/personajes', 'silver-palace/en/characters']) {
     const absDir = path.join(root, dir);
     if (!fs.existsSync(absDir)) continue;
     for (const f of fs.readdirSync(absDir).sort()) {
@@ -123,6 +125,9 @@ function run() {
       const slug = '/' + rel.replace(/\.html$/, '');
       if (!sitemapPaths.has(slug)) missingFromSitemap.push(slug);
     } else if (rel.startsWith('silver-palace/personajes/') && rel !== 'silver-palace/personajes/index.html') {
+      const slug = '/' + rel.replace(/\.html$/, '');
+      if (!sitemapPaths.has(slug)) missingFromSitemap.push(slug);
+    } else if (rel.startsWith('silver-palace/en/characters/') && rel !== 'silver-palace/en/characters/index.html') {
       const slug = '/' + rel.replace(/\.html$/, '');
       if (!sitemapPaths.has(slug)) missingFromSitemap.push(slug);
     }

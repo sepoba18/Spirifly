@@ -660,12 +660,7 @@ function synthesizeAllSafe() {
 }
 
 const GUIDE_SLUGS = new Set([
-  "alhaitham", "anastasya", "arlecchino", "bennett", "chasca", "chevreuse", "citlali", "clorinde",
-  "columbina", "danica", "escoffier", "fischl", "flins", "furina", "ineffa", "kazuha", "kinich",
-  "lauma", "linnea", "mavuika", "mitya", "mualani", "nahida", "navia", "nefer",
-  "neuvillette", "nicole", "odette", "raiden", "sandrone", "skirk", "valeriy",
-  "varesa", "varka", "vesna", "xiangling", "xianyun", "xilonen", "xingqiu",
-  "yelan", "zhongli", "zibai"
+  "aino","albedo","alhaitham","aloy","alyosha","amber","anastasya","arlecchino","ayaka","ayato","baizhu","barbara","beidou","bennett","candace","charlotte","chasca","chevreuse","chiori","chongyun","citlali","clorinde","collei","columbina","cyno","dahlia","danica","dehya","diluc","diona","dori","durin","emilie","escoffier","eula","faruzan","fischl","flins","freminet","furina","gaming","ganyu","gorou","heizou","hu-tao","iansan","ifa","illuga","ineffa","itto","jahoda","jean","kachina","kaeya","kaveh","kazuha","keqing","kinich","kirara","klee","kokomi","kuki-shinobu","lan-yan","lauma","layla","linnea","lisa","lohen","lynette","lyney","mavuika","mika","mitya","mizuki","mona","mualani","nahida","navia","nefer","neuvillette","nicole","nilou","ningguang","noelle","odette","ororon","prune","qiqi","raiden","razor","rosaria","sandrone","sara","sayu","sethos","shenhe","sigewinne","skirk","sucrose","tartaglia","thoma","tighnari","traveler-anemo","traveler-cryo","traveler-dendro","traveler-electro","traveler-geo","traveler-hydro","traveler-pyro","valeriy","varesa","varka","venti","vesna","vodyanitsa","wanderer","wriothesley","xiangling","xianyun","xiao","xilonen","xingqiu","xinyan","yae-miko","yanfei","yaoyao","yelan","yoimiya","yun-jin","zhongli","zibai"
 ]);
 
 const GUIDE_TO_ROSTER_ALIAS = {
@@ -681,7 +676,35 @@ const GUIDE_TO_ROSTER_ALIAS = {
   xingqiu: "Xingchiu",
   valeri: "Valeri",
   valeriy: "Valeri",
-  marionette: "Sandrone"
+  marionette: "Sandrone",
+  itto: "Arataki Itto",
+  ayaka: "Kamisato Ayaka",
+  ayato: "Kamisato Ayato",
+  keqing: "Keching",
+  layla: "Laila",
+  kokomi: "Sangonomiya Kokomi",
+  sucrose: "Sacarosa",
+  wanderer: "Trotamundos",
+  alyosha: "Aliosha",
+  mizuki: "Yumemizuki Mizuki",
+  heizou: "Shikanoin Heizou",
+  ningguang: "Ninguang",
+  sara: "Kujou Sara",
+  tighnari: "Tignari",
+  "traveler anemo": "Viajero",
+  traveleranemo: "Viajero",
+  "traveler geo": "Viajero",
+  travelergeo: "Viajero",
+  "traveler electro": "Viajero",
+  travelerelectro: "Viajero",
+  "traveler dendro": "Viajero",
+  travelerdendro: "Viajero",
+  "traveler hydro": "Viajero",
+  travelerhydro: "Viajero",
+  "traveler cryo": "Viajero",
+  travelercryo: "Viajero",
+  "traveler pyro": "Viajero",
+  travelerpyro: "Viajero"
 };
 
 const ROSTER_TO_GUIDE_SLUG = {
@@ -707,13 +730,15 @@ function normalizeCharLookupKey(str) {
     .toLowerCase()
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[()_]/g, " ")
+    .replace(/[()_\-]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
 
 function getCharacterGuideSlug(ch) {
   if (!ch) return null;
+  const hyphenId = String(ch.id || "").trim().toLowerCase().replace(/_/g, "-");
+  if (hyphenId && GUIDE_SLUGS.has(hyphenId)) return hyphenId;
   const rawId = normalizeCharLookupKey(ch.id);
   if (GUIDE_SLUGS.has(rawId)) return rawId;
   if (ROSTER_TO_GUIDE_SLUG[rawId]) return ROSTER_TO_GUIDE_SLUG[rawId];
@@ -1163,9 +1188,18 @@ function initApp() {
   // Inicializar tutorial interactivo
   initInteractiveTutorial();
 
-  // Deep-links desde fichas de /personajes/ (?plan=...#planner o ?build=...#theory)
+  // Deep-links desde fichas de /personajes/ y enlaces compartidos (?lang=, ?plan=, ?build=)
   try {
     const params = new URLSearchParams(window.location.search);
+    const langParam = (params.get("lang") || "").trim().toLowerCase();
+    if (["es", "en", "pt", "ja", "ko"].includes(langParam) && typeof I18N !== "undefined" && I18N[langParam]) {
+      state.lang = langParam;
+      try { localStorage.setItem("teyvat_lang", langParam); } catch (_) {}
+      const langSelectEl = document.getElementById("langSelect");
+      if (langSelectEl) langSelectEl.value = langParam;
+      document.documentElement.lang = langParam;
+      if (typeof applyStaticTranslations === "function") applyStaticTranslations(I18N[langParam]);
+    }
     const planParam = params.get("plan");
     const buildParam = params.get("build");
     if (planParam) {
@@ -2572,6 +2606,19 @@ function initSeelieCharacterSystem() {
     updateCharConfigModalUI();
   });
 
+  const btnCfgShare = document.getElementById("btnCfgSharePlan");
+  if (btnCfgShare) {
+    btnCfgShare.addEventListener("click", () => {
+      if (!state.cfgDraft || !state.cfgDraft.key) return;
+      const shareUrl = `${window.location.origin}/?plan=${encodeURIComponent(state.cfgDraft.key)}#planner`;
+      spiriflyShareUrl(
+        shareUrl,
+        `${state.cfgDraft.key} — Spirifly`,
+        `🔗 Enlace de planificación de <strong>${escapeHtml(state.cfgDraft.key)}</strong> copiado`
+      );
+    });
+  }
+
   document.getElementById("btnCfgDeleteChar").addEventListener("click", () => {
     if (!state.cfgDraft) return;
     const existingIdx = state.activePlans.findIndex(
@@ -3661,7 +3708,8 @@ function renderTheorycraft() {
       recBadge: "Recomendada",
       optBadge: "Óptimo",
       planBtn: (n) => `+ Planificar a ${n}`,
-      guideBtn: "Ver guía completa y materiales →"
+      guideBtn: "Ver guía completa y materiales →",
+      shareBtn: "Compartir"
     },
     en: {
       noMatchTitle: "No characters found matching the selected filters.",
@@ -3685,7 +3733,8 @@ function renderTheorycraft() {
       recBadge: "Recommended",
       optBadge: "Optimal",
       planBtn: (n) => `+ Plan ${n}`,
-      guideBtn: "Full guide & materials →"
+      guideBtn: "Full guide & materials →",
+      shareBtn: "Share"
     },
     pt: {
       noMatchTitle: "Nenhum personagem encontrado com os filtros selecionados.",
@@ -3709,7 +3758,8 @@ function renderTheorycraft() {
       recBadge: "Recomendada",
       optBadge: "Ideal",
       planBtn: (n) => `+ Planejar ${n}`,
-      guideBtn: "Ver guia completo e materiais →"
+      guideBtn: "Ver guia completo e materiais →",
+      shareBtn: "Compartilhar"
     },
     ja: {
       noMatchTitle: "選択した条件に一致するキャラクターが見つかりません。",
@@ -3733,7 +3783,8 @@ function renderTheorycraft() {
       recBadge: "おすすめ",
       optBadge: "最適",
       planBtn: (n) => `+ ${n}を育成計画へ`,
-      guideBtn: "詳細ガイド・素材を見る →"
+      guideBtn: "詳細ガイド・素材を見る →",
+      shareBtn: "共有"
     },
     ko: {
       noMatchTitle: "선택한 필터와 일치하는 캐릭터가 없습니다.",
@@ -3757,7 +3808,8 @@ function renderTheorycraft() {
       recBadge: "추천",
       optBadge: "최적",
       planBtn: (n) => `+ ${n} 육성 계획하기`,
-      guideBtn: "상세 가이드 & 재료 보기 →"
+      guideBtn: "상세 가이드 & 재료 보기 →",
+      shareBtn: "공유"
     }
   };
   const tc = TC_CARD_I18N[state.lang] || TC_CARD_I18N.es;
@@ -4125,11 +4177,14 @@ function renderTheorycraft() {
       ${(() => {
         const rosterKey = resolvePlannerCharKey(ch.name && ch.name.es) || resolvePlannerCharKey(ch.id) || resolvePlannerCharKey(cName);
         const guideSlug = getCharacterGuideSlug(ch);
-        if (!rosterKey && !guideSlug) return "";
+        const shareHref = guideSlug
+          ? `${window.location.origin}/personajes/${guideSlug}`
+          : `${window.location.origin}/?build=${encodeURIComponent(ch.id)}#theory`;
         return `
           <div class="tc-card-actions">
             ${rosterKey ? `<button type="button" class="tc-action-btn primary" data-tc-plan-key="${escapeHtml(rosterKey)}">${escapeHtml(tc.planBtn(cName))}</button>` : ""}
             ${guideSlug ? `<a href="/personajes/${escapeHtml(guideSlug)}" class="tc-action-btn secondary">${escapeHtml(tc.guideBtn)}</a>` : ""}
+            <button type="button" class="tc-action-btn secondary" data-tc-share-url="${escapeHtml(shareHref)}" data-tc-share-name="${escapeHtml(cName)}">🔗 ${escapeHtml(tc.shareBtn || "Compartir")}</button>
           </div>
         `;
       })()}
@@ -4141,6 +4196,14 @@ function renderTheorycraft() {
         const key = planBtn.dataset.tcPlanKey;
         document.querySelector('[data-tab="planner"]')?.click();
         if (typeof openCharConfigModal === "function") openCharConfigModal(key, false);
+      });
+    }
+    const shareBtn = card.querySelector("[data-tc-share-url]");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", () => {
+        const url = shareBtn.dataset.tcShareUrl;
+        const cname = shareBtn.dataset.tcShareName || "Spirifly";
+        spiriflyShareUrl(url, `Build de ${cname} — Spirifly`, `🔗 Enlace de la build de <strong>${escapeHtml(cname)}</strong> copiado`);
       });
     }
 
@@ -4897,8 +4960,11 @@ async function renderWishesDashboard() {
   // 10. Tabla de Historial Paginada
   renderWishHistoryTable();
 
-  // 11. Renderizar showcase visual de banners activos y mantener sync de Senda Divina
+  // 11. Renderizar showcase visual de banners activos, stats globales y mantener sync de Senda Divina
   renderActiveBannersShowcase();
+  if (typeof refreshGlobalCommunityStats === "function") {
+    refreshGlobalCommunityStats();
+  }
   if (typeof window.refreshWishBannerSync === "function") {
     window.refreshWishBannerSync(true);
   }
@@ -5433,7 +5499,7 @@ async function handleWishUrlImport(inputId = "wishUrlInput", submitBtnId = "btnP
       if (msgEl) {
         msgEl.style.color = "#4ade80";
         if (mergeResult.addedCount > 0) {
-          msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡<strong>${mergeResult.addedCount.toLocaleString()}</strong> tiradas nuevas agregadas al historial!<br><span style="font-size:0.8rem;color:#cbd5e1;">• ${mergeResult.duplicatesCount.toLocaleString()} tiradas ya existían previamente y se mantuvieron sin duplicar.<br>• Total en tu cuenta: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong> (UID ${escapeHtml(activeUid)}).</span>`;
+          msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡<strong>${mergeResult.addedCount.toLocaleString()}</strong> tiradas nuevas agregadas al historial!<br><span style="font-size:0.8rem;color:#cbd5e1;">• ${mergeResult.duplicatesCount.toLocaleString()} tiradas ya existían previamente y se mantuvieron sin duplicar.<br>• Total en tu cuenta: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong> (UID ${escapeHtml(activeUid)}).<br>• ¿Listo para presumir tu suerte? Pulsa <strong>Compartir estadísticas</strong> arriba.</span>`;
         } else {
           msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Tu historial ya estaba al día con HoYoverse.<br><span style="font-size:0.8rem;color:#cbd5e1;">Se verificaron <strong>${importedWishes.length.toLocaleString()}</strong> tiradas y no hubo registros nuevos.<br>• Historial total conservado: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong> (UID ${escapeHtml(activeUid)}).</span>`;
         }
@@ -5624,7 +5690,7 @@ async function handleWishUrlImport(inputId = "wishUrlInput", submitBtnId = "btnP
     if (msgEl) {
       msgEl.style.color = "#4ade80";
       if (mergeResult.addedCount > 0) {
-        msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡<strong>${mergeResult.addedCount.toLocaleString()}</strong> tiradas nuevas agregadas al historial!<br><span style="font-size:0.8rem;color:#cbd5e1;">• ${mergeResult.duplicatesCount.toLocaleString()} tiradas ya existían previamente y se mantuvieron sin duplicar.<br>• Total en tu cuenta: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong> (UID ${escapeHtml(activeUid)}).</span>`;
+        msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡<strong>${mergeResult.addedCount.toLocaleString()}</strong> tiradas nuevas agregadas al historial!<br><span style="font-size:0.8rem;color:#cbd5e1;">• ${mergeResult.duplicatesCount.toLocaleString()} tiradas ya existían previamente y se mantuvieron sin duplicar.<br>• Total en tu cuenta: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong> (UID ${escapeHtml(activeUid)}).<br>• ¿Listo para presumir tu suerte? Pulsa <strong>Compartir estadísticas</strong> arriba.</span>`;
       } else {
         msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Tu historial ya estaba al día con HoYoverse.<br><span style="font-size:0.8rem;color:#cbd5e1;">Se verificaron <strong>${downloadedWishes.length.toLocaleString()}</strong> tiradas y no hubo registros nuevos que duplicar.<br>• Historial total conservado: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong> (UID ${escapeHtml(activeUid)}).</span>`;
       }
@@ -5757,7 +5823,7 @@ function processWishFile(file) {
       if (msgEl) {
         msgEl.style.color = "#4ade80";
         if (mergeResult.addedCount > 0) {
-          msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡<strong>${mergeResult.addedCount.toLocaleString()}</strong> tiradas nuevas importadas!<br><span style="font-size:0.8rem;color:#cbd5e1;">• ${mergeResult.duplicatesCount.toLocaleString()} tiradas ya existían y se mantuvieron sin duplicar.<br>• Total en tu cuenta: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong>.</span>`;
+          msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> ¡<strong>${mergeResult.addedCount.toLocaleString()}</strong> tiradas nuevas importadas!<br><span style="font-size:0.8rem;color:#cbd5e1;">• ${mergeResult.duplicatesCount.toLocaleString()} tiradas ya existían y se mantuvieron sin duplicar.<br>• Total en tu cuenta: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong>.<br>• Pulsa <strong>Compartir estadísticas</strong> para generar tu tarjeta PNG.</span>`;
         } else {
           msgEl.innerHTML = `<img src="assets/ui/check.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> Todas las tiradas del archivo (<strong>${importedWishes.length.toLocaleString()}</strong>) ya existían en tu historial.<br><span style="font-size:0.8rem;color:#cbd5e1;">No se generaron duplicados. Total conservado: <strong>${mergeResult.totalCount.toLocaleString()} tiradas</strong>.</span>`;
         }
@@ -9334,7 +9400,225 @@ function initTheoryRotations() {
     el.addEventListener("change", handler);
   });
 
+  const rotShareBtn = document.getElementById("btnRotShareLink");
+  if (rotShareBtn) {
+    rotShareBtn.addEventListener("click", () => {
+      const membersCode = rotTeamState.members
+        .map((m) => `${m.id}:c${m.constellation || 0}:r${m.weaponRefine || 1}`)
+        .join(",");
+      const inv = rotTeamState.investmentTier || "kqm";
+      const ping = Number(rotTeamState.pingMs) || 80;
+      const url = `${window.location.origin}/?rot=${encodeURIComponent(membersCode)}&inv=${encodeURIComponent(inv)}&ping=${ping}#theory`;
+      spiriflyShareUrl(url, "Rotación DPS — Spirifly", "🔗 Enlace de rotación y equipo copiado al portapapeles");
+    });
+  }
+
   loadTeamPreset("mavuika_melt_kazuha");
+
+  // Hidratar equipo y rotación desde enlace compartido (?rot=id:c0:r1,...&inv=kqm&ping=80)
+  try {
+    const rotParams = new URLSearchParams(window.location.search);
+    const rawRot = rotParams.get("rot");
+    if (rawRot) {
+      const invParam = (rotParams.get("inv") || "").trim().toLowerCase();
+      if (["f2p", "kqm", "r1"].includes(invParam)) rotTeamState.investmentTier = invParam;
+      const pingParam = parseInt(rotParams.get("ping"), 10);
+      if (Number.isFinite(pingParam) && pingParam >= 0 && pingParam <= 500) rotTeamState.pingMs = pingParam;
+
+      const parsedMembers = [];
+      rawRot.split(",").slice(0, 4).forEach((entry) => {
+        const m = /^([a-z0-9_\-]+)(?::c([0-6]))?(?::r([1-5]))?$/i.exec(entry.trim());
+        if (!m) return;
+        const build = getBuild(m[1]);
+        if (!build) return;
+        const member = RotationEngine.estimateCharacterStatsFromBuild(build, rotTeamState.investmentTier);
+        if (m[2] !== undefined) member.constellation = Number(m[2]);
+        if (m[3] !== undefined) member.weaponRefine = Number(m[3]);
+        parsedMembers.push(member);
+      });
+
+      if (parsedMembers.length > 0) {
+        while (parsedMembers.length < 4) {
+          parsedMembers.push(rotTeamState.members[parsedMembers.length] || rotTeamState.members[0]);
+        }
+        rotTeamState.members = parsedMembers.slice(0, 4);
+        rotTeamState.presetKey = "custom";
+        rotTeamState.actions = RotationEngine.buildDefaultTeamActions(rotTeamState.members);
+        document.querySelector('[data-tab="theory"]')?.click();
+        document.getElementById("btnTheorySubRotations")?.click();
+        renderPresetPills();
+        renderAll(true);
+      }
+    }
+  } catch (e) {
+    console.warn("[Spirifly] Error hidratando ?rot=:", e);
+  }
+}
+
+async function spiriflyShareUrl(url, title, toastMsg) {
+  const isCoarse = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  if (isCoarse && typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: title || document.title, url });
+      return true;
+    } catch (err) {
+      if (err && err.name === "AbortError") return false;
+    }
+  }
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(url);
+      if (typeof showSynthToast === "function") showSynthToast(toastMsg || "🔗 Enlace copiado al portapapeles");
+      return true;
+    }
+  } catch (_) {}
+  if (typeof showSynthToast === "function") showSynthToast(`Enlace: ${escapeHtml(url)}`);
+  return false;
+}
+if (typeof window !== "undefined") window.spiriflyShareUrl = spiriflyShareUrl;
+
+let _globalStatsSummaryCache = null;
+let _globalStatsLoading = false;
+let _globalStatsBound = false;
+
+function renderGlobalStatsDetail(detailData, bannerMeta) {
+  const kpiEl = document.getElementById("wishGlobalStatsKpis");
+  const barsEl = document.getElementById("wishGlobalPityBars");
+  const emptyEl = document.getElementById("wishGlobalStatsEmpty");
+  if (!kpiEl || !barsEl || !emptyEl) return;
+
+  const agg = detailData && detailData.aggregate;
+  if (!agg || agg.total_pulls <= 0) {
+    kpiEl.innerHTML = "";
+    barsEl.innerHTML = "";
+    barsEl.style.display = "none";
+    emptyEl.style.display = "block";
+    emptyEl.textContent = bannerMeta
+      ? `Aún no hay aportes anónimos suficientes para "${bannerMeta.name}". Marca la casilla opcional al importar tus deseos para sumar tu muestra.`
+      : "Aún no hay estadísticas comunitarias disponibles en este banner.";
+    return;
+  }
+
+  emptyEl.style.display = "none";
+  const rateText = agg.win_5050_rate_pct !== null
+    ? `${agg.win_5050_rate_pct.toFixed(1)}%`
+    : (agg.win_7525_rate_pct !== null ? `${agg.win_7525_rate_pct.toFixed(1)}%` : "—");
+  const rateLabel = agg.win_7525_rate_pct !== null && agg.win_5050_rate_pct === null
+    ? "Tasa 75/25 ganada"
+    : "Tasa 50/50 ganada";
+  const radNote = agg.capturing_radiance > 0 ? ` · ${agg.capturing_radiance} Radiance` : "";
+
+  kpiEl.innerHTML = `
+    <div class="wish-global-kpi"><span class="lbl">Tiradas globales</span><strong class="val">${agg.total_pulls.toLocaleString()}</strong><span class="meta">${agg.five_star_count.toLocaleString()} drops 5★</span></div>
+    <div class="wish-global-kpi"><span class="lbl">Aportes anónimos</span><strong class="val">${agg.contributors_count.toLocaleString()}</strong><span class="meta">100% opt-in</span></div>
+    <div class="wish-global-kpi"><span class="lbl">Pity 5★ promedio</span><strong class="val">${agg.avg_pity_5 !== null ? agg.avg_pity_5.toFixed(1) : "—"}</strong><span class="meta">Media teórica: 62.5</span></div>
+    <div class="wish-global-kpi"><span class="lbl">${rateLabel}</span><strong class="val">${rateText}</strong><span class="meta">${agg.won_5050 || agg.won_7525}W / ${agg.lost_5050 || agg.lost_7525}L${radNote}</span></div>
+  `;
+
+  const dist = Array.isArray(detailData.pity_distribution) ? detailData.pity_distribution : [];
+  if (!dist.length) {
+    barsEl.innerHTML = "";
+    barsEl.style.display = "none";
+    return;
+  }
+  const byPity = new Map();
+  let maxHit = 1;
+  dist.forEach((d) => {
+    const p = Number(d.pity) || 0;
+    const h = Number(d.hit_count) || 0;
+    if (p >= 1 && p <= 90) {
+      byPity.set(p, h);
+      if (h > maxHit) maxHit = h;
+    }
+  });
+  const barsHtml = [];
+  for (let p = 1; p <= 90; p++) {
+    const h = byPity.get(p) || 0;
+    const pct = h > 0 ? Math.max(8, Math.round((h / maxHit) * 100)) : 2;
+    barsHtml.push(`<div class="wish-global-pity-bar${p >= 74 ? " is-soft" : ""}" style="height:${pct}%;" title="Pity ${p}: ${h} cinco estrellas"></div>`);
+  }
+  barsEl.innerHTML = barsHtml.join("");
+  barsEl.style.display = "flex";
+}
+
+async function refreshGlobalCommunityStats() {
+  const card = document.getElementById("wishGlobalCommunityStats");
+  const select = document.getElementById("selGlobalStatsBanner");
+  if (!card || !select) return;
+  if (typeof window === "undefined" || window.location.protocol === "file:") return;
+
+  if (!_globalStatsBound) {
+    _globalStatsBound = true;
+    const shareBtn = document.getElementById("btnShareGlobalStats");
+    if (shareBtn) {
+      shareBtn.addEventListener("click", () => {
+        spiriflyShareUrl(
+          `${window.location.origin}/#wishes`,
+          "Estadísticas Globales de Deseos — Spirifly",
+          "🔗 Enlace del tracker global de deseos copiado"
+        );
+      });
+    }
+    select.addEventListener("change", async () => {
+      const bid = select.value;
+      if (!bid) return;
+      try {
+        const res = await fetch(`/api/stats/global?game_id=genshin&banner_id=${encodeURIComponent(bid)}`);
+        if (!res.ok) return;
+        const detail = await res.json();
+        const opt = select.options[select.selectedIndex];
+        renderGlobalStatsDetail(detail, opt ? { name: opt.textContent } : null);
+      } catch (_) {}
+    });
+  }
+
+  if (_globalStatsLoading || _globalStatsSummaryCache) return;
+  _globalStatsLoading = true;
+  try {
+    const res = await fetch("/api/stats/global?game_id=genshin", { cache: "default" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !data.ok || !data.available) return;
+    _globalStatsSummaryCache = data;
+
+    const list = Array.isArray(data.banners) ? data.banners : [];
+    const catalog = await loadBannersCatalogCached().catch(() => null);
+    const catalogBanners = catalog && catalog.games && catalog.games.genshin && Array.isArray(catalog.games.genshin.banners)
+      ? catalog.games.genshin.banners
+      : [];
+    const nameMap = new Map();
+    catalogBanners.forEach((b) => nameMap.set(b.banner_id, `${b.version ? `v${b.version} · ` : ""}${b.name || b.banner_id}`));
+
+    const options = [];
+    const seen = new Set();
+    list.forEach((b) => {
+      if (!seen.has(b.banner_id)) {
+        seen.add(b.banner_id);
+        options.push({ id: b.banner_id, label: nameMap.get(b.banner_id) || b.banner_id });
+      }
+    });
+    catalogBanners.filter((b) => b.is_active).forEach((b) => {
+      if (!seen.has(b.banner_id)) {
+        seen.add(b.banner_id);
+        options.push({ id: b.banner_id, label: nameMap.get(b.banner_id) || b.banner_id });
+      }
+    });
+    if (!options.length) return;
+
+    select.innerHTML = options.map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.label)}</option>`).join("");
+    card.style.display = "block";
+
+    const firstId = options[0].id;
+    const detailRes = await fetch(`/api/stats/global?game_id=genshin&banner_id=${encodeURIComponent(firstId)}`);
+    if (detailRes.ok) {
+      const detail = await detailRes.json();
+      renderGlobalStatsDetail(detail, { name: options[0].label });
+    }
+  } catch (_) {
+    // Silencioso si no hay D1 o falla red
+  } finally {
+    _globalStatsLoading = false;
+  }
 }
 
 

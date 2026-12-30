@@ -43,7 +43,7 @@ function main() {
   const report = JSON.parse(dryRun.stdout);
   assert.equal(report.game, 'genshin', 'El pipeline debe declararse explícitamente para game=genshin');
   assert.equal(report.version, '7.3', 'La versión reportada debe ser 7.3');
-  assert.equal(report.guides.count, 42, 'Deben contabilizarse 42 guías');
+  assert.equal(report.guides.count, 131, 'Deben contabilizarse 131 guías');
   assert.ok(report.patch_characters.includes('anastasya'), 'Debe incluir anastasya');
   assert.ok(report.patch_characters.includes('danica'), 'Debe incluir danica');
   assert.equal(report.sitemap.has_silver_palace, true, 'Debe detectar /silver-palace/ para sitemap');
@@ -125,7 +125,7 @@ function main() {
   // 3. Coherencia actual del repositorio
   const charFiles = fs.readdirSync(path.join(root, 'personajes'))
     .filter(f => f.endsWith('.html') && f !== 'index.html');
-  assert.equal(charFiles.length, 42, 'Deben existir 42 fichas en personajes/');
+  assert.equal(charFiles.length, 131, 'Deben existir 131 fichas en personajes/');
 
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   assert.ok(
@@ -142,9 +142,9 @@ function main() {
   const indexHtml = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const personajesIndex = fs.readFileSync(path.join(root, 'personajes', 'index.html'), 'utf8');
   assert.ok(indexHtml.includes('hasta la Versión 7.3'), 'index.html debe indicar Versión 7.3');
-  assert.ok(indexHtml.includes('42 Guías y Builds del Meta 7.3'), 'index.html debe indicar 42 Guías y Builds del Meta 7.3');
+  assert.ok(indexHtml.includes('131 Guías y Builds del Meta 7.3'), 'index.html debe indicar 131 Guías y Builds del Meta 7.3');
   assert.ok(personajesIndex.includes('Versión 7.3'), 'personajes/index.html debe indicar Versión 7.3');
-  assert.ok(personajesIndex.includes('"numberOfItems": 42'), 'personajes/index.html debe indicar 42 items en JSON-LD');
+  assert.ok(personajesIndex.includes('"numberOfItems": 131'), 'personajes/index.html debe indicar 131 items en JSON-LD');
 
   // 4. Sin versiones ni fechas congeladas hardcodeadas en los scripts del pipeline
   for (const rel of [
