@@ -8979,3 +8979,19 @@ body {
   color: var(--text-muted);
   margin: 0.2rem 0 0;
 }
+.seelie-kpi-share-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 640px) {
+  .seelie-kpi-share-row {
+    justify-content: stretch;
+  }
+  .seelie-kpi-share-row .action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}

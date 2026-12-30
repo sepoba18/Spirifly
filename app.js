@@ -1330,6 +1330,13 @@ function applyStaticTranslations(t) {
     const tcSearch = document.getElementById("tcSearch");
     if (tcSearch) tcSearch.placeholder = t.theory.searchPlaceholder;
   }
+  if (typeof SpiriflyShareCards !== "undefined" && SpiriflyShareCards.COPY) {
+    const sc = SpiriflyShareCards.COPY[state.lang] || SpiriflyShareCards.COPY.es;
+    const rotCardBtn = document.getElementById("btnRotShareCard");
+    if (rotCardBtn) rotCardBtn.textContent = sc.rotBtn;
+    const farmCardBtn = document.getElementById("btnFarmingShareCard");
+    if (farmCardBtn) farmCardBtn.textContent = sc.farmBtn;
+  }
 
   // 6. Contador de Deseos
   if (t.wishes) {
@@ -6245,6 +6252,32 @@ function initFarmingEventsOnce() {
       });
     });
   }
+
+  // 7. Tarjeta PNG compartible del Plan de Farmeo
+  const farmShareCardBtn = document.getElementById("btnFarmingShareCard");
+  if (farmShareCardBtn) {
+    farmShareCardBtn.addEventListener("click", () => {
+      if (typeof SpiriflyShareCards === "undefined" || typeof FarmingEngine === "undefined") return;
+      const selectedChar = state.farmingCharFilter || "all";
+      const farmingData = FarmingEngine.getSeelieFarmingData(selectedChar);
+      const activePill = document.querySelector("#seelieDayPills .seelie-day-pill.active");
+      const dayLabel = activePill ? activePill.textContent.replace(/\s+/g, " ").trim() : "";
+      const origin = (window.location && window.location.origin) ? window.location.origin : "https://spirifly.app";
+      const shareUrl = selectedChar !== "all"
+        ? `${origin}/?plan=${encodeURIComponent(selectedChar)}#planner`
+        : `${origin}/#farming`;
+      SpiriflyShareCards.openFarmingCard(
+        farmingData,
+        {
+          currentResin: state.currentResin !== undefined ? state.currentResin : 200,
+          selectedChar,
+          dayLabel,
+          shareUrl
+        },
+        state.lang
+      );
+    });
+  }
 }
 
 function updateResinWidgetUI() {
@@ -9424,16 +9457,28 @@ function initTheoryRotations() {
     el.addEventListener("change", handler);
   });
 
+  const buildRotationShareUrl = () => {
+    const membersCode = rotTeamState.members
+      .map((m) => `${m.id}:c${m.constellation || 0}:r${m.weaponRefinement || 1}`)
+      .join(",");
+    const inv = rotTeamState.investmentTier || "kqm";
+    const ping = Number(rotTeamState.pingMs) || 80;
+    return `${window.location.origin}/?rot=${encodeURIComponent(membersCode)}&inv=${encodeURIComponent(inv)}&ping=${ping}#theory`;
+  };
+
   const rotShareBtn = document.getElementById("btnRotShareLink");
   if (rotShareBtn) {
     rotShareBtn.addEventListener("click", () => {
-      const membersCode = rotTeamState.members
-        .map((m) => `${m.id}:c${m.constellation || 0}:r${m.weaponRefine || 1}`)
-        .join(",");
-      const inv = rotTeamState.investmentTier || "kqm";
-      const ping = Number(rotTeamState.pingMs) || 80;
-      const url = `${window.location.origin}/?rot=${encodeURIComponent(membersCode)}&inv=${encodeURIComponent(inv)}&ping=${ping}#theory`;
-      spiriflyShareUrl(url, "Rotación DPS — Spirifly", "🔗 Enlace de rotación y equipo copiado al portapapeles");
+      spiriflyShareUrl(buildRotationShareUrl(), "Rotación DPS — Spirifly", "🔗 Enlace de rotación y equipo copiado al portapapeles");
+    });
+  }
+
+  const rotShareCardBtn = document.getElementById("btnRotShareCard");
+  if (rotShareCardBtn) {
+    rotShareCardBtn.addEventListener("click", () => {
+      if (typeof SpiriflyShareCards === "undefined") return;
+      const simRes = RotationEngine.simulateTeamRotation(getCurrentConfig());
+      SpiriflyShareCards.openRotationCard(simRes, rotTeamState, state.lang, buildRotationShareUrl());
     });
   }
 
@@ -9457,7 +9502,7 @@ function initTheoryRotations() {
         if (!build) return;
         const member = RotationEngine.estimateCharacterStatsFromBuild(build, rotTeamState.investmentTier);
         if (m[2] !== undefined) member.constellation = Number(m[2]);
-        if (m[3] !== undefined) member.weaponRefine = Number(m[3]);
+        if (m[3] !== undefined) member.weaponRefinement = Number(m[3]);
         parsedMembers.push(member);
       });
 
