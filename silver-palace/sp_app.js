@@ -1889,7 +1889,10 @@
 
     // Export / Import / Reset
     document.getElementById("btnSpExportJson")?.addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const jsonText = typeof SYNC.exportStateJson === "function"
+        ? SYNC.exportStateJson()
+        : JSON.stringify(appState, null, 2);
+      const blob = new Blob([jsonText], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1898,7 +1901,11 @@
       URL.revokeObjectURL(url);
     });
     document.getElementById("btnSpImportJson")?.addEventListener("click", () => {
-      document.getElementById("fileSpImportJson")?.click();
+      const input = document.getElementById("fileSpImportJson");
+      if (input) {
+        input.value = "";
+        input.click();
+      }
     });
     document.getElementById("fileSpImportJson")?.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
@@ -1906,8 +1913,13 @@
       const reader = new FileReader();
       reader.onload = (evt) => {
         try {
-          const parsed = JSON.parse(evt.target.result);
-          commitState(parsed);
+          if (typeof SYNC.importStateJson === "function") {
+            appState = SYNC.importStateJson(evt.target.result);
+            renderAll();
+          } else {
+            const parsed = JSON.parse(evt.target.result);
+            commitState(parsed);
+          }
           showToast(T().toastImportOk);
         } catch (_) {
           showToast(T().toastImportErr);
