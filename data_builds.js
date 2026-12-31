@@ -16001,6 +16001,12 @@ const CHARACTER_BUILDS_DB = [
         "reviewedBonus": true
       },
       {
+        "set": "Cazador Fantasmal (4 piezas)",
+        "type": "Alternativa con Furina",
+        "bonus": "+15% Daño de Ataque Normal y Cargado (2p); hasta +36% Prob. Crítica (4p) al jugar con Furina.",
+        "reviewedBonus": true
+      },
+      {
         "set": "Gladiator's Finale (2 piezas) + Shimenawa's Reminiscence (2 piezas)",
         "type": "Alternativa 2p+2p",
         "bonus": "+36% ATQ total mientras completas el set de Vientos Alzantes.",
@@ -16061,16 +16067,17 @@ const CHARACTER_BUILDS_DB = [
       "er": "100% – 130% ER",
       "crit": "70% – 80% CR / 200%+ CD"
     },
-    "talentPriority": "Habilidad Elemental (E) >>> Definitiva (Q) / Ataques Normales (opcionales)",
+    "talentPriority": "Habilidad Elemental (E) >>> Ataques Normales / Definitiva (Q rara vez compensa lanzarla)",
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-31",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/314346",
       "crossCheckedSources": [
         "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://keqingmains.com/q/varka-quickguide/",
         "spirifly_builds MCP"
       ],
       "pending": []
@@ -21863,6 +21870,14 @@ const CHARACTER_BUILDS_DB = [
         "note": "565 ATQ base y 27.6% ATQ% para acercarse a los 3,000+ ATQ.",
         "weaponId": "14425",
         "reviewedNote": true
+      },
+      {
+        "name": "Cuentos de Cazadores de Dragones",
+        "rarity": 3,
+        "type": "Opción 3★ F2P Buff",
+        "note": "Otorga +48% ATQ en R5 al siguiente personaje en campo; excelente alternativa económica cuando priorizas buff al carry.",
+        "weaponId": "11316",
+        "reviewedNote": true
       }
     ],
     "bestArtifacts": [
@@ -21899,7 +21914,7 @@ const CHARACTER_BUILDS_DB = [
       "atk": "3,000 – 4,000 ATQ",
       "def": "750",
       "em": "0",
-      "er": "150% (Triple Pyro) / 170% (Doble)",
+      "er": "105% – 230% ER (150% Triple Pyro / 170% Doble)",
       "crit": "40–50% CR solo con Favonius"
     },
     "metaTeams": [
@@ -21924,6 +21939,17 @@ const CHARACTER_BUILDS_DB = [
         ],
         "comp": "Nicole • Arlecchino • Fischl • Chevreuse",
         "note": "Variante Sobrecarga activando Hexerei con Fischl."
+      },
+      {
+        "name": "Doble Carry Hexerei",
+        "members": [
+          "Nicole",
+          "Durin",
+          "Varka",
+          "Lohen"
+        ],
+        "comp": "Nicole • Durin • Varka • Lohen",
+        "note": "Variante doble carry/Hexerei de alto techo en 7.3."
       }
     ],
     "statPriority": {
@@ -21937,18 +21963,19 @@ const CHARACTER_BUILDS_DB = [
       "atk": "3,000 – 4,000 ATQ",
       "def": "750",
       "em": "0",
-      "er": "150% (Triple Pyro) / 170% (Doble)",
+      "er": "105% – 230% ER (150% Triple Pyro / 170% Doble)",
       "crit": "40–50% CR solo con Favonius"
     },
     "review": {
       "status": "verified",
-      "targetVersion": "7.2",
-      "date": "2026-11-12",
+      "targetVersion": "7.3",
+      "date": "2026-12-31",
       "sourceConsulted": true,
       "hideUnverifiedBenchmarks": false,
       "sourceUrl": "https://game8.co/games/Genshin-Impact/archives/406932",
       "crossCheckedSources": [
         "https://game8.co/games/Genshin-Impact/archives/297465",
+        "https://keqingmains.com/q/nicole-quickguide/",
         "spirifly_builds MCP"
       ],
       "pending": []

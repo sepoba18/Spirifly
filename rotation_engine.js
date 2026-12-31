@@ -810,7 +810,8 @@
     valeriy: { atkPct: 20, flatAtk: 0, dmgBonusPct: 20, em: 60, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 3.5 },
     durin: { atkPct: 20, flatAtk: 0, dmgBonusPct: 25, em: 0, resShredPct: 20, defShredPct: 0, critRatePct: 0, isSustain: false, burstCost: 60, particles: 4 },
     iansan: { atkPct: 25, flatAtk: 690, dmgBonusPct: 0, em: 0, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 70, particles: 4 },
-    nicole: { atkPct: 20, flatAtk: 0, dmgBonusPct: 35, em: 0, resShredPct: 15, defShredPct: 0, critRatePct: 0, isSustain: false, burstCost: 60, particles: 4 },
+    nicole: { atkPct: 20, flatAtk: 0, dmgBonusPct: 35, em: 0, resShredPct: 15, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
+    prune: { atkPct: 0, flatAtk: 0, dmgBonusPct: 15, em: 0, resShredPct: 40, defShredPct: 0, critRatePct: 0, isSustain: false, burstCost: 60, particles: 4 },
     columbina: { atkPct: 0, flatAtk: 0, dmgBonusPct: 38, em: 90, resShredPct: 0, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
     chevreuse: { atkPct: 40, flatAtk: 0, dmgBonusPct: 0, em: 0, resShredPct: 40, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
     escoffier: { atkPct: 0, flatAtk: 0, dmgBonusPct: 20, em: 0, resShredPct: 40, defShredPct: 0, critRatePct: 0, isSustain: true, burstCost: 60, particles: 4 },
@@ -2131,6 +2132,13 @@
       subtitle: 'Torbellino Estelar · v7.3',
       tag: 'T0 · 7.3',
       memberIds: ['vesna', 'anastasya', 'odette', 'vodyanitsa']
+    },
+    varka_nicole_hexerei: {
+      id: 'varka_nicole_hexerei',
+      name: 'Varka + Nicole Hexerei',
+      subtitle: 'Aquelarre Anemo/Pyro · v7.3 F2',
+      tag: '7.3 F2',
+      memberIds: ['varka', 'nicole', 'durin', 'prune']
     },
     skirk_freeze: {
       id: 'skirk_freeze',

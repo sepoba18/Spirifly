@@ -474,8 +474,8 @@ function runTests() {
     assert.ok(html.includes(`id="${newId}"`), `index.html debe contener #${newId}`);
   }
   assert.ok(html.includes('styles.css?v=2.11.1'), 'index.html debe incluir styles.css?v=2.11.1 para invalidar caché');
-  assert.ok(html.includes('rotation_engine.js?v=3.1.0'), 'index.html debe incluir rotation_engine.js?v=3.1.0 para invalidar caché');
-  assert.ok(html.includes('app.js?v=2.14.2'), 'index.html debe incluir app.js?v=2.14.2 para invalidar caché');
+  assert.ok(html.includes('rotation_engine.js?v=3.2.0'), 'index.html debe incluir rotation_engine.js?v=3.2.0 para invalidar caché');
+  assert.ok(html.includes('app.js?v=2.14.3'), 'index.html debe incluir app.js?v=2.14.3 para invalidar caché');
 
   console.log('PASS: Paso 3 + Rotaciones v3 (C0-C6, talentos+C3/C5, R1-R5, 2p+2p, inputType, calibración Mavuika C2R1 ~170k DPS OK).');
 }

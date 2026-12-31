@@ -821,7 +821,7 @@ function ensureBuildsBundlesLoaded() {
   if (hasBuildsDataLoaded()) return Promise.resolve();
   if (_buildsBundlePromise) return _buildsBundlePromise;
   _buildsBundlePromise = loadScriptOnce("assets/data/simulator-original.js?v=2.10.13")
-    .then(() => loadScriptOnce("data_builds.js?v=2.10.15"))
+    .then(() => loadScriptOnce("data_builds.js?v=2.10.16"))
     .then(() => {
       if (document.getElementById("tcSimCharSelect")) {
         populateTheorycraftSimulatorSelect();
