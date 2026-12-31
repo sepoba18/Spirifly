@@ -948,6 +948,80 @@
     { id: "w_breakthrough", label: "Mental Breakthrough / Jefes semanales de Epiphany", done: false }
   ];
 
+  const SP_REDEEM_CODES = [
+    {
+      code: "Shibuya",
+      status: "active",
+      isNew: true,
+      verifiedAt: "2026-12-30",
+      rewardsEs: "2× La Ciencia de Todas las Cosas Vol. III, 2× Marcador Dorado de Simulación, 20.000 Onzas",
+      rewardsEn: "2x The Science of All Things: Vol. III, 2x Gold Bookmark of Simulation, 20,000 Ounces"
+    },
+    {
+      code: "SP777",
+      status: "active",
+      isNew: false,
+      verifiedAt: "2026-12-30",
+      rewardsEs: "2× La Ciencia de Todas las Cosas Vol. III, 2× Marcador Dorado de Simulación, 20.000 Onzas",
+      rewardsEn: "2x The Science of All Things: Vol. III, 2x Gold Bookmark of Simulation, 20,000 Ounces"
+    },
+    {
+      code: "SP888",
+      status: "active",
+      isNew: false,
+      verifiedAt: "2026-12-30",
+      rewardsEs: "2× La Ciencia de Todas las Cosas Vol. III, 2× Marcador Dorado de Simulación, 20.000 Onzas",
+      rewardsEn: "2x The Science of All Things: Vol. III, 2x Gold Bookmark of Simulation, 20,000 Ounces"
+    },
+    {
+      code: "SP1214",
+      status: "active",
+      isNew: false,
+      verifiedAt: "2026-12-30",
+      rewardsEs: "2× La Ciencia de Todas las Cosas Vol. III, 2× Marcador Dorado de Simulación, 20.000 Onzas",
+      rewardsEn: "2x The Science of All Things: Vol. III, 2x Gold Bookmark of Simulation, 20,000 Ounces"
+    },
+    {
+      code: "SILVERGIFT",
+      status: "active",
+      isNew: false,
+      verifiedAt: "2026-12-30",
+      rewardsEs: "2× La Ciencia de Todas las Cosas Vol. III, 2× Marcador Dorado de Simulación, 20.000 Onzas",
+      rewardsEn: "2x The Science of All Things: Vol. III, 2x Gold Bookmark of Simulation, 20,000 Ounces"
+    },
+    {
+      code: "SILVERPALACESPB",
+      status: "active",
+      isNew: false,
+      verifiedAt: "2026-12-30",
+      rewardsEs: "3× La Ciencia de Todas las Cosas Vol. III, 3× Marcador Dorado de Simulación, 20.000 Onzas",
+      rewardsEn: "3x The Science of All Things: Vol. III, 3x Gold Bookmark of Simulation, 20,000 Ounces"
+    },
+    {
+      code: "SILVERPALACE1214",
+      status: "expired",
+      isNew: false,
+      verifiedAt: "2026-12-30",
+      rewardsEs: "Recompensa de lanzamiento (expirado)",
+      rewardsEn: "Launch milestone reward (expired)"
+    }
+  ];
+
+  const SP_REDEEM_STEPS = {
+    es: [
+      "Abre Silver Palace y entra al menú de Pausa (Esc en PC o ícono superior en móvil).",
+      "Toca el ícono de Ajustes (engranaje) y entra en Configuración de Cuenta.",
+      "Selecciona Código de Canje, pega uno de los códigos activos y confirma.",
+      "Abre tu Buzón dentro del juego para reclamar las recompensas."
+    ],
+    en: [
+      "Launch Silver Palace and open the Pause Menu (Esc on PC or top menu icon on mobile).",
+      "Tap the Settings gear icon and go to Account Settings.",
+      "Select Redemption Code, paste an active code, and confirm.",
+      "Open your in-game Mailbox to claim your rewards."
+    ]
+  };
+
   const api = {
     SP_CONSTANTS,
     SP_ELEMENTS,
@@ -956,7 +1030,9 @@
     SP_GEAR_PILLARS,
     SP_CHARACTERS,
     SP_META_TEAMS,
-    DEFAULT_DAILIES
+    DEFAULT_DAILIES,
+    SP_REDEEM_CODES,
+    SP_REDEEM_STEPS
   };
 
   global.SP_DATA = api;

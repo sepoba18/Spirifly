@@ -1890,3 +1890,326 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* === CÓDIGOS DE CANJE Y CALCULADORA DE TIRADAS (GACHA) === */
+.sp-section-head-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.65rem;
+}
+
+.sp-codes-verified {
+  font-size: 0.78rem;
+  margin-bottom: 0.85rem;
+}
+
+.sp-code-counter {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sp-accent, #f5d996);
+  background: rgba(212, 175, 106, 0.14);
+  border: 1px solid rgba(212, 175, 106, 0.35);
+}
+
+.sp-codes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+
+.sp-code-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(15, 20, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: opacity 0.18s ease, border-color 0.18s ease;
+}
+
+.sp-code-row.is-claimed {
+  opacity: 0.58;
+  border-color: rgba(52, 211, 153, 0.32);
+}
+
+.sp-code-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.sp-code-top {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+
+.sp-code-token {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.07);
+  padding: 0.18rem 0.5rem;
+  border-radius: 6px;
+}
+
+.sp-code-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #d5dce8;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.sp-code-badge.is-new {
+  color: #0b101d;
+  background: #f5d996;
+  border-color: #fde68a;
+}
+
+.sp-code-badge.is-active {
+  color: #6ee7b7;
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.sp-code-badge.is-guar {
+  color: #fde68a;
+  background: rgba(245, 197, 66, 0.16);
+  border-color: rgba(245, 197, 66, 0.4);
+}
+
+.sp-code-rewards {
+  font-size: 0.78rem;
+  color: var(--sp-silver-muted, #94a3b8);
+  line-height: 1.35;
+}
+
+.sp-code-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.sp-codes-details {
+  margin-top: 0.9rem;
+  border-radius: 10px;
+  background: rgba(10, 14, 24, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 0.65rem 0.9rem;
+}
+
+.sp-codes-details summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sp-accent, #f5d996);
+}
+
+.sp-codes-details-body {
+  margin-top: 0.7rem;
+}
+
+.sp-redeem-steps {
+  margin: 0 0 0.85rem 1.2rem;
+  font-size: 0.82rem;
+  color: #cbd5e1;
+  line-height: 1.55;
+}
+
+.sp-expired-title {
+  font-size: 0.82rem;
+  color: var(--sp-silver-muted, #94a3b8);
+  margin-bottom: 0.4rem;
+}
+
+.sp-codes-expired-list {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.sp-expired-chip {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.76rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  text-decoration: line-through;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sp-gacha-resources {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
+}
+
+.sp-gacha-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.sp-gacha-kpi {
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(15, 20, 32, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sp-gacha-kpi span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--sp-silver-muted, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.2rem;
+}
+
+.sp-gacha-kpi strong {
+  font-size: 1.15rem;
+  color: #f8fafc;
+}
+
+.sp-gacha-kpi.is-accent strong {
+  color: var(--sp-accent, #f5d996);
+}
+
+.sp-gacha-kpi.is-ok strong {
+  color: #34d399;
+}
+
+.sp-gacha-kpi.is-warn strong {
+  color: #fbbf24;
+}
+
+.sp-banner-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.sp-pity-controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+
+.sp-pity-track {
+  position: relative;
+  width: 100%;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: visible;
+  margin: 0.35rem 0 0.55rem;
+}
+
+.sp-pity-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #d4af6a 70%, #f97316);
+  transition: width 0.25s ease;
+}
+
+.sp-pity-soft-mark {
+  position: absolute;
+  top: -19px;
+  transform: translateX(-50%);
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #fbbf24;
+  padding: 0 3px;
+}
+
+.sp-pity-soft-mark::after {
+  content: "";
+  display: block;
+  width: 2px;
+  height: 18px;
+  margin: 1px auto 0;
+  background: #fbbf24;
+  border-radius: 2px;
+}
+
+.sp-hist-form {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(90px, 0.9fr) auto auto;
+  gap: 0.65rem;
+  margin-top: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.sp-history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sp-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: rgba(11, 16, 29, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 0.82rem;
+}
+
+.sp-history-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .sp-codes-grid,
+  .sp-gacha-resources {
+    grid-template-columns: 1fr;
+  }
+  .sp-gacha-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sp-hist-form {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sp-code-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .sp-code-actions {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}

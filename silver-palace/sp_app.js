@@ -15,7 +15,10 @@
     SP_ROLES,
     SP_GEAR_PILLARS,
     SP_CHARACTERS,
-    SP_META_TEAMS
+    SP_META_TEAMS,
+    SP_REDEEM_CODES,
+    SP_REDEEM_STEPS,
+    SP_CONSTANTS
   } = DATA;
 
   const {
@@ -64,10 +67,11 @@
   let builderSlots = ["detective", "", "", ""];
   let builderOwnedOnly = false;
   let vitalityTimer = null;
+  let activeBannerType = "repertoire";
 
   const SP_UI_COPY = {
     es: {
-      docTitle: "Spirifly Silver Palace — Builds Meta 1.0, Motives, Ítems y Mecánicas",
+      docTitle: "Spirifly Silver Palace — Builds Meta 1.0, Códigos de Canje, Tiradas e Ítems",
       heroKicker: "Guía de Lanzamiento · Versión 1.0",
       heroTitle: "Guía de Builds, Motives e Ítems de Silver Palace",
       heroDesc: "Todo lo esencial para armar tus personajes y entender el equipamiento sin perder recursos en tus primeros días:",
@@ -81,6 +85,7 @@
       tabTierlist: "Tier List y Equipos",
       tabItems: "Motives e Ítems",
       tabTools: "Equipos y Diario",
+      tabGacha: "Códigos y Tiradas",
       tabMechanics: "Mecánicas 1.0",
       tabSync: "Google Drive",
       rosterTitle: "Directorio de Personajes y Builds Meta (v1.0)",
@@ -190,6 +195,53 @@
       },
       seoGuideBtn: "Abrir página de guía",
       ftrSpGuides: "Guías Silver Palace",
+      codesTitle: "Códigos de Canje Activos",
+      codesSub: "Marca los códigos que ya canjeaste; se guardan en tu progreso y se respaldan en Google Drive.",
+      codesCopyAll: "Copiar pendientes",
+      codesShare: "Compartir enlace",
+      codesHowTitle: "Cómo canjear códigos y códigos expirados",
+      codesExpiredTitle: "Códigos expirados",
+      codesPendingCount: (p, total) => `${p}/${total} pendientes`,
+      codesVerifiedFmt: (d) => `Verificado el ${d} · Solo códigos oficiales activos.`,
+      codesNew: "Nuevo",
+      codesActive: "Activo",
+      codesCopy: "Copiar",
+      codesCopied: "¡Copiado!",
+      codesClaimed: "Canjeado",
+      codesMarkClaimed: "Marcar",
+      codesAllCopied: (n) => `${n} códigos pendientes copiados.`,
+      codesNonePending: "Ya marcaste todos los códigos activos.",
+      gachaTitle: "Calculadora de Tiradas y Tracker de Pity",
+      gachaSub: "Calcula tus tiradas disponibles, tu pity exacto (soft pity desde tirada 66, límite duro 80/100) y registra tus 5★ con respaldo en Google Drive.",
+      lblCrystals: "Reactor Crystals",
+      lblRepPasses: "Pases Repertoire (Judgement)",
+      lblMonoPasses: "Deduction Shots (Monologue)",
+      lblCurrentPity: "Pity actual",
+      lblGuaranteed: "Garantizado promocional",
+      btnResetPity: "Reset",
+      kpiRepPulls: "Tiradas Repertoire",
+      kpiMonoPulls: "Tiradas Monologue",
+      kpiFromCrystals: "Desde cristales",
+      kpiNextPull: "Para 1 tirada más",
+      kpiTo5: "Faltan al 5★",
+      kpiToGuar: "Faltan al garantizado",
+      kpiProb: "Probabilidad estimada",
+      kpiStatusOk: "¡Garantizado!",
+      kpiDeficit: (p, c) => `Faltan ${p} (${c.toLocaleString("es")} crist.)`,
+      badgeSoftPity: "Soft Pity",
+      badgeGuar: "Garantizado",
+      badge5050: "50/50",
+      histTitle: "Registro rápido de 5★",
+      lblPullName: "Nombre del 5★",
+      lblPullPity: "Pity obtenido",
+      lblWon5050: "Ganó 50/50",
+      btnAddPull: "Registrar",
+      histEmpty: "Aún no registras pulls 5★ en este banner.",
+      histWon: "50/50 ganado",
+      histLost: "50/50 perdido",
+      histDel: "Quitar",
+      toastPullAdded: "5★ registrado y pity actualizado.",
+      toastPullNeedName: "Escribe el nombre del 5★.",
       syncAutoTitle: "Auto-resolver conflictos con la copia más reciente",
       syncAutoSub: "Si está activado (igual que en Genshin), al entrar desde otro dispositivo descarga la versión más nueva automáticamente si no tienes cambios locales pendientes.",
       syncConflictTitle: "Conflicto Detectado entre Navegador y Google Drive",
@@ -270,6 +322,7 @@
       tabTierlist: "Tier List & Teams",
       tabItems: "Motives & Items",
       tabTools: "Team & Daily",
+      tabGacha: "Codes & Pulls",
       tabMechanics: "Mechanics 1.0",
       tabSync: "Google Drive",
       rosterTitle: "Character Directory & Meta Builds (v1.0)",
@@ -379,6 +432,53 @@
       },
       seoGuideBtn: "Open full guide page",
       ftrSpGuides: "Silver Palace Guides",
+      codesTitle: "Active Redeem Codes",
+      codesSub: "Check off codes you already redeemed; progress saves locally and syncs to Google Drive.",
+      codesCopyAll: "Copy unclaimed",
+      codesShare: "Share link",
+      codesHowTitle: "How to redeem codes & expired codes",
+      codesExpiredTitle: "Expired codes",
+      codesPendingCount: (p, total) => `${p}/${total} unclaimed`,
+      codesVerifiedFmt: (d) => `Verified on ${d} · Official active codes only.`,
+      codesNew: "New",
+      codesActive: "Active",
+      codesCopy: "Copy",
+      codesCopied: "Copied!",
+      codesClaimed: "Claimed",
+      codesMarkClaimed: "Mark",
+      codesAllCopied: (n) => `${n} unclaimed codes copied.`,
+      codesNonePending: "All active codes are already claimed.",
+      gachaTitle: "Pull Calculator & Pity Tracker",
+      gachaSub: "Calculate your pull budget, exact pity (soft pity at pull 66, hard cap 80/100), and log 5★ pulls with Google Drive backup.",
+      lblCrystals: "Reactor Crystals",
+      lblRepPasses: "Repertoire Passes (Judgement)",
+      lblMonoPasses: "Deduction Shots (Monologue)",
+      lblCurrentPity: "Current pity",
+      lblGuaranteed: "Featured guaranteed",
+      btnResetPity: "Reset",
+      kpiRepPulls: "Repertoire Pulls",
+      kpiMonoPulls: "Monologue Pulls",
+      kpiFromCrystals: "From crystals",
+      kpiNextPull: "For 1 more pull",
+      kpiTo5: "To next 5★",
+      kpiToGuar: "To guarantee",
+      kpiProb: "Estimated odds",
+      kpiStatusOk: "Guaranteed!",
+      kpiDeficit: (p, c) => `Need ${p} (${c.toLocaleString("en")} cryst.)`,
+      badgeSoftPity: "Soft Pity",
+      badgeGuar: "Guaranteed",
+      badge5050: "50/50",
+      histTitle: "Quick 5★ Log",
+      lblPullName: "5★ Name",
+      lblPullPity: "Pity pulled",
+      lblWon5050: "Won 50/50",
+      btnAddPull: "Add pull",
+      histEmpty: "No 5★ pulls logged for this banner yet.",
+      histWon: "Won 50/50",
+      histLost: "Lost 50/50",
+      histDel: "Remove",
+      toastPullAdded: "5★ logged and pity updated.",
+      toastPullNeedName: "Enter the 5★ name.",
       syncAutoTitle: "Auto-resolve conflicts with the newest backup",
       syncAutoSub: "When enabled (same as Genshin), opening Spirifly on another device automatically pulls the newer copy as long as no local edits are pending.",
       syncConflictTitle: "Conflict Detected Between Browser & Google Drive",
@@ -642,6 +742,7 @@
       tierlist: copy.tabTierlist,
       items: copy.tabItems,
       tools: copy.tabTools,
+      gacha: copy.tabGacha,
       mechanics: copy.tabMechanics,
       sync: copy.tabSync
     };
@@ -789,7 +890,7 @@
   }
 
   function switchTab(tabId, updateHash = true) {
-    const valid = ["builds", "tierlist", "items", "tools", "mechanics", "sync"];
+    const valid = ["builds", "tierlist", "items", "tools", "gacha", "mechanics", "sync"];
     activeTab = valid.includes(tabId) ? tabId : "builds";
     try { localStorage.setItem(SP_STORAGE_KEYS.ACTIVE_TAB, activeTab); } catch (_) {}
     document.querySelectorAll(".sp-nav-btn").forEach(btn => {
@@ -1691,8 +1792,193 @@
     renderItemsGallery();
     renderTeamBuilder();
     renderVitalityAndDailies();
+    renderCodesSection();
+    renderGachaCalculator();
     renderMechanics();
     renderDriveStatus();
+  }
+
+  function renderCodesSection() {
+    const activeWrap = document.getElementById("spActiveCodesList");
+    const expiredWrap = document.getElementById("spExpiredCodesList");
+    const stepsWrap = document.getElementById("spRedeemStepsList");
+    const counterEl = document.getElementById("spCodesCounter");
+    const verifiedEl = document.getElementById("spCodesVerifiedLine");
+    if (!activeWrap) return;
+
+    const copy = T();
+    const list = Array.isArray(SP_REDEEM_CODES) ? SP_REDEEM_CODES : [];
+    const activeCodes = list.filter(c => c.status === "active");
+    const expiredCodes = list.filter(c => c.status === "expired");
+    const claimedSet = new Set(Array.isArray(appState.claimedCodes) ? appState.claimedCodes : []);
+    const pendingCount = activeCodes.filter(c => !claimedSet.has(c.code)).length;
+
+    if (counterEl) counterEl.textContent = copy.codesPendingCount(pendingCount, activeCodes.length);
+    if (verifiedEl) {
+      const latestDate = activeCodes[0]?.verifiedAt || "2026-12-30";
+      verifiedEl.textContent = copy.codesVerifiedFmt(latestDate);
+    }
+
+    activeWrap.innerHTML = activeCodes.map(c => {
+      const isClaimed = claimedSet.has(c.code);
+      const reward = spLang === "en" ? c.rewardsEn : c.rewardsEs;
+      const badge = c.isNew
+        ? `<span class="sp-code-badge is-new">${escapeHtml(copy.codesNew)}</span>`
+        : `<span class="sp-code-badge is-active">${escapeHtml(copy.codesActive)}</span>`;
+      return `
+        <div class="sp-code-row${isClaimed ? " is-claimed" : ""}">
+          <div class="sp-code-main">
+            <div class="sp-code-top">
+              <span class="sp-code-token">${escapeHtml(c.code)}</span>
+              ${badge}
+            </div>
+            <div class="sp-code-rewards">${escapeHtml(reward)}</div>
+          </div>
+          <div class="sp-code-actions">
+            <button type="button" class="sp-btn sp-btn-brass" data-sp-copy-code="${escapeHtml(c.code)}">${escapeHtml(copy.codesCopy)}</button>
+            <button type="button" class="sp-btn ${isClaimed ? "sp-btn-primary" : "sp-btn-secondary"}" data-sp-toggle-code="${escapeHtml(c.code)}">${escapeHtml(isClaimed ? copy.codesClaimed : copy.codesMarkClaimed)}</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+
+    activeWrap.querySelectorAll("[data-sp-copy-code]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const code = btn.dataset.spCopyCode;
+        try {
+          await navigator.clipboard.writeText(code);
+          btn.textContent = copy.codesCopied;
+          setTimeout(() => { btn.textContent = copy.codesCopy; }, 1400);
+        } catch (_) {
+          showToast(code);
+        }
+      });
+    });
+
+    activeWrap.querySelectorAll("[data-sp-toggle-code]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const code = btn.dataset.spToggleCode;
+        const cur = new Set(Array.isArray(appState.claimedCodes) ? appState.claimedCodes : []);
+        if (cur.has(code)) cur.delete(code);
+        else cur.add(code);
+        appState.claimedCodes = Array.from(cur);
+        commitState(appState);
+        renderCodesSection();
+      });
+    });
+
+    if (stepsWrap && SP_REDEEM_STEPS) {
+      const steps = SP_REDEEM_STEPS[spLang] || SP_REDEEM_STEPS.es || [];
+      stepsWrap.innerHTML = steps.map(s => `<li>${escapeHtml(s)}</li>`).join("");
+    }
+    if (expiredWrap) {
+      expiredWrap.innerHTML = expiredCodes.map(c => `<span class="sp-expired-chip" title="${escapeHtml(spLang === "en" ? c.rewardsEn : c.rewardsEs)}">${escapeHtml(c.code)}</span>`).join("");
+    }
+  }
+
+  function renderGachaCalculator() {
+    const budgetEl = document.getElementById("spBudgetSummary");
+    const statsEl = document.getElementById("spPityStatsGrid");
+    if (!budgetEl || !statsEl) return;
+
+    const copy = T();
+    const res = appState.resources || {};
+    const cInp = document.getElementById("inputSpCrystals");
+    const rInp = document.getElementById("inputSpRepPasses");
+    const mInp = document.getElementById("inputSpMonoPasses");
+    if (cInp && document.activeElement !== cInp) cInp.value = String(res.reactorCrystals || 0);
+    if (rInp && document.activeElement !== rInp) rInp.value = String(res.repertoirePasses || 0);
+    if (mInp && document.activeElement !== mInp) mInp.value = String(res.deductionShots || 0);
+
+    const budget = SYNC.computePullBudget(res);
+    budgetEl.innerHTML = `
+      <div class="sp-gacha-kpi is-accent"><span>${escapeHtml(copy.kpiRepPulls)}</span><strong>${budget.repertoireTotalPulls}</strong></div>
+      <div class="sp-gacha-kpi is-accent"><span>${escapeHtml(copy.kpiMonoPulls)}</span><strong>${budget.monologueTotalPulls}</strong></div>
+      <div class="sp-gacha-kpi"><span>${escapeHtml(copy.kpiFromCrystals)}</span><strong>${budget.pullsFromCrystals}</strong></div>
+      <div class="sp-gacha-kpi"><span>${escapeHtml(copy.kpiNextPull)}</span><strong>${budget.crystalsForNextPull}</strong></div>
+    `;
+
+    document.querySelectorAll("[data-sp-banner]").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.spBanner === activeBannerType);
+    });
+
+    const bMeta = (SP_CONSTANTS && SP_CONSTANTS.BANNERS && SP_CONSTANTS.BANNERS[activeBannerType]) || {};
+    const bState = (appState.banners && appState.banners[activeBannerType]) || { pity: 0, guaranteed: false, history: [] };
+    const isRep = activeBannerType === "repertoire";
+    const hardCap = isRep && !bState.guaranteed ? 100 : 80;
+    const availPulls = activeBannerType === "monologue"
+      ? budget.monologueTotalPulls
+      : (activeBannerType === "repertoire" ? budget.repertoireTotalPulls : budget.pullsFromCrystals);
+    const prob = SYNC.computePullProbability(bState, availPulls, activeBannerType);
+
+    const nameEl = document.getElementById("spBannerName");
+    const featEl = document.getElementById("spBannerFeatured");
+    const noteEl = document.getElementById("spBannerNote");
+    const badgeEl = document.getElementById("spBannerStatusBadge");
+    const pityInp = document.getElementById("inputSpBannerPity");
+    const guarWrap = document.getElementById("lblSpBannerGuaranteed");
+    const guarChk = document.getElementById("chkSpBannerGuaranteed");
+    const wonWrap = document.getElementById("lblSpPullWon5050");
+    const barEl = document.getElementById("spPityProgressBar");
+    const softMark = document.getElementById("spPitySoftMark");
+
+    if (nameEl) nameEl.textContent = bMeta.name || activeBannerType;
+    if (featEl) featEl.textContent = bMeta.featuredCurrent || "";
+    if (noteEl) noteEl.textContent = bMeta.note || "";
+    if (pityInp && document.activeElement !== pityInp) pityInp.value = String(bState.pity || 0);
+    if (guarWrap) guarWrap.style.display = isRep ? "inline-flex" : "none";
+    if (guarChk) guarChk.checked = Boolean(bState.guaranteed);
+    if (wonWrap) wonWrap.style.display = isRep ? "inline-flex" : "none";
+    if (badgeEl) {
+      if (prob.inSoftPity) {
+        badgeEl.textContent = copy.badgeSoftPity;
+        badgeEl.className = "sp-code-badge is-new";
+      } else if (!isRep || bState.guaranteed) {
+        badgeEl.textContent = copy.badgeGuar;
+        badgeEl.className = "sp-code-badge is-guar";
+      } else {
+        badgeEl.textContent = copy.badge5050;
+        badgeEl.className = "sp-code-badge";
+      }
+    }
+    if (barEl) barEl.style.width = `${Math.max(0, Math.min(100, (bState.pity / hardCap) * 100)).toFixed(1)}%`;
+    if (softMark) softMark.style.left = `${Math.min(95, (66 / hardCap) * 100).toFixed(1)}%`;
+
+    statsEl.innerHTML = `
+      <div class="sp-gacha-kpi"><span>${escapeHtml(copy.kpiTo5)}</span><strong>${prob.pullsNeededForNext5}</strong></div>
+      <div class="sp-gacha-kpi"><span>${escapeHtml(copy.kpiToGuar)}</span><strong>${prob.pullsNeededForGuarantee}</strong></div>
+      <div class="sp-gacha-kpi ${prob.canGuarantee ? "is-ok" : "is-warn"}"><span>${escapeHtml(copy.kpiProb)}</span><strong>${prob.probabilityPct}%</strong></div>
+      <div class="sp-gacha-kpi ${prob.canGuarantee ? "is-ok" : "is-warn"}"><span>${escapeHtml(prob.canGuarantee ? copy.badgeGuar : copy.kpiToGuar)}</span><strong>${escapeHtml(prob.canGuarantee ? copy.kpiStatusOk : copy.kpiDeficit(prob.deficitPulls, prob.deficitCrystals))}</strong></div>
+    `;
+
+    const histEl = document.getElementById("spBannerHistoryList");
+    if (histEl) {
+      const history = Array.isArray(bState.history) ? bState.history : [];
+      if (!history.length) {
+        histEl.innerHTML = `<p class="sp-muted" style="font-size:0.8rem;">${escapeHtml(copy.histEmpty)}</p>`;
+      } else {
+        histEl.innerHTML = history.map((item, idx) => `
+          <div class="sp-history-row">
+            <div class="sp-history-meta">
+              <strong>${escapeHtml(item.name)}</strong>
+              <span class="sp-code-badge">Pity ${item.pity}</span>
+              ${isRep ? `<span class="sp-code-badge ${item.won5050 ? "is-active" : ""}">${escapeHtml(item.won5050 ? copy.histWon : copy.histLost)}</span>` : ""}
+              <span class="sp-muted">${escapeHtml(item.date || "")}</span>
+            </div>
+            <button type="button" class="sp-btn sp-btn-secondary" data-sp-del-pull="${idx}">${escapeHtml(copy.histDel)}</button>
+          </div>
+        `).join("");
+        histEl.querySelectorAll("[data-sp-del-pull]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = parseInt(btn.dataset.spDelPull, 10);
+            if (!appState.banners[activeBannerType]) return;
+            appState.banners[activeBannerType].history.splice(idx, 1);
+            commitState(appState);
+            renderGachaCalculator();
+          });
+        });
+      }
+    }
   }
 
   function handleHashRoute() {
@@ -1719,7 +2005,12 @@
       }
       return;
     }
-    if (["builds", "tierlist", "items", "tools", "mechanics", "sync"].includes(raw)) {
+    if (raw === "codes") {
+      switchTab("gacha", false);
+      document.getElementById("spCodesCard")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (["builds", "tierlist", "items", "tools", "gacha", "mechanics", "sync"].includes(raw)) {
       switchTab(raw, false);
     }
   }
@@ -1975,6 +2266,103 @@
       if (!window.confirm(T().toastResetConfirm)) return;
       commitState(SYNC.createDefaultState());
       showToast(T().toastResetDone);
+    });
+
+    // Codes & Gacha Calculator events
+    document.getElementById("btnSpCopyAllCodes")?.addEventListener("click", async () => {
+      const copy = T();
+      const claimed = new Set(Array.isArray(appState.claimedCodes) ? appState.claimedCodes : []);
+      const pending = (SP_REDEEM_CODES || []).filter(c => c.status === "active" && !claimed.has(c.code)).map(c => c.code);
+      if (!pending.length) {
+        showToast(copy.codesNonePending);
+        return;
+      }
+      const text = pending.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(copy.codesAllCopied(pending.length));
+      } catch (_) {
+        showToast(pending.join(", "));
+      }
+    });
+
+    document.getElementById("btnSpShareCodes")?.addEventListener("click", () => {
+      const url = `${window.location.origin}/silver-palace/?lang=${spLang}#codes`;
+      shareSpUrl(url, T().codesTitle, T().tbToastShared);
+    });
+
+    const bindResInput = (id, key) => {
+      document.getElementById(id)?.addEventListener("input", (e) => {
+        if (!appState.resources) appState.resources = {};
+        appState.resources[key] = Math.max(0, parseInt(e.target.value, 10) || 0);
+        commitState(appState);
+        renderGachaCalculator();
+      });
+    };
+    bindResInput("inputSpCrystals", "reactorCrystals");
+    bindResInput("inputSpRepPasses", "repertoirePasses");
+    bindResInput("inputSpMonoPasses", "deductionShots");
+
+    document.querySelectorAll("[data-sp-banner]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeBannerType = btn.dataset.spBanner || "repertoire";
+        renderGachaCalculator();
+      });
+    });
+
+    const setBannerPity = (val) => {
+      const maxCap = activeBannerType === "repertoire" ? 100 : 80;
+      if (!appState.banners[activeBannerType]) {
+        appState.banners[activeBannerType] = { pity: 0, guaranteed: false, totalPulls: 0, history: [] };
+      }
+      appState.banners[activeBannerType].pity = Math.max(0, Math.min(maxCap, parseInt(val, 10) || 0));
+      commitState(appState);
+      renderGachaCalculator();
+    };
+    document.getElementById("inputSpBannerPity")?.addEventListener("input", (e) => setBannerPity(e.target.value));
+    document.querySelectorAll("[data-sp-pity-delta]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const cur = (appState.banners[activeBannerType] && appState.banners[activeBannerType].pity) || 0;
+        setBannerPity(cur + (parseInt(btn.dataset.spPityDelta, 10) || 0));
+      });
+    });
+    document.getElementById("btnSpPityReset")?.addEventListener("click", () => setBannerPity(0));
+    document.getElementById("chkSpBannerGuaranteed")?.addEventListener("change", (e) => {
+      if (!appState.banners[activeBannerType]) {
+        appState.banners[activeBannerType] = { pity: 0, guaranteed: false, totalPulls: 0, history: [] };
+      }
+      appState.banners[activeBannerType].guaranteed = Boolean(e.target.checked);
+      commitState(appState);
+      renderGachaCalculator();
+    });
+
+    document.getElementById("btnSpAddPull")?.addEventListener("click", () => {
+      const copy = T();
+      const nameInp = document.getElementById("inputSpPullName");
+      const pityInp = document.getElementById("inputSpPullPity");
+      const wonChk = document.getElementById("chkSpPullWon5050");
+      const name = (nameInp?.value || "").trim();
+      if (!name) {
+        showToast(copy.toastPullNeedName);
+        return;
+      }
+      const b = appState.banners[activeBannerType] || (appState.banners[activeBannerType] = { pity: 0, guaranteed: false, totalPulls: 0, history: [] });
+      const pityVal = Math.max(1, Math.min(100, parseInt(pityInp?.value, 10) || b.pity || 1));
+      const won = activeBannerType === "repertoire" ? Boolean(wonChk?.checked) : true;
+      b.history.unshift({
+        id: String(Date.now()),
+        name,
+        pity: pityVal,
+        won5050: won,
+        date: new Date().toISOString().slice(0, 10)
+      });
+      b.pity = 0;
+      if (activeBannerType === "repertoire") b.guaranteed = !won;
+      if (nameInp) nameInp.value = "";
+      if (pityInp) pityInp.value = "";
+      commitState(appState);
+      renderGachaCalculator();
+      showToast(copy.toastPullAdded);
     });
   }
 

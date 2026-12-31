@@ -238,13 +238,40 @@ async function run() {
 
   const sTeams = SP_SYNC.sanitizeState({
     ...s0,
-    customTeams: [{ id: "t1", name: "Mi Equipo", members: ["cinderella", "tinsley"] }]
+    customTeams: [{ id: "t1", name: "Mi Equipo", members: ["cinderella", "tinsley"] }],
+    claimedCodes: ["Shibuya", "Shibuya", "SP777", "  "]
   });
   assert.equal(sTeams.customTeams.length, 1);
   assert.equal(sTeams.customTeams[0].members.length, 4);
   assert.equal(sTeams.customTeams[0].members[0], "cinderella");
+  assert.deepEqual(Array.from(sTeams.claimedCodes), ["Shibuya", "SP777"], "Debe deduplicar y sanitizar claimedCodes");
 
-  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, 20 guías SEO, manifest PWA, Vitalidad, customTeams y Drive aislado).`);
+  // 6. Validar SP_REDEEM_CODES, SP_REDEEM_STEPS y computePullProbability
+  assert.ok(Array.isArray(spData.SP_REDEEM_CODES) && spData.SP_REDEEM_CODES.length >= 6, "Debe incluir códigos de canje");
+  const activeCodes = spData.SP_REDEEM_CODES.filter(c => c.status === "active");
+  assert.ok(activeCodes.length >= 5, "Deben existir al menos 5 códigos activos");
+  for (const c of activeCodes) {
+    assert.ok(c.code && c.rewardsEs && c.rewardsEn, `Código incompleto: ${c.code}`);
+    assert.ok(!/[áéíóúñ¿¡]/i.test(c.rewardsEn), `Texto en español dentro de rewardsEn (${c.code})`);
+  }
+  assert.ok(spData.SP_REDEEM_STEPS && Array.isArray(spData.SP_REDEEM_STEPS.es) && spData.SP_REDEEM_STEPS.es.length === 4);
+  assert.ok(spData.SP_REDEEM_STEPS && Array.isArray(spData.SP_REDEEM_STEPS.en) && spData.SP_REDEEM_STEPS.en.length === 4);
+
+  assert.ok(html.includes('id="panel-gacha"'), "Debe incluir pestaña Códigos y Tiradas (panel-gacha)");
+  assert.ok(html.includes('data-tab="gacha"'), "Debe incluir botón de navegación data-tab=gacha");
+
+  const prob0 = SP_SYNC.computePullProbability({ pity: 10, guaranteed: false }, 0, "repertoire");
+  assert.equal(prob0.probabilityPct, 0);
+  assert.equal(prob0.canGuarantee, false);
+  const probGuar = SP_SYNC.computePullProbability({ pity: 20, guaranteed: true }, 60, "repertoire");
+  assert.equal(probGuar.probabilityPct, 100);
+  assert.equal(probGuar.canGuarantee, true);
+  assert.equal(probGuar.deficitPulls, 0);
+  const probMid = SP_SYNC.computePullProbability({ pity: 66, guaranteed: false }, 15, "repertoire");
+  assert.equal(probMid.inSoftPity, true);
+  assert.ok(probMid.probabilityPct > 0 && probMid.probabilityPct < 100, `Prob intermedia inválida: ${probMid.probabilityPct}`);
+
+  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, ${activeCodes.length} códigos activos, 20 guías SEO, manifest PWA, Vitalidad, customTeams, gacha y Drive aislado).`);
 }
 
 run().catch(err => {

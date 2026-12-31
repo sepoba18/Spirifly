@@ -80,6 +80,7 @@
       favoriteCharacters: [],
       buildChecks: {},
       customTeams: [],
+      claimedCodes: [],
       lastUpdate: new Date().toISOString()
     };
   }
@@ -244,6 +245,7 @@
       favoriteCharacters: sanitizeIdList(raw.favoriteCharacters) || [],
       buildChecks: sanitizeBuildChecks(raw.buildChecks),
       customTeams: sanitizeCustomTeams(raw.customTeams),
+      claimedCodes: sanitizeIdList(raw.claimedCodes) || [],
       lastUpdate: typeof raw.lastUpdate === "string" && !Number.isNaN(Date.parse(raw.lastUpdate))
         ? raw.lastUpdate
         : new Date().toISOString()
@@ -287,6 +289,56 @@
       hardGuaranteeCap: 80,
       alwaysGuaranteed: true
     });
+  }
+
+  function computePullProbability(bannerState, availablePulls, bannerType) {
+    const b = bannerState || { pity: 0, guaranteed: false };
+    const pity = Math.max(0, Math.min(100, parseInt(b.pity, 10) || 0));
+    const pulls = Math.max(0, parseInt(availablePulls, 10) || 0);
+    const isRep = bannerType === "repertoire";
+    const guaranteed = isRep ? Boolean(b.guaranteed) : true;
+    const next5Cap = 80;
+    const hardCap = isRep && !guaranteed ? 100 : 80;
+
+    const pullsNeededForNext5 = Math.max(0, next5Cap - pity);
+    const pullsNeededForGuarantee = Math.max(0, hardCap - pity);
+    const deficitPulls = Math.max(0, pullsNeededForGuarantee - pulls);
+    const deficitCrystals = deficitPulls * GAME_CONFIG.currencyPerPull;
+    const canGuarantee = pulls >= pullsNeededForGuarantee;
+    const inSoftPity = pity >= 65;
+
+    let probabilityPct = 0;
+    if (canGuarantee) {
+      probabilityPct = 100;
+    } else if (pulls <= 0) {
+      probabilityPct = 0;
+    } else {
+      const baseRate5 = 0.008;
+      const featuredFactor = isRep && !guaranteed ? 0.5 : 1.0;
+      const softStart = 66;
+      const softStep = (1 - baseRate5) / (next5Cap - softStart + 1);
+      let failAny = 1;
+      let cur = pity;
+      for (let i = 0; i < pulls; i++) {
+        cur += 1;
+        const rate5 = cur >= next5Cap
+          ? 1.0
+          : (cur >= softStart ? Math.min(1.0, baseRate5 + (cur - softStart + 1) * softStep) : baseRate5);
+        const featRate = rate5 * featuredFactor;
+        failAny *= (1 - featRate);
+      }
+      probabilityPct = Math.max(0, Math.min(99.9, Number(((1 - failAny) * 100).toFixed(1))));
+    }
+
+    return {
+      pullsNeededForNext5,
+      pullsNeededForGuarantee,
+      deficitPulls,
+      deficitCrystals,
+      canGuarantee,
+      probabilityPct,
+      inSoftPity
+    };
   }
 
   function loadState() {
@@ -710,6 +762,7 @@
     importStateJson,
     computePullBudget,
     computePitySummary,
+    computePullProbability,
     computeRegeneratedVitality,
     fingerprint,
     SPDriveSync

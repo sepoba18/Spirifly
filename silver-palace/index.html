@@ -13,9 +13,9 @@
   <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
   <link rel="preconnect" href="https://accounts.google.com" />
   <link rel="dns-prefetch" href="https://accounts.google.com" />
-  <title>Spirifly Silver Palace — Builds Meta 1.0, Motives, Ítems y Mecánicas</title>
+  <title>Spirifly Silver Palace — Builds Meta 1.0, Códigos de Canje, Tiradas e Ítems</title>
   <meta name="description"
-    content="Herramienta en español para Silver Palace v1.0: guías de builds BiS, catálogo completo de Motives, Implements, Epiphanies y Catalysts con descripciones, mecánicas de Resonancia y respaldo en Google Drive." />
+    content="Herramienta en español para Silver Palace v1.0: guías de builds BiS, códigos de canje activos, calculadora de tiradas y tracker de pity, catálogo de Motives e ítems y respaldo en Google Drive." />
 
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="es_ES" />
@@ -41,7 +41,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="../assets/ui/favicon-32x32.png?v=2" />
   <link rel="icon" type="image/png" sizes="16x16" href="../assets/ui/favicon-16x16.png?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="../assets/ui/apple-touch-icon.png?v=2" />
-  <link rel="stylesheet" href="sp_styles.css?v=1.3.2" />
+  <link rel="stylesheet" href="sp_styles.css?v=1.4.0" />
   <link rel="stylesheet" href="../assets/privacy.css?v=1" />
   <script src="../assets/privacy.js?v=2"></script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4245858516736505"
@@ -104,6 +104,7 @@
         <button type="button" class="sp-nav-btn" data-tab="tierlist">Tier List y Equipos</button>
         <button type="button" class="sp-nav-btn" data-tab="items">Motives e Ítems</button>
         <button type="button" class="sp-nav-btn" data-tab="tools">Equipos y Diario</button>
+        <button type="button" class="sp-nav-btn" data-tab="gacha">Códigos y Tiradas</button>
         <button type="button" class="sp-nav-btn" data-tab="mechanics">Mecánicas 1.0</button>
         <button type="button" class="sp-nav-btn" data-tab="sync">Google Drive</button>
       </nav>
@@ -370,6 +371,117 @@
       </div>
     </section>
 
+    <!-- TAB: CÓDIGOS DE CANJE Y CALCULADORA DE TIRADAS -->
+    <section id="panel-gacha" class="sp-panel">
+      <div class="sp-card" id="spCodesCard">
+        <div class="sp-section-head-row">
+          <div>
+            <h2 data-i18n="codesTitle">Códigos de Canje Activos</h2>
+            <p class="sp-muted" data-i18n="codesSub">Marca los códigos que ya canjeaste; se guardan en tu progreso y se respaldan en Google Drive.</p>
+          </div>
+          <div class="sp-btn-row">
+            <span id="spCodesCounter" class="sp-code-counter">0/0</span>
+            <button type="button" id="btnSpCopyAllCodes" class="sp-btn sp-btn-brass" data-i18n="codesCopyAll">Copiar pendientes</button>
+            <button type="button" id="btnSpShareCodes" class="sp-btn sp-btn-secondary" data-i18n="codesShare">Compartir enlace</button>
+          </div>
+        </div>
+        <p id="spCodesVerifiedLine" class="sp-muted sp-codes-verified"></p>
+        <div id="spActiveCodesList" class="sp-codes-grid"></div>
+
+        <details class="sp-codes-details">
+          <summary data-i18n="codesHowTitle">Cómo canjear códigos y códigos expirados</summary>
+          <div class="sp-codes-details-body">
+            <ol id="spRedeemStepsList" class="sp-redeem-steps"></ol>
+            <h4 class="sp-expired-title" data-i18n="codesExpiredTitle">Códigos expirados</h4>
+            <div id="spExpiredCodesList" class="sp-codes-expired-list"></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="sp-card" id="spGachaCalcCard">
+        <div style="margin-bottom:0.9rem;">
+          <h2 data-i18n="gachaTitle">Calculadora de Tiradas y Tracker de Pity</h2>
+          <p class="sp-muted" data-i18n="gachaSub">Calcula tus tiradas disponibles, tu pity exacto (soft pity desde tirada 66, límite duro 80/100) y registra tus 5★ con respaldo en Google Drive.</p>
+        </div>
+
+        <div class="sp-gacha-resources">
+          <div>
+            <label class="sp-label" for="inputSpCrystals" data-i18n="lblCrystals">Reactor Crystals</label>
+            <input type="number" id="inputSpCrystals" class="sp-input" min="0" step="10" placeholder="0" />
+          </div>
+          <div>
+            <label class="sp-label" for="inputSpRepPasses" data-i18n="lblRepPasses">Pases Repertoire (Judgement)</label>
+            <input type="number" id="inputSpRepPasses" class="sp-input" min="0" step="1" placeholder="0" />
+          </div>
+          <div>
+            <label class="sp-label" for="inputSpMonoPasses" data-i18n="lblMonoPasses">Deduction Shots (Monologue)</label>
+            <input type="number" id="inputSpMonoPasses" class="sp-input" min="0" step="1" placeholder="0" />
+          </div>
+        </div>
+        <div id="spBudgetSummary" class="sp-gacha-kpi-grid"></div>
+
+        <div class="sp-role-pills" id="spBannerTabs" role="group" aria-label="Seleccionar banner" style="margin-top:1rem;">
+          <button type="button" class="sp-role-pill active" data-sp-banner="repertoire">Repertoire (80/100)</button>
+          <button type="button" class="sp-role-pill" data-sp-banner="monologue">Monologue (80)</button>
+          <button type="button" class="sp-role-pill" data-sp-banner="standard">Standard (80)</button>
+        </div>
+
+        <div class="sp-build-box" id="spBannerTrackerBox">
+          <div class="sp-banner-top">
+            <div>
+              <h3 id="spBannerName">—</h3>
+              <p id="spBannerFeatured" class="sp-muted"></p>
+            </div>
+            <span id="spBannerStatusBadge" class="sp-code-badge">50/50</span>
+          </div>
+
+          <div class="sp-pity-controls">
+            <div class="sp-pity-input-group">
+              <label class="sp-label" for="inputSpBannerPity" data-i18n="lblCurrentPity">Pity actual</label>
+              <div class="sp-btn-row" style="align-items:center;">
+                <input type="number" id="inputSpBannerPity" class="sp-input" min="0" max="100" style="max-width:96px;" />
+                <button type="button" class="sp-btn sp-btn-secondary" data-sp-pity-delta="-1">-1</button>
+                <button type="button" class="sp-btn sp-btn-secondary" data-sp-pity-delta="1">+1</button>
+                <button type="button" class="sp-btn sp-btn-secondary" data-sp-pity-delta="10">+10</button>
+                <button type="button" class="sp-btn sp-btn-secondary" id="btnSpPityReset" data-i18n="btnResetPity">Reset</button>
+              </div>
+            </div>
+            <label class="sp-check-pill" id="lblSpBannerGuaranteed">
+              <input type="checkbox" id="chkSpBannerGuaranteed" />
+              <span data-i18n="lblGuaranteed">Garantizado promocional</span>
+            </label>
+          </div>
+
+          <div class="sp-pity-track" title="Soft pity desde la tirada 66">
+            <div class="sp-pity-fill" id="spPityProgressBar" style="width:0%;"></div>
+            <span class="sp-pity-soft-mark" id="spPitySoftMark" style="left:66%;">66</span>
+          </div>
+          <div id="spPityStatsGrid" class="sp-gacha-kpi-grid" style="margin-top:0.75rem;"></div>
+          <p id="spBannerNote" class="sp-muted" style="font-size:0.78rem;margin-top:0.65rem;"></p>
+        </div>
+
+        <div class="sp-build-box" style="margin-top:0.9rem;">
+          <h4 data-i18n="histTitle">Registro rápido de 5★</h4>
+          <div class="sp-hist-form">
+            <div>
+              <label class="sp-label" for="inputSpPullName" data-i18n="lblPullName">Nombre del 5★</label>
+              <input type="text" id="inputSpPullName" class="sp-input" maxlength="60" placeholder="Ej. Cinderella" />
+            </div>
+            <div>
+              <label class="sp-label" for="inputSpPullPity" data-i18n="lblPullPity">Pity obtenido</label>
+              <input type="number" id="inputSpPullPity" class="sp-input" min="1" max="100" placeholder="68" />
+            </div>
+            <label class="sp-check-pill" id="lblSpPullWon5050" style="align-self:end;">
+              <input type="checkbox" id="chkSpPullWon5050" checked />
+              <span data-i18n="lblWon5050">Ganó 50/50</span>
+            </label>
+            <button type="button" id="btnSpAddPull" class="sp-btn sp-btn-primary" style="align-self:end;" data-i18n="btnAddPull">Registrar</button>
+          </div>
+          <div id="spBannerHistoryList" class="sp-history-list"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 4: MECÁNICAS 1.0 -->
     <section id="panel-mechanics" class="sp-panel">
       <div class="sp-card">
@@ -510,10 +622,10 @@
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <script src="../assets/spirifly_core.js?v=1.1.1"></script>
-  <script src="sp_data.js?v=1.1.0"></script>
+  <script src="sp_data.js?v=1.2.0"></script>
   <script src="sp_items_data.js?v=1.1.4"></script>
-  <script src="sp_sync.js?v=1.3.1"></script>
-  <script src="sp_app.js?v=1.4.0"></script>
+  <script src="sp_sync.js?v=1.4.0"></script>
+  <script src="sp_app.js?v=1.5.0"></script>
 </body>
 
 </html>
