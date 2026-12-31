@@ -6,6 +6,8 @@ const BLOCKED_PREFIXES = [
   '/scripts',
   '/herramientas_parches',
   '/downloads',
+  '/nvidia corporation',
+  '/functions',
   '/video_temp',
   '/video_temp_b',
   '/.git',
@@ -33,13 +35,89 @@ const BLOCKED_EXTENSIONS = [
   '.tmp'
 ];
 
-function isBlockedPath(pathname) {
-  const lower = pathname.toLowerCase();
-  if (BLOCKED_EXACT.has(lower)) return true;
-  if (BLOCKED_PREFIXES.some(prefix => lower === prefix || lower.startsWith(prefix + '/'))) {
-    return true;
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+  'Strict-Transport-Security': 'max-age=31536000',
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups'
+};
+
+function normalizePathSegments(pathStr) {
+  const unified = pathStr.replace(/\\/g, '/').replace(/\/{2,}/g, '/');
+  const parts = unified.split('/');
+  const resolved = [];
+  for (let i = 0; i < parts.length; i++) {
+    const seg = parts[i];
+    if (seg === '' || seg === '.') continue;
+    if (seg === '..') {
+      resolved.pop();
+    } else {
+      resolved.push(seg);
+    }
   }
-  return BLOCKED_EXTENSIONS.some(ext => lower.endsWith(ext));
+  return '/' + resolved.join('/');
+}
+
+function buildPathCandidates(rawPathname) {
+  const candidates = new Set();
+  const variants = [rawPathname];
+  let current = rawPathname;
+  for (let i = 0; i < 3; i++) {
+    let decoded;
+    try {
+      decoded = decodeURIComponent(current);
+    } catch {
+      return { malformed: true, candidates: [] };
+    }
+    if (decoded.indexOf('\0') !== -1) {
+      return { malformed: true, candidates: [] };
+    }
+    if (decoded === current) break;
+    variants.push(decoded);
+    current = decoded;
+  }
+  for (let i = 0; i < variants.length; i++) {
+    const v = variants[i];
+    if (v.indexOf('\0') !== -1) {
+      return { malformed: true, candidates: [] };
+    }
+    const collapsed = v.replace(/\\/g, '/').replace(/\/{2,}/g, '/').toLowerCase();
+    candidates.add(collapsed);
+    candidates.add(normalizePathSegments(v).toLowerCase());
+  }
+  return { malformed: false, candidates: [...candidates] };
+}
+
+function isBlockedPath(pathname) {
+  const { malformed, candidates } = buildPathCandidates(pathname);
+  if (malformed) return true;
+  for (let i = 0; i < candidates.length; i++) {
+    const lower = candidates[i];
+    if (BLOCKED_EXACT.has(lower)) return true;
+    if (BLOCKED_PREFIXES.some(prefix => lower === prefix || lower.startsWith(prefix + '/'))) {
+      return true;
+    }
+    if (BLOCKED_EXTENSIONS.some(ext => lower.endsWith(ext))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function applySecurityHeaders(response) {
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
+    if (!headers.has(key)) {
+      headers.set(key, value);
+    }
+  }
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
 }
 
 async function notFoundResponse(context) {
@@ -74,7 +152,8 @@ async function notFoundResponse(context) {
 export async function onRequest(context) {
   const { pathname } = new URL(context.request.url);
   if (isBlockedPath(pathname)) {
-    return notFoundResponse(context);
+    return applySecurityHeaders(await notFoundResponse(context));
   }
-  return context.next();
+  const response = await context.next();
+  return applySecurityHeaders(response);
 }

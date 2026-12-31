@@ -278,8 +278,6 @@ function buildRealInventoryItems() {
 const REAL_INVENTORY_ITEMS = buildRealInventoryItems();
 const ACTIVE_INVENTORY = REAL_INVENTORY_ITEMS;
 
-const IS_ADMIN_VIEW = new URLSearchParams(window.location.search).get("admin") === "1";
-
 const state = {
   lang: getSpiriflyStorage("lang", "es"),
   activeTab: (() => {

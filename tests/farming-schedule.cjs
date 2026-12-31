@@ -222,7 +222,7 @@ const invCtx = vm.createContext({
   }
 });
 vm.runInContext(fs.readFileSync(path.join(root, 'data_real_genshin.js'), 'utf8'), invCtx);
-vm.runInContext(app.slice(app.indexOf('const SEELIE_ORDER_112'), app.indexOf('const IS_ADMIN_VIEW')), invCtx);
+vm.runInContext(app.slice(app.indexOf('const SEELIE_ORDER_112'), app.indexOf('const state = {')), invCtx);
 vm.runInContext(app.slice(app.indexOf('function getSafeCraftableCount('), app.indexOf('function synthesizeSingleItem(')), invCtx);
 vm.runInContext(app.slice(app.indexOf('function createInventoryTile('), app.indexOf('function updateOnlyNeededButton(')), invCtx);
 const cryoReqMap = {'104161': 1, '104162': 9, '104163': 9, '104164': 6};

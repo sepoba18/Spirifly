@@ -480,7 +480,11 @@ export async function onRequest(context) {
   try {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const windowKey = new Date().toISOString().slice(0, 13);
-    const ipHash = await sha256Hex(`${ip}:${windowKey}`);
+    const rateLimitSalt =
+      context.env && typeof context.env.RATE_LIMIT_SALT === 'string'
+        ? context.env.RATE_LIMIT_SALT
+        : '';
+    const ipHash = await sha256Hex(`${rateLimitSalt}:${ip}:${windowKey}`);
 
     const rateRow = await db
       .prepare(

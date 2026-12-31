@@ -98,13 +98,37 @@ async function runTests() {
     '/scripts/update_sitemap.py',
     '/herramientas_parches/revisar.cjs',
     '/.gitignore',
-    '/.agents/skills/spirifly-builds/SKILL.md'
+    '/.agents/skills/spirifly-builds/SKILL.md',
+    '/wrangler%2ejsonc',
+    '/firebase%2ejson',
+    '/getlink%2eps1',
+    '/%2egitignore',
+    '/01%5fActualizaciones/versiones/7.3.json',
+    '/r%65search/simulator-provenance.json',
+    '/wrangler%252ejsonc',
+    '//scripts/update_sitemap.py',
+    '/scripts/%ZZ',
+    '/functions/_middleware.js'
   ]) {
     const ctx = makeContext(blockedPath);
     const res = await mwOnRequest(ctx);
     assert.equal(res.status, 404, `Debe bloquear ${blockedPath} con 404`);
     assert.equal(res.headers.get('X-Robots-Tag'), 'noindex, nofollow');
     assert.equal(ctx.wasNextCalled(), false, `No debe llamar a next() para ${blockedPath}`);
+  }
+
+  // Verificar que respuestas de Functions reciban cabeceras de seguridad vía middleware
+  {
+    const apiCtx = makeContext('/api/stats/global');
+    const apiRes = await mwOnRequest(apiCtx);
+    assert.equal(apiRes.status, 200);
+    assert.equal(apiCtx.wasNextCalled(), true);
+    assert.equal(apiRes.headers.get('X-Content-Type-Options'), 'nosniff');
+    assert.equal(apiRes.headers.get('X-Frame-Options'), 'SAMEORIGIN');
+    assert.equal(apiRes.headers.get('Referrer-Policy'), 'strict-origin-when-cross-origin');
+    assert.equal(apiRes.headers.get('Permissions-Policy'), 'camera=(), microphone=(), geolocation=(), payment=()');
+    assert.equal(apiRes.headers.get('Strict-Transport-Security'), 'max-age=31536000');
+    assert.equal(apiRes.headers.get('Cross-Origin-Opener-Policy'), 'same-origin-allow-popups');
   }
 
   for (const allowedPath of [
@@ -184,6 +208,9 @@ async function runTests() {
   assert.ok(headersFile.includes('X-Content-Type-Options: nosniff'));
   assert.ok(headersFile.includes('X-Frame-Options: SAMEORIGIN'));
   assert.ok(headersFile.includes('Referrer-Policy: strict-origin-when-cross-origin'));
+  assert.ok(headersFile.includes('Strict-Transport-Security: max-age=31536000'));
+  assert.ok(headersFile.includes('Cross-Origin-Opener-Policy: same-origin-allow-popups'));
+  assert.ok(headersFile.includes('Content-Security-Policy-Report-Only:'));
 
   const robotsFile = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
   for (const disallowed of ['/tests/', '/migrations/', '/01_Actualizaciones/', '/research/', '/scripts/', '/herramientas_parches/', '/cdn-cgi/']) {

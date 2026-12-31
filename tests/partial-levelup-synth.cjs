@@ -29,7 +29,7 @@ for (const file of ['data_real_genshin.js', 'assets/data/traveler-planner.js', '
   vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), ctx);
 }
 const appCode = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-vm.runInContext(appCode.slice(appCode.indexOf('const SEELIE_ORDER_112'), appCode.indexOf('const IS_ADMIN_VIEW')), ctx);
+vm.runInContext(appCode.slice(appCode.indexOf('const SEELIE_ORDER_112'), appCode.indexOf('const state = {')), ctx);
 
 const run = (code) => vm.runInContext(code, ctx);
 

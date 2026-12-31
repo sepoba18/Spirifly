@@ -89,7 +89,7 @@ for (const file of ['data.js', 'data_real_genshin.js', 'data_builds.js', 'assets
 }
 
 const appCode = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
-vm.runInContext(appCode.slice(0, appCode.indexOf('const IS_ADMIN_VIEW')), ctx);
+vm.runInContext(appCode.slice(0, appCode.indexOf('const state = {')), ctx);
 vm.runInContext(appCode.slice(appCode.indexOf('function getRequiredMaterialsMap('), appCode.indexOf('function showSynthToast(')), ctx);
 vm.runInContext(appCode.slice(appCode.indexOf('function getSafeCraftableCount('), appCode.indexOf('function synthesizeSingleItem(')), ctx);
 vm.runInContext(appCode.slice(appCode.indexOf('const GUIDE_SLUGS'), appCode.indexOf('function initApp()')), ctx);
