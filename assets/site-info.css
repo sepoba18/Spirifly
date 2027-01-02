@@ -1,5 +1,10 @@
 :root { color-scheme: dark; --gold: #f5d996; --muted: #b3bdd2; }
 * { box-sizing: border-box; }
+html {
+  font-size: clamp(100%, calc(93.75% + 0.12vw), 112.5%);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 body { margin: 0; background: #111625; color: #eef1f8; font: 1rem/1.75 system-ui, sans-serif; }
 .info-header, .info-main, .info-footer { max-width: 960px; margin: auto; padding: 1.5rem; }
 .info-header {
@@ -19,7 +24,7 @@ body { margin: 0; background: #111625; color: #eef1f8; font: 1rem/1.75 system-ui
 }
 .info-header-inner {
   width: 100%;
-  max-width: 1180px;
+  max-width: min(96vw, 1460px);
   margin: auto;
   display: flex;
   flex-wrap: wrap;
@@ -27,7 +32,7 @@ body { margin: 0; background: #111625; color: #eef1f8; font: 1rem/1.75 system-ui
   justify-content: space-between;
   gap: 0.85rem;
 }
-.info-main, .info-footer { max-width: 1060px; }
+.info-main, .info-footer { max-width: min(96vw, 1460px); }
 .info-brand { color: var(--gold); font-size: 1.2rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: .6rem; transition: opacity .2s; }
 .info-brand:hover { opacity: .9; }
 .info-brand-logo { width: 32px; height: 32px; border-radius: 8px; object-fit: cover; box-shadow: 0 0 12px rgba(255, 140, 66, 0.35); flex-shrink: 0; }

@@ -33,11 +33,18 @@ input[type="number"] {
   appearance: textfield;
 }
 
+html {
+  font-size: clamp(100%, calc(93.75% + 0.12vw), 112.5%);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 1rem;
   background: radial-gradient(circle at top, #1f263a 0%, var(--sp-bg) 68%);
   color: var(--sp-silver);
-  line-height: 1.5;
+  line-height: 1.55;
   min-height: 100vh;
 }
 
@@ -60,12 +67,14 @@ body {
   background: rgba(16, 19, 27, 0.95);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--sp-border);
-  padding: 0.48rem 0.95rem;
+  padding: 0.48rem 0;
 }
 
 .sp-topbar-inner {
-  max-width: 1580px;
+  width: 100%;
+  max-width: min(96vw, 2400px);
   margin: 0 auto;
+  padding: 0 clamp(0.85rem, 1.4vw, 1.65rem);
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -204,9 +213,10 @@ body {
 .sp-drive-dot.auth { background: var(--sp-red); }
 
 .sp-container {
-  max-width: 1380px;
+  width: 100%;
+  max-width: min(96vw, 2400px);
   margin: 0 auto;
-  padding: 1.4rem 1.15rem 3rem;
+  padding: clamp(1.1rem, 1.5vw, 1.65rem) clamp(0.85rem, 1.4vw, 1.65rem) 3rem;
 }
 
 .sp-hero {
@@ -232,15 +242,17 @@ body {
 }
 
 .sp-hero h1 {
-  font-size: clamp(1.32rem, 2.3vw, 1.78rem);
+  font-size: clamp(1.45rem, 1.15rem + 0.9vw, 2.2rem);
+  line-height: 1.2;
   color: #ffffff;
   margin-bottom: 0.35rem;
 }
 
 .sp-hero p {
   color: var(--sp-silver-muted);
-  font-size: 0.92rem;
-  max-width: 820px;
+  font-size: clamp(0.92rem, 0.88rem + 0.14vw, 1.04rem);
+  line-height: 1.55;
+  max-width: 82ch;
 }
 
 .sp-hero-notes {
@@ -286,6 +298,10 @@ body {
   border-radius: 14px;
   padding: 1.2rem;
   margin-bottom: 1.15rem;
+}
+
+.sp-card h2 {
+  font-size: clamp(1.18rem, 1.06rem + 0.35vw, 1.45rem);
 }
 
 .sp-card h2,
@@ -483,7 +499,7 @@ body {
 .sp-roster-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
-  gap: 0.95rem;
+  gap: clamp(0.85rem, 1vw, 1.25rem);
   min-height: 420px;
 }
 
@@ -1328,7 +1344,7 @@ body {
 .sp-meta-teams-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-  gap: 1rem;
+  gap: clamp(0.9rem, 1.1vw, 1.35rem);
   min-height: 260px;
 }
 
@@ -1665,9 +1681,10 @@ body {
 }
 
 .sp-footer {
-  max-width: 1380px;
+  width: 100%;
+  max-width: min(96vw, 2400px);
   margin: 0 auto;
-  padding: 1.5rem 1.15rem 2.5rem;
+  padding: 1.5rem clamp(0.85rem, 1.4vw, 1.65rem) 2.5rem;
   border-top: 1px solid var(--sp-border);
   color: var(--sp-silver-muted);
   font-size: 0.82rem;
@@ -1862,8 +1879,15 @@ body {
 }
 
 @media (max-width: 768px) {
+  .sp-topbar-inner,
+  .sp-container,
+  .sp-footer {
+    max-width: 100%;
+    padding-inline: 0.75rem;
+  }
   .sp-container {
-    padding: 0.75rem 0.85rem 2.2rem;
+    padding-top: 0.75rem;
+    padding-bottom: 2.2rem;
   }
   .sp-hero {
     padding: 0.78rem 0.9rem;

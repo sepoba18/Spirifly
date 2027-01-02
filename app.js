@@ -303,6 +303,9 @@ const state = {
   selectedRole: "ALL",
   searchQuery: "",
   tcVisibleCount: 24,
+  selectedBuildId: null,
+  tcCatalogScrollY: 0,
+  pendingBuildParam: null,
   autoResolveConflict: true,
   lastSyncTime: getSpiriflyStorage("last_sync", formatNow()),
   driveLinked: getSpiriflyStorage("drive_linked") === "true",
@@ -1134,7 +1137,11 @@ function initApp() {
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
+      const wasSameTab = state.activeTab === btn.dataset.tab;
       state.activeTab = btn.dataset.tab;
+      if (wasSameTab && btn.dataset.tab === "theory" && state.selectedBuildId && !state.pendingBuildParam) {
+        state.selectedBuildId = null;
+      }
       try {
         localStorage.setItem("spirifly_active_tab", state.activeTab);
       } catch (e) {}
@@ -1414,6 +1421,7 @@ function initApp() {
   document.getElementById("tcSearch").addEventListener("input", (e) => {
     state.searchQuery = e.target.value.trim().toLowerCase();
     state.tcVisibleCount = 24;
+    state.selectedBuildId = null;
     renderTheorycraft();
   });
 
@@ -1480,12 +1488,13 @@ function initApp() {
         }
       }
     } else if (buildParam) {
-      const cleanQ = buildParam.replace(/[-_]+/g, " ").trim();
       const tcSearch = document.getElementById("tcSearch");
       state.selectedElement = "ALL";
       state.selectedRole = "ALL";
-      state.searchQuery = cleanQ.toLowerCase();
-      if (tcSearch) tcSearch.value = cleanQ;
+      state.searchQuery = "";
+      state.selectedBuildId = null;
+      state.pendingBuildParam = buildParam;
+      if (tcSearch) tcSearch.value = "";
       document.querySelector('[data-tab="theory"]')?.click();
       if (window.history && window.history.replaceState) {
         window.history.replaceState(null, "", "#theory");
@@ -1951,33 +1960,6 @@ function applyStaticTranslations(t) {
   setTextIfPresent("linkWishLootbarText", lb.cta);
   setTextIfPresent("linkWishLootbarSr", lb.newTabSr);
   const guideCount = Object.keys(typeof REAL_CHARACTERS !== "undefined" && REAL_CHARACTERS ? REAL_CHARACTERS : {}).length || 131;
-
-  const theoryCatalogLink = document.getElementById("linkTheoryGuidesCatalog");
-  if (theoryCatalogLink) {
-    const catMap = {
-      es: `Explorar las ${guideCount} guías detalladas →`,
-      en: `Explore all ${guideCount} detailed guides →`,
-      pt: `Explorar os ${guideCount} guias detalhados →`,
-      ja: `${guideCount}件の詳細ガイドを見る →`,
-      ko: `${guideCount}개 상세 가이드 보기 →`
-    };
-    theoryCatalogLink.textContent = catMap[state.lang] || catMap.es;
-  }
-
-  const buildsCatalogPill = document.getElementById("linkBuildsCatalog");
-  if (buildsCatalogPill) {
-    const pillMap = {
-      es: { txt: "Builds Meta", title: "Catálogo de guías y builds" },
-      en: { txt: "Meta Builds", title: "Guides & builds catalog" },
-      pt: { txt: "Builds Meta", title: "Catálogo de guias e builds" },
-      ja: { txt: "ビルド一覧", title: "キャラクターガイド・ビルド一覧" },
-      ko: { txt: "메타 빌드", title: "캐릭터 가이드 및 빌드 목록" }
-    };
-    const p = pillMap[state.lang] || pillMap.es;
-    const sp = buildsCatalogPill.querySelector("span");
-    if (sp) sp.textContent = p.txt;
-    buildsCatalogPill.title = p.title;
-  }
 
   const siteIntroEl = document.getElementById("siteIntroText");
   if (siteIntroEl) {
@@ -3421,6 +3403,7 @@ function renderTheorycraftFilters() {
       btn.addEventListener("click", () => {
         state.selectedElement = el.key;
         state.tcVisibleCount = 24;
+        state.selectedBuildId = null;
         renderTheorycraftFilters();
         renderTheorycraft();
       });
@@ -3445,6 +3428,7 @@ function renderTheorycraftFilters() {
       btn.addEventListener("click", () => {
         state.selectedRole = r.key;
         state.tcVisibleCount = 24;
+        state.selectedBuildId = null;
         renderTheorycraftFilters();
         renderTheorycraft();
       });
@@ -4008,10 +3992,32 @@ function renderTheorycraft() {
   const container = document.getElementById("tcCardsContainer");
   if (!container) return;
   container.innerHTML = "";
+  const statusEl = document.getElementById("tcCatalogStatus");
 
-  const db = (typeof CHARACTER_BUILDS_DB !== "undefined" && CHARACTER_BUILDS_DB.length > 0)
-    ? CHARACTER_BUILDS_DB
-    : THEORYCRAFT_DB;
+  const hasFullBuildsDb = typeof CHARACTER_BUILDS_DB !== "undefined" && CHARACTER_BUILDS_DB.length > 0;
+  const db = hasFullBuildsDb ? CHARACTER_BUILDS_DB : THEORYCRAFT_DB;
+
+  const EL_COLORS = {
+    Pyro: "#ef4444",
+    Hydro: "#3b82f6",
+    Cryo: "#06b6d4",
+    Electro: "#a855f7",
+    Dendro: "#22c55e",
+    Anemo: "#14b8a6",
+    Geo: "#f59e0b"
+  };
+
+  function getTierRank(tierStr) {
+    const t = String(tierStr || "").toUpperCase();
+    if (/^T0\s*\(SS\)|^T0\b(?!\.)/.test(t)) return 0;
+    if (/^T0\.5\b/.test(t)) return 1;
+    if (/^T1\b(?!\.)/.test(t)) return 2;
+    if (/^T1\.5\b/.test(t)) return 3;
+    if (/^T2\b/.test(t)) return 4;
+    if (/^T3\b/.test(t)) return 5;
+    if (/^T4\b/.test(t)) return 6;
+    return 99;
+  }
 
   const SEARCH_ALIASES = {
     "aether": ["traveler_"],
@@ -4062,6 +4068,34 @@ function renderTheorycraft() {
   function normalizeSearch(str) {
     if (!str) return "";
     return str.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[()_]/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function normBuildKey(str) {
+    return normalizeSearch(String(str || "").replace(/-/g, " "));
+  }
+
+  if (state.pendingBuildParam && hasFullBuildsDb) {
+    const rawParam = String(state.pendingBuildParam).trim();
+    const normParam = normBuildKey(rawParam);
+    const slugParam = rawParam.toLowerCase().replace(/_/g, "-");
+    const exactMatch = db.find((ch) => {
+      const chIdNorm = normBuildKey(ch.id || "");
+      const chSlug = (getCharacterGuideSlug(ch) || "").toLowerCase();
+      const nameEsNorm = normBuildKey((ch.name && ch.name.es) || "");
+      const nameEnNorm = normBuildKey((ch.name && ch.name.en) || "");
+      return (normParam && (chIdNorm === normParam || nameEsNorm === normParam || nameEnNorm === normParam))
+        || (slugParam && chSlug && chSlug === slugParam);
+    });
+    state.pendingBuildParam = null;
+    if (exactMatch) {
+      state.selectedBuildId = exactMatch.id;
+    } else {
+      const cleanQ = rawParam.replace(/[-_]+/g, " ").trim();
+      state.selectedBuildId = null;
+      state.searchQuery = cleanQ.toLowerCase();
+      const tcSearchEl = document.getElementById("tcSearch");
+      if (tcSearchEl) tcSearchEl.value = cleanQ;
+    }
   }
 
   const rawQ = (state.searchQuery || "").trim();
@@ -4128,7 +4162,9 @@ function renderTheorycraft() {
       optBadge: "Óptimo",
       planBtn: (n) => `+ Planificar a ${n}`,
       guideBtn: "Ver guía completa y materiales →",
-      shareBtn: "Compartir"
+      shareBtn: "Compartir",
+      backBtn: "← Volver a todos los personajes",
+      catalogStatus: (n) => `Mostrando ${n} ${n === 1 ? "personaje" : "personajes"} · Haz clic en cualquiera para ver su build completa`
     },
     en: {
       noMatchTitle: "No characters found matching the selected filters.",
@@ -4153,7 +4189,9 @@ function renderTheorycraft() {
       optBadge: "Optimal",
       planBtn: (n) => `+ Plan ${n}`,
       guideBtn: "Full guide & materials →",
-      shareBtn: "Share"
+      shareBtn: "Share",
+      backBtn: "← Back to all characters",
+      catalogStatus: (n) => `Showing ${n} ${n === 1 ? "character" : "characters"} · Click any character to view the full build`
     },
     pt: {
       noMatchTitle: "Nenhum personagem encontrado com os filtros selecionados.",
@@ -4178,7 +4216,9 @@ function renderTheorycraft() {
       optBadge: "Ideal",
       planBtn: (n) => `+ Planejar ${n}`,
       guideBtn: "Ver guia completo e materiais →",
-      shareBtn: "Compartilhar"
+      shareBtn: "Compartilhar",
+      backBtn: "← Voltar para todos os personagens",
+      catalogStatus: (n) => `Mostrando ${n} ${n === 1 ? "personagem" : "personagens"} · Clique em qualquer um para ver a build completa`
     },
     ja: {
       noMatchTitle: "選択した条件に一致するキャラクターが見つかりません。",
@@ -4203,7 +4243,9 @@ function renderTheorycraft() {
       optBadge: "最適",
       planBtn: (n) => `+ ${n}を育成計画へ`,
       guideBtn: "詳細ガイド・素材を見る →",
-      shareBtn: "共有"
+      shareBtn: "共有",
+      backBtn: "← キャラ一覧に戻る",
+      catalogStatus: (n) => `${n}人のキャラクターを表示中 · クリックして詳細ビルドを見る`
     },
     ko: {
       noMatchTitle: "선택한 필터와 일치하는 캐릭터가 없습니다.",
@@ -4228,7 +4270,9 @@ function renderTheorycraft() {
       optBadge: "최적",
       planBtn: (n) => `+ ${n} 육성 계획하기`,
       guideBtn: "상세 가이드 & 재료 보기 →",
-      shareBtn: "공유"
+      shareBtn: "공유",
+      backBtn: "← 전체 캐릭터 목록으로",
+      catalogStatus: (n) => `${n}명의 캐릭터 표시 중 · 클릭하여 전체 빌드 보기`
     }
   };
   const tc = TC_CARD_I18N[state.lang] || TC_CARD_I18N.es;
@@ -4327,20 +4371,110 @@ function renderTheorycraft() {
     return s;
   }
 
-  if (filtered.length === 0) {
-    container.innerHTML = `
-      <div style="text-align:center;padding:2.5rem 1rem;background:var(--bg-card);border-radius:12px;color:var(--text-muted);border:1px dashed rgba(255,255,255,0.15);">
-        <p style="font-size:1.15rem;font-weight:700;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;gap:0.45rem;"><img src="assets/ui/sparkle.svg" style="width:16px;height:16px;" alt="" /> ${escapeHtml(tc.noMatchTitle)}</p>
-        <p style="font-size:0.86rem;margin-top:0.35rem;">${escapeHtml(tc.noMatchSub)}</p>
-      </div>
-    `;
+  const selectedChar = state.selectedBuildId ? db.find((c) => c.id === state.selectedBuildId) : null;
+  if (state.selectedBuildId && !selectedChar) {
+    state.selectedBuildId = null;
+  }
+
+  if (!selectedChar) {
+    const dbOrder = new Map(db.map((item, idx) => [item, idx]));
+    const sorted = filtered.slice().sort((a, b) => {
+      const rankDiff = getTierRank(a.tier) - getTierRank(b.tier);
+      if (rankDiff !== 0) return rankDiff;
+      return (dbOrder.get(a) || 0) - (dbOrder.get(b) || 0);
+    });
+
+    if (sorted.length === 0) {
+      if (statusEl) {
+        statusEl.textContent = "";
+      }
+      container.innerHTML = `
+        <div style="text-align:center;padding:2.5rem 1rem;background:var(--bg-card);border-radius:12px;color:var(--text-muted);border:1px dashed rgba(255,255,255,0.15);">
+          <p style="font-size:1.15rem;font-weight:700;color:var(--gold-bright);display:flex;align-items:center;justify-content:center;gap:0.45rem;"><img src="assets/ui/sparkle.svg" style="width:16px;height:16px;" alt="" /> ${escapeHtml(tc.noMatchTitle)}</p>
+          <p style="font-size:0.86rem;margin-top:0.35rem;">${escapeHtml(tc.noMatchSub)}</p>
+        </div>
+      `;
+      return;
+    }
+
+    if (statusEl) {
+      statusEl.textContent = tc.catalogStatus(sorted.length);
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "tc-catalog-grid";
+    sorted.forEach((ch) => {
+      const cName = ch.name[state.lang] || ch.name.es || ch.name.en;
+      const rawRole = typeof ch.role === "object" ? (ch.role[state.lang] || ch.role.es || ch.role.en) : ch.role;
+      const cRole = trBuildStr(rawRole);
+      const elColor = EL_COLORS[ch.element] || "#3b82f6";
+      const elIcon = `assets/elements/${String(ch.element || "Pyro").toLowerCase()}.png`;
+
+      const cardBtn = document.createElement("button");
+      cardBtn.type = "button";
+      cardBtn.className = "tc-catalog-card";
+      cardBtn.style.setProperty("--tc-el-color", elColor);
+      cardBtn.dataset.buildId = ch.id;
+      cardBtn.setAttribute("aria-label", `${cName} — ${ch.element || ""}${ch.tier ? `, ${ch.tier}` : ""}`);
+      cardBtn.innerHTML = `
+        <div class="tc-catalog-avatar">
+          <img src="${escapeHtml(ch.icon || "")}" alt="${escapeHtml(cName)}" loading="lazy" decoding="async" onerror="this.style.display='none'" />
+        </div>
+        <div class="tc-catalog-body">
+          <h3 class="tc-catalog-name">${escapeHtml(cName)}</h3>
+          <div class="tc-catalog-meta">
+            <span class="tc-catalog-el"><img src="${escapeHtml(elIcon)}" alt="" loading="lazy" decoding="async" onerror="this.style.display='none'" />${escapeHtml(ch.element || "")}</span>
+            ${ch.tier ? `<span class="tc-catalog-tier">${escapeHtml(ch.tier)}</span>` : ""}
+          </div>
+          <p class="tc-catalog-role">${escapeHtml(cRole)}</p>
+        </div>
+      `;
+      cardBtn.addEventListener("click", () => {
+        state.tcCatalogScrollY = window.scrollY || 0;
+        state.selectedBuildId = ch.id;
+        renderTheorycraft();
+        const panel = document.getElementById("theoryBuildsPanel") || container;
+        panel.scrollIntoView({ behavior: "smooth", block: "start" });
+        const backBtn = container.querySelector(".tc-back-btn");
+        if (backBtn) backBtn.focus({ preventScroll: true });
+      });
+      grid.appendChild(cardBtn);
+    });
+    container.appendChild(grid);
     return;
   }
 
-  const visibleLimit = state.tcVisibleCount || 24;
-  const pageItems = filtered.slice(0, visibleLimit);
+  if (statusEl) {
+    statusEl.textContent = "";
+  }
 
-  pageItems.forEach((ch) => {
+  const topbar = document.createElement("div");
+  topbar.className = "tc-detail-topbar";
+  const detailCtxParts = [selectedChar.element, selectedChar.tier].filter(Boolean);
+  topbar.innerHTML = `
+    <button type="button" class="tc-back-btn">${escapeHtml(tc.backBtn)}</button>
+    ${detailCtxParts.length ? `<span class="tc-detail-context">${escapeHtml(detailCtxParts.join(" · "))}</span>` : ""}
+  `;
+  const backBtnEl = topbar.querySelector(".tc-back-btn");
+  if (backBtnEl) {
+    backBtnEl.addEventListener("click", () => {
+      state.selectedBuildId = null;
+      const restoreY = state.tcCatalogScrollY || 0;
+      renderTheorycraft();
+      window.scrollTo({ top: restoreY, behavior: "smooth" });
+    });
+  }
+  container.appendChild(topbar);
+
+  const embedSlot = document.createElement("div");
+  embedSlot.className = "tc-guide-embed-slot";
+  container.appendChild(embedSlot);
+
+  const renderFallbackCard = () => {
+    embedSlot.innerHTML = "";
+    const pageItems = [selectedChar];
+
+    pageItems.forEach((ch) => {
     const cName = ch.name[state.lang] || ch.name.es || ch.name.en;
     const rawRole = typeof ch.role === "object" ? (ch.role[state.lang] || ch.role.es || ch.role.en) : ch.role;
     const cRole = trBuildStr(rawRole);
@@ -4599,13 +4733,17 @@ function renderTheorycraft() {
       ${(() => {
         const rosterKey = resolvePlannerCharKey(ch.name && ch.name.es) || resolvePlannerCharKey(ch.id) || resolvePlannerCharKey(cName);
         const guideSlug = getCharacterGuideSlug(ch);
+        const guideBase = state.lang === "en"
+          ? "/en/characters/"
+          : (state.lang === "pt" ? "/pt/personagens/" : "/personajes/");
+        const guideHref = guideSlug ? `${guideBase}${escapeHtml(guideSlug)}` : null;
         const shareHref = guideSlug
-          ? `${window.location.origin}/personajes/${guideSlug}`
+          ? `${window.location.origin}${guideBase}${guideSlug}`
           : `${window.location.origin}/?build=${encodeURIComponent(ch.id)}#theory`;
         return `
           <div class="tc-card-actions">
             ${rosterKey ? `<button type="button" class="tc-action-btn primary" data-tc-plan-key="${escapeHtml(rosterKey)}">${escapeHtml(tc.planBtn(cName))}</button>` : ""}
-            ${guideSlug ? `<a href="/personajes/${escapeHtml(guideSlug)}" class="tc-action-btn secondary">${escapeHtml(tc.guideBtn)}</a>` : ""}
+            ${guideHref ? `<a href="${guideHref}" class="tc-action-btn secondary">${escapeHtml(tc.guideBtn)}</a>` : ""}
             <button type="button" class="tc-action-btn secondary" data-tc-share-url="${escapeHtml(shareHref)}" data-tc-share-name="${escapeHtml(cName)}">🔗 ${escapeHtml(tc.shareBtn || "Compartir")}</button>
           </div>
         `;
@@ -4629,30 +4767,168 @@ function renderTheorycraft() {
       });
     }
 
-    container.appendChild(card);
+    embedSlot.appendChild(card);
+  });
+  };
+
+  const selectedGuideSlug = getCharacterGuideSlug(selectedChar);
+  if (selectedGuideSlug && typeof fetch === "function" && typeof DOMParser === "function") {
+    loadAndEmbedCharacterGuide({
+      ch: selectedChar,
+      guideSlug: selectedGuideSlug,
+      lang: state.lang,
+      db,
+      targetEl: embedSlot,
+      fallbackElColor: EL_COLORS[selectedChar.element] || "#3b82f6",
+      onFallback: renderFallbackCard
+    });
+  } else {
+    renderFallbackCard();
+  }
+}
+
+const tcGuideHtmlCache = new Map();
+let tcGuideRequestId = 0;
+
+function extractGuideSlugFromHref(href) {
+  if (!href) return null;
+  const clean = String(href).split(/[?#]/)[0];
+  if (!/\/(?:personajes|en\/characters|pt\/personagens)\/[^/]+/i.test(clean)) return null;
+  const seg = clean.replace(/\.html$/i, "").split("/").filter(Boolean).pop();
+  if (!seg || seg === "personajes" || seg === "characters" || seg === "personagens") return null;
+  return seg.toLowerCase();
+}
+
+function hydrateEmbeddedGuide(targetEl, parsedData, opts) {
+  const { ch, guideSlug, guideBase, db, fallbackElColor } = opts;
+  const cName = (ch.name && (ch.name[state.lang] || ch.name.es || ch.name.en)) || ch.id;
+  const canonicalUrl = `${window.location.origin}${guideBase}/${guideSlug}`;
+
+  const wrap = document.createElement("div");
+  wrap.className = "tc-guide-embed";
+  wrap.style.setProperty("--el-color", parsedData.elColor || fallbackElColor || "#3b82f6");
+  wrap.innerHTML = parsedData.html;
+
+  // Quitar elementos redundantes fuera de contexto (ya hay topbar y pestaña Builds)
+  wrap.querySelectorAll("nav.breadcrumb, p.info-kicker, script").forEach((el) => el.remove());
+  wrap.querySelectorAll('.char-hero-actions a[href*="?build="], .char-hero-actions a[href*="#theory"]').forEach((el) => el.remove());
+
+  // Normalizar rutas relativas de imágenes (../ o ../../) a raíz (/)
+  wrap.querySelectorAll("img[src]").forEach((img) => {
+    const rawSrc = img.getAttribute("src") || "";
+    if (/^(?:\.\.\/)+/.test(rawSrc)) {
+      img.setAttribute("src", "/" + rawSrc.replace(/^(?:\.\.\/)+/, ""));
+    }
   });
 
-  if (filtered.length > pageItems.length) {
-    const remaining = filtered.length - pageItems.length;
-    const moreLabels = {
-      es: { btn: `Mostrar más (${remaining} restantes)`, meta: `Mostrando ${pageItems.length} de ${filtered.length} personajes` },
-      en: { btn: `Show more (${remaining} remaining)`, meta: `Showing ${pageItems.length} of ${filtered.length} characters` },
-      pt: { btn: `Mostrar mais (${remaining} restantes)`, meta: `Mostrando ${pageItems.length} de ${filtered.length} personagens` },
-      ja: { btn: `さらに表示 (残り${remaining}人)`, meta: `${filtered.length}人中 ${pageItems.length}人を表示` },
-      ko: { btn: `더 보기 (${remaining}명 남음)`, meta: `총 ${filtered.length}명 중 ${pageItems.length}명 표시` }
-    };
-    const ml = moreLabels[state.lang] || moreLabels.es;
-    const wrap = document.createElement("div");
-    wrap.className = "tc-load-more-wrap";
-    wrap.innerHTML = `<span class="tc-load-more-meta">${escapeHtml(ml.meta)}</span><button type="button" class="action-btn secondary" id="btnTcLoadMore">${escapeHtml(ml.btn)}</button>`;
-    const loadMoreBtn = wrap.querySelector("#btnTcLoadMore");
-    if (loadMoreBtn) {
-      loadMoreBtn.addEventListener("click", () => {
-        state.tcVisibleCount = (state.tcVisibleCount || 24) + 24;
-        renderTheorycraft();
-      });
+  // Cablear botón Compartir Guía con toast nativo de Spirifly
+  wrap.querySelectorAll(".char-hero-actions button").forEach((btn) => {
+    btn.removeAttribute("onclick");
+    btn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      spiriflyShareUrl(
+        canonicalUrl,
+        `Build de ${cName} — Spirifly`,
+        `🔗 Enlace de la guía de <strong>${escapeHtml(cName)}</strong> copiado`
+      );
+    });
+  });
+
+  // Interceptar clics dentro de la ficha embebida (compañeros y + Planificar)
+  wrap.addEventListener("click", (ev) => {
+    const link = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+    if (!link) return;
+    if (ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+
+    const href = link.getAttribute("href") || "";
+
+    // 1. Enlaces de Planificador (?plan=... o /#planner)
+    if (href.includes("?plan=") || href === "/#planner" || href === "#planner") {
+      ev.preventDefault();
+      let planVal = "";
+      try {
+        planVal = new URL(href, window.location.origin).searchParams.get("plan") || "";
+      } catch (_) {}
+      const planKey = resolvePlannerCharKey(planVal)
+        || resolvePlannerCharKey(ch.name && ch.name.es)
+        || resolvePlannerCharKey(ch.id)
+        || resolvePlannerCharKey(cName);
+      document.querySelector('[data-tab="planner"]')?.click();
+      if (planKey && typeof openCharConfigModal === "function") {
+        openCharConfigModal(planKey, false);
+      }
+      return;
     }
-    container.appendChild(wrap);
+
+    // 2. Enlaces a otros personajes (ej. tarjetas de Composiciones de Equipo)
+    const targetSlug = extractGuideSlugFromHref(href);
+    if (targetSlug) {
+      const targetChar = db.find((c) => {
+        const cSlug = (getCharacterGuideSlug(c) || "").toLowerCase();
+        const cIdSlug = String(c.id || "").trim().toLowerCase().replace(/_/g, "-");
+        return cSlug === targetSlug || cIdSlug === targetSlug;
+      });
+      if (targetChar) {
+        ev.preventDefault();
+        state.selectedBuildId = targetChar.id;
+        renderTheorycraft();
+        const panel = document.getElementById("theoryBuildsPanel") || document.getElementById("tcCardsContainer");
+        if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  });
+
+  targetEl.innerHTML = "";
+  targetEl.appendChild(wrap);
+}
+
+async function loadAndEmbedCharacterGuide({ ch, guideSlug, lang, db, targetEl, fallbackElColor, onFallback }) {
+  const guideBase = lang === "en"
+    ? "/en/characters"
+    : (lang === "pt" ? "/pt/personagens" : "/personajes");
+  const cacheKey = `${guideBase}/${guideSlug}`;
+  const reqId = ++tcGuideRequestId;
+
+  if (tcGuideHtmlCache.has(cacheKey)) {
+    hydrateEmbeddedGuide(targetEl, tcGuideHtmlCache.get(cacheKey), { ch, guideSlug, guideBase, db, fallbackElColor });
+    return;
+  }
+
+  const loadingLabels = {
+    es: "Cargando guía completa del personaje...",
+    en: "Loading full character guide...",
+    pt: "Carregando guia completo do personagem...",
+    ja: "詳細ガイドを読み込み中...",
+    ko: "상세 가이드를 불러오는 중..."
+  };
+  targetEl.innerHTML = `<div class="tc-guide-embed-loading">${escapeHtml(loadingLabels[lang] || loadingLabels.es)}</div>`;
+
+  try {
+    let res = await fetch(`${guideBase}/${guideSlug}.html`, { credentials: "same-origin" });
+    if (!res.ok) {
+      res = await fetch(`${guideBase}/${guideSlug}`, { credentials: "same-origin" });
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+    const htmlText = await res.text();
+    const doc = new DOMParser().parseFromString(htmlText, "text/html");
+    const mainEl = doc.querySelector("main.info-main");
+    if (!mainEl) throw new Error("Missing main.info-main");
+
+    let elColor = fallbackElColor || "#3b82f6";
+    const styleText = Array.from(doc.querySelectorAll("style")).map((s) => s.textContent || "").join("\n");
+    const colorMatch = styleText.match(/--el-color\s*:\s*([^;}\s]+)/i);
+    if (colorMatch && colorMatch[1]) elColor = colorMatch[1].trim();
+
+    const parsedData = { html: mainEl.innerHTML, elColor };
+    tcGuideHtmlCache.set(cacheKey, parsedData);
+
+    if (reqId !== tcGuideRequestId || state.selectedBuildId !== ch.id) return;
+    hydrateEmbeddedGuide(targetEl, parsedData, { ch, guideSlug, guideBase, db, fallbackElColor });
+  } catch (err) {
+    if (reqId !== tcGuideRequestId || state.selectedBuildId !== ch.id) return;
+    console.warn("[Spirifly] No se pudo embeber la ficha del personaje, usando tarjeta fallback:", err);
+    onFallback();
   }
 }
 
