@@ -1100,10 +1100,61 @@
   // =========================================================================
 
   const DB_NAME = 'TeyvatCompanionWishesDB';
-  const DB_VERSION = 1;
+  const DB_VERSION = 2;
   const STORE_NAME = 'wishes';
   const ACCOUNTS_KEY = 'teyvat_wish_accounts_v1';
   const ACTIVE_UID_KEY = 'teyvat_active_wish_uid';
+
+  function getWishDedupKey(w) {
+    if (!w || typeof w !== 'object') return '';
+    if (w.id !== undefined && w.id !== null && String(w.id).trim() !== '') {
+      return 'id:' + String(w.id).trim();
+    }
+    return [
+      String(w.gacha_type || ''),
+      String(w.time || ''),
+      String(w.name || ''),
+      String(w.rank_type || ''),
+      String(w.item_type || '')
+    ].join('|');
+  }
+
+  function makeSafeWishId(w, index) {
+    if (w && w.id !== undefined && w.id !== null && String(w.id).trim() !== '') {
+      return String(w.id).trim();
+    }
+    return 'local_' + getWishDedupKey(w).replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + String(index || 0);
+  }
+
+  function mergeWishListsByKey(primaryList, secondaryList) {
+    const a = Array.isArray(primaryList) ? primaryList : [];
+    const b = Array.isArray(secondaryList) ? secondaryList : [];
+    if (a.length === 0) return b.slice();
+    if (b.length === 0) return a.slice();
+    const map = new Map();
+    for (let i = 0; i < b.length; i++) {
+      const w = b[i];
+      const key = getWishDedupKey(w);
+      if (key) map.set(key, w);
+    }
+    for (let i = 0; i < a.length; i++) {
+      const w = a[i];
+      const key = getWishDedupKey(w);
+      if (key) map.set(key, w);
+    }
+    return Array.from(map.values());
+  }
+
+  function readLocalStorageWishes(storageKey) {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch (_) {
+      return null;
+    }
+  }
 
   function notifyWishStorageIssue(msg) {
     try {
@@ -1144,12 +1195,46 @@
       const req = idb.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = function (e) {
         const db = e.target.result;
+        const tx = e.target.transaction;
+        const createV2Store = function (rowsToMigrate) {
+          if (db.objectStoreNames.contains(STORE_NAME)) {
+            db.deleteObjectStore(STORE_NAME);
+          }
+          const newStore = db.createObjectStore(STORE_NAME, { keyPath: ['uid', 'id'] });
+          newStore.createIndex('uid', 'uid', { unique: false });
+          newStore.createIndex('gacha_type', 'gacha_type', { unique: false });
+          newStore.createIndex('time', 'time', { unique: false });
+          if (Array.isArray(rowsToMigrate) && rowsToMigrate.length > 0) {
+            for (let i = 0; i < rowsToMigrate.length; i++) {
+              const row = rowsToMigrate[i];
+              if (!row || typeof row !== 'object') continue;
+              const safeUid = String(row.uid || 'default');
+              const safeId = makeSafeWishId(row, i);
+              try {
+                newStore.put(Object.assign({}, row, { uid: safeUid, id: safeId }));
+              } catch (_) {}
+            }
+          }
+        };
+
         if (!db.objectStoreNames.contains(STORE_NAME)) {
-          const store = db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-          store.createIndex('uid', 'uid', { unique: false });
-          store.createIndex('gacha_type', 'gacha_type', { unique: false });
-          store.createIndex('time', 'time', { unique: false });
+          createV2Store([]);
+          return;
         }
+
+        const existingStore = tx.objectStore(STORE_NAME);
+        const keyPath = existingStore.keyPath;
+        const isComposite = Array.isArray(keyPath) && keyPath.length === 2 && keyPath[0] === 'uid' && keyPath[1] === 'id';
+        if (isComposite) return;
+
+        // Migración segura desde v1 (keyPath: 'id' global) a v2 (keyPath: ['uid', 'id'] aislado por cuenta)
+        const getAllReq = existingStore.getAll();
+        getAllReq.onsuccess = function () {
+          createV2Store(getAllReq.result || []);
+        };
+        getAllReq.onerror = function () {
+          createV2Store([]);
+        };
       };
       req.onsuccess = function (e) {
         resolve(e.target.result);
@@ -1202,7 +1287,7 @@
             const cursor = existing.result;
             if (cursor) { cursor.delete(); cursor.continue(); return; }
             for (let i = 0; i < wishes.length; i++) {
-              const w = Object.assign({}, wishes[i], { uid: safeUid });
+              const w = Object.assign({}, wishes[i], { uid: safeUid, id: makeSafeWishId(wishes[i], i) });
               store.put(w);
             }
           };
@@ -1230,13 +1315,15 @@
 
   /**
    * Carga los deseos almacenados para un UID.
-   * Prioriza IndexedDB como fuente de verdad cuando está disponible (evita truncamiento por cuota de localStorage).
+   * Combina IndexedDB y localStorage (unión sin duplicados por id) para evitar
+   * tanto truncamiento por cuota de localStorage como pérdidas por índices incompletos.
    */
   async function loadWishesFromStorage(uid) {
     const safeUid = String(uid || getActiveAccountUid() || 'default');
     const storageKey = 'teyvat_wishes_' + safeUid;
     if (localStorage.getItem('teyvat_wishes_cleared_' + safeUid) === 'true') return [];
     const idbOnly = localStorage.getItem('teyvat_wishes_idb_only_' + safeUid) === 'true';
+    const lsList = idbOnly ? null : readLocalStorageWishes(storageKey);
     const db = await openIndexedDB();
 
     if (db) {
@@ -1248,51 +1335,33 @@
           const req = index.getAll(safeUid);
           req.onsuccess = function (e) {
             const items = e.target.result || [];
-            if (items.length > 0) {
-              resolve(sortWishesAscending(items));
-            } else if (!idbOnly) {
-              // Si IndexedDB devolvió vacío, intentar recuperar desde localStorage
-              const raw = localStorage.getItem(storageKey);
-              if (raw) {
-                try {
-                  const parsed = JSON.parse(raw);
-                  if (Array.isArray(parsed) && parsed.length > 0) {
-                    // Re-poblar IndexedDB en segundo plano
-                    saveWishesToStorage(safeUid, parsed).catch(function () {});
-                    return resolve(sortWishesAscending(parsed));
-                  }
-                } catch (err) {}
+            if (items.length > 0 && Array.isArray(lsList) && lsList.length > 0) {
+              const merged = mergeWishListsByKey(items, lsList);
+              if (merged.length > items.length) {
+                // Reparar IndexedDB en segundo plano si faltaban deseos que seguían en localStorage
+                saveWishesToStorage(safeUid, merged).catch(function () {});
               }
-              resolve([]);
-            } else {
-              resolve([]);
+              return resolve(sortWishesAscending(merged));
             }
-          };
-          req.onerror = function () {
-            const raw = localStorage.getItem(storageKey);
-            if (raw) {
-              try { return resolve(sortWishesAscending(JSON.parse(raw))); } catch (err) {}
+            if (items.length > 0) {
+              return resolve(sortWishesAscending(items));
+            }
+            if (Array.isArray(lsList) && lsList.length > 0) {
+              // Re-poblar IndexedDB en segundo plano
+              saveWishesToStorage(safeUid, lsList).catch(function () {});
+              return resolve(sortWishesAscending(lsList));
             }
             resolve([]);
           };
+          req.onerror = function () {
+            resolve(Array.isArray(lsList) ? sortWishesAscending(lsList) : []);
+          };
         } catch (err) {
-          const raw = localStorage.getItem(storageKey);
-          if (raw) {
-            try { return resolve(sortWishesAscending(JSON.parse(raw))); } catch (_) {}
-          }
-          resolve([]);
+          resolve(Array.isArray(lsList) ? sortWishesAscending(lsList) : []);
         }
       });
     } else {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) {
-        try {
-          return sortWishesAscending(JSON.parse(raw));
-        } catch (e) {
-          return [];
-        }
-      }
-      return [];
+      return Array.isArray(lsList) ? sortWishesAscending(lsList) : [];
     }
   }
 

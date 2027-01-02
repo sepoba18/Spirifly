@@ -916,7 +916,26 @@
           const wishAccounts = Array.isArray(payload.wishAccounts) ? payload.wishAccounts : [];
           if (wishAccounts.length > 0) {
             const fullWishes = await WishEngine.readAllWishesFromStorageAsync(wishAccounts);
-            payload.wishesData = Object.assign({}, payload.wishesData || {}, fullWishes);
+            const mergedData = Object.assign({}, payload.wishesData || {});
+            wishAccounts.forEach((wUid) => {
+              const lsList = Array.isArray(mergedData[wUid]) ? mergedData[wUid] : [];
+              const idbList = Array.isArray(fullWishes[wUid]) ? fullWishes[wUid] : [];
+              if (idbList.length === 0) {
+                mergedData[wUid] = lsList;
+              } else if (lsList.length === 0) {
+                mergedData[wUid] = idbList;
+              } else {
+                const map = new Map();
+                const keyOf = (w) => {
+                  if (w && w.id !== undefined && w.id !== null && String(w.id).trim() !== "") return "id:" + String(w.id).trim();
+                  return `${(w && w.gacha_type) || ""}|${(w && w.time) || ""}|${(w && w.name) || ""}|${(w && w.rank_type) || ""}`;
+                };
+                lsList.forEach((w) => { const k = keyOf(w); if (k) map.set(k, w); });
+                idbList.forEach((w) => { const k = keyOf(w); if (k) map.set(k, w); });
+                mergedData[wUid] = Array.from(map.values());
+              }
+            });
+            payload.wishesData = mergedData;
           }
         } catch (err) {
           console.warn("[Google Drive] No se pudo hidratar deseos desde IndexedDB:", err);
@@ -1048,7 +1067,26 @@
           const wishAccounts = Array.isArray(payload.wishAccounts) ? payload.wishAccounts : [];
           if (wishAccounts.length > 0) {
             const fullWishes = await WishEngine.readAllWishesFromStorageAsync(wishAccounts);
-            payload.wishesData = Object.assign({}, payload.wishesData || {}, fullWishes);
+            const mergedData = Object.assign({}, payload.wishesData || {});
+            wishAccounts.forEach((wUid) => {
+              const lsList = Array.isArray(mergedData[wUid]) ? mergedData[wUid] : [];
+              const idbList = Array.isArray(fullWishes[wUid]) ? fullWishes[wUid] : [];
+              if (idbList.length === 0) {
+                mergedData[wUid] = lsList;
+              } else if (lsList.length === 0) {
+                mergedData[wUid] = idbList;
+              } else {
+                const map = new Map();
+                const keyOf = (w) => {
+                  if (w && w.id !== undefined && w.id !== null && String(w.id).trim() !== "") return "id:" + String(w.id).trim();
+                  return `${(w && w.gacha_type) || ""}|${(w && w.time) || ""}|${(w && w.name) || ""}|${(w && w.rank_type) || ""}`;
+                };
+                lsList.forEach((w) => { const k = keyOf(w); if (k) map.set(k, w); });
+                idbList.forEach((w) => { const k = keyOf(w); if (k) map.set(k, w); });
+                mergedData[wUid] = Array.from(map.values());
+              }
+            });
+            payload.wishesData = mergedData;
           }
         } catch (err) {
           console.warn("[Google Drive] No se pudo hidratar deseos desde IndexedDB:", err);
