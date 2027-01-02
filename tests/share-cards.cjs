@@ -132,7 +132,7 @@ assert.equal(farmEmpty.topSources.length, 0);
 
 // 4. Integración estática en index.html, app.js y seguridad de share-cards.js
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-assert.ok(html.includes('assets/share-cards.js?v=1.0.0'), 'index.html debe cargar assets/share-cards.js');
+assert.ok(html.includes('assets/share-cards.js?v=1.1.0'), 'index.html debe cargar assets/share-cards.js');
 assert.ok(html.includes('id="btnRotShareCard"'), 'index.html debe contener #btnRotShareCard');
 assert.ok(html.includes('id="btnFarmingShareCard"'), 'index.html debe contener #btnFarmingShareCard');
 

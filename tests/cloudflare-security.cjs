@@ -237,7 +237,7 @@ async function runTests() {
     assert.ok(content.includes('property="og:title"'), `${file} debe tener og:title`);
     assert.ok(content.includes('rel="canonical"'), `${file} debe tener canonical`);
     assert.ok(content.includes('assets/guides.css'), `${file} debe enlazar assets/guides.css`);
-    assert.ok(content.includes('assets/privacy.js?v=2'), `${file} debe enlazar assets/privacy.js?v=2`);
+    assert.ok(content.includes('assets/privacy.js?v=3'), `${file} debe enlazar assets/privacy.js?v=3`);
     const ldMatch = content.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i);
     assert.ok(ldMatch, `${file} debe tener JSON-LD`);
     JSON.parse(ldMatch[1]);

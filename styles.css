@@ -9334,7 +9334,9 @@ body {
   list-style: none;
   color: #f1f5f9;
 }
-.spirifly-seo-kb-summary::-webkit-details-marker {
+.spirifly-seo-kb-summary::-webkit-details-marker,
+.spirifly-seo-kb-summary::marker {
+  content: "";
   display: none;
 }
 .spirifly-seo-kb-summary::after {

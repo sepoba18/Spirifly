@@ -990,7 +990,7 @@ function ensureI18nDictionaryLoaded() {
     langSelect.setAttribute("aria-busy", "true");
   }
   showDiscreteLangToast(loadingLabels[state.lang] || loadingLabels.es);
-  return loadScriptOnce("i18n_dictionary.js?v=2.10.13").finally(() => {
+  return loadScriptOnce("i18n_dictionary.js?v=2.11.0").finally(() => {
     if (langSelect) {
       langSelect.disabled = false;
       langSelect.removeAttribute("aria-busy");

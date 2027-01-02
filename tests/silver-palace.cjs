@@ -185,7 +185,7 @@ async function run() {
   assert.ok(!html.includes('id="panel-planner"') && !html.includes('id="panel-wishes"'), "Planificador y Deseos deben quedar fuera por ahora");
   assert.match(html, /<html lang="es">/i);
   assert.ok(html.includes('rel="canonical" href="https://spirifly.app/silver-palace/"'));
-  assert.ok(html.includes('src="../assets/privacy.js?v=2"'));
+  assert.ok(html.includes('src="../assets/privacy.js?v=3"'));
   assert.ok(html.includes('src="../assets/spirifly_core.js?v=1.1.1"'), "Debe cargar el núcleo compartido spirifly_core.js");
   assert.ok(html.includes('id="spArtLightbox"'), "Debe incluir el lightbox de arte completo");
   assert.ok(html.includes('id="chkSpAutoResolve"'), "Debe incluir el toggle de auto-resolución de Drive");
@@ -326,10 +326,10 @@ async function run() {
 
   const localScripts = [
     '<script src="../assets/spirifly_core.js?v=1.1.1" defer></script>',
-    '<script src="sp_data.js?v=1.2.0" defer></script>',
+    '<script src="sp_data.js?v=1.3.0" defer></script>',
     '<script src="sp_items_data.js?v=1.1.4" defer></script>',
-    '<script src="sp_sync.js?v=1.4.0" defer></script>',
-    '<script src="sp_app.js?v=1.5.0" defer></script>'
+    '<script src="sp_sync.js?v=1.5.0" defer></script>',
+    '<script src="sp_app.js?v=1.6.0" defer></script>'
   ];
   let lastIdx = -1;
   for (const tag of localScripts) {
