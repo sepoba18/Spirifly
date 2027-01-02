@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 
 const root = path.resolve(__dirname, '..');
 
-function loadSubmitHandler() {
+function loadSubmitHandler(customDate) {
   const raw = fs.readFileSync(path.join(root, 'functions/api/stats/submit.js'), 'utf8');
   const wrapped =
     raw.replace(/export\s+async\s+function\s+onRequest/, 'async function onRequest') +
@@ -19,6 +19,7 @@ function loadSubmitHandler() {
     Headers,
     Set,
     Map,
+    Date: customDate || Date,
     TextDecoder,
     TextEncoder,
     Uint8Array,
@@ -56,6 +57,7 @@ function createMockD1() {
   const itemAggregates = new Map();
   const pityAggregates = new Map();
   const rateLimits = new Map();
+  const stats = { contributionSelectQueries: 0, lastContributionInSize: 0 };
 
   function execStatement(sql, params) {
     const compact = sql.replace(/\s+/g, ' ').trim();
@@ -75,7 +77,22 @@ function createMockD1() {
       return { success: true };
     }
 
+    if (compact.startsWith('SELECT banner_id, server, total_pulls')) {
+      stats.contributionSelectQueries++;
+      const gameId = params[0];
+      const contributorHash = params[1];
+      const bannerIds = params.slice(2);
+      stats.lastContributionInSize = bannerIds.length;
+      const rows = [];
+      for (const bid of bannerIds) {
+        const key = `${gameId}:${bid}:${contributorHash}`;
+        if (contributions.has(key)) rows.push({ ...contributions.get(key) });
+      }
+      return { results: rows };
+    }
+
     if (compact.startsWith('SELECT server, total_pulls')) {
+      stats.contributionSelectQueries++;
       const key = `${params[0]}:${params[1]}:${params[2]}`;
       return contributions.has(key) ? { ...contributions.get(key) } : null;
     }
@@ -172,6 +189,11 @@ function createMockD1() {
       for (const row of aggregates.values()) {
         if (row.game_id === params[0]) rows.push({ ...row });
       }
+      if (compact.includes('LIMIT ? OFFSET ?')) {
+        const limit = Number(params[1]);
+        const offset = Number(params[2]);
+        return { results: rows.slice(offset, offset + limit) };
+      }
       return { results: rows };
     }
 
@@ -207,6 +229,7 @@ function createMockD1() {
   }
 
   return {
+    stats,
     tables: { contributions, aggregates, itemAggregates, pityAggregates, rateLimits },
     prepare(sql) {
       let bound = [];
@@ -322,14 +345,26 @@ async function runTests() {
       return new Response('Not found', { status: 404 });
     }
   };
-  const env = { DB: db, ASSETS: assets };
+  const env = { DB: db, ASSETS: assets, RATE_LIMIT_SALT: 'test-rate-limit-salt' };
   const validHash = 'a'.repeat(64);
 
-  // CORS, métodos y DB ausente
+  // CORS, métodos, Origin obligatorio en POST, localhost restringido, DB ausente y RATE_LIMIT_SALT obligatorio
   assert.equal((await onRequest({ request: makeRequest(null, { method: 'OPTIONS' }), env })).status, 204);
   assert.equal((await onRequest({ request: makeRequest(null, { method: 'GET' }), env })).status, 405);
   assert.equal((await onRequest({ request: makeRequest({}, { origin: 'https://evil.example' }), env })).status, 403);
-  assert.equal((await onRequest({ request: makeRequest({}), env: { ASSETS: assets } })).status, 503);
+  assert.equal((await onRequest({ request: makeRequest({}, { origin: null }), env })).status, 403, 'POST sin Origin debe responder 403');
+  assert.equal((await onRequest({ request: makeRequest({}, { origin: 'http://localhost:8788' }), env })).status, 403, 'localhost sin flag debe responder 403');
+  assert.equal((await onRequest({ request: makeRequest({}, { origin: 'http://127.0.0.1:8788' }), env })).status, 403, '127.0.0.1 sin flag debe responder 403');
+  assert.equal((await onRequest({ request: makeRequest({}), env: { ASSETS: assets, RATE_LIMIT_SALT: 's' } })).status, 503);
+  {
+    const noSaltRes = await onRequest({ request: makeRequest({}), env: { DB: db, ASSETS: assets } });
+    assert.equal(noSaltRes.status, 503, 'Sin RATE_LIMIT_SALT en producción debe responder 503');
+    const noSaltJson = await noSaltRes.json();
+    assert.equal(noSaltJson.code, 'RATE_LIMIT_SALT_MISSING');
+
+    const blankSaltRes = await onRequest({ request: makeRequest({}), env: { DB: db, ASSETS: assets, RATE_LIMIT_SALT: '   ' } });
+    assert.equal(blankSaltRes.status, 503, 'RATE_LIMIT_SALT vacío en producción debe responder 503');
+  }
 
   const baseBanner = {
     banner_id: 'gi_char_7_3_p1',
@@ -438,7 +473,163 @@ async function runTests() {
   assert.equal(db.tables.pityAggregates.get(`${aggKey}:76`), 1);
   assert.equal(db.tables.pityAggregates.get(`${aggKey}:30`), 1);
 
-  // 4) Endpoint público /api/stats/global (CORS, caché, métricas agregadas y privacidad)
+  // 3b) Envío batch de 3 banners en una sola consulta SELECT (sin N+1) + dev/localhost flags
+  {
+    const secondBanner = {
+      banner_id: 'gi_weap_7_3_p1',
+      total_pulls: 40,
+      five_star_count: 1,
+      four_star_count: 4,
+      pity_5_sum: 35,
+      won_5050: 0,
+      lost_5050: 0,
+      guaranteed_5: 0,
+      capturing_radiance: 0,
+      won_7525: 1,
+      lost_7525: 0,
+      pity_5_hist: { '35': 1 },
+      items_5: { silverdawn: 1 },
+      items_4: { favonius_lance: 4 },
+      first_pull_time: '2026-12-15 17:15:00',
+      last_pull_time: '2026-12-16 02:00:00'
+    };
+    const thirdBanner = {
+      banner_id: 'gi_char_7_2_p2',
+      total_pulls: 20,
+      five_star_count: 0,
+      four_star_count: 2,
+      pity_5_sum: 0,
+      won_5050: 0,
+      lost_5050: 0,
+      guaranteed_5: 0,
+      capturing_radiance: 0,
+      won_7525: 0,
+      lost_7525: 0,
+      pity_5_hist: {},
+      items_5: {},
+      items_4: { bennett: 2 },
+      first_pull_time: '2026-11-25 10:00:00',
+      last_pull_time: '2026-11-26 10:00:00'
+    };
+    db.stats.contributionSelectQueries = 0;
+    const batchRes = await onRequest({
+      request: makeRequest(
+        {
+          game_id: 'genshin',
+          server: 'america',
+          contributor_hash: 'b'.repeat(64),
+          banners: [baseBanner, secondBanner, thirdBanner]
+        },
+        { ip: '203.0.113.6', origin: 'http://localhost:8788' }
+      ),
+      env: { DB: db, ASSETS: assets, ALLOW_LOCALHOST_CORS: 'true', RATE_LIMIT_SALT: 'test-rate-limit-salt' }
+    });
+    assert.equal(batchRes.status, 200);
+    assert.equal(batchRes.headers.get('Access-Control-Allow-Origin'), 'http://localhost:8788');
+    assert.equal(db.stats.contributionSelectQueries, 1, 'Debe consultar banner_contributions en un solo SELECT IN (...)');
+    assert.equal(db.stats.lastContributionInSize, 3);
+
+    const devRes = await onRequest({
+      request: makeRequest(
+        {
+          game_id: 'genshin',
+          server: 'america',
+          contributor_hash: 'b'.repeat(64),
+          banners: [thirdBanner]
+        },
+        { ip: '203.0.113.7', origin: 'http://127.0.0.1:8788' }
+      ),
+      env: { DB: db, ASSETS: assets, ENVIRONMENT: 'development' }
+    });
+    assert.equal(devRes.status, 200, 'En development se permite fallback de RATE_LIMIT_SALT y 127.0.0.1');
+    assert.equal(devRes.headers.get('Access-Control-Allow-Origin'), 'http://127.0.0.1:8788');
+  }
+
+  // 3c) TTL de cachedBannerMap (~5 min)
+  {
+    let fakeNow = Date.parse('2027-01-01T00:00:00Z');
+    let catalogFetches = 0;
+    const dynamicCatalog = JSON.parse(catalogRaw);
+    const dynamicAssets = {
+      async fetch(url) {
+        if (new URL(url).pathname === '/banners_catalog.json') {
+          catalogFetches++;
+          return new Response(JSON.stringify(dynamicCatalog), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+        return new Response('Not found', { status: 404 });
+      }
+    };
+    const FakeDate = class extends Date {
+      constructor(...args) {
+        super(...(args.length ? args : [fakeNow]));
+      }
+      static now() {
+        return fakeNow;
+      }
+    };
+    const { onRequest: ttlHandler } = loadSubmitHandler(FakeDate);
+    const ttlEnv = { DB: db, ASSETS: dynamicAssets, ENVIRONMENT: 'test' };
+    const newLiveBannerId = 'gi_char_7_3_p2_live_test';
+
+    // 1ra carga -> lee catálogo (sin el nuevo banner)
+    const r1 = await ttlHandler({
+      request: makeRequest(
+        {
+          game_id: 'genshin',
+          server: 'america',
+          contributor_hash: 'c'.repeat(64),
+          banners: [{ ...baseBanner, banner_id: newLiveBannerId }]
+        },
+        { ip: '203.0.113.8' }
+      ),
+      env: ttlEnv
+    });
+    assert.equal(r1.status, 400);
+    assert.equal(catalogFetches, 1);
+
+    // Se agrega el nuevo banner antes de expirar el TTL -> sigue usando caché
+    dynamicCatalog.games.genshin.banners.push({
+      ...catalog.games.genshin.banners.find(b => b.banner_id === 'gi_char_7_3_p1'),
+      banner_id: newLiveBannerId
+    });
+    fakeNow += 4 * 60 * 1000;
+    const r2 = await ttlHandler({
+      request: makeRequest(
+        {
+          game_id: 'genshin',
+          server: 'america',
+          contributor_hash: 'c'.repeat(64),
+          banners: [{ ...baseBanner, banner_id: newLiveBannerId }]
+        },
+        { ip: '203.0.113.8' }
+      ),
+      env: ttlEnv
+    });
+    assert.equal(r2.status, 400);
+    assert.equal(catalogFetches, 1, 'Dentro del TTL de 5 min no debe re-leer el catálogo');
+
+    // Expirar TTL (>5 min) -> recarga catálogo y acepta el banner nuevo
+    fakeNow += 2 * 60 * 1000;
+    const r3 = await ttlHandler({
+      request: makeRequest(
+        {
+          game_id: 'genshin',
+          server: 'america',
+          contributor_hash: 'c'.repeat(64),
+          banners: [{ ...baseBanner, banner_id: newLiveBannerId }]
+        },
+        { ip: '203.0.113.8' }
+      ),
+      env: ttlEnv
+    });
+    assert.equal(r3.status, 200);
+    assert.equal(catalogFetches, 2, 'Tras expirar el TTL de 5 min debe refrescar el catálogo');
+  }
+
+  // 4) Endpoint público /api/stats/global (CORS, localhost, paginación, caché, métricas y privacidad)
   const globalHandler = loadGlobalHandler();
   const gForbidden = await globalHandler({
     request: new Request('https://spirifly.app/api/stats/global?game_id=genshin', {
@@ -448,6 +639,25 @@ async function runTests() {
     env
   });
   assert.equal(gForbidden.status, 403, 'global.js debe rechazar orígenes externos');
+
+  const gLocalDenied = await globalHandler({
+    request: new Request('https://spirifly.app/api/stats/global?game_id=genshin', {
+      method: 'GET',
+      headers: { Origin: 'http://localhost:8788' }
+    }),
+    env
+  });
+  assert.equal(gLocalDenied.status, 403, 'global.js debe rechazar localhost sin flag explícito');
+
+  const gLocalAllowed = await globalHandler({
+    request: new Request('https://spirifly.app/api/stats/global?game_id=genshin', {
+      method: 'GET',
+      headers: { Origin: 'http://localhost:8788' }
+    }),
+    env: { ...env, ALLOW_LOCALHOST_CORS: 'true' }
+  });
+  assert.equal(gLocalAllowed.status, 200);
+  assert.equal(gLocalAllowed.headers.get('Access-Control-Allow-Origin'), 'http://localhost:8788');
 
   const gListRes = await globalHandler({
     request: new Request('https://spirifly.app/api/stats/global?game_id=genshin', {
@@ -463,9 +673,39 @@ async function runTests() {
   const gList = JSON.parse(gListRaw);
   assert.equal(gList.ok, true);
   assert.equal(gList.available, true);
-  assert.equal(gList.totals.total_pulls, 110);
-  assert.equal(gList.banners.length, 1);
-  assert.equal(gList.banners[0].avg_pity_5, 53);
+  assert.equal(gList.pagination.limit, 300);
+  assert.equal(gList.pagination.offset, 0);
+  assert.ok(gList.banners.length >= 3);
+  const gMainBanner = gList.banners.find(b => b.banner_id === 'gi_char_7_3_p1');
+  assert.ok(gMainBanner);
+  assert.equal(gMainBanner.contributors_count, 2);
+  assert.equal(gMainBanner.total_pulls, 190);
+  assert.equal(gMainBanner.five_star_count, 3);
+  assert.equal(gMainBanner.avg_pity_5, 60.7);
+
+  const gPageRes = await globalHandler({
+    request: new Request('https://spirifly.app/api/stats/global?game_id=genshin&limit=1&offset=1', {
+      method: 'GET',
+      headers: { Origin: 'https://spirifly.app' }
+    }),
+    env
+  });
+  assert.equal(gPageRes.status, 200);
+  const gPage = await gPageRes.json();
+  assert.equal(gPage.banners.length, 1);
+  assert.equal(gPage.pagination.limit, 1);
+  assert.equal(gPage.pagination.offset, 1);
+
+  for (const badQuery of ['limit=0', 'limit=501', 'limit=abc', 'offset=-1', 'offset=5001']) {
+    const rBad = await globalHandler({
+      request: new Request(`https://spirifly.app/api/stats/global?game_id=genshin&${badQuery}`, {
+        method: 'GET',
+        headers: { Origin: 'https://spirifly.app' }
+      }),
+      env
+    });
+    assert.equal(rBad.status, 400, `Query inválida ${badQuery} debe responder 400`);
+  }
 
   const gDetailRes = await globalHandler({
     request: new Request(`https://spirifly.app/api/stats/global?game_id=genshin&banner_id=${encodeURIComponent(baseBanner.banner_id)}`, {
@@ -476,9 +716,9 @@ async function runTests() {
   });
   assert.equal(gDetailRes.status, 200);
   const gDetail = await gDetailRes.json();
-  assert.equal(gDetail.aggregate.total_pulls, 110);
+  assert.ok(gDetail.aggregate.total_pulls >= 110);
   assert.equal(gDetail.pity_distribution.length, 2);
-  assert.ok(gDetail.top_items.some(it => it.item_key === 'anastasya' && it.pull_count === 1));
+  assert.ok(gDetail.top_items.some(it => it.item_key === 'anastasya' && it.pull_count >= 1));
 
   // 5) Rate limit tras 40 solicitudes por hora
   let hit429 = false;

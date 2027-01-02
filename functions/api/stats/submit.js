@@ -11,11 +11,36 @@ const MAX_ITEMS_4 = 120;
 const RATE_LIMIT_PER_HOUR = 40;
 const WINDOW_GRACE_MS = 2 * 60 * 60 * 1000;
 const DB_BATCH_LIMIT = 80;
+const CONTRIBUTIONS_IN_CHUNK = 90;
+const BANNER_MAP_TTL_MS = 5 * 60 * 1000;
 
 let cachedBannerMap = null;
+let cachedBannerMapAt = 0;
 
-function resolveAllowedOrigin(origin) {
-  if (!origin) return 'https://spirifly.app';
+function isLocalhostCorsAllowed(env) {
+  return Boolean(
+    env && (env.ALLOW_LOCALHOST_CORS === 'true' || env.ENVIRONMENT === 'development')
+  );
+}
+
+function isDevOrTestEnv(env) {
+  return Boolean(
+    env && (env.ENVIRONMENT === 'development' || env.ENVIRONMENT === 'test')
+  );
+}
+
+function resolveRateLimitSalt(env) {
+  if (env && typeof env.RATE_LIMIT_SALT === 'string' && env.RATE_LIMIT_SALT.trim().length > 0) {
+    return env.RATE_LIMIT_SALT.trim();
+  }
+  if (isDevOrTestEnv(env)) {
+    return '';
+  }
+  return null;
+}
+
+function resolveAllowedOrigin(origin, env, requireOrigin) {
+  if (!origin) return requireOrigin ? null : 'https://spirifly.app';
   try {
     const u = new URL(origin);
     const h = u.hostname.toLowerCase();
@@ -23,18 +48,19 @@ function resolveAllowedOrigin(origin) {
       h === 'spirifly.app' ||
       h === 'www.spirifly.app' ||
       h === 'spirifly.pages.dev' ||
-      h.endsWith('.spirifly.pages.dev') ||
-      h === 'localhost' ||
-      h === '127.0.0.1'
+      h.endsWith('.spirifly.pages.dev')
     ) {
+      return origin;
+    }
+    if ((h === 'localhost' || h === '127.0.0.1') && isLocalhostCorsAllowed(env)) {
       return origin;
     }
   } catch {}
   return null;
 }
 
-function buildCorsHeaders(origin) {
-  const allow = resolveAllowedOrigin(origin);
+function buildCorsHeaders(origin, env, requireOrigin) {
+  const allow = resolveAllowedOrigin(origin, env, requireOrigin);
   if (!allow) return null;
   return {
     'Access-Control-Allow-Origin': allow,
@@ -154,7 +180,10 @@ async function readJsonBody(request, maxBytes) {
 }
 
 async function loadBannerMap(context) {
-  if (cachedBannerMap) return cachedBannerMap;
+  const now = Date.now();
+  if (cachedBannerMap && now - cachedBannerMapAt < BANNER_MAP_TTL_MS) {
+    return cachedBannerMap;
+  }
   if (!context.env || !context.env.ASSETS) {
     return null;
   }
@@ -176,6 +205,7 @@ async function loadBannerMap(context) {
     }
   }
   cachedBannerMap = map;
+  cachedBannerMapAt = now;
   return cachedBannerMap;
 }
 
@@ -391,7 +421,7 @@ function validateBannerItem(raw, gameId, server, bannerMap) {
 export async function onRequest(context) {
   const { request } = context;
   const origin = request.headers.get('Origin');
-  const cors = buildCorsHeaders(origin);
+  const cors = buildCorsHeaders(origin, context.env, request.method === 'POST');
   if (!cors) {
     return jsonError(403, 'FORBIDDEN_ORIGIN', 'Origen no autorizado.', { Vary: 'Origin' });
   }
@@ -405,6 +435,19 @@ export async function onRequest(context) {
   const db = context.env && context.env.DB;
   if (!db) {
     return jsonError(503, 'DB_UNAVAILABLE', 'Base de datos no disponible.', cors);
+  }
+
+  const rateLimitSalt = resolveRateLimitSalt(context.env);
+  if (rateLimitSalt === null) {
+    console.log(
+      JSON.stringify({ event: 'stats_submit_config_error', missing: 'RATE_LIMIT_SALT' })
+    );
+    return jsonError(
+      503,
+      'RATE_LIMIT_SALT_MISSING',
+      'El servicio no está configurado correctamente en este momento.',
+      cors
+    );
   }
 
   const bodyRes = await readJsonBody(request, MAX_BODY_BYTES);
@@ -480,10 +523,6 @@ export async function onRequest(context) {
   try {
     const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
     const windowKey = new Date().toISOString().slice(0, 13);
-    const rateLimitSalt =
-      context.env && typeof context.env.RATE_LIMIT_SALT === 'string'
-        ? context.env.RATE_LIMIT_SALT
-        : '';
     const ipHash = await sha256Hex(`${rateLimitSalt}:${ip}:${windowKey}`);
 
     const rateRow = await db
@@ -508,23 +547,35 @@ export async function onRequest(context) {
       );
     }
 
+    const existingByBannerId = new Map();
+    const bannerIds = validated.map((entry) => entry.banner_id);
+    for (let i = 0; i < bannerIds.length; i += CONTRIBUTIONS_IN_CHUNK) {
+      const chunkIds = bannerIds.slice(i, i + CONTRIBUTIONS_IN_CHUNK);
+      const placeholders = chunkIds.map(() => '?').join(', ');
+      const existingRes = await db
+        .prepare(
+          `SELECT banner_id, server, total_pulls, five_star_count, four_star_count, pity_5_sum,
+                  won_5050, lost_5050, guaranteed_5, capturing_radiance,
+                  won_7525, lost_7525, pity_5_hist_json, items_5_json, items_4_json,
+                  first_pull_time, last_pull_time
+           FROM banner_contributions
+           WHERE game_id = ? AND contributor_hash = ? AND banner_id IN (${placeholders})`
+        )
+        .bind(gameId, contributorHash, ...chunkIds)
+        .all();
+      const rows = existingRes && Array.isArray(existingRes.results) ? existingRes.results : [];
+      for (let j = 0; j < rows.length; j++) {
+        existingByBannerId.set(rows[j].banner_id, rows[j]);
+      }
+    }
+
     const statements = [];
     let accepted = 0;
     let unchanged = 0;
 
     for (let i = 0; i < validated.length; i++) {
       const entry = validated[i];
-      const existing = await db
-        .prepare(
-          `SELECT server, total_pulls, five_star_count, four_star_count, pity_5_sum,
-                  won_5050, lost_5050, guaranteed_5, capturing_radiance,
-                  won_7525, lost_7525, pity_5_hist_json, items_5_json, items_4_json,
-                  first_pull_time, last_pull_time
-           FROM banner_contributions
-           WHERE game_id = ? AND banner_id = ? AND contributor_hash = ?`
-        )
-        .bind(gameId, entry.banner_id, contributorHash)
-        .first();
+      const existing = existingByBannerId.get(entry.banner_id) || null;
 
       if (existing) {
         const sameCounts =

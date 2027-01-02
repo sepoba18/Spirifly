@@ -1105,12 +1105,43 @@
   const ACCOUNTS_KEY = 'teyvat_wish_accounts_v1';
   const ACTIVE_UID_KEY = 'teyvat_active_wish_uid';
 
+  function notifyWishStorageIssue(msg) {
+    try {
+      if (typeof window !== 'undefined') {
+        if (typeof window.showDriveToast === 'function') {
+          window.showDriveToast(msg, 'warning');
+          return;
+        }
+        if (typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+          window.dispatchEvent(new CustomEvent('spirifly:wish-storage-warning', { detail: { message: msg } }));
+        }
+      }
+      if (typeof document !== 'undefined' && document.body) {
+        let toast = document.getElementById('spiriflyGlobalToast');
+        if (!toast) {
+          toast = document.createElement('div');
+          toast.id = 'spiriflyGlobalToast';
+          toast.setAttribute('role', 'status');
+          toast.setAttribute('aria-live', 'polite');
+          document.body.appendChild(toast);
+        }
+        toast.textContent = String(msg || '');
+        toast.className = 'spirifly-global-toast visible toast-warning';
+        clearTimeout(notifyWishStorageIssue._timer);
+        notifyWishStorageIssue._timer = setTimeout(function () {
+          toast.classList.remove('visible');
+        }, 5200);
+      }
+    } catch (_) {}
+  }
+
   function openIndexedDB() {
-    return new Promise(function (resolve, reject) {
-      if (!window.indexedDB) {
+    return new Promise(function (resolve) {
+      const idb = (typeof window !== 'undefined' && window.indexedDB) || (typeof indexedDB !== 'undefined' ? indexedDB : null);
+      if (!idb) {
         return resolve(null); // Fallback a localStorage
       }
-      const req = window.indexedDB.open(DB_NAME, DB_VERSION);
+      const req = idb.open(DB_NAME, DB_VERSION);
       req.onupgradeneeded = function (e) {
         const db = e.target.result;
         if (!db.objectStoreNames.contains(STORE_NAME)) {
@@ -1131,91 +1162,126 @@
   }
 
   /**
-   * Guarda una lista de deseos para un UID específico
+   * Guarda una lista de deseos para un UID específico.
+   * Prioriza IndexedDB como fuente de verdad para historiales grandes y notifica en UI ante cuota llena.
    */
   async function saveWishesToStorage(uid, wishes) {
     const safeUid = String(uid || 'default');
     registerAccountUid(safeUid);
 
-    // Guardado dual garantizado: Siempre guardamos en localStorage para persistencia instantánea y sync Drive
     const storageKey = 'teyvat_wishes_' + safeUid;
+    let lsQuotaExceeded = false;
     try {
-      localStorage.setItem(storageKey, JSON.stringify(wishes));
       localStorage.removeItem('teyvat_wishes_cleared_' + safeUid);
       localStorage.setItem(ACTIVE_UID_KEY, safeUid);
+    } catch (_) {}
+
+    // Intentar respaldo rápido en localStorage (puede exceder cuota en historiales muy grandes)
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(wishes));
+      localStorage.removeItem('teyvat_wishes_idb_only_' + safeUid);
+      localStorage.setItem('teyvat_wishes_updated_at_' + safeUid, String(Date.now()));
     } catch (err) {
+      lsQuotaExceeded = Boolean(
+        err && (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED' || err.code === 22 || err.code === 1014)
+      );
       console.warn('Advertencia al escribir fallback en localStorage:', err);
+      try { localStorage.setItem('teyvat_wishes_idb_only_' + safeUid, 'true'); } catch (_) {}
+      try { localStorage.removeItem(storageKey); } catch (_) {}
     }
 
     const db = await openIndexedDB();
     if (db) {
-      return new Promise(function (resolve, reject) {
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        // Replace this UID in one transaction, including deletions from a remote restore.
-        const existing = store.index('uid').openCursor(safeUid);
-        existing.onsuccess = function () {
-          const cursor = existing.result;
-          if (cursor) { cursor.delete(); cursor.continue(); return; }
-          for (let i = 0; i < wishes.length; i++) {
-            const w = Object.assign({}, wishes[i], { uid: safeUid });
-            store.put(w);
-          }
-        };
-        tx.oncomplete = function () { resolve(true); };
-        tx.onerror = function (err) { reject(err); };
-      });
+      try {
+        await new Promise(function (resolve, reject) {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          const store = tx.objectStore(STORE_NAME);
+          // Replace this UID in one transaction, including deletions from a remote restore.
+          const existing = store.index('uid').openCursor(safeUid);
+          existing.onsuccess = function () {
+            const cursor = existing.result;
+            if (cursor) { cursor.delete(); cursor.continue(); return; }
+            for (let i = 0; i < wishes.length; i++) {
+              const w = Object.assign({}, wishes[i], { uid: safeUid });
+              store.put(w);
+            }
+          };
+          tx.oncomplete = function () { resolve(true); };
+          tx.onerror = function (err) { reject(err); };
+        });
+        if (lsQuotaExceeded) {
+          notifyWishStorageIssue('Tu historial de deseos es grande: se guardó completo en IndexedDB (el respaldo rápido localStorage alcanzó su límite).');
+        }
+        return true;
+      } catch (err) {
+        if (lsQuotaExceeded) {
+          notifyWishStorageIssue('No se pudo guardar el historial de deseos: almacenamiento del navegador lleno. Exporta un respaldo JSON.');
+        }
+        throw err;
+      }
     } else {
+      if (lsQuotaExceeded) {
+        notifyWishStorageIssue('No se pudo guardar el historial de deseos: localStorage lleno e IndexedDB no disponible. Exporta un respaldo JSON.');
+        return false;
+      }
       return true;
     }
   }
 
   /**
-   * Carga los deseos almacenados para un UID
+   * Carga los deseos almacenados para un UID.
+   * Prioriza IndexedDB como fuente de verdad cuando está disponible (evita truncamiento por cuota de localStorage).
    */
   async function loadWishesFromStorage(uid) {
     const safeUid = String(uid || getActiveAccountUid() || 'default');
     const storageKey = 'teyvat_wishes_' + safeUid;
-    const cached = localStorage.getItem(storageKey);
-    if (cached !== null) {
-      try { const list = JSON.parse(cached); if (Array.isArray(list)) return sortWishesAscending(list); } catch (_) {}
-    }
     if (localStorage.getItem('teyvat_wishes_cleared_' + safeUid) === 'true') return [];
+    const idbOnly = localStorage.getItem('teyvat_wishes_idb_only_' + safeUid) === 'true';
     const db = await openIndexedDB();
 
     if (db) {
       return new Promise(function (resolve) {
-        const tx = db.transaction(STORE_NAME, 'readonly');
-        const store = tx.objectStore(STORE_NAME);
-        const index = store.index('uid');
-        const req = index.getAll(safeUid);
-        req.onsuccess = function (e) {
-          const items = e.target.result || [];
-          if (items.length > 0) {
-            resolve(sortWishesAscending(items));
-          } else {
-            // Si IndexedDB devolvió vacío, intentar recuperar desde localStorage
+        try {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const store = tx.objectStore(STORE_NAME);
+          const index = store.index('uid');
+          const req = index.getAll(safeUid);
+          req.onsuccess = function (e) {
+            const items = e.target.result || [];
+            if (items.length > 0) {
+              resolve(sortWishesAscending(items));
+            } else if (!idbOnly) {
+              // Si IndexedDB devolvió vacío, intentar recuperar desde localStorage
+              const raw = localStorage.getItem(storageKey);
+              if (raw) {
+                try {
+                  const parsed = JSON.parse(raw);
+                  if (Array.isArray(parsed) && parsed.length > 0) {
+                    // Re-poblar IndexedDB en segundo plano
+                    saveWishesToStorage(safeUid, parsed).catch(function () {});
+                    return resolve(sortWishesAscending(parsed));
+                  }
+                } catch (err) {}
+              }
+              resolve([]);
+            } else {
+              resolve([]);
+            }
+          };
+          req.onerror = function () {
             const raw = localStorage.getItem(storageKey);
             if (raw) {
-              try {
-                const parsed = JSON.parse(raw);
-                if (Array.isArray(parsed) && parsed.length > 0) {
-                  // Re-poblar IndexedDB en segundo plano
-                  saveWishesToStorage(safeUid, parsed).catch(function () {});
-                  return resolve(sortWishesAscending(parsed));
-                }
-              } catch (e) {}
+              try { return resolve(sortWishesAscending(JSON.parse(raw))); } catch (err) {}
             }
             resolve([]);
-          }
-        };
-        req.onerror = function () {
+          };
+        } catch (err) {
           const raw = localStorage.getItem(storageKey);
           if (raw) {
-            try { return resolve(sortWishesAscending(JSON.parse(raw))); } catch (e) {}
+            try { return resolve(sortWishesAscending(JSON.parse(raw))); } catch (_) {}
           }
           resolve([]);
-        };
+        }
       });
     } else {
       const raw = localStorage.getItem(storageKey);
@@ -1228,6 +1294,21 @@
       }
       return [];
     }
+  }
+
+  /**
+   * Lee de forma asíncrona el historial completo (IndexedDB prioritario) para múltiples UIDs.
+   * Pensado para Drive Sync y respaldos sin truncar historiales grandes.
+   */
+  async function readAllWishesFromStorageAsync(uids) {
+    const list = Array.isArray(uids) ? uids : getStoredAccounts();
+    const out = {};
+    for (let i = 0; i < list.length; i++) {
+      const wUid = String(list[i] || '').trim();
+      if (!wUid) continue;
+      out[wUid] = await loadWishesFromStorage(wUid);
+    }
+    return out;
   }
 
   function registerAccountUid(uid) {
@@ -2513,6 +2594,8 @@
     // Persistencia Multi-Cuenta y Perfiles
     saveWishesToStorage: saveWishesToStorage,
     loadWishesFromStorage: loadWishesFromStorage,
+    loadWishesFromStorageAsync: loadWishesFromStorage,
+    readAllWishesFromStorageAsync: readAllWishesFromStorageAsync,
     getStoredAccounts: getStoredAccounts,
     getActiveAccountUid: getActiveAccountUid,
     setActiveAccountUid: setActiveAccountUid,

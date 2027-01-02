@@ -343,10 +343,8 @@
       }
 
       renderMultiAccountUI();
-      if (typeof showSynthToast === "function") {
-        const names = this.getAccountNamesMap();
-        showSynthToast(`Cuenta activa: <strong>${escapeHtmlStr(names[targetId] || targetId)}</strong>`);
-      }
+      const names = this.getAccountNamesMap();
+      showDriveToast(`Cuenta activa: ${names[targetId] || targetId}`, "info");
     }
 
     /**
@@ -622,15 +620,14 @@
   // --- 6. AUTENTICACIÓN GOOGLE IDENTITY SERVICES (GIS) & SINCRONIZACIÓN CON GOOGLE DRIVE ---
   // --- TOAST GLOBAL FLOTANTE PARA FEEDBACK INMEDIATO AL USUARIO ---
   function showDriveToast(msg, type = "info") {
-    if (typeof showSynthToast === "function") {
-      try { showSynthToast(escapeHtmlStr(String(msg || ""))); } catch (_) {}
-    }
     if (typeof document === "undefined" || !document.body) return;
     try {
       let toast = document.getElementById("spiriflyGlobalToast");
       if (!toast) {
         toast = document.createElement("div");
         toast.id = "spiriflyGlobalToast";
+        toast.setAttribute("role", "status");
+        toast.setAttribute("aria-live", "polite");
         document.body.appendChild(toast);
       }
       const icon = type === "success"
@@ -710,9 +707,7 @@
           if (tokenResponse.error) {
             GoogleDriveSyncEngine.setStatus('auth');
             console.error("Error en autorización de Google:", tokenResponse.error);
-            if (typeof showSynthToast === "function") {
-              showSynthToast("⚠️ Error en autorización de Google: " + escapeHtmlStr(tokenResponse.error_description || tokenResponse.error || ""));
-            }
+            showDriveToast("⚠️ Error en autorización de Google: " + (tokenResponse.error_description || tokenResponse.error || ""), "error");
             return;
           }
           if (tokenResponse && tokenResponse.access_token) {
@@ -737,9 +732,7 @@
               console.warn("No se pudo obtener información de perfil:", err);
             }
 
-            if (typeof showSynthToast === "function") {
-              showSynthToast("✅ ¡Conectado con éxito a Google Drive!");
-            }
+            showDriveToast("✅ ¡Conectado con éxito a Google Drive!", "success");
             renderMultiAccountUI();
 
             // Sincronización inmediata al conectar
@@ -835,9 +828,7 @@
     setSharedDriveLinked(false);
     setSharedDriveEmail("");
     localStorage.removeItem("teyvat_last_sync");
-    if (typeof showSynthToast === "function") {
-      showSynthToast("Cuenta de Google desconectada (sesión compartida de Spirifly).");
-    }
+    showDriveToast("Cuenta de Google desconectada (sesión compartida con Genshin Impact y Silver Palace).", "info");
     renderMultiAccountUI();
   }
 
@@ -915,6 +906,22 @@
         throw new Error('No se pudo preparar el historial de deseos. Se conservó la copia de Drive.');
       }
 
+      return payload;
+    }
+
+    static async getLocalPayloadAsync() {
+      const payload = this.getLocalPayload();
+      if (typeof WishEngine !== "undefined" && typeof WishEngine.readAllWishesFromStorageAsync === "function") {
+        try {
+          const wishAccounts = Array.isArray(payload.wishAccounts) ? payload.wishAccounts : [];
+          if (wishAccounts.length > 0) {
+            const fullWishes = await WishEngine.readAllWishesFromStorageAsync(wishAccounts);
+            payload.wishesData = Object.assign({}, payload.wishesData || {}, fullWishes);
+          }
+        } catch (err) {
+          console.warn("[Google Drive] No se pudo hidratar deseos desde IndexedDB:", err);
+        }
+      }
       return payload;
     }
 
@@ -1013,9 +1020,7 @@
       const lastStamp = new Date().toISOString();
       localStorage.setItem("teyvat_last_sync", formatSyncDate(new Date(lastStamp)));
       renderMultiAccountUI();
-      if (typeof showSynthToast === "function") {
-        showSynthToast("✅ Datos sincronizados exitosamente desde Google Drive.");
-      }
+      showDriveToast("✅ Datos sincronizados exitosamente desde Google Drive.", "success");
     }
 
     /**
@@ -1033,6 +1038,22 @@
         if (!value || typeof value !== 'object' || (key.endsWith('-goals') ? !Array.isArray(value) : Array.isArray(value))) throw new Error('El respaldo contiene datos con formato incorrecto.');
       }
       if (payload.wishesData && Object.values(payload.wishesData).some(list => !Array.isArray(list))) throw new Error('El historial de deseos del respaldo no es válido.');
+      return payload;
+    }
+
+    static async getLocalPayloadAsync() {
+      const payload = this.getLocalPayload();
+      if (typeof WishEngine !== "undefined" && typeof WishEngine.readAllWishesFromStorageAsync === "function") {
+        try {
+          const wishAccounts = Array.isArray(payload.wishAccounts) ? payload.wishAccounts : [];
+          if (wishAccounts.length > 0) {
+            const fullWishes = await WishEngine.readAllWishesFromStorageAsync(wishAccounts);
+            payload.wishesData = Object.assign({}, payload.wishesData || {}, fullWishes);
+          }
+        } catch (err) {
+          console.warn("[Google Drive] No se pudo hidratar deseos desde IndexedDB:", err);
+        }
+      }
       return payload;
     }
 
@@ -1177,12 +1198,14 @@
       });
     }
 
-    static async uploadLocalPayloadToDrive(token, expectedFingerprint) {
+    static async uploadLocalPayloadToDrive(token, expectedFingerprint, isUserTriggered = false) {
       const accessToken = token || localStorage.getItem('gdrive_access_token');
-      const payload = this._validate(this.getLocalPayload());
+      const payload = this._validate(await this.getLocalPayloadAsync());
       if (!accessToken) {
         await this._localSnapshot(payload, 'Guardado local sin conexión');
-        if (typeof showSynthToast === 'function') showSynthToast('Datos guardados localmente. Conecta Drive para subirlos.');
+        if (isUserTriggered) {
+          showDriveToast('Datos guardados localmente. Conecta Drive para subirlos.', 'info');
+        }
         return payload;
       }
       if (this._uploading) throw new Error('Ya hay una sincronización en curso.');
@@ -1221,16 +1244,18 @@
         const verified = await this._readRemote(accessToken);
         if (!verified || verified.fingerprint !== localHash) throw new Error('Drive cambió antes de confirmar. Las versiones se conservaron para recuperación.');
         await this.rememberBaseline(localHash, payload);
-        if (localHash !== await this._fingerprint(this.getLocalPayload())) {
+        if (localHash !== await this._fingerprint(await this.getLocalPayloadAsync())) {
           this._syncAgain = true;
           localStorage.setItem('spirifly_sync_pending', 'true');
           this.setStatus('pending');
         }
-        showDriveToast('✅ Sincronizado: Datos respaldados exitosamente en Google Drive.', 'success');
+        if (isUserTriggered) {
+          showDriveToast('✅ Sincronizado: Datos respaldados exitosamente en Google Drive.', 'success');
+        }
         return payload;
       } catch (error) {
         this.setStatus(error.status === 401 ? 'auth' : 'error', error.message);
-        if (typeof showSynthToast === 'function') showSynthToast(`No se completó la sincronización: ${escapeHtmlStr(error.message || "")}`);
+        showDriveToast(`No se completó la sincronización: ${error.message || ""}`, 'error');
         throw error;
       } finally {
         this._uploading = false;
@@ -1305,17 +1330,17 @@
         return;
       }
       try {
-        const local = this._validate(this.getLocalPayload());
+        const local = this._validate(await this.getLocalPayloadAsync());
         const initialHash = await this._fingerprint(local);
         const remote = await this._readRemote(token);
-        if (initialHash !== await this._fingerprint(this.getLocalPayload())) { this._syncAgain = true; return; }
+        if (initialHash !== await this._fingerprint(await this.getLocalPayloadAsync())) { this._syncAgain = true; return; }
         const localHash = await this._fingerprint(local);
         const base = localStorage.getItem('spirifly_sync_base_hash');
         const localBase = localStorage.getItem('spirifly_sync_local_hash') || base;
-        if (!remote) return this.uploadLocalPayloadToDrive(token, null);
+        if (!remote) return this.uploadLocalPayloadToDrive(token, null, isUserTriggered);
         if (remote.fingerprint === localHash) {
           if (remote.isLegacy) {
-            return this.uploadLocalPayloadToDrive(token, remote.fingerprint);
+            return this.uploadLocalPayloadToDrive(token, remote.fingerprint, isUserTriggered);
           }
           await this._cleanupLegacyRemoteIfEqual(token, remote);
           await this.rememberBaseline(remote.fingerprint, local);
@@ -1335,10 +1360,10 @@
         const remoteIsNewer = Date.parse(remote.payload.lastUpdate) > Date.parse(local.lastUpdate);
         if ((!hasLocal && !localPending) || (autoResolve && !localPending && remoteIsNewer)) {
           await this._localSnapshot(local, 'Antes de descargar');
-          if (initialHash !== await this._fingerprint(this.getLocalPayload())) { this._syncAgain = true; return; }
+          if (initialHash !== await this._fingerprint(await this.getLocalPayloadAsync())) { this._syncAgain = true; return; }
           await this.applyRemotePayload(remote.payload);
           if (remote.isLegacy) {
-            return this.uploadLocalPayloadToDrive(token, remote.fingerprint);
+            return this.uploadLocalPayloadToDrive(token, remote.fingerprint, isUserTriggered);
           }
           await this._cleanupLegacyRemoteIfEqual(token, remote);
           await this.rememberBaseline(remote.fingerprint);
@@ -1347,13 +1372,13 @@
           }
           return;
         }
-        if (remoteUnchanged && !localUnchanged) return this.uploadLocalPayloadToDrive(token, remote.fingerprint);
+        if (remoteUnchanged && !localUnchanged) return this.uploadLocalPayloadToDrive(token, remote.fingerprint, isUserTriggered);
         this.setStatus('conflict');
         openSyncConflictModal(local, remote.payload, ConflictDetector.evaluate(local, remote.payload));
       } catch (error) {
         this.setStatus(error.status === 401 ? 'auth' : 'error', error.message);
         if (error.status === 401 && isUserTriggered) connectGoogleDrive();
-        if (typeof showSynthToast === 'function') showSynthToast(escapeHtmlStr(error.message || ""));
+        showDriveToast(error.message || "Error al sincronizar con Google Drive.", 'error');
         throw error;
       }
     }
@@ -1362,12 +1387,54 @@
 
   // --- 7. MODAL DE RESOLUCIÓN DE CONFLICTOS (PIXEL-PERFECT SEELIE) ---
   let _currentConflictState = null;
+  let _conflictBusy = false;
+  let _conflictPrevFocus = null;
+
+  function showConflictError(msg) {
+    if (typeof document === "undefined") return;
+    const errEl = document.getElementById("conflictErrorMsg");
+    if (!errEl) return;
+    const text = String(msg || "").trim();
+    errEl.textContent = text;
+    errEl.hidden = !text;
+  }
+
+  function setConflictModalBusy(busy) {
+    _conflictBusy = Boolean(busy);
+    if (typeof document === "undefined") return;
+    ["btnChooseDriveData", "btnChooseLocalData", "btnConflictCancel", "btnConflictExportBackup"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = _conflictBusy;
+    });
+  }
+
+  function exportConflictLocalBackup() {
+    if (!_currentConflictState || !_currentConflictState.localPayload) return;
+    try {
+      const jsonStr = JSON.stringify(_currentConflictState.localPayload, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `spirifly_local_backup_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showDriveToast("Respaldo local JSON descargado.", "success");
+    } catch (err) {
+      showConflictError(`No se pudo descargar el respaldo local: ${(err && err.message) || "error desconocido"}`);
+    }
+  }
 
   function openSyncConflictModal(localPayload, remotePayload, conflictInfo) {
     _currentConflictState = { localPayload, remotePayload, conflictInfo };
 
     const modal = document.getElementById("modalSyncConflict");
     if (!modal) return;
+    _conflictPrevFocus = document.activeElement || null;
+    showConflictError("");
+    setConflictModalBusy(false);
 
     // 1. Tarjeta Google Drive
     const badgeDriveAge = document.getElementById("badgeDriveAge");
@@ -1410,28 +1477,185 @@
     }
 
     modal.classList.add("open");
+    const cancelBtn = document.getElementById("btnConflictCancel");
+    if (cancelBtn && typeof cancelBtn.focus === "function") {
+      setTimeout(() => cancelBtn.focus(), 40);
+    }
   }
 
   function closeSyncConflictModal() {
+    if (_conflictBusy) return;
     const modal = document.getElementById("modalSyncConflict");
     if (modal) modal.classList.remove("open");
+    showConflictError("");
+    setConflictModalBusy(false);
     _currentConflictState = null;
+    if (_conflictPrevFocus && typeof _conflictPrevFocus.focus === "function") {
+      try { _conflictPrevFocus.focus(); } catch (_) {}
+    }
+    _conflictPrevFocus = null;
   }
 
   async function handleChooseDriveConflict() {
-    if (!_currentConflictState) return;
+    if (!_currentConflictState || _conflictBusy) return;
     const remote = _currentConflictState.remotePayload;
-    await GoogleDriveSyncEngine._localSnapshot(GoogleDriveSyncEngine.getLocalPayload(), "Selección de Drive en conflicto");
-    closeSyncConflictModal();
-    await GoogleDriveSyncEngine.applyRemotePayload(remote);
-    await GoogleDriveSyncEngine.rememberBaseline(await GoogleDriveSyncEngine._fingerprint(remote));
+    showConflictError("");
+    setConflictModalBusy(true);
+    try {
+      await GoogleDriveSyncEngine._localSnapshot(await GoogleDriveSyncEngine.getLocalPayloadAsync(), "Selección de Drive en conflicto");
+      await GoogleDriveSyncEngine.applyRemotePayload(remote);
+      await GoogleDriveSyncEngine.rememberBaseline(await GoogleDriveSyncEngine._fingerprint(remote));
+      setConflictModalBusy(false);
+      closeSyncConflictModal();
+    } catch (error) {
+      setConflictModalBusy(false);
+      const msg = (error && error.message) || "No se pudo aplicar la copia de Google Drive. Tus datos locales siguen intactos.";
+      showConflictError(msg);
+      showDriveToast(msg, "error");
+    }
   }
 
   async function handleChooseLocalConflict() {
-    if (!_currentConflictState) return;
-    const remoteHash = await GoogleDriveSyncEngine._fingerprint(_currentConflictState.remotePayload);
-    closeSyncConflictModal();
-    try { await GoogleDriveSyncEngine.uploadLocalPayloadToDrive(undefined, remoteHash); } catch (error) { console.warn("Sincronización no completada"); }
+    if (!_currentConflictState || _conflictBusy) return;
+    showConflictError("");
+    setConflictModalBusy(true);
+    try {
+      const remoteHash = await GoogleDriveSyncEngine._fingerprint(_currentConflictState.remotePayload);
+      const result = await GoogleDriveSyncEngine.uploadLocalPayloadToDrive(undefined, remoteHash, true);
+      setConflictModalBusy(false);
+      if (result && result.conflict) {
+        showConflictError("La copia de Google Drive cambió mientras tanto. Revisa las nuevas fechas antes de elegir.");
+        return;
+      }
+      closeSyncConflictModal();
+    } catch (error) {
+      setConflictModalBusy(false);
+      const msg = (error && error.message) || "No se pudo subir la copia local a Google Drive. El modal permanece abierto.";
+      showConflictError(msg);
+      showDriveToast(msg, "error");
+    }
+  }
+
+  // Modal accesible de confirmación in-app (sin window.confirm)
+  function openDriveConfirmModal(opts) {
+    if (typeof document === "undefined" || !document.body) return;
+    const options = opts || {};
+    const prevFocus = document.activeElement || null;
+    let modal = document.getElementById("modalDriveConfirm");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "modalDriveConfirm";
+      modal.className = "seelie-modal-backdrop";
+      modal.setAttribute("role", "dialog");
+      modal.setAttribute("aria-modal", "true");
+      modal.setAttribute("aria-labelledby", "driveConfirmTitle");
+      modal.innerHTML = `
+        <div class="seelie-conflict-dialog" style="max-width:460px;">
+          <div class="seelie-conflict-header">
+            <h3 id="driveConfirmTitle" style="margin:0 0 0.45rem;"></h3>
+            <p id="driveConfirmBody" style="margin:0;color:#cbd5e1;font-size:0.9rem;line-height:1.5;white-space:pre-line;"></p>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:0.65rem;flex-wrap:wrap;margin-top:1.1rem;">
+            <button type="button" class="action-btn secondary" id="btnDriveConfirmCancel">Cancelar</button>
+            <button type="button" class="action-btn" id="btnDriveConfirmOk">Confirmar</button>
+          </div>
+        </div>`;
+      document.body.appendChild(modal);
+    }
+
+    const titleEl = modal.querySelector("#driveConfirmTitle");
+    const bodyEl = modal.querySelector("#driveConfirmBody");
+    const cancelBtn = modal.querySelector("#btnDriveConfirmCancel");
+    const okBtn = modal.querySelector("#btnDriveConfirmOk");
+
+    if (titleEl) titleEl.textContent = options.title || "Confirmar acción";
+    if (bodyEl) bodyEl.textContent = options.message || "";
+    if (cancelBtn) cancelBtn.textContent = options.cancelLabel || "Cancelar";
+    if (okBtn) {
+      okBtn.textContent = options.confirmLabel || "Confirmar";
+      okBtn.style.background = options.danger ? "#dc2626" : "";
+      okBtn.style.borderColor = options.danger ? "#ef4444" : "";
+      okBtn.style.color = options.danger ? "#ffffff" : "";
+    }
+
+    const cleanup = () => {
+      modal.classList.remove("open");
+      document.removeEventListener("keydown", onEsc);
+      modal.onclick = null;
+      if (cancelBtn) cancelBtn.onclick = null;
+      if (okBtn) okBtn.onclick = null;
+      if (prevFocus && typeof prevFocus.focus === "function") {
+        try { prevFocus.focus(); } catch (_) {}
+      }
+    };
+    const onEsc = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        cleanup();
+      }
+    };
+    document.addEventListener("keydown", onEsc);
+    modal.onclick = (e) => {
+      if (e.target === modal) cleanup();
+    };
+    if (cancelBtn) cancelBtn.onclick = cleanup;
+    if (okBtn) okBtn.onclick = () => {
+      cleanup();
+      if (typeof options.onConfirm === "function") options.onConfirm();
+    };
+
+    modal.classList.add("open");
+    if (cancelBtn && typeof cancelBtn.focus === "function") {
+      setTimeout(() => cancelBtn.focus(), 40);
+    }
+  }
+
+  function getSuggestedWlForAr(arVal) {
+    if (arVal < 20) return 0;
+    if (arVal < 25) return 1;
+    if (arVal < 30) return 2;
+    if (arVal < 35) return 3;
+    if (arVal < 40) return 4;
+    if (arVal < 45) return 5;
+    if (arVal < 50) return 6;
+    if (arVal < 55) return 7;
+    if (arVal < 58) return 8;
+    return 9;
+  }
+
+  function updateManualWlWarning(arVal, wlVal, isManual) {
+    if (typeof document === "undefined") return;
+    const selWlEl = document.getElementById("selAccountWL");
+    if (!selWlEl || !selWlEl.parentNode) return;
+    const suggested = getSuggestedWlForAr(Number(arVal) || 60);
+    let warnEl = document.getElementById("wlManualWarning");
+    if (isManual && Number(wlVal) !== suggested) {
+      if (!warnEl) {
+        warnEl = document.createElement("div");
+        warnEl.id = "wlManualWarning";
+        warnEl.setAttribute("role", "status");
+        warnEl.style.cssText = "margin-top:0.35rem;font-size:0.78rem;color:#fbbf24;display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;";
+        selWlEl.parentNode.appendChild(warnEl);
+      }
+      warnEl.innerHTML = "";
+      const txt = document.createElement("span");
+      txt.textContent = `Nivel de Mundo manual (WL ${wlVal}). Sugerido para AR ${arVal}: WL ${suggested}.`;
+      const applyBtn = document.createElement("button");
+      applyBtn.type = "button";
+      applyBtn.className = "chip-btn";
+      applyBtn.textContent = `Usar WL ${suggested}`;
+      applyBtn.style.cssText = "padding:0.15rem 0.5rem;font-size:0.75rem;";
+      applyBtn.addEventListener("click", () => {
+        selWlEl.value = String(suggested);
+        saveActiveAccountSettings({ wl: suggested, wlManual: false });
+        updateManualWlWarning(arVal, suggested, false);
+        if (window.renderFarming) window.renderFarming();
+      });
+      warnEl.append(txt, applyBtn);
+      warnEl.hidden = false;
+    } else if (warnEl) {
+      warnEl.hidden = true;
+    }
   }
 
   /**
@@ -1545,6 +1769,9 @@
 
     if (inputAr) inputAr.value = settings.ar || 60;
     if (selWl) selWl.value = settings.wl !== undefined ? settings.wl : 9;
+    if (typeof updateManualWlWarning === "function") {
+      updateManualWlWarning(settings.ar || 60, settings.wl !== undefined ? settings.wl : 9, Boolean(settings.wlManual));
+    }
     if (selServer) selServer.value = settings.server || "america";
     if (serverTimeEl) {
       serverTimeEl.textContent = getServerTimeString(settings.server);
@@ -1618,6 +1845,10 @@
     }
     if (conflictSwitchPill) {
       conflictSwitchPill.style.background = autoResolve ? "#8b5cf6" : "#475569";
+    }
+    const toggleSwitchEl = document.getElementById("toggleConflictSwitch");
+    if (toggleSwitchEl) {
+      toggleSwitchEl.setAttribute("aria-checked", String(autoResolve));
     }
   }
 
@@ -1838,11 +2069,44 @@
         if (!file) return;
         const reader = new FileReader();
         reader.onload = (evt) => {
+          const rawText = String(evt.target.result || "");
           try {
-            AccountManager.importSingleAccount(null, evt.target.result);
-            if (typeof showSynthToast === "function") {
-              showSynthToast("✅ Cuenta importada con éxito.");
+            const parsed = JSON.parse(rawText);
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+              throw new Error("El archivo de respaldo debe contener un objeto JSON válido.");
             }
+            const hasAny = parsed.inventory !== undefined || parsed.goals !== undefined || parsed.settings !== undefined || parsed.resin !== undefined;
+            if (!hasAny) throw new Error("Archivo de respaldo incompatible o corrupto.");
+            const active = AccountManager.getActiveAccountId();
+            const names = AccountManager.getAccountNamesMap();
+            const accLabel = names[active] || active;
+            const sections = [];
+            if (Array.isArray(parsed.goals)) sections.push(`• Planes/Objetivos: ${parsed.goals.length}`);
+            if (parsed.inventory && typeof parsed.inventory === "object") {
+              const nonZero = Object.values(parsed.inventory).filter((v) => Number(v) > 0).length;
+              sections.push(`• Inventario: ${nonZero} materiales con stock > 0`);
+            }
+            if (parsed.settings && typeof parsed.settings === "object") {
+              sections.push(`• Ajustes: AR ${parsed.settings.ar ?? "—"}, WL ${parsed.settings.wl ?? "—"}, Servidor ${parsed.settings.server ?? "—"}`);
+            }
+            if (parsed.resin && typeof parsed.resin === "object") {
+              sections.push("• Resina y temporizador local");
+            }
+            openDriveConfirmModal({
+              title: `Sobrescribir cuenta "${accLabel}"`,
+              message: `Se importará "${file.name}" y se reemplazarán las siguientes secciones de la cuenta activa "${accLabel}":\n${sections.join("\n")}\n\n¿Deseas continuar?`,
+              confirmLabel: "Importar y sobrescribir",
+              cancelLabel: "Cancelar",
+              danger: true,
+              onConfirm: () => {
+                try {
+                  AccountManager.importSingleAccount(null, rawText);
+                  showDriveToast("✅ Cuenta importada con éxito.", "success");
+                } catch (err) {
+                  showDriveToast("Error al importar cuenta: " + (err && err.message ? err.message : "archivo inválido"), "error");
+                }
+              }
+            });
           } catch (err) {
             showDriveToast("Error al importar cuenta: " + (err && err.message ? err.message : "archivo inválido"), "error");
           }
@@ -1860,25 +2124,21 @@
         if (val > 60) val = 60;
         e.target.value = val;
 
-        // Auto-sugerir el Nivel de Mundo oficial correspondiente al AR
-        let autoWl = 9;
-        if (val < 20) autoWl = 0;
-        else if (val < 25) autoWl = 1;
-        else if (val < 30) autoWl = 2;
-        else if (val < 35) autoWl = 3;
-        else if (val < 40) autoWl = 4;
-        else if (val < 45) autoWl = 5;
-        else if (val < 50) autoWl = 6;
-        else if (val < 55) autoWl = 7;
-        else if (val < 58) autoWl = 8;
-        else autoWl = 9;
-
+        // Auto-sugerir el Nivel de Mundo oficial correspondiente al AR, respetando ajuste manual si existe
+        const autoWl = getSuggestedWlForAr(val);
+        const currentSettings = getActiveAccountSettings();
         const selWlEl = document.getElementById("selAccountWL");
-        if (selWlEl) {
-          selWlEl.value = autoWl;
-        }
 
-        saveActiveAccountSettings({ ar: val, wl: autoWl });
+        if (currentSettings.wlManual && Number(currentSettings.wl) !== autoWl) {
+          saveActiveAccountSettings({ ar: val, wlManual: true });
+          updateManualWlWarning(val, currentSettings.wl, true);
+        } else {
+          if (selWlEl) {
+            selWlEl.value = autoWl;
+          }
+          saveActiveAccountSettings({ ar: val, wl: autoWl, wlManual: false });
+          updateManualWlWarning(val, autoWl, false);
+        }
         if (window.renderFarming) window.renderFarming();
       });
     }
@@ -1887,7 +2147,12 @@
     if (selWl) {
       selWl.addEventListener("change", (e) => {
         const val = parseInt(e.target.value, 10);
-        saveActiveAccountSettings({ wl: isNaN(val) ? 9 : val });
+        const cleanWl = isNaN(val) ? 9 : val;
+        const currentAr = Number(getActiveAccountSettings().ar) || 60;
+        const suggested = getSuggestedWlForAr(currentAr);
+        const isManual = cleanWl !== suggested;
+        saveActiveAccountSettings({ wl: cleanWl, wlManual: isManual });
+        updateManualWlWarning(currentAr, cleanWl, isManual);
         if (window.renderFarming) window.renderFarming();
       });
     }
@@ -1908,16 +2173,17 @@
     // Toggle Auto Resolve Conflict
     const toggleSwitch = document.getElementById("toggleConflictSwitch");
     if (toggleSwitch) {
+      const initAuto = localStorage.getItem("gdrive_auto_resolve_conflict") !== "false";
+      toggleSwitch.setAttribute("aria-checked", String(initAuto));
       toggleSwitch.addEventListener("click", () => {
         const current = localStorage.getItem("gdrive_auto_resolve_conflict") !== "false";
         const next = !current;
         localStorage.setItem("gdrive_auto_resolve_conflict", String(next));
         if (typeof triggerDriveSyncStamp === 'function') triggerDriveSyncStamp();
+        toggleSwitch.setAttribute("aria-checked", String(next));
         const pill = document.getElementById("conflictSwitchPill");
         if (pill) pill.style.background = next ? "#8b5cf6" : "#475569";
-        if (typeof showSynthToast === "function") {
-          showSynthToast(next ? "Auto-resolver conflictos activado." : "Resolución manual de conflictos activada.");
-        }
+        showDriveToast(next ? "Auto-resolver conflictos activado." : "Resolución manual de conflictos activada.", "info");
       });
     }
 
@@ -1932,6 +2198,26 @@
       btnLocalChoice.addEventListener("click", handleChooseLocalConflict);
     }
 
+    const btnConflictCancel = document.getElementById("btnConflictCancel");
+    if (btnConflictCancel) {
+      btnConflictCancel.addEventListener("click", () => closeSyncConflictModal());
+    }
+
+    const btnConflictExport = document.getElementById("btnConflictExportBackup");
+    if (btnConflictExport) {
+      btnConflictExport.addEventListener("click", exportConflictLocalBackup);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const conflictModal = document.getElementById("modalSyncConflict");
+        if (conflictModal && conflictModal.classList.contains("open")) {
+          e.preventDefault();
+          closeSyncConflictModal();
+        }
+      }
+    });
+
     // Botón Conectar Google Drive
     const btnConnect = document.getElementById("btnConnectGoogleDrive");
     if (btnConnect) {
@@ -1940,11 +2226,20 @@
       });
     }
 
-    // Botón Desconectar Google Drive
+    // Botón Desconectar Google Drive (confirmación in-app advirtiendo sesión compartida)
     const btnDisconnect = document.getElementById("btnDisconnectGoogleDrive");
     if (btnDisconnect) {
       btnDisconnect.addEventListener("click", () => {
-        disconnectGoogleDrive();
+        const savedEmail = getSharedDriveEmail();
+        const acctText = savedEmail ? ` (${savedEmail})` : "";
+        openDriveConfirmModal({
+          title: "Desconectar cuenta de Google Drive",
+          message: `Esta sesión de Google Drive${acctText} es compartida entre Genshin Impact y Silver Palace.\n\nAl desconectarla se pausará la sincronización en la nube en ambos hubs hasta que vuelvas a iniciar sesión. Tus datos locales se conservarán intactos.`,
+          confirmLabel: "Desconectar ambos hubs",
+          cancelLabel: "Cancelar",
+          danger: true,
+          onConfirm: () => disconnectGoogleDrive()
+        });
       });
     }
 
@@ -2012,6 +2307,7 @@
   global.GoogleDriveSyncEngine = GoogleDriveSyncEngine;
   global.connectGoogleDrive = connectGoogleDrive;
   global.disconnectGoogleDrive = disconnectGoogleDrive;
+  global.showDriveToast = showDriveToast;
   global.getActiveServerDay = getActiveServerDay;
   global.getActiveAccountSettings = getActiveAccountSettings;
   global.saveActiveAccountSettings = saveActiveAccountSettings;

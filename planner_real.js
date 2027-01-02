@@ -1403,14 +1403,6 @@ function openCharConfigModal(charName, openedFromRoster) {
   if (existing) {
     state.cfgDraft = JSON.parse(JSON.stringify(existing));
     if (!state.cfgDraft.talInc) state.cfgDraft.talInc = [true, true, true];
-    // Ajustar niveles objetivo al tope real si exceden el AR del usuario
-    if (state.cfgDraft.tarState > limits.maxStateIdx) state.cfgDraft.tarState = limits.maxStateIdx;
-    if (state.cfgDraft.curState > limits.maxStateIdx) state.cfgDraft.curState = limits.maxStateIdx;
-    if (state.cfgDraft.weapTarState > limits.maxStateIdx) state.cfgDraft.weapTarState = limits.maxStateIdx;
-    if (state.cfgDraft.weapCurState > limits.maxStateIdx) state.cfgDraft.weapCurState = limits.maxStateIdx;
-    if (state.cfgDraft.talTar) {
-      state.cfgDraft.talTar = state.cfgDraft.talTar.map((lvl) => Math.min(lvl, limits.maxTalent));
-    }
   } else {
     state.cfgDraft = {
       uid: `plan_${Date.now()}`, kind: "character", key: charName, active: true,
@@ -1428,6 +1420,7 @@ function openCharConfigModal(charName, openedFromRoster) {
       state.cfgDraft.incLevel = shared.incLevel;
     }
   }
+  state.cfgOriginalSnapshot = JSON.stringify(state.cfgDraft);
   closeAllLevelPopovers();
   state.cfgActiveTab = "level";
   document.querySelectorAll("[data-cfgtab]").forEach((b) => b.classList.toggle("active", b.dataset.cfgtab === "level"));
@@ -1440,13 +1433,16 @@ function openCharConfigModal(charName, openedFromRoster) {
   updateCharConfigModalUI();
 }
 
-function closeCharConfigModal(autoSave = true) {
+function closeCharConfigModal(autoSave = true, forceSave = false) {
   closeAllLevelPopovers();
   const modalEl = document.getElementById("seelieCharConfigModal");
   if (modalEl) modalEl.classList.remove("open");
   const d = state.cfgDraft;
+  const origSnap = state.cfgOriginalSnapshot;
   state.cfgDraft = null;
-  if (autoSave && d) {
+  state.cfgOriginalSnapshot = null;
+  const hasChanges = !origSnap || (d && JSON.stringify(d) !== origSnap);
+  if (autoSave && d && (forceSave || hasChanges)) {
     syncTravelerLevel(d);
     const idx = state.activePlans.findIndex((p) => p.kind === "character" && p.key === d.key);
     if (idx !== -1) {
@@ -1525,19 +1521,26 @@ function updateCharConfigModalUI() {
   starBtn.classList.toggle("active", isStarred);
   starBtn.style.color = isStarred ? "#fbbf24" : "#cbd5e1";
 
-  // 3. Pestana NIVEL (circulos de nivel actual / objetivo)
+  // 3. Pestana NIVEL (sin recorte silencioso: advertir inline si alguna meta supera el AR actual)
   const limits = getArProgressionLimits();
-  if (d.tarState > limits.maxStateIdx) d.tarState = limits.maxStateIdx;
-  if (d.curState > limits.maxStateIdx) d.curState = limits.maxStateIdx;
-  if (d.weapTarState > limits.maxStateIdx) d.weapTarState = limits.maxStateIdx;
-  if (d.weapCurState > limits.maxStateIdx) d.weapCurState = limits.maxStateIdx;
+  const talExceedsAr = Array.isArray(d.talTar) && d.talTar.some((lvl, idx) => {
+    const bonus = getTalentConstBonus(d.key, idx, d.constellation);
+    return Math.max(1, (lvl || 1) - bonus) > limits.maxTalent;
+  });
+  const exceedsArLimit = limits.ar < 50 && (
+    (d.tarState || 0) > limits.maxStateIdx ||
+    (d.weapTarState || 0) > limits.maxStateIdx ||
+    talExceedsAr
+  );
 
   const arBadge = document.getElementById("cfgModalArLimitBadge");
   if (arBadge) {
     if (limits.ar < 50) {
       arBadge.style.display = "inline-block";
-      arBadge.textContent = `Tope AR ${limits.ar}: Nivel Máx ${limits.maxLv}`;
-      arBadge.title = `Para ascender a personajes sobre Nivel ${limits.maxLv} se requiere alcanzar AR ${limits.reqNextAr}.`;
+      arBadge.textContent = exceedsArLimit
+        ? `⚠️ Meta supera tope AR ${limits.ar} (Nv. ${limits.maxLv}) — no se recortará`
+        : `Tope AR ${limits.ar}: Nivel Máx ${limits.maxLv}`;
+      arBadge.title = `Para ascender a personajes sobre Nivel ${limits.maxLv} se requiere alcanzar AR ${limits.reqNextAr}. Tus metas guardadas se conservan intactas.`;
     } else {
       arBadge.style.display = "none";
     }
@@ -1580,11 +1583,9 @@ function updateCharConfigModalUI() {
       const bonus = getTalentConstBonus(d.key, t, d.constellation);
       const reqC = getTalentRequiredConstellation(d.key, t);
       const maxAllowed = bonus > 0 ? 13 : 10;
-      const maxAllowedByAr = Math.min(maxAllowed, limits.maxTalent + bonus);
-
-      // Ajustar si el borrador excedía el límite por constelación o por AR
-      if (d.talCur[t] > maxAllowedByAr) d.talCur[t] = maxAllowedByAr;
-      if (d.talTar[t] > maxAllowedByAr) d.talTar[t] = maxAllowedByAr;
+      // No recortar silenciosamente si la meta supera el AR actual; solo acotar al tope físico de constelación
+      if (d.talCur[t] > maxAllowed) d.talCur[t] = maxAllowed;
+      if (d.talTar[t] > maxAllowed) d.talTar[t] = maxAllowed;
 
       // Solo mostrar badge cuando la constelación realmente está activa
       const tagHtml = (bonus > 0 && reqC !== null)
@@ -2604,7 +2605,7 @@ function saveDraftCharacterToPlans(consumeMaterialsNow) {
     openLevelUpProgressModalForCharDraft();
     return;
   }
-  closeCharConfigModal(true);
+  closeCharConfigModal(true, true);
 }
 
 function completeAndConsumePlan(idx) {
@@ -2690,8 +2691,6 @@ function openSoloWeaponConfigModal(weaponName, openedFromRoster) {
 
   if (existing) {
     state.soloWeapDraft = JSON.parse(JSON.stringify(existing));
-    if (state.soloWeapDraft.tarState > limits.maxStateIdx) state.soloWeapDraft.tarState = limits.maxStateIdx;
-    if (state.soloWeapDraft.curState > limits.maxStateIdx) state.soloWeapDraft.curState = limits.maxStateIdx;
   } else {
     state.soloWeapDraft = {
       uid: `plan_weap_${Date.now()}`,
@@ -2706,18 +2705,22 @@ function openSoloWeaponConfigModal(weaponName, openedFromRoster) {
     };
   }
 
+  state.soloWeapOriginalSnapshot = JSON.stringify(state.soloWeapDraft);
   closeAllLevelPopovers();
   document.getElementById("seelieSoloWeaponConfigModal").classList.add("open");
   updateSoloWeaponConfigModalUI();
 }
 
-function closeSoloWeaponConfigModal(autoSave = true) {
+function closeSoloWeaponConfigModal(autoSave = true, forceSave = false) {
   closeAllLevelPopovers();
   const modalEl = document.getElementById("seelieSoloWeaponConfigModal");
   if (modalEl) modalEl.classList.remove("open");
   const d = state.soloWeapDraft;
+  const origSnap = state.soloWeapOriginalSnapshot;
   state.soloWeapDraft = null;
-  if (autoSave && d) {
+  state.soloWeapOriginalSnapshot = null;
+  const hasChanges = !origSnap || (d && JSON.stringify(d) !== origSnap);
+  if (autoSave && d && (forceSave || hasChanges)) {
     const idx = state.activePlans.findIndex((p) => p.kind === "weapon" && (p.key === d.key || p.weaponKey === d.key));
     if (idx !== -1) {
       state.activePlans[idx] = JSON.parse(JSON.stringify(d));
@@ -2755,15 +2758,16 @@ function updateSoloWeaponConfigModalUI() {
   const pm = getPlannerModalI18n();
 
   const limits = getArProgressionLimits();
-  if (d.tarState > limits.maxStateIdx) d.tarState = limits.maxStateIdx;
-  if (d.curState > limits.maxStateIdx) d.curState = limits.maxStateIdx;
+  const weapExceedsAr = limits.ar < 50 && (d.tarState || 0) > limits.maxStateIdx;
 
   const weapArBadge = document.getElementById("soloWeapArLimitBadge");
   if (weapArBadge) {
     if (limits.ar < 50) {
       weapArBadge.style.display = "inline-block";
-      weapArBadge.textContent = `Tope AR ${limits.ar}: Nivel Máx ${limits.maxLv}`;
-      weapArBadge.title = `Para ascender armas sobre Nivel ${limits.maxLv} se requiere alcanzar AR ${limits.reqNextAr}.`;
+      weapArBadge.textContent = weapExceedsAr
+        ? `⚠️ Meta supera tope AR ${limits.ar} (Nv. ${limits.maxLv}) — no se recortará`
+        : `Tope AR ${limits.ar}: Nivel Máx ${limits.maxLv}`;
+      weapArBadge.title = `Para ascender armas sobre Nivel ${limits.maxLv} se requiere alcanzar AR ${limits.reqNextAr}. Tus metas guardadas se conservan intactas.`;
     } else {
       weapArBadge.style.display = "none";
     }
@@ -2825,7 +2829,7 @@ function saveDraftWeaponToPlans(consumeMaterialsNow) {
     openLevelUpProgressModalForSoloWeapDraft();
     return;
   }
-  closeSoloWeaponConfigModal(true);
+  closeSoloWeaponConfigModal(true, true);
 }
 
 function initSoloWeaponConfigEvents() {
@@ -2871,14 +2875,35 @@ function initSoloWeaponConfigEvents() {
   const delBtn = document.getElementById("btnSoloWeapDelete");
   if (delBtn) delBtn.addEventListener("click", () => {
     if (!state.soloWeapDraft) return;
+    const targetKey = state.soloWeapDraft.key;
     const existingIdx = state.activePlans.findIndex(
-      (p) => p.kind === "weapon" && (p.key === state.soloWeapDraft.key || p.weaponKey === state.soloWeapDraft.key)
+      (p) => p.kind === "weapon" && (p.key === targetKey || p.weaponKey === targetKey)
     );
+    let removedPlan = null;
     if (existingIdx !== -1) {
+      removedPlan = JSON.parse(JSON.stringify(state.activePlans[existingIdx]));
       state.activePlans.splice(existingIdx, 1);
       savePlansToStorage();
     }
     closeSoloWeaponConfigModal(false);
+    if (removedPlan && typeof window !== "undefined" && typeof window.showPlanUndoToast === "function") {
+      const curLang = (typeof state !== "undefined" && state.lang) || "es";
+      const dispName = (typeof getWeaponTranslatedName === "function") ? getWeaponTranslatedName(removedPlan.key, curLang) : removedPlan.key;
+      const msgMap = {
+        es: `Plan eliminado: ${dispName}`,
+        en: `Plan removed: ${dispName}`,
+        pt: `Plano removido: ${dispName}`,
+        ja: `計画を削除しました: ${dispName}`,
+        ko: `계획이 삭제되었습니다: ${dispName}`
+      };
+      window.showPlanUndoToast(msgMap[curLang] || msgMap.es, () => {
+        const already = state.activePlans.some((p) => p.kind === "weapon" && (p.key === removedPlan.key || p.weaponKey === removedPlan.key));
+        if (!already) {
+          state.activePlans.splice(Math.min(existingIdx, state.activePlans.length), 0, removedPlan);
+          savePlansToStorage();
+        }
+      });
+    }
   });
 
   const backBtn = document.getElementById("btnSoloWeapBackToRoster");
@@ -2977,9 +3002,10 @@ function renderCharacterWeaponPlanner() {
           <div class="mat-pill-wrap">
             ${Object.keys(reqs).length ? buildMatPillsHtml(reqs, false) : `<span style="color:#4ade80;font-size:0.78rem;font-weight:700;">${escapeHtml(noMatsTxt)}</span>`}
           </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-top:auto;padding-top:0.55rem;border-top:1px solid rgba(255,255,255,0.06);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;margin-top:auto;padding-top:0.55rem;border-top:1px solid rgba(255,255,255,0.06);">
             <button type="button" class="chip-btn" data-edit-solo-weap="1" style="flex:1;text-align:center;">${escapeHtml(cfgWeapTxt)}</button>
-            <button type="button" class="seelie-fab-levelup" data-consume-idx="${idx}" style="width:34px;height:34px;">
+            <button type="button" class="chip-btn seelie-card-pause-btn" data-toggle-pause="1" aria-pressed="${plan.active === false ? "true" : "false"}" aria-label="${escapeHtml(getPlannerPauseLabel(plan, curLang))}" title="${escapeHtml(getPlannerPauseLabel(plan, curLang))}">${plan.active === false ? "▶" : "⏸"}</button>
+            <button type="button" class="seelie-fab-levelup" data-consume-idx="${idx}" aria-label="${escapeHtml(getPlannerLevelUpLabel(curLang))}" title="${escapeHtml(getPlannerLevelUpLabel(curLang))}">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
             </button>
           </div>
@@ -2988,6 +3014,11 @@ function renderCharacterWeaponPlanner() {
       bindPlannerCardPause(card, plan);
       card.querySelector("[data-open-solo-weap]").addEventListener("click", () => openSoloWeaponConfigModal(plan.key, false));
       card.querySelector("[data-edit-solo-weap]").addEventListener("click", () => openSoloWeaponConfigModal(plan.key, false));
+      const soloPauseBtn = card.querySelector("[data-toggle-pause]");
+      if (soloPauseBtn) soloPauseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePlannerCardPause(plan);
+      });
       card.querySelector("[data-consume-idx]").addEventListener("click", (e) => {
         e.stopPropagation();
         completeAndConsumePlan(idx);
@@ -3080,9 +3111,10 @@ function renderCharacterWeaponPlanner() {
         <div class="mat-pill-wrap">
           ${Object.keys(reqs).length ? buildMatPillsHtml(reqs, false) : `<span style="color:#4ade80;font-size:0.78rem;font-weight:700;">${escapeHtml(noMatsTxt)}</span>`}
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-top:auto;padding-top:0.55rem;border-top:1px solid rgba(255,255,255,0.06);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.45rem;margin-top:auto;padding-top:0.55rem;border-top:1px solid rgba(255,255,255,0.06);">
           <button type="button" class="chip-btn" data-edit-char="1" style="flex:1;text-align:center;">${escapeHtml(cfgCharTxt)}</button>
-          <button type="button" class="seelie-fab-levelup" data-consume-idx="${idx}" style="width:34px;height:34px;">
+          <button type="button" class="chip-btn seelie-card-pause-btn" data-toggle-pause="1" aria-pressed="${plan.active === false ? "true" : "false"}" aria-label="${escapeHtml(getPlannerPauseLabel(plan, curLang))}" title="${escapeHtml(getPlannerPauseLabel(plan, curLang))}">${plan.active === false ? "▶" : "⏸"}</button>
+          <button type="button" class="seelie-fab-levelup" data-consume-idx="${idx}" aria-label="${escapeHtml(getPlannerLevelUpLabel(curLang))}" title="${escapeHtml(getPlannerLevelUpLabel(curLang))}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
           </button>
         </div>
@@ -3091,6 +3123,11 @@ function renderCharacterWeaponPlanner() {
     bindPlannerCardPause(card, plan);
     card.querySelector("[data-open-cfg]").addEventListener("click", () => openCharConfigModal(plan.key, false));
     card.querySelector("[data-edit-char]").addEventListener("click", () => openCharConfigModal(plan.key, false));
+    const charPauseBtn = card.querySelector("[data-toggle-pause]");
+    if (charPauseBtn) charPauseBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      togglePlannerCardPause(plan);
+    });
     card.querySelector("[data-consume-idx]").addEventListener("click", (e) => {
       e.stopPropagation();
       completeAndConsumePlan(idx);
@@ -3303,24 +3340,94 @@ function renderCharacterWeaponPlanner() {
   document.getElementById("valPlannerDays").innerHTML = `${resinImgHtml(true, 18)} ${FarmingEngine.getSeelieFarmingData("all").totals.condResin} ${escapeHtml(tp.condensedWord || "Concentradas")}`;
 }
 
+function getPlannerPauseLabel(plan, lang) {
+  const curLang = lang || (typeof state !== "undefined" && state.lang) || "es";
+  const labels = {
+    es: ["Pausar farmeo de este objetivo", "Reanudar farmeo de este objetivo"],
+    en: ["Pause farming for this goal", "Resume farming for this goal"],
+    pt: ["Pausar farm deste objetivo", "Retomar farm deste objetivo"],
+    ja: ["この目標の周回を一時停止", "この目標の周回を再開"],
+    ko: ["이 목표 파밍 일시 중지", "이 목표 파밍 재개"]
+  };
+  return (labels[curLang] || labels.es)[plan.active === false ? 1 : 0];
+}
+
+function getPlannerLevelUpLabel(lang) {
+  const curLang = lang || (typeof state !== "undefined" && state.lang) || "es";
+  const labels = {
+    es: "Subir nivel y descontar materiales",
+    en: "Level up and consume materials",
+    pt: "Subir nível e descontar materiais",
+    ja: "レベルアップして素材を消費",
+    ko: "레벨 업 및 재료 차감"
+  };
+  return labels[curLang] || labels.es;
+}
+
+function togglePlannerCardPause(plan) {
+  const key = plan.key || plan.name;
+  const plans = (state.activePlans || []).filter((p) => (p.key || p.name) === key);
+  const active = !plans.some((p) => p.active !== false);
+  plans.forEach((p) => { p.active = active; });
+  if (!active && state.farmingCharFilter === key) state.farmingCharFilter = "all";
+  savePlansToStorage();
+}
+
+function showPlanUndoToast(label, onUndo) {
+  if (typeof document === "undefined" || !document.body) return;
+  const curLang = (typeof state !== "undefined" && state.lang) || "es";
+  const undoLabels = { es: "Deshacer", en: "Undo", pt: "Desfazer", ja: "元に戻す", ko: "실행 취소" };
+  let toast = document.getElementById("spiriflyPlanUndoToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "spiriflyPlanUndoToast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    toast.style.cssText = "position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:var(--z-toast,1400);display:flex;align-items:center;gap:0.85rem;padding:0.7rem 1rem;border-radius:12px;background:#1e293b;border:1px solid rgba(148,163,184,0.35);color:#f8fafc;box-shadow:0 12px 32px rgba(0,0,0,0.45);max-width:min(92vw,480px);font-size:0.9rem;";
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = "";
+  const msgSpan = document.createElement("span");
+  msgSpan.textContent = String(label || "");
+  msgSpan.style.cssText = "flex:1;min-width:0;";
+
+  const undoBtn = document.createElement("button");
+  undoBtn.type = "button";
+  undoBtn.textContent = undoLabels[curLang] || undoLabels.es;
+  undoBtn.style.cssText = "background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:0.38rem 0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;min-height:36px;";
+
+  const hideToast = () => {
+    clearTimeout(showPlanUndoToast._timer);
+    if (toast && toast.parentNode) toast.parentNode.removeChild(toast);
+  };
+
+  undoBtn.addEventListener("click", () => {
+    hideToast();
+    if (typeof onUndo === "function") onUndo();
+  });
+
+  toast.append(msgSpan, undoBtn);
+  clearTimeout(showPlanUndoToast._timer);
+  showPlanUndoToast._timer = setTimeout(hideToast, 7000);
+}
+
+if (typeof window !== "undefined") {
+  window.showPlanUndoToast = showPlanUndoToast;
+}
+
 function bindPlannerCardPause(card, plan) {
   const labels = {
-    es: ["Clic derecho para pausar el farmeo", "Pausado: clic derecho para reactivar"],
-    en: ["Right-click to pause farming", "Paused: right-click to resume"],
-    pt: ["Clique direito para pausar o farm", "Pausado: clique direito para reativar"],
-    ja: ["右クリックで周回を一時停止", "一時停止中: 右クリックで再開"],
-    ko: ["우클릭으로 파밍 일시 중지", "일시 중지됨: 우클릭으로 재개"]
+    es: ["Clic derecho o botón pausa para pausar el farmeo", "Pausado: clic derecho o botón reanudar para reactivar"],
+    en: ["Right-click or pause button to pause farming", "Paused: right-click or resume button to resume"],
+    pt: ["Clique direito ou botão pausar para pausar o farm", "Pausado: clique direito ou botão retomar para reativar"],
+    ja: ["右クリックまたは停止ボタンで一時停止", "一時停止中: 右クリックまたは再開ボタンで再開"],
+    ko: ["우클릭 또는 일시 정지 버튼으로 파밍 중지", "일시 중지됨: 우클릭 또는 재개 버튼으로 재개"]
   };
   card.title = (labels[state.lang] || labels.es)[plan.active === false ? 1 : 0];
   card.addEventListener("contextmenu", (event) => {
     event.preventDefault();
     event.stopPropagation();
-    const key = plan.key || plan.name;
-    const plans = (state.activePlans || []).filter((p) => (p.key || p.name) === key);
-    const active = !plans.some((p) => p.active !== false);
-    plans.forEach((p) => { p.active = active; });
-    if (!active && state.farmingCharFilter === key) state.farmingCharFilter = "all";
-    savePlansToStorage();
+    togglePlannerCardPause(plan);
   });
 }
 

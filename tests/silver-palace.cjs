@@ -271,7 +271,38 @@ async function run() {
   assert.equal(probMid.inSoftPity, true);
   assert.ok(probMid.probabilityPct > 0 && probMid.probabilityPct < 100, `Prob intermedia inválida: ${probMid.probabilityPct}`);
 
-  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, ${activeCodes.length} códigos activos, 20 guías SEO, manifest PWA, Vitalidad, customTeams, gacha y Drive aislado).`);
+  // 7. Validar BANNERS EN, hreflang, logo webp, modal de confirmación, no-doble-render y CSS a11y/móvil
+  for (const bKey of ["repertoire", "monologue", "standard"]) {
+    const bMeta = spData.SP_CONSTANTS.BANNERS[bKey];
+    assert.ok(bMeta, `Falta banner ${bKey} en SP_CONSTANTS.BANNERS`);
+    for (const field of ["nameEn", "featuredCurrentEn", "noteEn"]) {
+      assert.ok(bMeta[field] && bMeta[field].trim().length > 0, `Falta ${field} en banner ${bKey}`);
+      assert.ok(!/[áéíóúñ¿¡]/i.test(bMeta[field]), `Texto en español dentro de ${field} (${bKey}): ${bMeta[field]}`);
+    }
+  }
+
+  assert.ok(html.includes('rel="alternate" hreflang="es" href="https://spirifly.app/silver-palace/"'), "Falta hreflang=es en silver-palace/index.html");
+  assert.ok(html.includes('rel="alternate" hreflang="x-default" href="https://spirifly.app/silver-palace/"'), "Falta hreflang=x-default en silver-palace/index.html");
+  assert.ok(!/hreflang=["']en["']/i.test(html), "silver-palace/index.html no debe tener hreflang=en no recíproco");
+  assert.ok(html.includes('src="/assets/ui/logo_spirifly.webp" alt="Spirifly Logo" width="32" height="32"'), "Header debe referenciar logo_spirifly.webp 32x32");
+  assert.ok(html.includes('https://spirifly.app/assets/ui/logo_spirifly.jpg'), "JSON-LD debe conservar logo_spirifly.jpg");
+  assert.ok(html.includes('id="spConfirmModal"') && html.includes('aria-modal="true"'), "Debe existir modal in-app #spConfirmModal");
+
+  const spAppJs = fs.readFileSync(path.join(root, "silver-palace", "sp_app.js"), "utf8");
+  assert.ok(!/window\.confirm\s*\(/.test(spAppJs), "sp_app.js no debe usar window.confirm()");
+  assert.ok(/if\s*\(\s*status\s*===\s*"synced"\s*\)\s*\{[\s\S]{0,120}renderAll\s*\(\s*\)/.test(spAppJs), "onStatusChange synced debe llamar renderAll()");
+  assert.ok(spAppJs.includes("bMeta.featuredCurrentEn") && spAppJs.includes("bMeta.noteEn") && spAppJs.includes("bMeta.nameEn"), "renderGachaCalculator debe usar campos EN de BANNERS");
+  assert.ok(spAppJs.includes("scheduleResCommit") && spAppJs.includes("250"), "Inputs de recursos deben usar debounce ~250ms");
+  assert.ok(!/commitState\s*\(\s*appState\s*\)\s*;\s*(?:renderCodesSection|renderGachaCalculator)\s*\(/.test(spAppJs), "No debe haber doble render tras commitState(appState)");
+  assert.ok(spAppJs.includes("disconnectModalBody") && spAppJs.includes("Genshin Impact"), "Modal de desconexión debe advertir que la sesión es compartida con Genshin Impact");
+
+  const spCss = fs.readFileSync(path.join(root, "silver-palace", "sp_styles.css"), "utf8");
+  assert.ok(spCss.includes(":focus-visible") && spCss.includes("#93c5fd"), "sp_styles.css debe incluir :focus-visible de alto contraste");
+  assert.ok(spCss.includes("prefers-reduced-motion: reduce"), "sp_styles.css debe incluir prefers-reduced-motion");
+  assert.ok(/@media\s*\(\s*max-width:\s*768px\s*\)[\s\S]*min-height:\s*44px/.test(spCss), "sp_styles.css debe incluir tap targets >=44px en móvil");
+  assert.ok(spCss.includes(".sp-codes-grid") && spCss.includes("min-height: 260px"), "sp_styles.css debe reservar min-height para reducir CLS en #gacha");
+
+  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, ${activeCodes.length} códigos activos, 20 guías SEO, manifest PWA, Vitalidad, customTeams, gacha, BANNERS EN, hreflang, a11y y Drive aislado).`);
 }
 
 run().catch(err => {

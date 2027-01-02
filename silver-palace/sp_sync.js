@@ -470,7 +470,7 @@
       storage.removeItem(SP_STORAGE_KEYS.LAST_SYNC);
       this._lastConflict = null;
       Core.clearDriveToken(storage);
-      this.setStatus("local", "Desconectado de Google Drive (sesión compartida de Spirifly).");
+      this.setStatus("local", "Desconectado de Google Drive (sesión compartida con Genshin Impact).");
     }
 
     static triggerAutoStartup() {

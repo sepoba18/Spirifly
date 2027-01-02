@@ -32,11 +32,18 @@ function collectStrings(value, out = []) {
 }
 
 function main() {
-  // 1. Leer fecha propia de Silver Palace y validar dry-run del orquestador (solo Genshin Impact)
+  // 1. Leer fecha propia de Silver Palace: max(RELEASE_DATE, max verifiedAt de SP_REDEEM_CODES)
   const spData = fs.readFileSync(path.join(root, 'silver-palace', 'sp_data.js'), 'utf8');
-  const spDateMatch = spData.match(/RELEASE_DATE\s*:\s*"(\d{4}-\d{2}-\d{2})"/);
+  const spDateMatch = spData.match(/RELEASE_DATE\s*:\s*["'](\d{4}-\d{2}-\d{2})["']/);
   assert.ok(spDateMatch, 'silver-palace/sp_data.js debe definir RELEASE_DATE');
-  const spReleaseDate = spDateMatch[1];
+  const spCandidates = [spDateMatch[1]];
+  const spCodesBlock = spData.match(/SP_REDEEM_CODES\s*=\s*\[[\s\S]*?\];/);
+  if (spCodesBlock) {
+    for (const m of spCodesBlock[0].matchAll(/verifiedAt\s*:\s*["'](\d{4}-\d{2}-\d{2})["']/g)) {
+      spCandidates.push(m[1]);
+    }
+  }
+  const spExpectedDate = spCandidates.sort().at(-1);
 
   const dryRun = runPython(['scripts/patch_publish_pipeline.py', '--version', '7.3', '--dry-run', '--json']);
   assert.equal(dryRun.status, 0, `patch_publish_pipeline --dry-run falló: ${dryRun.stderr}`);
@@ -47,7 +54,7 @@ function main() {
   assert.ok(report.patch_characters.includes('anastasya'), 'Debe incluir anastasya');
   assert.ok(report.patch_characters.includes('danica'), 'Debe incluir danica');
   assert.equal(report.sitemap.has_silver_palace, true, 'Debe detectar /silver-palace/ para sitemap');
-  assert.equal(report.sitemap.silver_palace_date, spReleaseDate, 'sitemap debe preservar la fecha propia de Silver Palace');
+  assert.equal(report.sitemap.silver_palace_date, spExpectedDate, 'sitemap debe preservar la fecha propia de Silver Palace (max RELEASE_DATE / verifiedAt)');
   assert.equal(report.carousels.length, 2, 'Debe planificar carruseles para anastasya y danica');
 
   // 2. Generar paquete de carrusel en carpeta temporal aislada y validar compatibilidad uploader.py
@@ -129,8 +136,8 @@ function main() {
 
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   assert.ok(
-    sitemap.includes(`<url><loc>https://spirifly.app/silver-palace/</loc><lastmod>${spReleaseDate}</lastmod></url>`),
-    `sitemap.xml debe conservar el lastmod propio de /silver-palace/ (${spReleaseDate})`
+    sitemap.includes(`<url><loc>https://spirifly.app/silver-palace/</loc><lastmod>${spExpectedDate}</lastmod></url>`),
+    `sitemap.xml debe conservar el lastmod propio de /silver-palace/ (${spExpectedDate})`
   );
   assert.ok(sitemap.includes('https://spirifly.app/personajes/anastasya'), 'sitemap.xml debe incluir anastasya');
   assert.ok(sitemap.includes('https://spirifly.app/personajes/danica'), 'sitemap.xml debe incluir danica');

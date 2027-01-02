@@ -587,6 +587,11 @@
     ctx.fillText(truncate(ctx, titleText, 640), x + 62, y + 20);
   }
 
+  function measureChipWidth(ctx, text) {
+    ctx.font = `700 13px ${FONT_SANS}`;
+    return Math.ceil(ctx.measureText(String(text || "")).width) + 24;
+  }
+
   function drawChip(ctx, text, x, y, bg, fg, border) {
     ctx.font = `700 13px ${FONT_SANS}`;
     const padX = 12;
@@ -656,7 +661,10 @@
       const sign = summary.baselineDeltaPct >= 0 ? "+" : "";
       const pos = summary.baselineDeltaPct >= 0;
       const badgeTxt = `${sign}${summary.baselineDeltaPct}% ${t.vsBaselineLabel}`;
-      drawChip(ctx, badgeTxt, 1008, 48, pos ? "rgba(52,211,153,0.18)" : "rgba(248,113,113,0.18)", pos ? "#6ee7b7" : "#fca5a5", pos ? "rgba(52,211,153,0.4)" : "rgba(248,113,113,0.4)");
+      const badgeW = measureChipWidth(ctx, badgeTxt);
+      const panelRight = WIDTH - 48;
+      const badgeX = Math.max(890, panelRight - badgeW - 14);
+      drawChip(ctx, badgeTxt, badgeX, 48, pos ? "rgba(52,211,153,0.18)" : "rgba(248,113,113,0.18)", pos ? "#6ee7b7" : "#fca5a5", pos ? "rgba(52,211,153,0.4)" : "rgba(248,113,113,0.4)");
     }
 
     // 4 Character cards
@@ -889,15 +897,18 @@
         fillRoundedRect(ctx, x, y, cardW, cardH, 14, "rgba(20,28,46,0.9)", hexToRgba(costColor, 0.35), 1.5);
         fillRoundedRect(ctx, x, y, 5, cardH, 3, costColor, null);
 
+        // Cost pill (medido con measureText y anclado al borde derecho)
+        const costTxt = `${src.cost} ✦`;
+        const costChipW = measureChipWidth(ctx, costTxt);
+        const costChipX = x + cardW - costChipW - 14;
+
         ctx.textAlign = "left";
         ctx.textBaseline = "top";
         ctx.fillStyle = "#f8fafc";
         ctx.font = `800 15.5px ${FONT_SANS}`;
-        ctx.fillText(truncate(ctx, src.title, cardW - 96), x + 18, y + 16);
+        ctx.fillText(truncate(ctx, src.title, Math.max(120, costChipX - (x + 18) - 10)), x + 18, y + 16);
 
-        // Cost pill
-        const costTxt = `${src.cost} ✦`;
-        drawChip(ctx, costTxt, x + cardW - 68, y + 12, hexToRgba(costColor, 0.2), "#f8fafc", hexToRgba(costColor, 0.45));
+        drawChip(ctx, costTxt, costChipX, y + 12, hexToRgba(costColor, 0.2), "#f8fafc", hexToRgba(costColor, 0.45));
 
         ctx.fillStyle = "#94a3b8";
         ctx.font = `600 12.5px ${FONT_SANS}`;

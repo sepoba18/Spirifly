@@ -64,6 +64,10 @@
   let activeTierRole = "all";
   let modalCharId = null;
   let toastTimer = null;
+  let confirmCallback = null;
+  let confirmOpener = null;
+  let resCommitTimer = null;
+  let pityCommitTimer = null;
   let builderSlots = ["detective", "", "", ""];
   let builderOwnedOnly = false;
   let vitalityTimer = null;
@@ -301,6 +305,16 @@
       ftrAds: "Privacidad de anuncios",
       toastResetConfirm: "¿Seguro que quieres reiniciar tus datos locales de Silver Palace?",
       toastResetDone: "Datos locales de Silver Palace reiniciados.",
+      undoBtn: "Deshacer",
+      cancelBtn: "Cancelar",
+      confirmBtn: "Confirmar",
+      disconnectModalTitle: "Desconectar Google Drive",
+      disconnectModalBody: "Esta sesión de Google Drive es compartida con Genshin Impact. Al desconectarla aquí, también se detendrá la sincronización en Genshin Impact hasta que vuelvas a iniciar sesión. Tus datos locales en este navegador se conservarán.",
+      disconnectConfirmBtn: "Desconectar",
+      toastTeamDeleted: "Equipo eliminado.",
+      toastPullDeleted: "Registro 5★ eliminado.",
+      toastPityResetUndo: "Pity reiniciado a 0.",
+      toastUndoDone: "Acción deshecha.",
       toastImportOk: "Respaldo de Silver Palace importado con éxito.",
       toastImportErr: "El archivo JSON no es válido.",
       toastDriveLoaded: "Se cargó el respaldo desde Google Drive.",
@@ -541,6 +555,16 @@
       ftrAds: "Ad privacy",
       toastResetConfirm: "Are you sure you want to reset your local Silver Palace data?",
       toastResetDone: "Local Silver Palace data has been reset.",
+      undoBtn: "Undo",
+      cancelBtn: "Cancel",
+      confirmBtn: "Confirm",
+      disconnectModalTitle: "Disconnect Google Drive",
+      disconnectModalBody: "This Google Drive session is shared with Genshin Impact. Disconnecting here will also stop syncing Genshin Impact until you sign in again. Your local data in this browser will be kept.",
+      disconnectConfirmBtn: "Disconnect",
+      toastTeamDeleted: "Team deleted.",
+      toastPullDeleted: "5★ log entry removed.",
+      toastPityResetUndo: "Pity reset to 0.",
+      toastUndoDone: "Action undone.",
       toastImportOk: "Silver Palace backup imported successfully.",
       toastImportErr: "Invalid JSON file.",
       toastDriveLoaded: "Backup loaded from Google Drive.",
@@ -641,13 +665,96 @@
       .replace(/'/g, "&#039;");
   }
 
-  function showToast(msg) {
+  function showToast(msg, options = null) {
     const el = document.getElementById("spToast");
     if (!el) return;
-    el.textContent = msg;
+    const hasUndo = Boolean(options && typeof options.onUndo === "function");
+    const duration = (options && Number.isFinite(options.duration)) ? options.duration : (hasUndo ? 6000 : 3200);
+    el.innerHTML = "";
+    const msgSpan = document.createElement("span");
+    msgSpan.className = "sp-toast-msg";
+    msgSpan.textContent = String(msg || "");
+    el.appendChild(msgSpan);
+    if (hasUndo) {
+      const undoBtn = document.createElement("button");
+      undoBtn.type = "button";
+      undoBtn.className = "sp-toast-undo";
+      undoBtn.textContent = (options && options.undoLabel) || T().undoBtn;
+      undoBtn.addEventListener("click", () => {
+        clearTimeout(toastTimer);
+        el.classList.remove("show");
+        options.onUndo();
+      });
+      el.appendChild(undoBtn);
+    }
     el.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, duration);
+  }
+
+  function isConfirmModalOpen() {
+    const modal = document.getElementById("spConfirmModal");
+    return Boolean(modal && modal.classList.contains("open"));
+  }
+
+  function openConfirmModal({ title, body, confirmLabel, cancelLabel, onConfirm }) {
+    const modal = document.getElementById("spConfirmModal");
+    const titleEl = document.getElementById("spConfirmModalTitle");
+    const bodyEl = document.getElementById("spConfirmModalBody");
+    const okBtn = document.getElementById("btnSpConfirmOk");
+    const cancelBtn = document.getElementById("btnSpConfirmCancel");
+    if (!modal || !okBtn || !cancelBtn) return;
+    confirmOpener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    confirmCallback = typeof onConfirm === "function" ? onConfirm : null;
+    if (titleEl) titleEl.textContent = title || "";
+    if (bodyEl) bodyEl.textContent = body || "";
+    okBtn.textContent = confirmLabel || T().confirmBtn;
+    cancelBtn.textContent = cancelLabel || T().cancelBtn;
+    modal.classList.add("open");
+    cancelBtn.focus();
+  }
+
+  function closeConfirmModal() {
+    const modal = document.getElementById("spConfirmModal");
+    if (modal) modal.classList.remove("open");
+    confirmCallback = null;
+    if (confirmOpener && typeof confirmOpener.focus === "function" && document.contains(confirmOpener)) {
+      confirmOpener.focus();
+    }
+    confirmOpener = null;
+  }
+
+  function flushPendingGachaCommits() {
+    let dirty = false;
+    if (resCommitTimer) {
+      clearTimeout(resCommitTimer);
+      resCommitTimer = null;
+      dirty = true;
+    }
+    if (pityCommitTimer) {
+      clearTimeout(pityCommitTimer);
+      pityCommitTimer = null;
+      dirty = true;
+    }
+    if (dirty) commitState(appState, false);
+  }
+
+  function scheduleResCommit() {
+    clearTimeout(resCommitTimer);
+    resCommitTimer = setTimeout(() => {
+      resCommitTimer = null;
+      commitState(appState, false);
+    }, 250);
+  }
+
+  function schedulePityCommit() {
+    clearTimeout(pityCommitTimer);
+    pityCommitTimer = setTimeout(() => {
+      pityCommitTimer = null;
+      commitState(appState, false);
+    }, 250);
   }
 
   function commitState(nextState, reRender = true) {
@@ -772,6 +879,8 @@
     if (closeBtn) closeBtn.setAttribute("aria-label", copy.closeLabel);
     const closeLbBtn = document.getElementById("btnCloseArtLightbox");
     if (closeLbBtn) closeLbBtn.setAttribute("aria-label", copy.closeLabel);
+    const closeConfirmBtn = document.getElementById("btnCloseConfirmModal");
+    if (closeConfirmBtn) closeConfirmBtn.setAttribute("aria-label", copy.closeLabel);
 
     const syncDescEl = document.querySelector('[data-i18n="syncDesc"]');
     if (syncDescEl) syncDescEl.innerHTML = copy.syncDescHtml;
@@ -1684,8 +1793,28 @@
       });
       savedEl.querySelectorAll("[data-del-team]").forEach(btn => {
         btn.addEventListener("click", () => {
-          const nextTeams = saved.filter(x => x.id !== btn.dataset.delTeam);
-          commitState({ ...appState, customTeams: nextTeams });
+          const teamId = btn.dataset.delTeam;
+          const currentTeams = Array.isArray(appState.customTeams) ? appState.customTeams : [];
+          const removedIdx = currentTeams.findIndex(x => x.id === teamId);
+          if (removedIdx === -1) return;
+          const removedTeam = currentTeams[removedIdx];
+          const nextTeams = currentTeams.filter(x => x.id !== teamId);
+          commitState({ ...appState, customTeams: nextTeams }, false);
+          renderTeamBuilder();
+          renderSyncSummary();
+          showToast(copy.toastTeamDeleted, {
+            duration: 6000,
+            onUndo: () => {
+              const restored = Array.isArray(appState.customTeams) ? [...appState.customTeams] : [];
+              if (!restored.some(x => x.id === removedTeam.id)) {
+                restored.splice(Math.min(removedIdx, restored.length), 0, removedTeam);
+              }
+              commitState({ ...appState, customTeams: restored }, false);
+              renderTeamBuilder();
+              renderSyncSummary();
+              showToast(copy.toastUndoDone);
+            }
+          });
         });
       });
     }
@@ -1862,7 +1991,7 @@
         if (cur.has(code)) cur.delete(code);
         else cur.add(code);
         appState.claimedCodes = Array.from(cur);
-        commitState(appState);
+        commitState(appState, false);
         renderCodesSection();
       });
     });
@@ -1922,9 +2051,9 @@
     const barEl = document.getElementById("spPityProgressBar");
     const softMark = document.getElementById("spPitySoftMark");
 
-    if (nameEl) nameEl.textContent = bMeta.name || activeBannerType;
-    if (featEl) featEl.textContent = bMeta.featuredCurrent || "";
-    if (noteEl) noteEl.textContent = bMeta.note || "";
+    if (nameEl) nameEl.textContent = (spLang === "en" && bMeta.nameEn) ? bMeta.nameEn : (bMeta.name || activeBannerType);
+    if (featEl) featEl.textContent = (spLang === "en" && bMeta.featuredCurrentEn) ? bMeta.featuredCurrentEn : (bMeta.featuredCurrent || "");
+    if (noteEl) noteEl.textContent = (spLang === "en" && bMeta.noteEn) ? bMeta.noteEn : (bMeta.note || "");
     if (pityInp && document.activeElement !== pityInp) pityInp.value = String(bState.pity || 0);
     if (guarWrap) guarWrap.style.display = isRep ? "inline-flex" : "none";
     if (guarChk) guarChk.checked = Boolean(bState.guaranteed);
@@ -1971,10 +2100,25 @@
         histEl.querySelectorAll("[data-sp-del-pull]").forEach(btn => {
           btn.addEventListener("click", () => {
             const idx = parseInt(btn.dataset.spDelPull, 10);
-            if (!appState.banners[activeBannerType]) return;
-            appState.banners[activeBannerType].history.splice(idx, 1);
-            commitState(appState);
+            const bannerKey = activeBannerType;
+            const targetBanner = appState.banners[bannerKey];
+            if (!targetBanner || !Array.isArray(targetBanner.history) || idx < 0 || idx >= targetBanner.history.length) return;
+            const [removedItem] = targetBanner.history.splice(idx, 1);
+            commitState(appState, false);
             renderGachaCalculator();
+            showToast(copy.toastPullDeleted, {
+              duration: 6000,
+              onUndo: () => {
+                if (!appState.banners[bannerKey]) {
+                  appState.banners[bannerKey] = { pity: 0, guaranteed: false, totalPulls: 0, history: [] };
+                }
+                const hist = appState.banners[bannerKey].history;
+                hist.splice(Math.min(idx, hist.length), 0, removedItem);
+                commitState(appState, false);
+                renderGachaCalculator();
+                showToast(copy.toastUndoDone);
+              }
+            });
           });
         });
       }
@@ -2120,7 +2264,42 @@
     document.getElementById("btnToggleArtZoom")?.addEventListener("click", toggleZoom);
     document.getElementById("spArtLightboxImg")?.addEventListener("click", toggleZoom);
 
+    // Confirmation Modal events
+    document.getElementById("btnCloseConfirmModal")?.addEventListener("click", closeConfirmModal);
+    document.getElementById("btnSpConfirmCancel")?.addEventListener("click", closeConfirmModal);
+    document.getElementById("btnSpConfirmOk")?.addEventListener("click", () => {
+      const fn = confirmCallback;
+      closeConfirmModal();
+      if (fn) fn();
+    });
+    document.getElementById("spConfirmModal")?.addEventListener("click", (e) => {
+      if (e.target.id === "spConfirmModal") closeConfirmModal();
+    });
+
     document.addEventListener("keydown", (e) => {
+      if (isConfirmModalOpen()) {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          closeConfirmModal();
+          return;
+        }
+        if (e.key === "Tab") {
+          const modal = document.getElementById("spConfirmModal");
+          const focusables = modal ? Array.from(modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')) : [];
+          if (focusables.length) {
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+          return;
+        }
+      }
       if (e.key !== "Escape") return;
       const lb = document.getElementById("spArtLightbox");
       if (lb && lb.classList.contains("open")) {
@@ -2204,8 +2383,17 @@
     document.getElementById("btnSpConnectDrive")?.addEventListener("click", () => SPDriveSync.connectGoogleDrive());
     document.getElementById("btnSpSyncNow")?.addEventListener("click", () => SPDriveSync.syncWithDrive(true).catch(() => {}));
     document.getElementById("btnSpDisconnectDrive")?.addEventListener("click", () => {
-      SPDriveSync.disconnectGoogleDrive();
-      showToast(T().toastDriveDisconnected);
+      const copy = T();
+      openConfirmModal({
+        title: copy.disconnectModalTitle,
+        body: copy.disconnectModalBody,
+        confirmLabel: copy.disconnectConfirmBtn,
+        cancelLabel: copy.cancelBtn,
+        onConfirm: () => {
+          SPDriveSync.disconnectGoogleDrive();
+          showToast(T().toastDriveDisconnected);
+        }
+      });
     });
     document.getElementById("chkSpAutoResolve")?.addEventListener("change", (e) => {
       SPDriveSync.setAutoResolveEnabled(e.target.checked);
@@ -2263,9 +2451,16 @@
       reader.readAsText(file);
     });
     document.getElementById("btnSpResetLocal")?.addEventListener("click", () => {
-      if (!window.confirm(T().toastResetConfirm)) return;
+      flushPendingGachaCommits();
+      const snapshot = JSON.parse(JSON.stringify(appState));
       commitState(SYNC.createDefaultState());
-      showToast(T().toastResetDone);
+      showToast(T().toastResetDone, {
+        duration: 6000,
+        onUndo: () => {
+          commitState(snapshot);
+          showToast(T().toastUndoDone);
+        }
+      });
     });
 
     // Codes & Gacha Calculator events
@@ -2292,11 +2487,19 @@
     });
 
     const bindResInput = (id, key) => {
-      document.getElementById(id)?.addEventListener("input", (e) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener("input", (e) => {
         if (!appState.resources) appState.resources = {};
         appState.resources[key] = Math.max(0, parseInt(e.target.value, 10) || 0);
-        commitState(appState);
         renderGachaCalculator();
+        scheduleResCommit();
+      });
+      el.addEventListener("change", () => {
+        flushPendingGachaCommits();
+      });
+      el.addEventListener("blur", () => {
+        flushPendingGachaCommits();
       });
     };
     bindResInput("inputSpCrystals", "reactorCrystals");
@@ -2310,29 +2513,58 @@
       });
     });
 
-    const setBannerPity = (val) => {
+    const setBannerPity = (val, debounce = false) => {
       const maxCap = activeBannerType === "repertoire" ? 100 : 80;
       if (!appState.banners[activeBannerType]) {
         appState.banners[activeBannerType] = { pity: 0, guaranteed: false, totalPulls: 0, history: [] };
       }
       appState.banners[activeBannerType].pity = Math.max(0, Math.min(maxCap, parseInt(val, 10) || 0));
-      commitState(appState);
       renderGachaCalculator();
+      if (debounce) {
+        schedulePityCommit();
+      } else {
+        clearTimeout(pityCommitTimer);
+        pityCommitTimer = null;
+        commitState(appState, false);
+      }
     };
-    document.getElementById("inputSpBannerPity")?.addEventListener("input", (e) => setBannerPity(e.target.value));
+    const pityInputEl = document.getElementById("inputSpBannerPity");
+    pityInputEl?.addEventListener("input", (e) => setBannerPity(e.target.value, true));
+    pityInputEl?.addEventListener("change", flushPendingGachaCommits);
+    pityInputEl?.addEventListener("blur", flushPendingGachaCommits);
+    window.addEventListener("beforeunload", flushPendingGachaCommits);
+
     document.querySelectorAll("[data-sp-pity-delta]").forEach(btn => {
       btn.addEventListener("click", () => {
         const cur = (appState.banners[activeBannerType] && appState.banners[activeBannerType].pity) || 0;
-        setBannerPity(cur + (parseInt(btn.dataset.spPityDelta, 10) || 0));
+        setBannerPity(cur + (parseInt(btn.dataset.spPityDelta, 10) || 0), false);
       });
     });
-    document.getElementById("btnSpPityReset")?.addEventListener("click", () => setBannerPity(0));
+    document.getElementById("btnSpPityReset")?.addEventListener("click", () => {
+      const bannerKey = activeBannerType;
+      const prevPity = (appState.banners[bannerKey] && appState.banners[bannerKey].pity) || 0;
+      setBannerPity(0, false);
+      if (prevPity > 0) {
+        showToast(T().toastPityResetUndo, {
+          duration: 6000,
+          onUndo: () => {
+            if (!appState.banners[bannerKey]) {
+              appState.banners[bannerKey] = { pity: 0, guaranteed: false, totalPulls: 0, history: [] };
+            }
+            appState.banners[bannerKey].pity = prevPity;
+            commitState(appState, false);
+            renderGachaCalculator();
+            showToast(T().toastUndoDone);
+          }
+        });
+      }
+    });
     document.getElementById("chkSpBannerGuaranteed")?.addEventListener("change", (e) => {
       if (!appState.banners[activeBannerType]) {
         appState.banners[activeBannerType] = { pity: 0, guaranteed: false, totalPulls: 0, history: [] };
       }
       appState.banners[activeBannerType].guaranteed = Boolean(e.target.checked);
-      commitState(appState);
+      commitState(appState, false);
       renderGachaCalculator();
     });
 
@@ -2360,7 +2592,7 @@
       if (activeBannerType === "repertoire") b.guaranteed = !won;
       if (nameInp) nameInp.value = "";
       if (pityInp) pityInp.value = "";
-      commitState(appState);
+      commitState(appState, false);
       renderGachaCalculator();
       showToast(copy.toastPullAdded);
     });
@@ -2372,8 +2604,7 @@
       renderDriveStatus(status, message);
       if (status === "synced") {
         appState = loadState();
-        renderRoster();
-        renderSyncSummary();
+        renderAll();
         if (modalCharId) openBuildModal(modalCharId, false);
       }
     });

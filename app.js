@@ -302,6 +302,7 @@ const state = {
   selectedElement: "ALL",
   selectedRole: "ALL",
   searchQuery: "",
+  tcVisibleCount: 24,
   autoResolveConflict: true,
   lastSyncTime: getSpiriflyStorage("last_sync", formatNow()),
   driveLinked: getSpiriflyStorage("drive_linked") === "true",
@@ -478,6 +479,124 @@ function showSynthToast(msg) {
   showSynthToast._timer = setTimeout(() => {
     el.style.display = "none";
   }, 4500);
+}
+
+/**
+ * Helper de diálogos in-app accesibles (reemplaza alert/confirm/prompt nativos).
+ */
+function openInAppDialog({ title = "Spirifly", message = "", mode = "alert", defaultValue = "", placeholder = "", inputMode = "", confirmText = "Aceptar", cancelText = "Cancelar" } = {}) {
+  return new Promise((resolve) => {
+    const prevFocus = document.activeElement;
+    const backdrop = document.createElement("div");
+    backdrop.className = "sp-dialog-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+
+    const box = document.createElement("div");
+    box.className = "sp-dialog-box";
+
+    const h = document.createElement("h3");
+    h.className = "sp-dialog-title";
+    h.textContent = title;
+    box.appendChild(h);
+
+    const p = document.createElement("p");
+    p.className = "sp-dialog-msg";
+    p.textContent = message;
+    box.appendChild(p);
+
+    let inputEl = null;
+    if (mode === "prompt") {
+      inputEl = document.createElement("input");
+      inputEl.type = "text";
+      inputEl.className = "input-field sp-dialog-input";
+      inputEl.value = defaultValue == null ? "" : String(defaultValue);
+      if (placeholder) inputEl.placeholder = placeholder;
+      if (inputMode) inputEl.setAttribute("inputmode", inputMode);
+      box.appendChild(inputEl);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "sp-dialog-actions";
+
+    const cleanup = (val) => {
+      document.removeEventListener("keydown", onKey, true);
+      backdrop.remove();
+      if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === "function") {
+        prevFocus.focus({ preventScroll: true });
+      }
+      resolve(val);
+    };
+
+    const onKey = (ev) => {
+      if (ev.key === "Escape") {
+        ev.preventDefault();
+        ev.stopPropagation();
+        cleanup(mode === "prompt" ? null : false);
+      } else if (ev.key === "Enter" && mode === "prompt" && ev.target === inputEl) {
+        ev.preventDefault();
+        cleanup(inputEl.value);
+      }
+    };
+
+    if (mode === "confirm" || mode === "prompt") {
+      const btnCancel = document.createElement("button");
+      btnCancel.type = "button";
+      btnCancel.className = "action-btn secondary btn-sm";
+      btnCancel.textContent = cancelText;
+      btnCancel.addEventListener("click", () => cleanup(mode === "prompt" ? null : false));
+      actions.appendChild(btnCancel);
+    }
+
+    const btnOk = document.createElement("button");
+    btnOk.type = "button";
+    btnOk.className = "action-btn btn-sm";
+    btnOk.textContent = confirmText;
+    btnOk.addEventListener("click", () => {
+      if (mode === "prompt") cleanup(inputEl.value);
+      else cleanup(true);
+    });
+    actions.appendChild(btnOk);
+
+    box.appendChild(actions);
+    backdrop.appendChild(box);
+    backdrop.addEventListener("click", (ev) => {
+      if (ev.target === backdrop) cleanup(mode === "prompt" ? null : false);
+    });
+
+    document.body.appendChild(backdrop);
+    document.addEventListener("keydown", onKey, true);
+    if (inputEl) {
+      inputEl.focus({ preventScroll: true });
+      inputEl.select();
+    } else {
+      btnOk.focus({ preventScroll: true });
+    }
+  });
+}
+
+function spDialogAlert(message, title = "Spirifly") {
+  return openInAppDialog({ title, message, mode: "alert", confirmText: "Entendido" });
+}
+function spDialogConfirm(message, title = "Confirmar acción", confirmText = "Confirmar", cancelText = "Cancelar") {
+  return openInAppDialog({ title, message, mode: "confirm", confirmText, cancelText });
+}
+function spDialogPrompt(message, defaultValue = "", { title = "Spirifly", placeholder = "", inputMode = "", confirmText = "Guardar", cancelText = "Cancelar" } = {}) {
+  return openInAppDialog({ title, message, mode: "prompt", defaultValue, placeholder, inputMode, confirmText, cancelText });
+}
+
+function populateWishManualCharDatalist() {
+  const list = document.getElementById("wishManualCharList");
+  if (!list || list.children.length > 0) return;
+  if (typeof REAL_CHARACTERS === "undefined" || !REAL_CHARACTERS) return;
+  const names = Object.keys(REAL_CHARACTERS).sort((a, b) => a.localeCompare(b));
+  const frag = document.createDocumentFragment();
+  names.forEach((name) => {
+    const opt = document.createElement("option");
+    opt.value = name;
+    frag.appendChild(opt);
+  });
+  list.appendChild(frag);
 }
 
 /**
@@ -836,11 +955,47 @@ function ensureBuildsBundlesLoaded() {
   return _buildsBundlePromise;
 }
 
+function showDiscreteLangToast(msg) {
+  let toast = document.getElementById("spiriflyGlobalToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "spiriflyGlobalToast";
+    toast.className = "spirifly-global-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.classList.add("visible");
+  clearTimeout(showDiscreteLangToast._timer);
+  showDiscreteLangToast._timer = setTimeout(() => {
+    toast.classList.remove("visible");
+  }, 2500);
+}
+
 function ensureI18nDictionaryLoaded() {
   if (typeof window !== "undefined" && typeof window.getWeaponTranslatedName === "function") {
     return Promise.resolve();
   }
-  return loadScriptOnce("i18n_dictionary.js?v=2.10.13");
+  const langSelect = document.getElementById("langSelect");
+  const loadingLabels = {
+    es: "Cargando traducciones...",
+    en: "Loading translations...",
+    pt: "Carregando traduções...",
+    ja: "翻訳を読み込み中...",
+    ko: "번역을 불러오는 중..."
+  };
+  if (langSelect) {
+    langSelect.disabled = true;
+    langSelect.setAttribute("aria-busy", "true");
+  }
+  showDiscreteLangToast(loadingLabels[state.lang] || loadingLabels.es);
+  return loadScriptOnce("i18n_dictionary.js?v=2.10.13").finally(() => {
+    if (langSelect) {
+      langSelect.disabled = false;
+      langSelect.removeAttribute("aria-busy");
+    }
+  });
 }
 
 async function ensureAndRenderTheoryTab() {
@@ -861,7 +1016,14 @@ async function ensureAndRenderTheoryTab() {
     await Promise.all(tasks);
   } catch (err) {
     if (container && !hasBuildsDataLoaded()) {
-      container.innerHTML = `<p style="color:#fca5a5;padding:1.25rem;text-align:center;">No se pudieron cargar las builds. Verifica tu conexión e inténtalo nuevamente.</p>`;
+      const errMsg = {
+        es: "No se pudieron cargar las builds. Verifica tu conexión e inténtalo nuevamente.",
+        en: "Could not load builds. Please check your connection and try again.",
+        pt: "Não foi possível carregar as builds. Verifique sua conexão e tente novamente.",
+        ja: "ビルドデータを読み込めませんでした。接続を確認して再試行してください。",
+        ko: "빌드를 불러오지 못했습니다. 연결을 확인하고 다시 시도해 주세요."
+      };
+      container.innerHTML = `<p style="color:#fca5a5;padding:1.25rem;text-align:center;">${escapeHtml(errMsg[state.lang] || errMsg.es)}</p>`;
     }
     return;
   }
@@ -961,7 +1123,9 @@ function initApp() {
 
   // Sincronizar estado visual de navegación inicial sin parpadeos
   document.querySelectorAll(".nav-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.tab === state.activeTab);
+    const isAct = b.dataset.tab === state.activeTab;
+    b.classList.toggle("active", isAct);
+    b.setAttribute("aria-selected", String(isAct));
   });
   document.querySelectorAll(".tool-section").forEach((sec) => {
     sec.classList.toggle("active", sec.id === `sec-${state.activeTab}`);
@@ -978,8 +1142,12 @@ function initApp() {
         history.replaceState(null, null, `#${state.activeTab}`);
       }
       document.documentElement.setAttribute("data-active-tab", state.activeTab);
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => {
+        b.classList.remove("active");
+        b.setAttribute("aria-selected", "false");
+      });
       btn.classList.add("active");
+      btn.setAttribute("aria-selected", "true");
       document.querySelectorAll(".tool-section").forEach((sec) => {
         sec.classList.toggle("active", sec.id === `sec-${state.activeTab}`);
       });
@@ -1092,11 +1260,20 @@ function initApp() {
 
   // Modal de Donaciones
   const donateModal = document.getElementById("seelieDonateModal");
+  let donatePrevFocus = null;
   const openDonateModal = () => {
-    if (donateModal) donateModal.classList.add("open");
+    if (!donateModal) return;
+    donatePrevFocus = document.activeElement;
+    donateModal.classList.add("open");
+    const closeBtn = document.getElementById("btnCloseDonateModal");
+    if (closeBtn) closeBtn.focus({ preventScroll: true });
   };
   const closeDonateModal = () => {
-    if (donateModal) donateModal.classList.remove("open");
+    if (!donateModal) return;
+    donateModal.classList.remove("open");
+    if (donatePrevFocus && donatePrevFocus.isConnected && typeof donatePrevFocus.focus === "function") {
+      donatePrevFocus.focus({ preventScroll: true });
+    }
   };
   const btnOpenDonate = document.getElementById("btnOpenDonateModal");
   if (btnOpenDonate) btnOpenDonate.addEventListener("click", openDonateModal);
@@ -1114,6 +1291,37 @@ function initApp() {
       if (e.target === donateModal) closeDonateModal();
     });
   }
+
+  // Listener global Escape: cierra el modal superior activo y restaura foco
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    if (document.querySelector(".sp-dialog-backdrop")) return;
+    const openPicker = document.getElementById("rotVisualPickerModal");
+    if (openPicker && openPicker.style.display && openPicker.style.display !== "none") {
+      const closePicker = document.getElementById("btnRotPickerClose");
+      if (closePicker) closePicker.click();
+      return;
+    }
+    const openModals = Array.from(document.querySelectorAll(".seelie-modal-backdrop.open"));
+    if (openModals.length === 0) return;
+    const topModal = openModals[openModals.length - 1];
+    if (topModal.id === "modalInteractiveTutorial") return;
+    if (topModal.id === "modalSyncConflict") {
+      const cancelBtn = document.getElementById("btnConflictCancel");
+      if (cancelBtn && !cancelBtn.disabled) cancelBtn.click();
+      return;
+    }
+    if (topModal.id === "seelieDonateModal") {
+      closeDonateModal();
+      return;
+    }
+    const closeBtn = topModal.querySelector(".seelie-modal-close, [data-modal-close]");
+    if (closeBtn) {
+      closeBtn.click();
+    } else {
+      topModal.classList.remove("open");
+    }
+  });
 
   // Controles de la Vista Principal de Personajes y Modales Seelie.me
   initSeelieCharacterSystem();
@@ -1151,22 +1359,30 @@ function initApp() {
 
   document.getElementById("tcSearch").addEventListener("input", (e) => {
     state.searchQuery = e.target.value.trim().toLowerCase();
+    state.tcVisibleCount = 24;
     renderTheorycraft();
   });
 
   // Wish Counter events
   initWishCounterEvents();
   initWishBannerSync();
+  populateWishManualCharDatalist();
   if (hasBuildsDataLoaded()) {
     initTheoryRotations();
   }
 
-  // Google Drive Sync toggle
-  document.getElementById("toggleConflictSwitch").addEventListener("click", () => {
-    state.autoResolveConflict = !state.autoResolveConflict;
-    document.getElementById("conflictSwitchPill").classList.toggle("off", !state.autoResolveConflict);
-    triggerDriveSyncStamp();
-  });
+  // Google Drive Sync toggle (button role="switch" aria-checked)
+  const conflictSwitchEl = document.getElementById("toggleConflictSwitch");
+  if (conflictSwitchEl) {
+    conflictSwitchEl.setAttribute("aria-checked", String(Boolean(state.autoResolveConflict)));
+    conflictSwitchEl.addEventListener("click", () => {
+      state.autoResolveConflict = !state.autoResolveConflict;
+      conflictSwitchEl.setAttribute("aria-checked", String(state.autoResolveConflict));
+      const pill = document.getElementById("conflictSwitchPill");
+      if (pill) pill.classList.toggle("off", !state.autoResolveConflict);
+      triggerDriveSyncStamp();
+    });
+  }
 
   // Profile Manager events
   initProfileManagerEvents();
@@ -1678,16 +1894,100 @@ function applyStaticTranslations(t) {
   }
   setTextIfPresent("linkWishLootbarText", lb.cta);
   setTextIfPresent("linkWishLootbarSr", lb.newTabSr);
+  const guideCount = Object.keys(typeof REAL_CHARACTERS !== "undefined" && REAL_CHARACTERS ? REAL_CHARACTERS : {}).length || 131;
+
   const theoryCatalogLink = document.getElementById("linkTheoryGuidesCatalog");
   if (theoryCatalogLink) {
     const catMap = {
-      es: "Explorar las 42 guías detalladas →",
-      en: "Explore all 42 detailed guides →",
-      pt: "Explorar os 42 guias detalhados →",
-      ja: "42件の詳細ガイドを見る →",
-      ko: "42개 상세 가이드 보기 →"
+      es: `Explorar las ${guideCount} guías detalladas →`,
+      en: `Explore all ${guideCount} detailed guides →`,
+      pt: `Explorar os ${guideCount} guias detalhados →`,
+      ja: `${guideCount}件の詳細ガイドを見る →`,
+      ko: `${guideCount}개 상세 가이드 보기 →`
     };
     theoryCatalogLink.textContent = catMap[state.lang] || catMap.es;
+  }
+
+  const buildsCatalogPill = document.getElementById("linkBuildsCatalog");
+  if (buildsCatalogPill) {
+    const pillMap = {
+      es: { txt: "Builds Meta", title: "Catálogo de guías y builds" },
+      en: { txt: "Meta Builds", title: "Guides & builds catalog" },
+      pt: { txt: "Builds Meta", title: "Catálogo de guias e builds" },
+      ja: { txt: "ビルド一覧", title: "キャラクターガイド・ビルド一覧" },
+      ko: { txt: "메타 빌드", title: "캐릭터 가이드 및 빌드 목록" }
+    };
+    const p = pillMap[state.lang] || pillMap.es;
+    const sp = buildsCatalogPill.querySelector("span");
+    if (sp) sp.textContent = p.txt;
+    buildsCatalogPill.title = p.title;
+  }
+
+  const siteIntroEl = document.getElementById("siteIntroText");
+  if (siteIntroEl) {
+    const introMap = {
+      es: '1. Elige tus personajes o armas &rarr; 2. Revisa qué dominios tocan hoy en Farmeo &rarr; 3. Toca cualquier icono de material para actualizar tu inventario al instante. Sin cuenta obligatoria (respaldo opcional en Google Drive). <a href="/guide">Guía completa</a> &middot; <a href="/personajes/">Catálogo de Builds</a>.',
+      en: '1. Pick your characters or weapons &rarr; 2. Check today\'s open domains in Farming &rarr; 3. Tap any material icon to update your inventory instantly. No account required (optional Google Drive backup). <a href="/guide">Full guide</a> &middot; <a href="/en/characters/">Builds catalog</a>.',
+      pt: '1. Escolha seus personagens ou armas &rarr; 2. Veja quais domínios abrem hoje em Farmeo &rarr; 3. Toque em qualquer ícone de material para atualizar o inventário na hora. Sem conta obrigatória (backup opcional no Google Drive). <a href="/guide">Guia completo</a> &middot; <a href="/pt/personagens/">Catálogo de Builds</a>.',
+      ja: '1. キャラや武器を選択 &rarr; 2. ファーミングで今日の秘境を確認 &rarr; 3. 素材アイコンをタップして在庫を即時更新。アカウント不要（Google ドライブ連携は任意）。 <a href="/guide">詳細ガイド</a> &middot; <a href="/en/characters/">ビルド一覧</a>。',
+      ko: '1. 캐릭터나 무기 선택 &rarr; 2. 파밍에서 오늘 열린 비경 확인 &rarr; 3. 재료 아이콘을 눌러 인벤토리를 즉시 업데이트. 계정 불필요(Google Drive 백업 선택). <a href="/guide">전체 가이드</a> &middot; <a href="/en/characters/">빌드 목록</a>.'
+    };
+    siteIntroEl.innerHTML = introMap[state.lang] || introMap.es;
+  }
+
+  const kbMap = {
+    es: {
+      eyebrow: "Documentación Oficial del Hub",
+      title: "Mecánicas de Juego, Probabilidades y Optimización de Farmeo en Spirifly",
+      lead: "Spirifly reúne herramientas de cálculo determinista para planificar tu progreso en Genshin Impact. A continuación se desglosan las fórmulas matemáticas de probabilidad, la economía de resina y las mecánicas del meta actual (hasta la Versión 7.3) implementadas en nuestro motor.",
+      ctaText: "¿Buscas guías detalladas de equipamiento, artefactos y materiales para personajes específicos?",
+      ctaLink: `Explorar el Catálogo de ${guideCount} Guías y Builds del Meta 7.3 →`,
+      href: "/personajes/"
+    },
+    en: {
+      eyebrow: "Official Hub Documentation",
+      title: "Game Mechanics, Probabilities & Farming Optimization in Spirifly",
+      lead: "Spirifly brings together deterministic calculators to plan your Genshin Impact progress. Below are the pity math formulas, resin economy, and current meta mechanics (up to Version 7.3) powered by our engine.",
+      ctaText: "Looking for detailed gear, artifact, and material guides for specific characters?",
+      ctaLink: `Explore the Catalog of ${guideCount} Meta 7.3 Guides & Builds →`,
+      href: "/en/characters/"
+    },
+    pt: {
+      eyebrow: "Documentação Oficial do Hub",
+      title: "Mecânicas de Jogo, Probabilidades e Otimização de Farmeo no Spirifly",
+      lead: "O Spirifly reúne ferramentas de cálculo determinístico para planejar seu progresso em Genshin Impact. Abaixo estão as fórmulas de probabilidade, economia de resina e mecânicas do meta atual (até a Versão 7.3).",
+      ctaText: "Procurando guias detalhados de equipamentos, artefatos e materiais para personagens específicos?",
+      ctaLink: `Explorar o Catálogo de ${guideCount} Guias e Builds do Meta 7.3 →`,
+      href: "/pt/personagens/"
+    },
+    ja: {
+      eyebrow: "公式ハブドキュメント",
+      title: "Spiriflyのゲーム計算・祈願確率・育成最適化ガイド",
+      lead: "Spiriflyは原神の育成計画を立てるための決定論的計算ツールを集約しています。確率計算式、樹脂効率、Ver.7.3までの最新メタ仕様を解説します。",
+      ctaText: "キャラクター別の装備・聖遺物・育成素材の詳細ガイドをお探しですか？",
+      ctaLink: `${guideCount}件のMeta 7.3詳細ガイド＆ビルドを見る →`,
+      href: "/en/characters/"
+    },
+    ko: {
+      eyebrow: "공식 허브 문서",
+      title: "Spirifly 게임 메커니즘, 확률 및 파밍 최적화 가이드",
+      lead: "Spirifly는 원신 진행도를 계획하기 위한 결정론적 계산 도구를 제공합니다. 기원 확률 공식, 레진 경제 및 버전 7.3 메타 메커니즘을 확인해 보세요.",
+      ctaText: "특정 캐릭터의 장비, 성유물 및 육성 재료 상세 가이드를 찾고 계신가요?",
+      ctaLink: `${guideCount}개 메타 7.3 상세 가이드 & 빌드 보기 →`,
+      href: "/en/characters/"
+    }
+  };
+  const kb = kbMap[state.lang] || kbMap.es;
+  setTextIfPresent("seoKbEyebrow", kb.eyebrow);
+  setTextIfPresent("seoKbTitle", kb.title);
+  setTextIfPresent("seoKbLead", kb.lead);
+  setTextIfPresent("seoKbCtaText", kb.ctaText);
+  const kbLink = document.getElementById("seoKbCtaLink");
+  if (kbLink) {
+    kbLink.href = kb.href;
+    const sp = kbLink.querySelector("span");
+    if (sp) sp.textContent = kb.ctaLink;
+    else kbLink.textContent = kb.ctaLink;
   }
 }
 
@@ -2626,14 +2926,32 @@ function initSeelieCharacterSystem() {
 
   document.getElementById("btnCfgDeleteChar").addEventListener("click", () => {
     if (!state.cfgDraft) return;
+    const charKey = state.cfgDraft.key;
     const existingIdx = state.activePlans.findIndex(
-      (p) => p.kind === "character" && p.key === state.cfgDraft.key
+      (p) => p.kind === "character" && p.key === charKey
     );
+    let removedPlan = null;
     if (existingIdx !== -1) {
-      state.activePlans.splice(existingIdx, 1);
+      removedPlan = state.activePlans.splice(existingIdx, 1)[0];
       savePlansToStorage();
     }
     closeCharConfigModal(false);
+    if (removedPlan) {
+      const undoLabel = `Se quitó a ${charKey} del plan`;
+      const onUndo = () => {
+        const exists = state.activePlans.some((p) => p.kind === "character" && p.key === charKey);
+        if (!exists) {
+          state.activePlans.splice(Math.min(existingIdx, state.activePlans.length), 0, removedPlan);
+          savePlansToStorage();
+          if (typeof renderCharacterWeaponPlanner === "function") renderCharacterWeaponPlanner();
+        }
+      };
+      if (typeof window.showPlanUndoToast === "function") {
+        window.showPlanUndoToast(undoLabel, onUndo);
+      } else {
+        showSynthToast(`${escapeHtml(undoLabel)}.`);
+      }
+    }
   });
 
   document.getElementById("btnCfgToggleStar").addEventListener("click", () => {
@@ -3026,6 +3344,7 @@ function renderTheorycraftFilters() {
       }
       btn.addEventListener("click", () => {
         state.selectedElement = el.key;
+        state.tcVisibleCount = 24;
         renderTheorycraftFilters();
         renderTheorycraft();
       });
@@ -3049,6 +3368,7 @@ function renderTheorycraftFilters() {
       btn.textContent = r.label;
       btn.addEventListener("click", () => {
         state.selectedRole = r.key;
+        state.tcVisibleCount = 24;
         renderTheorycraftFilters();
         renderTheorycraft();
       });
@@ -3941,7 +4261,10 @@ function renderTheorycraft() {
     return;
   }
 
-  filtered.forEach((ch) => {
+  const visibleLimit = state.tcVisibleCount || 24;
+  const pageItems = filtered.slice(0, visibleLimit);
+
+  pageItems.forEach((ch) => {
     const cName = ch.name[state.lang] || ch.name.es || ch.name.en;
     const rawRole = typeof ch.role === "object" ? (ch.role[state.lang] || ch.role.es || ch.role.en) : ch.role;
     const cRole = trBuildStr(rawRole);
@@ -4232,6 +4555,29 @@ function renderTheorycraft() {
 
     container.appendChild(card);
   });
+
+  if (filtered.length > pageItems.length) {
+    const remaining = filtered.length - pageItems.length;
+    const moreLabels = {
+      es: { btn: `Mostrar más (${remaining} restantes)`, meta: `Mostrando ${pageItems.length} de ${filtered.length} personajes` },
+      en: { btn: `Show more (${remaining} remaining)`, meta: `Showing ${pageItems.length} of ${filtered.length} characters` },
+      pt: { btn: `Mostrar mais (${remaining} restantes)`, meta: `Mostrando ${pageItems.length} de ${filtered.length} personagens` },
+      ja: { btn: `さらに表示 (残り${remaining}人)`, meta: `${filtered.length}人中 ${pageItems.length}人を表示` },
+      ko: { btn: `더 보기 (${remaining}명 남음)`, meta: `총 ${filtered.length}명 중 ${pageItems.length}명 표시` }
+    };
+    const ml = moreLabels[state.lang] || moreLabels.es;
+    const wrap = document.createElement("div");
+    wrap.className = "tc-load-more-wrap";
+    wrap.innerHTML = `<span class="tc-load-more-meta">${escapeHtml(ml.meta)}</span><button type="button" class="action-btn secondary" id="btnTcLoadMore">${escapeHtml(ml.btn)}</button>`;
+    const loadMoreBtn = wrap.querySelector("#btnTcLoadMore");
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener("click", () => {
+        state.tcVisibleCount = (state.tcVisibleCount || 24) + 24;
+        renderTheorycraft();
+      });
+    }
+    container.appendChild(wrap);
+  }
 }
 
 function loadBuildIntoSimulator(charKey) {
@@ -5757,7 +6103,12 @@ async function handleWishUrlImport(inputId = "wishUrlInput", submitBtnId = "btnP
  */
 async function handleClearWishes() {
   const activeUid = state.activeWishUid || (typeof WishEngine !== "undefined" ? WishEngine.getActiveAccountUid() : "default");
-  const ok = confirm(`¿Deseas borrar todo el historial de deseos guardado para el UID ${activeUid}? Esta acción limpia tu historial local.`);
+  const ok = await spDialogConfirm(
+    `¿Deseas borrar todo el historial de deseos guardado para el UID ${activeUid}? Esta acción limpia tu historial local.`,
+    "Borrar historial de deseos",
+    "Borrar historial",
+    "Cancelar"
+  );
   if (!ok) return;
 
   if (typeof WishEngine !== "undefined") {
@@ -5796,14 +6147,41 @@ function handleFileUpload(e) {
 
 function processWishFile(file) {
   const msgEl = document.getElementById("importStatusMsg");
+  const progressWrapper = document.getElementById("importProgressWrapper");
+  const progressFill = document.getElementById("importProgressFill");
+  const progressText = document.getElementById("importProgressText");
+  const fileInput = document.getElementById("jsonFileInput");
   const fileName = (file.name || "").toLowerCase();
   const isExcel = fileName.endsWith(".xlsx") || fileName.endsWith(".xls");
   const isCsv = fileName.endsWith(".csv");
 
+  const setProgress = (pct, label) => {
+    if (progressWrapper) progressWrapper.style.display = "block";
+    if (progressFill) progressFill.style.width = `${pct}%`;
+    if (progressText && label) progressText.textContent = label;
+  };
+  const hideProgressAndResetInput = () => {
+    if (progressWrapper) progressWrapper.style.display = "none";
+    if (progressFill) progressFill.style.width = "0%";
+    if (fileInput) fileInput.value = "";
+  };
+
+  setProgress(20, `Leyendo ${file.name || "archivo"}...`);
+  if (msgEl) msgEl.textContent = "";
+
   const reader = new FileReader();
+
+  reader.onerror = () => {
+    if (msgEl) {
+      msgEl.style.color = "#f87171";
+      msgEl.textContent = "Error al leer el archivo seleccionado.";
+    }
+    hideProgressAndResetInput();
+  };
 
   reader.onload = async (ev) => {
     try {
+      setProgress(55, "Analizando tiradas del archivo...");
       if (typeof WishEngine === "undefined") {
         throw new Error("El motor de deseos (WishEngine) no está disponible.");
       }
@@ -5811,6 +6189,7 @@ function processWishFile(file) {
       let importedWishes = [];
       if (isExcel) {
         if (typeof window !== "undefined" && !window.XLSX && typeof require === "undefined") {
+          setProgress(40, "Cargando lector de Excel (.xlsx)...");
           await loadScriptOnce("xlsx.full.min.js");
         }
         importedWishes = WishEngine.importFromPaimonMoeXLSX(ev.target.result);
@@ -5825,6 +6204,7 @@ function processWishFile(file) {
         throw new Error("No se encontraron tiradas válidas en el archivo seleccionado.");
       }
 
+      setProgress(85, "Guardando y evitando duplicados...");
       let rawFileUid = importedWishes[0].uid;
       let fileUid = (rawFileUid && rawFileUid !== "Spirifly_User") ? String(rawFileUid) : (state.activeWishUid || "default");
       const existingForUid = (fileUid && fileUid !== "default") ? ((await WishEngine.loadWishesFromStorage(fileUid)) || []) : [];
@@ -5843,6 +6223,7 @@ function processWishFile(file) {
       syncActiveAccountServerFromUid(fileUid);
       await WishEngine.saveWishesToStorage(fileUid, state.rawWishes);
 
+      setProgress(100, "Importación completada.");
       if (msgEl) {
         msgEl.style.color = "#4ade80";
         if (mergeResult.addedCount > 0) {
@@ -5861,7 +6242,8 @@ function processWishFile(file) {
         msgEl.style.color = "#f87171";
         msgEl.textContent = "Error al procesar archivo: " + err.message;
       }
-      alert("Error al importar archivo de deseos: " + err.message);
+    } finally {
+      hideProgressAndResetInput();
     }
   };
 
@@ -5935,7 +6317,6 @@ async function handlePasteCsvImport() {
       msgEl.style.color = "#f87171";
       msgEl.textContent = "Error al procesar texto copiado: " + err.message;
     }
-    alert("Error al procesar texto de deseos: " + err.message);
   }
 }
 
@@ -6179,7 +6560,7 @@ function initFarmingEventsOnce() {
   // 2. Botón de Resina Concentrada
   const btnCond = document.getElementById("btnSeelieCondensedResin");
   if (btnCond) {
-    btnCond.addEventListener("click", () => {
+    btnCond.addEventListener("click", async () => {
       const cur = state.currentResin ?? 200;
       if (cur >= 60) {
         state.currentResin = Math.max(0, cur - 60);
@@ -6187,7 +6568,12 @@ function initFarmingEventsOnce() {
         triggerDriveSyncStamp();
         updateResinWidgetUI();
       } else {
-        const add60 = confirm(`Tienes ${cur} de Resina (se requieren 60 para concentrar).\n\n¿Deseas consumir 1 Resina Frágil para restaurar +60?`);
+        const add60 = await spDialogConfirm(
+          `Tienes ${cur} de Resina (se requieren 60 para concentrar).\n\n¿Deseas consumir 1 Resina Frágil para restaurar +60?`,
+          "Resina insuficiente",
+          "Usar +60 Resina",
+          "Cancelar"
+        );
         if (add60) {
           state.currentResin = Math.min(200, cur + 60);
           saveActiveAccountResin(state.currentResin, Date.now());
@@ -6201,8 +6587,12 @@ function initFarmingEventsOnce() {
   // 3. Botón de Configuración de Resina
   const btnSettings = document.getElementById("btnSeelieResinSettings");
   if (btnSettings) {
-    btnSettings.addEventListener("click", () => {
-      const input = prompt("Ingresa tu cantidad actual de Resina Original (0 a 200):", state.currentResin ?? 200);
+    btnSettings.addEventListener("click", async () => {
+      const input = await spDialogPrompt(
+        "Ingresa tu cantidad actual de Resina Original (0 a 200):",
+        String(state.currentResin ?? 200),
+        { title: "Configurar Resina Original", inputMode: "numeric", placeholder: "0 - 200" }
+      );
       if (input !== null) {
         const val = parseInt(input.trim(), 10);
         if (!isNaN(val)) {
@@ -8013,18 +8403,27 @@ async function handleRenameActiveProfileUid() {
   const currentUid = state.activeWishUid;
   const initialVal = (currentUid === "PaimonMoe_User" || currentUid === "Spirifly_User" || currentUid === "default") ? "" : currentUid;
 
-  const inputUid = prompt("Ingresa tu UID oficial de Genshin Impact (9 dígitos):", initialVal);
+  const inputUid = await spDialogPrompt(
+    "Ingresa tu UID oficial de Genshin Impact (9 dígitos):",
+    initialVal,
+    { title: "Asignar UID", inputMode: "numeric", placeholder: "Ej: 600000000" }
+  );
   if (!inputUid) return;
 
   const cleanUid = inputUid.trim();
   if (!/^\d{9,10}$/.test(cleanUid)) {
-    const ok = confirm(`El UID ingresado "${cleanUid}" no tiene el formato usual de 9 dígitos de Genshin Impact.\n\n¿Deseas guardarlo de todos modos?`);
+    const ok = await spDialogConfirm(
+      `El UID ingresado "${cleanUid}" no tiene el formato usual de 9 dígitos de Genshin Impact.\n\n¿Deseas guardarlo de todos modos?`,
+      "Formato de UID inusual",
+      "Guardar igual",
+      "Cancelar"
+    );
     if (!ok) return;
   }
 
   const newUid = await WishEngine.renameProfileUid(currentUid, cleanUid);
   await handleSwitchProfile(newUid);
-  alert(`Tu historial de deseos quedó asignado oficialmente a tu UID: ${newUid}`);
+  await spDialogAlert(`Tu historial de deseos quedó asignado oficialmente a tu UID: ${newUid}`, "UID actualizado");
 }
 
 async function handleCreateNewProfile() {
@@ -8032,7 +8431,7 @@ async function handleCreateNewProfile() {
   const uid = (uidInput ? uidInput.value : "").trim();
 
   if (!uid) {
-    alert("Por favor ingresa el UID numérico de la cuenta.");
+    await spDialogAlert("Por favor ingresa el UID numérico de la cuenta.", "UID requerido");
     return;
   }
 
@@ -8055,12 +8454,17 @@ async function handleDeleteActiveProfile() {
 
   const profiles = WishEngine.getStoredProfiles();
   if (profiles.length <= 1) {
-    alert("No puedes eliminar la única cuenta existente.");
+    await spDialogAlert("No puedes eliminar la única cuenta existente.", "Acción no permitida");
     return;
   }
 
   const activeUid = state.activeWishUid;
-  const ok = confirm(`¿Estás seguro de que deseas eliminar la cuenta con UID "${activeUid}" y todos sus deseos guardados?\n\nEsta acción no se puede deshacer.`);
+  const ok = await spDialogConfirm(
+    `¿Estás seguro de que deseas eliminar la cuenta con UID "${activeUid}" y todos sus deseos guardados?\n\nEsta acción no se puede deshacer.`,
+    "Eliminar cuenta",
+    "Eliminar",
+    "Cancelar"
+  );
   if (!ok) return;
 
   const remaining = await WishEngine.deleteProfile(activeUid);
@@ -9075,36 +9479,36 @@ function initTheoryRotations() {
             </div>
             <div class="rot-member-adv-grid">
               <div class="form-group">
-                <label>${escapeHtml(m.scalingKind)} Base</label>
-                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="scalingStat" value="${Math.round(m.scalingStat)}" step="10" min="0" />
+                <label for="rotStat_${idx}_scalingStat">${escapeHtml(m.scalingKind)} Base</label>
+                <input type="number" id="rotStat_${idx}_scalingStat" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="scalingStat" value="${Math.round(m.scalingStat)}" step="10" min="0" aria-label="Slot ${idx + 1} (${escapeHtml(m.name)}): ${escapeHtml(m.scalingKind)} Base" />
               </div>
               <div class="form-group">
-                <label>Maestría (EM)</label>
-                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="em" value="${Math.round(m.em)}" step="5" min="0" />
+                <label for="rotStat_${idx}_em">Maestría (EM)</label>
+                <input type="number" id="rotStat_${idx}_em" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="em" value="${Math.round(m.em)}" step="5" min="0" aria-label="Slot ${idx + 1} (${escapeHtml(m.name)}): Maestría (EM)" />
               </div>
               <div class="form-group">
-                <label>Prob. CRIT (%)</label>
-                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="critRate" value="${m.critRate}" step="1" min="0" max="100" />
+                <label for="rotStat_${idx}_critRate">Prob. CRIT (%)</label>
+                <input type="number" id="rotStat_${idx}_critRate" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="critRate" value="${m.critRate}" step="1" min="0" max="100" aria-label="Slot ${idx + 1} (${escapeHtml(m.name)}): Prob. CRIT (%)" />
               </div>
               <div class="form-group">
-                <label>Daño CRIT (%)</label>
-                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="critDmg" value="${m.critDmg}" step="2" min="0" max="500" />
+                <label for="rotStat_${idx}_critDmg">Daño CRIT (%)</label>
+                <input type="number" id="rotStat_${idx}_critDmg" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="critDmg" value="${m.critDmg}" step="2" min="0" max="500" aria-label="Slot ${idx + 1} (${escapeHtml(m.name)}): Daño CRIT (%)" />
               </div>
               <div class="form-group">
-                <label>Bono Daño (%)</label>
-                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="dmgBonusPct" value="${m.dmgBonusPct}" step="2" min="0" max="400" />
+                <label for="rotStat_${idx}_dmgBonusPct">Bono Daño (%)</label>
+                <input type="number" id="rotStat_${idx}_dmgBonusPct" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="dmgBonusPct" value="${m.dmgBonusPct}" step="2" min="0" max="400" aria-label="Slot ${idx + 1} (${escapeHtml(m.name)}): Bono Daño (%)" />
               </div>
               <div class="form-group">
-                <label>Recarga actual (%)</label>
-                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="currentErPct" value="${Math.round(m.currentErPct)}" step="5" min="100" max="400" />
+                <label for="rotStat_${idx}_currentErPct">Recarga actual (%)</label>
+                <input type="number" id="rotStat_${idx}_currentErPct" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="currentErPct" value="${Math.round(m.currentErPct)}" step="5" min="100" max="400" aria-label="Slot ${idx + 1} (${escapeHtml(m.name)}): Recarga actual (%)" />
               </div>
               <div class="form-group">
-                <label>Coste Q</label>
-                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="burstCost" value="${Math.round(m.burstCost)}" step="10" min="0" max="100" />
+                <label for="rotStat_${idx}_burstCost">Coste Q</label>
+                <input type="number" id="rotStat_${idx}_burstCost" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="burstCost" value="${Math.round(m.burstCost)}" step="10" min="0" max="100" aria-label="Slot ${idx + 1} (${escapeHtml(m.name)}): Coste Q" />
               </div>
               <div class="form-group">
-                <label>Bono Reac. (%)</label>
-                <input type="number" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="reactionBonusPct" value="${Math.round(m.reactionBonusPct)}" step="2" min="0" max="200" />
+                <label for="rotStat_${idx}_reactionBonusPct">Bono Reac. (%)</label>
+                <input type="number" id="rotStat_${idx}_reactionBonusPct" class="input-field rot-stat-inp" data-slot="${idx}" data-stat="reactionBonusPct" value="${Math.round(m.reactionBonusPct)}" step="2" min="0" max="200" aria-label="Slot ${idx + 1} (${escapeHtml(m.name)}): Bono Reac. (%)" />
               </div>
             </div>
           </details>
@@ -9792,19 +10196,5 @@ function initInteractiveTutorial() {
     if (e.key === "Escape") closeTutorial();
   });
 
-  // Requisito estricto: solo sale cuando detecte que NO hay una cuenta iniciada en Google ni un enlace directo activo
-  const isDriveLinked = getSpiriflyStorage("drive_linked") === "true";
-  const dismissedThisSession = sessionStorage.getItem("spirifly_tut_dismissed") === "true";
-  const hasDeepLink = (() => {
-    try {
-      const p = new URLSearchParams(window.location.search);
-      return p.has("plan") || p.has("build");
-    } catch (_) { return false; }
-  })();
-
-  if (!isDriveLinked && !dismissedThisSession && !hasDeepLink) {
-    setTimeout(() => {
-      openTutorial();
-    }, 450);
-  }
+  // Guía Rápida accesible bajo demanda desde #btnOpenTutorialModal (sin bloquear el landing inicial).
 }

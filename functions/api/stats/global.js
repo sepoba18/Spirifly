@@ -1,8 +1,17 @@
 const ALLOWED_GAMES = new Set(['genshin', 'silver_palace']);
 const BANNER_ID_RE = /^[a-z0-9_\-]{1,80}$/i;
 const PUBLIC_CACHE_HEADER = 'public, max-age=300, s-maxage=900, stale-while-revalidate=3600';
+const DEFAULT_BANNERS_LIMIT = 300;
+const MAX_BANNERS_LIMIT = 500;
+const MAX_BANNERS_OFFSET = 5000;
 
-function resolveAllowedOrigin(origin) {
+function isLocalhostCorsAllowed(env) {
+  return Boolean(
+    env && (env.ALLOW_LOCALHOST_CORS === 'true' || env.ENVIRONMENT === 'development')
+  );
+}
+
+function resolveAllowedOrigin(origin, env) {
   if (!origin) return 'https://spirifly.app';
   try {
     const u = new URL(origin);
@@ -11,18 +20,19 @@ function resolveAllowedOrigin(origin) {
       h === 'spirifly.app' ||
       h === 'www.spirifly.app' ||
       h === 'spirifly.pages.dev' ||
-      h.endsWith('.spirifly.pages.dev') ||
-      h === 'localhost' ||
-      h === '127.0.0.1'
+      h.endsWith('.spirifly.pages.dev')
     ) {
+      return origin;
+    }
+    if ((h === 'localhost' || h === '127.0.0.1') && isLocalhostCorsAllowed(env)) {
       return origin;
     }
   } catch {}
   return null;
 }
 
-function buildCorsHeaders(origin) {
-  const allow = resolveAllowedOrigin(origin);
+function buildCorsHeaders(origin, env) {
+  const allow = resolveAllowedOrigin(origin, env);
   if (!allow) return null;
   return {
     'Access-Control-Allow-Origin': allow,
@@ -30,6 +40,15 @@ function buildCorsHeaders(origin) {
     'Access-Control-Allow-Headers': 'Content-Type',
     'Vary': 'Origin'
   };
+}
+
+function parseBoundedIntParam(raw, defaultValue, min, max) {
+  if (raw === null || raw === '') return { value: defaultValue };
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) return { error: true };
+  const num = Number(trimmed);
+  if (!Number.isSafeInteger(num) || num < min || num > max) return { error: true };
+  return { value: num };
 }
 
 function jsonError(status, code, message, corsHeaders) {
@@ -87,7 +106,7 @@ function enrichAggregate(row) {
 export async function onRequest(context) {
   const { request } = context;
   const origin = request.headers.get('Origin');
-  const cors = buildCorsHeaders(origin);
+  const cors = buildCorsHeaders(origin, context.env);
   if (!cors) {
     return jsonError(403, 'FORBIDDEN_ORIGIN', 'Origen no autorizado.', { Vary: 'Origin' });
   }
@@ -123,8 +142,37 @@ export async function onRequest(context) {
     );
   }
 
-  try {
-    if (!bannerIdRaw) {
+  if (!bannerIdRaw) {
+    const limitRes = parseBoundedIntParam(
+      url.searchParams.get('limit'),
+      DEFAULT_BANNERS_LIMIT,
+      1,
+      MAX_BANNERS_LIMIT
+    );
+    if (limitRes.error) {
+      return jsonError(
+        400,
+        'INVALID_LIMIT',
+        `limit debe ser un entero entre 1 y ${MAX_BANNERS_LIMIT}.`,
+        cors
+      );
+    }
+    const offsetRes = parseBoundedIntParam(
+      url.searchParams.get('offset'),
+      0,
+      0,
+      MAX_BANNERS_OFFSET
+    );
+    if (offsetRes.error) {
+      return jsonError(
+        400,
+        'INVALID_OFFSET',
+        `offset debe ser un entero entre 0 y ${MAX_BANNERS_OFFSET}.`,
+        cors
+      );
+    }
+
+    try {
       const res = await db
         .prepare(
           `SELECT banner_id, contributors_count, total_pulls, five_star_count, four_star_count,
@@ -133,9 +181,9 @@ export async function onRequest(context) {
            FROM banner_aggregates
            WHERE game_id = ?
            ORDER BY updated_at DESC, total_pulls DESC
-           LIMIT 40`
+           LIMIT ? OFFSET ?`
         )
-        .bind(gameId)
+        .bind(gameId, limitRes.value, offsetRes.value)
         .all();
 
       const rows = res && Array.isArray(res.results) ? res.results : [];
@@ -156,6 +204,11 @@ export async function onRequest(context) {
           ok: true,
           available: true,
           game_id: gameId,
+          pagination: {
+            limit: limitRes.value,
+            offset: offsetRes.value,
+            returned: banners.length
+          },
           totals: {
             contributors_estimate: maxContributors,
             total_pulls: totalPulls,
@@ -165,7 +218,20 @@ export async function onRequest(context) {
         },
         { headers: { ...cors, 'Cache-Control': PUBLIC_CACHE_HEADER } }
       );
+    } catch (err) {
+      console.log(
+        JSON.stringify({
+          event: 'stats_global_error',
+          game_id: gameId,
+          banner_id: null,
+          message: err && err.message ? err.message : 'unknown'
+        })
+      );
+      return jsonError(500, 'DB_ERROR', 'No se pudieron consultar las estadísticas globales.', cors);
     }
+  }
+
+  try {
 
     const aggRow = await db
       .prepare(

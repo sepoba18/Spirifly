@@ -1662,7 +1662,10 @@
 
     const enemyLevel = Number(cfg.enemyLevel) || 100;
     const baseResPct = cfg.baseResPct !== undefined ? Number(cfg.baseResPct) : 10;
-    const pingMs = Math.max(0, Number(cfg.pingMs) || 60);
+    const rawPing = cfg.pingMs;
+    const pingMs = (rawPing === "" || rawPing == null || !Number.isFinite(Number(rawPing)))
+      ? 60
+      : Math.max(0, Number(rawPing));
     const extraBuffs = cfg.extraTeamBuffs || {};
 
     const resonances = detectElementalResonances(members);
@@ -1966,23 +1969,56 @@
       };
     });
 
-    // Ventanas visuales de buffs activos para el timeline
+    // Ventanas visuales de buffs: derivadas de los timestamps reales de soporte/equipo cuando existen; si son globales se etiquetan como "Aprox."
     const buffWindows = [];
+    const safeTotalDur = Math.max(1, totalDurationSec);
+    const supportSteps = timelineSteps.filter(function (st) {
+      const m = members[st.memberIndex];
+      return m && m.role !== 'main_dps' && (st.talentSlot === 'skill' || st.talentSlot === 'burst');
+    });
+    const toPctRange = function (startSec, endSec) {
+      const startPct = Math.max(0, Math.min(92, Math.round((startSec / safeTotalDur) * 100)));
+      const endPct = Math.max(startPct + 8, Math.min(100, Math.round((endSec / safeTotalDur) * 100)));
+      return { startPct: startPct, widthPct: Math.max(8, endPct - startPct) };
+    };
+    const buildWindow = function (label, stepsMatch, fallbackStartSec, fallbackDurSec, color) {
+      if (stepsMatch.length > 0) {
+        const firstStep = stepsMatch[0];
+        const lastStep = stepsMatch[stepsMatch.length - 1];
+        const span = toPctRange(firstStep.startSec, Math.max(lastStep.endSec, firstStep.startSec + fallbackDurSec));
+        buffWindows.push({ label: `${label} (Aprox.)`, startPct: span.startPct, widthPct: span.widthPct, color: color, approx: true });
+      } else {
+        const span = toPctRange(fallbackStartSec, fallbackStartSec + fallbackDurSec);
+        buffWindows.push({ label: `${label} (Aprox.)`, startPct: span.startPct, widthPct: span.widthPct, color: color, approx: true });
+      }
+    };
     if (teamBuffs.resShredPct > 0) {
-      buffWindows.push({ label: `RES -${Math.round(teamBuffs.resShredPct)}%`, startPct: 12, widthPct: 76, color: '#14b8a6' });
+      const shredSteps = supportSteps.filter(function (st) {
+        return /anemo|geo|res|shred|sombra|vv|xilonen|zhongli|chevreuse/i.test(`${st.element} ${st.label} ${st.buffNote || ''}`);
+      });
+      buildWindow(`RES -${Math.round(teamBuffs.resShredPct)}%`, shredSteps, 0, Math.min(safeTotalDur, 10), '#14b8a6');
     }
     if (teamBuffs.dmgBonusPct > 0) {
-      buffWindows.push({ label: `Bono Daño +${Math.round(teamBuffs.dmgBonusPct)}%`, startPct: 18, widthPct: 74, color: '#3b82f6' });
+      const dmgSteps = supportSteps.filter(function (st) {
+        return st.talentSlot === 'burst' || /bono|dmg|fanfare|scroll|furina|kazuha|xilonen|citlali/i.test(`${st.label} ${st.buffNote || ''}`);
+      });
+      buildWindow(`Bono Daño +${Math.round(teamBuffs.dmgBonusPct)}%`, dmgSteps, safeTotalDur * 0.12, Math.min(safeTotalDur, 12), '#3b82f6');
     }
     if (teamBuffs.atkPct > 0 || teamBuffs.flatAtk > 0) {
       const atkTxt = [
         teamBuffs.atkPct > 0 ? `+${Math.round(teamBuffs.atkPct)}% ATQ` : '',
         teamBuffs.flatAtk > 0 ? `+${Math.round(teamBuffs.flatAtk)} ATQ` : ''
       ].filter(Boolean).join(' ');
-      buffWindows.push({ label: atkTxt, startPct: 24, widthPct: 68, color: '#f59e0b' });
+      const atkSteps = supportSteps.filter(function (st) {
+        return /atq|atk|bennett|noblesse|sara|iansan|ttds|cazador/i.test(`${st.label} ${st.buffNote || ''} ${st.memberName}`);
+      });
+      buildWindow(atkTxt, atkSteps, safeTotalDur * 0.2, Math.min(safeTotalDur, 12), '#f59e0b');
     }
     if (teamBuffs.em > 0) {
-      buffWindows.push({ label: `+${Math.round(teamBuffs.em)} EM`, startPct: 10, widthPct: 80, color: '#22c55e' });
+      const emSteps = supportSteps.filter(function (st) {
+        return /dendro|em|maestr|nahida|sucrose|instructor|c2|citlali/i.test(`${st.element} ${st.label} ${st.buffNote || ''}`);
+      });
+      buildWindow(`+${Math.round(teamBuffs.em)} EM`, emSteps, safeTotalDur * 0.08, Math.min(safeTotalDur, 12), '#22c55e');
     }
 
     const result = {

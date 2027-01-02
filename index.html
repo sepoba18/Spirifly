@@ -193,8 +193,19 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       flex-wrap: wrap;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       -ms-overflow-style: none;
+    }
+    @media (max-width: 768px) {
+      .stepper-nav {
+        flex-wrap: nowrap;
+        padding: 0.55rem 0.75rem;
+      }
+      .step-chip {
+        flex-shrink: 0;
+        min-height: 36px;
+      }
     }
     .stepper-nav::-webkit-scrollbar { display: none; width: 0; height: 0; }
 
@@ -259,8 +270,13 @@
     }
     .tutorial-feature-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 0.85rem;
+    }
+    @media (max-width: 600px) {
+      .tutorial-feature-grid {
+        grid-template-columns: 1fr;
+      }
     }
     .tutorial-feature-card {
       background: rgba(255, 255, 255, 0.03);
@@ -416,27 +432,27 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
-        <div class="brand">
+        <a href="/" class="brand" aria-label="Spirifly — Inicio">
           <div class="brand-logo-wrap">
-            <img src="assets/ui/logo_spirifly.jpg" alt="Spirifly Logo" width="34" height="34" class="brand-logo-img" style="border-radius:8px;box-shadow:0 0 12px rgba(255,140,66,0.4);" />
+            <img src="assets/ui/logo_spirifly.webp" alt="Spirifly Logo" width="34" height="34" class="brand-logo-img" style="border-radius:8px;box-shadow:0 0 12px rgba(255,140,66,0.4);" />
           </div>
           <div class="brand-text">
             <span class="brand-title">Spirifly</span>
           </div>
-        </div>
+        </a>
         <div class="game-switcher" role="navigation" aria-label="Cambiar juego">
           <a href="/" class="game-switch-link active">Genshin Impact</a>
           <a href="/silver-palace/" class="game-switch-link">Silver Palace</a>
         </div>
       </div>
 
-      <nav class="nav-tabs">
-        <button class="nav-btn" data-tab="planner" id="navPlanner">Personajes y Armas</button>
-        <button class="nav-btn" data-tab="farming" id="navFarming">Farmeo</button>
-        <button class="nav-btn" data-tab="inventory" id="navInventory">Inventario</button>
-        <button class="nav-btn" data-tab="wishes" id="navWishes">Contador de Deseos</button>
-        <button class="nav-btn" data-tab="theory" id="navTheory">Builds</button>
-        <button class="nav-btn" data-tab="sync" id="navSync">Configuración</button>
+      <nav class="nav-tabs" role="tablist" aria-label="Secciones principales de Spirifly">
+        <button type="button" class="nav-btn" role="tab" aria-selected="false" data-tab="planner" id="navPlanner">Personajes y Armas</button>
+        <button type="button" class="nav-btn" role="tab" aria-selected="false" data-tab="farming" id="navFarming">Farmeo</button>
+        <button type="button" class="nav-btn" role="tab" aria-selected="false" data-tab="inventory" id="navInventory">Inventario</button>
+        <button type="button" class="nav-btn" role="tab" aria-selected="false" data-tab="wishes" id="navWishes">Contador de Deseos</button>
+        <button type="button" class="nav-btn" role="tab" aria-selected="false" data-tab="theory" id="navTheory">Builds</button>
+        <button type="button" class="nav-btn" role="tab" aria-selected="false" data-tab="sync" id="navSync">Configuración</button>
       </nav>
 
       <div class="controls-right">
@@ -467,7 +483,7 @@
       <h1 id="heroTitle">Ecosistema Integral Genshin Impact: Personajes, Inventario Inteligente y Builds</h1>
     </section>
 
-    <p class="site-intro">1. Elige tus personajes o armas &rarr; 2. Revisa qué dominios tocan hoy en Farmeo &rarr; 3. Toca cualquier icono de material para actualizar tu inventario al instante. Sin cuenta obligatoria (respaldo opcional en Google Drive).
+    <p class="site-intro" id="siteIntroText">1. Elige tus personajes o armas &rarr; 2. Revisa qué dominios tocan hoy en Farmeo &rarr; 3. Toca cualquier icono de material para actualizar tu inventario al instante. Sin cuenta obligatoria (respaldo opcional en Google Drive).
       <a href="/guide">Guía completa</a> &middot; <a href="/personajes/">Catálogo de Builds</a>.</p>
 
     <!-- ==========================================================
@@ -1576,7 +1592,7 @@
           <p>Consulta el equipamiento óptimo (armas BiS y F2P, artefactos recomendados, estadísticas clave), prioridad
             de talentos, mejores equipos y simulador milimétrico de rotaciones.</p>
         </div>
-        <a href="/personajes/" class="tc-header-catalog-link" id="linkTheoryGuidesCatalog">Explorar las 42 guías detalladas &rarr;</a>
+        <a href="/personajes/" class="tc-header-catalog-link" id="linkTheoryGuidesCatalog">Explorar las 131 guías detalladas &rarr;</a>
       </div>
 
       <div class="theory-subtabs" role="tablist" aria-label="Secciones de Guías y Builds">
@@ -2005,15 +2021,16 @@
             </div>
             <div class="form-group">
               <label for="manualCharName">Nombre del deseo</label>
-              <input type="text" id="manualCharName" class="input-field" placeholder="Ej: Anastasya / Furina / Silverdawn" />
+              <input type="text" id="manualCharName" list="wishManualCharList" class="input-field" placeholder="Ej: Anastasya / Furina / Silverdawn" />
+              <datalist id="wishManualCharList"></datalist>
             </div>
             <div class="form-group" id="manualQtyGroup" style="display:none;">
               <label for="manualQty">Cantidad de tiradas</label>
-              <input type="number" id="manualQty" class="input-field" min="1" max="90" value="1" />
+              <input type="number" id="manualQty" inputmode="numeric" class="input-field" min="1" max="90" value="1" />
             </div>
             <div class="form-group" id="manualPityGroup">
               <label for="manualCharPity">Pity objetivo (opcional)</label>
-              <input type="number" id="manualCharPity" class="input-field" min="1" max="90" placeholder="Vacío = usar pity actual" />
+              <input type="number" id="manualCharPity" inputmode="numeric" class="input-field" min="1" max="90" placeholder="Vacío = usar pity actual" />
             </div>
             <div class="form-group" id="manualCondGroup">
               <label for="manualWon5050">Condición 50/50</label>
@@ -2212,25 +2229,33 @@
             <div class="seelie-resin-bar" id="seelieResinProgressBar" style="width:100%;height:100%;background:linear-gradient(90deg,#3b82f6,#60a5fa 60%,#fbbf24 100%);border-radius:999px;transition:width 0.35s cubic-bezier(0.4,0,0.2,1),background 0.3s ease;display:block;"></div>
           </div>
 
-          <!-- Botones de Ajuste Rápido de Resina: [-60] [-40] [-30] [-20] [-1] [+1] [+10] [+60] + Gota + Config -->
+          <!-- Botones de Ajuste Rápido de Resina agrupados visualmente -->
           <div class="seelie-resin-quick-btns">
-            <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-60">-60</button>
-            <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-40">-40</button>
-            <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-30">-30</button>
-            <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-20">-20</button>
-            <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-1">-1</button>
-            <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="1">+1</button>
-            <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="10">+10</button>
-            <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="60">+60</button>
-            <button type="button" class="seelie-btn-resin-icon" id="btnSeelieCondensedResin"
-              title="Fabricar Resina Concentrada (-60 ✦)">
-              <img src="assets/ui/condensed_resin.png" class="btn-cond-icon-img" alt="Concentrada" />
-            </button>
-            <button type="button" class="seelie-btn-resin-icon" id="btnSeelieResinSettings"
-              title="Configurar Resina Actual exacta">
-              <img src="assets/ui/gear.svg" style="width:16px;height:16px;display:block;margin:auto;"
-                alt="Configurar" />
-            </button>
+            <div class="seelie-resin-quick-group" role="group" aria-label="Restar resina">
+              <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-60">-60</button>
+              <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-40">-40</button>
+              <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-30">-30</button>
+              <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-20">-20</button>
+              <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="-1">-1</button>
+            </div>
+            <div class="seelie-resin-quick-group" role="group" aria-label="Sumar resina">
+              <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="1">+1</button>
+              <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="10">+10</button>
+              <button type="button" class="seelie-btn-resin-adjust" data-resin-delta="60">+60</button>
+            </div>
+            <div class="seelie-resin-quick-group" role="group" aria-label="Acciones de resina">
+              <button type="button" class="seelie-btn-resin-icon" id="btnSeelieCondensedResin"
+                aria-label="Fabricar Resina Concentrada (-60)"
+                title="Fabricar Resina Concentrada (-60 ✦)">
+                <img src="assets/ui/condensed_resin.png" class="btn-cond-icon-img" alt="Concentrada" />
+              </button>
+              <button type="button" class="seelie-btn-resin-icon" id="btnSeelieResinSettings"
+                aria-label="Configurar Resina Original exacta"
+                title="Configurar Resina Actual exacta">
+                <img src="assets/ui/gear.svg" style="width:16px;height:16px;display:block;margin:auto;"
+                  alt="Configurar" />
+              </button>
+            </div>
           </div>
 
           <!-- Texto de Estado de Recuperación de Resina -->
@@ -2565,11 +2590,11 @@
         <!-- Toggle Auto Resolve Conflict con Tooltip explicativo -->
         <div
           style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-top:0.85rem;">
-          <div class="toggle-switch" id="toggleConflictSwitch"
+          <button type="button" class="toggle-switch" id="toggleConflictSwitch" role="switch" aria-checked="true"
             title="Usar automáticamente los datos de Google Drive si son más recientes que los del navegador y no hay cambios locales pendientes. Si ambos cambiaron, podrás elegir la versión.">
-            <div class="switch-pill" id="conflictSwitchPill"></div>
+            <span class="switch-pill" id="conflictSwitchPill"></span>
             <span id="lblAutoResolveConflict" style="color:#ffffff;">Usar Google Drive si tiene datos más recientes</span>
-          </div>
+          </button>
           <span style="font-size:0.78rem;color:var(--text-muted);">
             * Si está desactivado, el modal comparativo te permite elegir entre Google Drive y el Navegador Local.
           </span>
@@ -2584,9 +2609,9 @@
          ======================================================== -->
     <section class="spirifly-seo-kb" id="spirifly-seo-kb" aria-label="Mecánicas de Juego y Guía de Spirifly" style="margin: 3.5rem 0 2rem; padding: 2rem 1.8rem; background: #131826; border: 1px solid #28354d; border-radius: 16px;">
       <div style="max-width: 1100px; margin: auto;">
-        <p style="text-transform: uppercase; letter-spacing: 0.12em; color: #f5d996; font-size: 0.78rem; font-weight: 800; margin: 0 0 0.5rem;">Documentación Oficial del Hub</p>
-        <h2 style="font-size: 1.85rem; color: #ffffff; margin: 0 0 1rem; line-height: 1.3;">Mecánicas de Juego, Probabilidades y Optimización de Farmeo en Spirifly</h2>
-        <p style="color: #cbd5e1; font-size: 1rem; line-height: 1.65; margin-bottom: 2rem;">Spirifly reúne herramientas de cálculo determinista para planificar tu progreso en Genshin Impact. A continuación se desglosan las fórmulas matemáticas de probabilidad, la economía de resina y las mecánicas del meta actual (hasta la Versión 7.3) implementadas en nuestro motor.</p>
+        <p id="seoKbEyebrow" style="text-transform: uppercase; letter-spacing: 0.12em; color: #f5d996; font-size: 0.78rem; font-weight: 800; margin: 0 0 0.5rem;">Documentación Oficial del Hub</p>
+        <h2 id="seoKbTitle" style="font-size: 1.85rem; color: #ffffff; margin: 0 0 1rem; line-height: 1.3;">Mecánicas de Juego, Probabilidades y Optimización de Farmeo en Spirifly</h2>
+        <p id="seoKbLead" style="color: #cbd5e1; font-size: 1rem; line-height: 1.65; margin-bottom: 2rem;">Spirifly reúne herramientas de cálculo determinista para planificar tu progreso en Genshin Impact. A continuación se desglosan las fórmulas matemáticas de probabilidad, la economía de resina y las mecánicas del meta actual (hasta la Versión 7.3) implementadas en nuestro motor.</p>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem; margin-bottom: 2.2rem;">
           
@@ -2617,8 +2642,8 @@
         </div>
 
         <div style="text-align: center; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08);">
-          <p style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1rem;">¿Buscas guías detalladas de equipamiento, artefactos y materiales para personajes específicos?</p>
-          <a href="/personajes/" style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(59,130,246,0.15); border: 1px solid #3b82f6; color: #93c5fd; padding: 0.65rem 1.4rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
+          <p id="seoKbCtaText" style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1rem;">¿Buscas guías detalladas de equipamiento, artefactos y materiales para personajes específicos?</p>
+          <a href="/personajes/" id="seoKbCtaLink" style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(59,130,246,0.15); border: 1px solid #3b82f6; color: #93c5fd; padding: 0.65rem 1.4rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
             <span>Explorar el Catálogo de 131 Guías y Builds del Meta 7.3 →</span>
           </a>
         </div>
@@ -2745,6 +2770,17 @@
           </div>
         </div>
       </div>
+
+      <div id="conflictErrorMsg" class="seelie-conflict-error" role="alert" hidden></div>
+
+      <div class="seelie-conflict-footer">
+        <button type="button" class="action-btn secondary" id="btnConflictExportBackup">
+          Exportar respaldo JSON
+        </button>
+        <button type="button" class="action-btn secondary" id="btnConflictCancel">
+          Cancelar
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2815,15 +2851,14 @@
   </div>
 
   <!-- MODAL DE DONACIONES Y APOYO AL PROYECTO -->
-  <div class="seelie-modal-backdrop" id="seelieDonateModal" role="dialog" aria-modal="true">
-    <div class="seelie-roster-dialog" style="max-width:480px;padding:2rem;" role="dialog"
-      aria-label="Apoyar el Proyecto">
+  <div class="seelie-modal-backdrop" id="seelieDonateModal" role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
+    <div class="seelie-roster-dialog" style="max-width:480px;padding:2rem;">
       <div class="seelie-roster-header" style="justify-content:space-between;margin-bottom:1.25rem;">
         <div style="display:flex;align-items:center;gap:0.6rem;">
           <span style="font-size:1.6rem;">☕</span>
           <h2 style="font-size:1.3rem;font-weight:800;color:#ffffff;margin:0;" id="donateModalTitle">Apoyar Spirifly</h2>
         </div>
-        <button class="seelie-modal-close" id="btnCloseDonateModal" title="Cerrar">✕</button>
+        <button type="button" class="seelie-modal-close" id="btnCloseDonateModal" aria-label="Cerrar" title="Cerrar">✕</button>
       </div>
       <p style="color:#94a3b8;font-size:0.92rem;line-height:1.6;margin-bottom:1.5rem;" id="donateModalDesc">
         <strong>Spirifly</strong> es un proyecto independiente desarrollado para toda la comunidad de Genshin
@@ -2895,12 +2930,12 @@
   <!-- ==============================================================
        MODAL: GUÍA RÁPIDA / TUTORIAL INTERACTIVO DE SPIRIFLY
        ============================================================== -->
- <div aria-modal="true" class="seelie-modal-backdrop" id="modalInteractiveTutorial" role="dialog" style="z-index: 1200; padding: 1rem;">
+ <div aria-modal="true" class="seelie-modal-backdrop" id="modalInteractiveTutorial" role="dialog" aria-label="Guía Rápida de Spirifly">
 <div class="tutorial-container">
 <!-- Header -->
 <div class="tutorial-header">
 <div class="tutorial-brand" style="display:flex;align-items:center;gap:0.75rem;">
-<img alt="Spirifly Logo" src="assets/ui/logo_spirifly.jpg" style="width:36px;height:36px;border-radius:8px;object-fit:cover;box-shadow:0 0 10px rgba(255,140,66,0.4);flex-shrink:0;"/>
+<img alt="Spirifly Logo" src="assets/ui/logo_spirifly.webp" width="36" height="36" style="width:36px;height:36px;border-radius:8px;object-fit:cover;box-shadow:0 0 10px rgba(255,140,66,0.4);flex-shrink:0;"/>
 <div style="display:flex;flex-direction:column;">
 <span style="font-size:1.15rem;font-weight:900;background:linear-gradient(90deg, #fff7e0, #f5d996, #7dd3fc);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.15;"><span data-tutorial="0">Spirifly</span></span>
 <span style="font-size:0.74rem;font-weight:700;color:#60a5fa;letter-spacing:0.5px;text-transform:uppercase;"><span data-tutorial="1">Guía Rápida</span></span>
@@ -2908,7 +2943,7 @@
 </div>
 <div style="display:flex;align-items:center;">
 <div class="step-counter" id="tutorialStepCounter"><span data-tutorial="2">Paso 1 de 6</span></div>
-<button class="tutorial-close-btn" id="btnCloseTutorialX" title="Cerrar Guía" type="button"><span data-tutorial="3">×</span></button>
+<button class="tutorial-close-btn" id="btnCloseTutorialX" aria-label="Cerrar guía" title="Cerrar Guía" type="button"><span data-tutorial="3">×</span></button>
 </div>
 <div class="tutorial-language-row">
 <label for="tutorialLangSelect" id="tutorialLangLabel">Idioma</label>
@@ -3037,7 +3072,7 @@
 <img alt="" src="assets/ui/tab_domain.png"/><span data-tutorial="42">Inventario en Tiempo Real</span></span>
 <h2 class="tutorial-slide-h2"><span data-tutorial="43">Descuenta lo que ya Tienes en tu Mochila</span></h2>
 <p class="tutorial-slide-desc"><span data-tutorial="44">Registra tus materiales en </span><strong><span data-tutorial="45">Inventario</span></strong><span data-tutorial="46">. Spirifly los descuenta de tus planes para calcular lo que todavía falta.</span></p>
-<div class="tutorial-feature-grid">
+<div class="tutorial-feature-grid tutorial-feature-grid--3">
 <div class="tutorial-feature-card">
 <h4>
 <img alt="" src="assets/ui/refresh.svg"/><span data-tutorial="47">Resta Inteligente</span></h4>

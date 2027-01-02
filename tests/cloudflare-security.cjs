@@ -52,7 +52,13 @@ async function runTests() {
     assert.equal(res.headers.get('Access-Control-Allow-Origin'), origin);
   }
 
-  for (const evilOrigin of ['https://attacker.pages.dev', 'https://evil.com', 'https://notspirifly.app']) {
+  for (const evilOrigin of [
+    'https://attacker.pages.dev',
+    'https://evil.com',
+    'https://notspirifly.app',
+    'http://localhost:8788',
+    'http://127.0.0.1:8788'
+  ]) {
     const req = new Request('https://spirifly.app/api/corsproxy', {
       method: 'POST',
       headers: { Origin: evilOrigin, 'Content-Type': 'application/json' },
@@ -60,6 +66,37 @@ async function runTests() {
     });
     const res = await corsOnRequest({ request: req });
     assert.equal(res.status, 403, `Debe rechazar origen no autorizado ${evilOrigin}`);
+  }
+
+  // POST sin Origin debe ser rechazado (403)
+  {
+    const req = new Request('https://spirifly.app/api/corsproxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: 'https://public-operation-hk4e-sg.hoyoverse.com/gacha_info/api/getGachaLog' })
+    });
+    const res = await corsOnRequest({ request: req });
+    assert.equal(res.status, 403, 'corsproxy debe exigir Origin en POST');
+  }
+
+  // localhost/127.0.0.1 solo permitido con ALLOW_LOCALHOST_CORS="true" o ENVIRONMENT="development"
+  {
+    const req = new Request('https://spirifly.app/api/corsproxy', {
+      method: 'OPTIONS',
+      headers: { Origin: 'http://localhost:8788' }
+    });
+    assert.equal((await corsOnRequest({ request: req, env: {} })).status, 403);
+    const allowedFlag = await corsOnRequest({ request: req, env: { ALLOW_LOCALHOST_CORS: 'true' } });
+    assert.equal(allowedFlag.status, 204);
+    assert.equal(allowedFlag.headers.get('Access-Control-Allow-Origin'), 'http://localhost:8788');
+
+    const reqLoop = new Request('https://spirifly.app/api/corsproxy', {
+      method: 'OPTIONS',
+      headers: { Origin: 'http://127.0.0.1:8788' }
+    });
+    const allowedDev = await corsOnRequest({ request: reqLoop, env: { ENVIRONMENT: 'development' } });
+    assert.equal(allowedDev.status, 204);
+    assert.equal(allowedDev.headers.get('Access-Control-Allow-Origin'), 'http://127.0.0.1:8788');
   }
 
   // 2. Validar _middleware.js

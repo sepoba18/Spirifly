@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="canonical" href="https://spirifly.app/silver-palace/" />
   <link rel="alternate" hreflang="es" href="https://spirifly.app/silver-palace/" />
-  <link rel="alternate" hreflang="en" href="https://spirifly.app/silver-palace/en/characters/" />
   <link rel="alternate" hreflang="x-default" href="https://spirifly.app/silver-palace/" />
   <meta name="google-adsense-account" content="ca-pub-4245858516736505" />
   <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin />
@@ -90,7 +89,7 @@
     <div class="sp-topbar-inner">
       <div class="sp-brand-group">
         <a href="/" class="sp-brand" title="Volver a Spirifly">
-          <img src="../assets/ui/logo_spirifly.jpg" alt="Spirifly Logo" />
+          <img src="/assets/ui/logo_spirifly.webp" alt="Spirifly Logo" width="32" height="32" />
           <span>Spirifly</span>
         </a>
         <div class="game-switcher" role="navigation" aria-label="Cambiar juego">
@@ -615,6 +614,23 @@
     </div>
     <div class="sp-art-lightbox-stage">
       <img id="spArtLightboxImg" class="sp-art-lightbox-img" src="" alt="" referrerpolicy="no-referrer" />
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMACIÓN IN-APP -->
+  <div id="spConfirmModal" class="sp-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="spConfirmModalTitle" aria-describedby="spConfirmModalBody">
+    <div class="sp-modal-dialog sp-confirm-dialog">
+      <div class="sp-modal-head">
+        <div>
+          <h2 id="spConfirmModalTitle" style="color:#ffffff;font-size:1.15rem;">Confirmar acción</h2>
+        </div>
+        <button type="button" class="sp-modal-close" id="btnCloseConfirmModal" aria-label="Cerrar">&times;</button>
+      </div>
+      <p id="spConfirmModalBody" class="sp-muted" style="line-height:1.5;margin-bottom:1.1rem;"></p>
+      <div class="sp-btn-row" style="justify-content:flex-end;">
+        <button type="button" class="sp-btn sp-btn-secondary" id="btnSpConfirmCancel">Cancelar</button>
+        <button type="button" class="sp-btn sp-btn-danger" id="btnSpConfirmOk">Confirmar</button>
+      </div>
     </div>
   </div>
 

@@ -12167,9 +12167,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+165 Maestría Elemental y +48% Daño constante en Oz con su Habilidad Elemental.": {
     "es": "+165 Maestría Elemental y +48% Daño constante en Oz con su Habilidad Elemental.",
-    "en": "+165 Elemental Mastery and +48% DMG constante in Oz with su Elemental Skill (E)lemental.",
-    "pt": "+165 Proficiência Elemental e +48% dano constante em Oz com su Habilidade Elemental (E)lemental.",
-    "ja": "+165 元素熟知 ・ +48% ダメージ constante en Oz 参照: su 元素スキル (E)lemental.",
+    "en": "+165 Elemental Mastery and +48% DMG constante in Oz with su Elemental Skill (E).",
+    "pt": "+165 Proficiência Elemental e +48% dano constante em Oz com su Habilidade Elemental (E).",
+    "ja": "+165 元素熟知 ・ +48% ダメージ constante en Oz 参照: su 元素スキル (E).",
     "ko": "+165 원소 마스터리 및 +48% 지속 피해 적용: Oz 기반 su 원소전투 스킬."
   },
   "+165 Maestría Elemental y hasta +48% Daño directo en su Vórtice Q.": {
@@ -12433,9 +12433,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+27.6% ATQ y +48% Recarga de Energía al usar su Habilidad Elemental.": {
     "es": "+27.6% ATQ y +48% Recarga de Energía al usar su Habilidad Elemental.",
-    "en": "+27.6% ATQ and +48% Energy Recharge al usar su Elemental Skill (E)lemental.",
-    "pt": "+27.6% ATQ e +48% Recarga de Energia al usar su Habilidade Elemental (E)lemental.",
-    "ja": "+27.6% 攻撃力 ・ +48% 元素チャージ効率 al usar su 元素スキル (E)lemental.",
+    "en": "+27.6% ATQ and +48% Energy Recharge al usar su Elemental Skill (E).",
+    "pt": "+27.6% ATQ e +48% Recarga de Energia al usar su Habilidade Elemental (E).",
+    "ja": "+27.6% 攻撃力 ・ +48% 元素チャージ効率 al usar su 元素スキル (E).",
     "ko": "+27.6% 공격력 및 +48% 원소 충전 효율 al usar su 원소전투 스킬."
   },
   "+27.6% Prob. Crítica y +120 a 240 de Maestría Elemental en equipos tri-elementales.": {
@@ -12538,9 +12538,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+32% Daño y +12% Crítico en Habilidad Elemental.": {
     "es": "+32% Daño y +12% Crítico en Habilidad Elemental.",
-    "en": "+32% DMG and +12% Crítico in Elemental Skill (E)lemental.",
-    "pt": "+32% dano e +12% Crítico em Habilidade Elemental (E)lemental.",
-    "ja": "+32% ダメージ ・ +12% Crítico en 元素スキル (E)lemental.",
+    "en": "+32% DMG and +12% Crítico in Elemental Skill (E).",
+    "pt": "+32% dano e +12% Crítico em Habilidade Elemental (E).",
+    "ja": "+32% ダメージ ・ +12% Crítico en 元素スキル (E).",
     "ko": "+32% 피해 및 +12% Crítico 적용: 원소전투 스킬."
   },
   "+33.1% Prob. Crítica y bono elemental continuo.": {
@@ -12888,9 +12888,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+45.9% ER y +16% Prob. Crítica en la Habilidad Elemental.": {
     "es": "+45.9% ER y +16% Prob. Crítica en la Habilidad Elemental.",
-    "en": "+45.9% ER and +16% CRIT Rate in la Elemental Skill (E)lemental.",
-    "pt": "+45.9% ER e +16% Taxa Crítica em la Habilidade Elemental (E)lemental.",
-    "ja": "+45.9% ER ・ +16% 会心率 en la 元素スキル (E)lemental.",
+    "en": "+45.9% ER and +16% CRIT Rate in la Elemental Skill (E).",
+    "pt": "+45.9% ER e +16% Taxa Crítica em la Habilidade Elemental (E).",
+    "ja": "+45.9% ER ・ +16% 会心率 en la 元素スキル (E).",
     "ko": "+45.9% ER 및 +16% 치명타 확률 적용: la 원소전투 스킬."
   },
   "+45.9% ER y +32% Daño de Habilidad Definitiva.": {
@@ -13021,9 +13021,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+48% daño en Habilidad Elemental y Definitiva.": {
     "es": "+48% daño en Habilidad Elemental y Definitiva.",
-    "en": "+48% DMG in Elemental Skill (E)lemental and Elemental Burst.",
-    "pt": "+48% dano em Habilidade Elemental (E)lemental e Supremo.",
-    "ja": "+48% ダメージ en 元素スキル (E)lemental ・ 元素爆発.",
+    "en": "+48% DMG in Elemental Skill (E) and Elemental Burst.",
+    "pt": "+48% dano em Habilidade Elemental (E) e Supremo.",
+    "ja": "+48% ダメージ en 元素スキル (E) ・ 元素爆発.",
     "ko": "+48% 피해: 원소전투 스킬 및 원소폭발."
   },
   "+49.6% ATQ y hasta +52% de daño en Flechas Cargadas según tiempo de vuelo.": {
@@ -13322,9 +13322,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+70% Daño en Habilidad Elemental para sus 3 tótems mientras está fuera de campo.": {
     "es": "+70% Daño en Habilidad Elemental para sus 3 tótems mientras está fuera de campo.",
-    "en": "+70% DMG in Elemental Skill (E)lemental for sus 3 tótems mientras está off-field.",
-    "pt": "+70% dano em Habilidade Elemental (E)lemental para sus 3 tótems mientras está fora de campo.",
-    "ja": "+70% ダメージ en 元素スキル (E)lemental para sus 3 tótems mientras está 控え時.",
+    "en": "+70% DMG in Elemental Skill (E) for sus 3 tótems mientras está off-field.",
+    "pt": "+70% dano em Habilidade Elemental (E) para sus 3 tótems mientras está fora de campo.",
+    "ja": "+70% ダメージ en 元素スキル (E) para sus 3 tótems mientras está 控え時.",
     "ko": "+70% 피해: 원소전투 스킬 대상: sus 3 tótems mientras está 오프필드."
   },
   "+741 ATQ Base descomunal, +28% daño en Ataques Descendentes para el equipo y recarga.": {
@@ -13623,9 +13623,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+DEF% masiva tras usar Habilidad Elemental.": {
     "es": "+DEF% masiva tras usar Habilidad Elemental.",
-    "en": "+DEF% masiva after using Elemental Skill (E)lemental.",
-    "pt": "+DEF% masiva tras usar Habilidade Elemental (E)lemental.",
-    "ja": "+防御力% masiva tras usar 元素スキル (E)lemental.",
+    "en": "+DEF% masiva after using Elemental Skill (E).",
+    "pt": "+DEF% masiva tras usar Habilidade Elemental (E).",
+    "ja": "+防御力% masiva tras usar 元素スキル (E).",
     "ko": "+방어력% masiva tras usar 원소전투 스킬."
   },
   "+DEF% masiva.": {
@@ -13959,9 +13959,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+Prob. Crítica y daño en Habilidad Elemental.": {
     "es": "+Prob. Crítica y daño en Habilidad Elemental.",
-    "en": "+CRIT Rate and DMG in Elemental Skill (E)lemental.",
-    "pt": "+Taxa Crítica e dano em Habilidade Elemental (E)lemental.",
-    "ja": "+会心率 ・ ダメージ en 元素スキル (E)lemental.",
+    "en": "+CRIT Rate and DMG in Elemental Skill (E).",
+    "pt": "+Taxa Crítica e dano em Habilidade Elemental (E).",
+    "ja": "+会心率 ・ ダメージ en 元素スキル (E).",
     "ko": "+치명타 확률 및 피해: 원소전투 스킬."
   },
   "+Prob. Crítica y daño.": {
@@ -14050,9 +14050,9 @@ const I18N_BUILD_VOCAB = {
   },
   "+Prob. Crítica, +20% ATQ y hasta +36% daño en Habilidad Elemental con Cristalización.": {
     "es": "+Prob. Crítica, +20% ATQ y hasta +36% daño en Habilidad Elemental con Cristalización.",
-    "en": "+CRIT Rate, +20% ATQ and hasta +36% DMG in Elemental Skill (E)lemental with Cristalización.",
-    "pt": "+Taxa Crítica, +20% ATQ e hasta +36% dano em Habilidade Elemental (E)lemental com Cristalización.",
-    "ja": "+会心率, +20% 攻撃力 ・ hasta +36% ダメージ en 元素スキル (E)lemental 参照: Cristalización.",
+    "en": "+CRIT Rate, +20% ATQ and hasta +36% DMG in Elemental Skill (E) with Cristalización.",
+    "pt": "+Taxa Crítica, +20% ATQ e hasta +36% dano em Habilidade Elemental (E) com Cristalización.",
+    "ja": "+会心率, +20% 攻撃力 ・ hasta +36% ダメージ en 元素スキル (E) 参照: Cristalización.",
     "ko": "+치명타 확률, +20% 공격력 및 hasta +36% 피해: 원소전투 스킬 기반 Cristalización."
   },
   "+Prob. Crítica, +22.4% ATQ y +12% daño universal al golpear.": {
@@ -16129,58 +16129,58 @@ const I18N_BUILD_VOCAB = {
   },
   "Ataque Normal (Barridos) = Definitiva (Q) > Habilidad Elemental (E)": {
     "es": "Ataque Normal (Barridos) = Definitiva (Q) > Habilidad Elemental (E)",
-    "en": "Ataque Normal (Barridos) = Elemental Burst (Q) > Elemental Skill (E)lemental (E)",
-    "pt": "Ataque Normal (Barridos) = Supremo (Q) > Habilidade Elemental (E)lemental (E)",
-    "ja": "通常攻撃 (Barridos) = 元素爆発 (Q) > 元素スキル (E)lemental (E)",
+    "en": "Ataque Normal (Barridos) = Elemental Burst (Q) > Elemental Skill (E)",
+    "pt": "Ataque Normal (Barridos) = Supremo (Q) > Habilidade Elemental (E)",
+    "ja": "通常攻撃 (Barridos) = 元素爆発 (Q) > 元素スキル (E)",
     "ko": "일반 공격 (Barridos) = 원소폭발 (Q) > 원소전투 스킬 (E)"
   },
   "Ataque Normal (Bombas) = Habilidad Elemental (E) = Definitiva (Q)": {
     "es": "Ataque Normal (Bombas) = Habilidad Elemental (E) = Definitiva (Q)",
-    "en": "Ataque Normal (Bombas) = Elemental Skill (E)lemental (E) = Elemental Burst (Q)",
-    "pt": "Ataque Normal (Bombas) = Habilidade Elemental (E)lemental (E) = Supremo (Q)",
-    "ja": "通常攻撃 (Bombas) = 元素スキル (E)lemental (E) = 元素爆発 (Q)",
+    "en": "Ataque Normal (Bombas) = Elemental Skill (E) = Elemental Burst (Q)",
+    "pt": "Ataque Normal (Bombas) = Habilidade Elemental (E) = Supremo (Q)",
+    "ja": "通常攻撃 (Bombas) = 元素スキル (E) = 元素爆発 (Q)",
     "ko": "일반 공격 (Bombas) = 원소전투 스킬 (E) = 원소폭발 (Q)"
   },
   "Ataque Normal (Cargado) = Habilidad Elemental (E) > Definitiva (Q)": {
     "es": "Ataque Normal (Cargado) = Habilidad Elemental (E) > Definitiva (Q)",
-    "en": "Ataque Normal (Cargado) = Elemental Skill (E)lemental (E) > Elemental Burst (Q)",
-    "pt": "Ataque Normal (Cargado) = Habilidade Elemental (E)lemental (E) > Supremo (Q)",
-    "ja": "通常攻撃 (Cargado) = 元素スキル (E)lemental (E) > 元素爆発 (Q)",
+    "en": "Ataque Normal (Cargado) = Elemental Skill (E) > Elemental Burst (Q)",
+    "pt": "Ataque Normal (Cargado) = Habilidade Elemental (E) > Supremo (Q)",
+    "ja": "通常攻撃 (Cargado) = 元素スキル (E) > 元素爆発 (Q)",
     "ko": "일반 공격 (Cargado) = 원소전투 스킬 (E) > 원소폭발 (Q)"
   },
   "Ataque Normal (Cargados Kesagiri) = Definitiva (Q) > Habilidad Elemental (E - Ushi)": {
     "es": "Ataque Normal (Cargados Kesagiri) = Definitiva (Q) > Habilidad Elemental (E - Ushi)",
-    "en": "Ataque Normal (Cargados Kesagiri) = Elemental Burst (Q) > Elemental Skill (E)lemental (E - Ushi)",
-    "pt": "Ataque Normal (Cargados Kesagiri) = Supremo (Q) > Habilidade Elemental (E)lemental (E - Ushi)",
-    "ja": "通常攻撃 (Cargados Kesagiri) = 元素爆発 (Q) > 元素スキル (E)lemental (E - Ushi)",
+    "en": "Ataque Normal (Cargados Kesagiri) = Elemental Burst (Q) > Elemental Skill (E - Ushi)",
+    "pt": "Ataque Normal (Cargados Kesagiri) = Supremo (Q) > Habilidade Elemental (E - Ushi)",
+    "ja": "通常攻撃 (Cargados Kesagiri) = 元素爆発 (Q) > 元素スキル (E - Ushi)",
     "ko": "일반 공격 (Cargados Kesagiri) = 원소폭발 (Q) > 원소전투 스킬 (E - Ushi)"
   },
   "Ataque Normal (Cargados) > Definitiva (Q) = Habilidad Elemental (E)": {
     "es": "Ataque Normal (Cargados) > Definitiva (Q) = Habilidad Elemental (E)",
-    "en": "Ataque Normal (Cargados) > Elemental Burst (Q) = Elemental Skill (E)lemental (E)",
-    "pt": "Ataque Normal (Cargados) > Supremo (Q) = Habilidade Elemental (E)lemental (E)",
-    "ja": "通常攻撃 (Cargados) > 元素爆発 (Q) = 元素スキル (E)lemental (E)",
+    "en": "Ataque Normal (Cargados) > Elemental Burst (Q) = Elemental Skill (E)",
+    "pt": "Ataque Normal (Cargados) > Supremo (Q) = Habilidade Elemental (E)",
+    "ja": "通常攻撃 (Cargados) > 元素爆発 (Q) = 元素スキル (E)",
     "ko": "일반 공격 (Cargados) > 원소폭발 (Q) = 원소전투 스킬 (E)"
   },
   "Ataque Normal (Descendentes) = Definitiva (Q) > Habilidad Elemental (E)": {
     "es": "Ataque Normal (Descendentes) = Definitiva (Q) > Habilidad Elemental (E)",
-    "en": "Ataque Normal (Descendentes) = Elemental Burst (Q) > Elemental Skill (E)lemental (E)",
-    "pt": "Ataque Normal (Descendentes) = Supremo (Q) > Habilidade Elemental (E)lemental (E)",
-    "ja": "通常攻撃 (Descendentes) = 元素爆発 (Q) > 元素スキル (E)lemental (E)",
+    "en": "Ataque Normal (Descendentes) = Elemental Burst (Q) > Elemental Skill (E)",
+    "pt": "Ataque Normal (Descendentes) = Supremo (Q) > Habilidade Elemental (E)",
+    "ja": "通常攻撃 (Descendentes) = 元素爆発 (Q) > 元素スキル (E)",
     "ko": "일반 공격 (Descendentes) = 원소폭발 (Q) > 원소전투 스킬 (E)"
   },
   "Ataque Normal (Disparos) = Habilidad Elemental (E) = Definitiva (Q)": {
     "es": "Ataque Normal (Disparos) = Habilidad Elemental (E) = Definitiva (Q)",
-    "en": "Ataque Normal (Disparos) = Elemental Skill (E)lemental (E) = Elemental Burst (Q)",
-    "pt": "Ataque Normal (Disparos) = Habilidade Elemental (E)lemental (E) = Supremo (Q)",
-    "ja": "通常攻撃 (Disparos) = 元素スキル (E)lemental (E) = 元素爆発 (Q)",
+    "en": "Ataque Normal (Disparos) = Elemental Skill (E) = Elemental Burst (Q)",
+    "pt": "Ataque Normal (Disparos) = Habilidade Elemental (E) = Supremo (Q)",
+    "ja": "通常攻撃 (Disparos) = 元素スキル (E) = 元素爆発 (Q)",
     "ko": "일반 공격 (Disparos) = 원소전투 스킬 (E) = 원소폭발 (Q)"
   },
   "Ataque Normal (Flecha Flor de Escarcha) >>> Definitiva (Q) >>> Habilidad Elemental (E)": {
     "es": "Ataque Normal (Flecha Flor de Escarcha) >>> Definitiva (Q) >>> Habilidad Elemental (E)",
-    "en": "Ataque Normal (Flecha Flor de Escarcha) >>> Elemental Burst (Q) >>> Elemental Skill (E)lemental (E)",
-    "pt": "Ataque Normal (Flecha Flor de Escarcha) >>> Supremo (Q) >>> Habilidade Elemental (E)lemental (E)",
-    "ja": "通常攻撃 (Flecha Flor de Escarcha) >>> 元素爆発 (Q) >>> 元素スキル (E)lemental (E)",
+    "en": "Ataque Normal (Flecha Flor de Escarcha) >>> Elemental Burst (Q) >>> Elemental Skill (E)",
+    "pt": "Ataque Normal (Flecha Flor de Escarcha) >>> Supremo (Q) >>> Habilidade Elemental (E)",
+    "ja": "通常攻撃 (Flecha Flor de Escarcha) >>> 元素爆発 (Q) >>> 元素スキル (E)",
     "ko": "일반 공격 (Flecha Flor de Escarcha) >>> 원소폭발 (Q) >>> 원소전투 스킬 (E)"
   },
   "Ataque Normal (Flecha Ocultagatos) >>> Definitiva (Q) = Elemental (E)": {
@@ -16192,37 +16192,37 @@ const I18N_BUILD_VOCAB = {
   },
   "Ataque Normal (NA) = Habilidad Elemental (E) > Definitiva (Q)": {
     "es": "Ataque Normal (NA) = Habilidad Elemental (E) > Definitiva (Q)",
-    "en": "Ataque Normal (NA) = Elemental Skill (E)lemental (E) > Elemental Burst (Q)",
-    "pt": "Ataque Normal (NA) = Habilidade Elemental (E)lemental (E) > Supremo (Q)",
-    "ja": "通常攻撃 (NA) = 元素スキル (E)lemental (E) > 元素爆発 (Q)",
+    "en": "Ataque Normal (NA) = Elemental Skill (E) > Elemental Burst (Q)",
+    "pt": "Ataque Normal (NA) = Habilidade Elemental (E) > Supremo (Q)",
+    "ja": "通常攻撃 (NA) = 元素スキル (E) > 元素爆発 (Q)",
     "ko": "일반 공격 (NA) = 원소전투 스킬 (E) > 원소폭발 (Q)"
   },
   "Ataque Normal (NA) >>> Habilidad Elemental (E) = Definitiva (Q)": {
     "es": "Ataque Normal (NA) >>> Habilidad Elemental (E) = Definitiva (Q)",
-    "en": "Ataque Normal (NA) >>> Elemental Skill (E)lemental (E) = Elemental Burst (Q)",
-    "pt": "Ataque Normal (NA) >>> Habilidade Elemental (E)lemental (E) = Supremo (Q)",
-    "ja": "通常攻撃 (NA) >>> 元素スキル (E)lemental (E) = 元素爆発 (Q)",
+    "en": "Ataque Normal (NA) >>> Elemental Skill (E) = Elemental Burst (Q)",
+    "pt": "Ataque Normal (NA) >>> Habilidade Elemental (E) = Supremo (Q)",
+    "ja": "通常攻撃 (NA) >>> 元素スキル (E) = 元素爆発 (Q)",
     "ko": "일반 공격 (NA) >>> 원소전투 스킬 (E) = 원소폭발 (Q)"
   },
   "Ataque Normal (NA) >>> Habilidad Elemental (E) >>> Definitiva (Q)": {
     "es": "Ataque Normal (NA) >>> Habilidad Elemental (E) >>> Definitiva (Q)",
-    "en": "Ataque Normal (NA) >>> Elemental Skill (E)lemental (E) >>> Elemental Burst (Q)",
-    "pt": "Ataque Normal (NA) >>> Habilidade Elemental (E)lemental (E) >>> Supremo (Q)",
-    "ja": "通常攻撃 (NA) >>> 元素スキル (E)lemental (E) >>> 元素爆発 (Q)",
+    "en": "Ataque Normal (NA) >>> Elemental Skill (E) >>> Elemental Burst (Q)",
+    "pt": "Ataque Normal (NA) >>> Habilidade Elemental (E) >>> Supremo (Q)",
+    "ja": "通常攻撃 (NA) >>> 元素スキル (E) >>> 元素爆発 (Q)",
     "ko": "일반 공격 (NA) >>> 원소전투 스킬 (E) >>> 원소폭발 (Q)"
   },
   "Ataque Normal (Puñetazos) >>> Habilidad Elemental (E) > Definitiva (Q)": {
     "es": "Ataque Normal (Puñetazos) >>> Habilidad Elemental (E) > Definitiva (Q)",
-    "en": "Ataque Normal (Puñetazos) >>> Elemental Skill (E)lemental (E) > Elemental Burst (Q)",
-    "pt": "Ataque Normal (Puñetazos) >>> Habilidade Elemental (E)lemental (E) > Supremo (Q)",
-    "ja": "通常攻撃 (Puñetazos) >>> 元素スキル (E)lemental (E) > 元素爆発 (Q)",
+    "en": "Ataque Normal (Puñetazos) >>> Elemental Skill (E) > Elemental Burst (Q)",
+    "pt": "Ataque Normal (Puñetazos) >>> Habilidade Elemental (E) > Supremo (Q)",
+    "ja": "通常攻撃 (Puñetazos) >>> 元素スキル (E) > 元素爆発 (Q)",
     "ko": "일반 공격 (Puñetazos) >>> 원소전투 스킬 (E) > 원소폭발 (Q)"
   },
   "Ataque Normal/Cargado (NA) >>> Habilidad Elemental (E) = Definitiva (Q)": {
     "es": "Ataque Normal/Cargado (NA) >>> Habilidad Elemental (E) = Definitiva (Q)",
-    "en": "Ataque Normal/Cargado (NA) >>> Elemental Skill (E)lemental (E) = Elemental Burst (Q)",
-    "pt": "Ataque Normal/Cargado (NA) >>> Habilidade Elemental (E)lemental (E) = Supremo (Q)",
-    "ja": "通常攻撃/Cargado (NA) >>> 元素スキル (E)lemental (E) = 元素爆発 (Q)",
+    "en": "Ataque Normal/Cargado (NA) >>> Elemental Skill (E) = Elemental Burst (Q)",
+    "pt": "Ataque Normal/Cargado (NA) >>> Habilidade Elemental (E) = Supremo (Q)",
+    "ja": "通常攻撃/Cargado (NA) >>> 元素スキル (E) = 元素爆発 (Q)",
     "ko": "일반 공격/Cargado (NA) >>> 원소전투 스킬 (E) = 원소폭발 (Q)"
   },
   "Aumenta drásticamente el daño de E y Q si ya tiene suficiente ER.": {
@@ -16458,9 +16458,9 @@ const I18N_BUILD_VOCAB = {
   },
   "Batería ideal (+ER%) con +32% Daño y +12% CR en Habilidad Elemental.": {
     "es": "Batería ideal (+ER%) con +32% Daño y +12% CR en Habilidad Elemental.",
-    "en": "Batería ideal (+ER%) with +32% DMG and +12% CR in Elemental Skill (E)lemental.",
-    "pt": "Batería ideal (+ER%) com +32% dano e +12% CR em Habilidade Elemental (E)lemental.",
-    "ja": "Batería ideal (+ER%) 参照: +32% ダメージ ・ +12% CR en 元素スキル (E)lemental.",
+    "en": "Batería ideal (+ER%) with +32% DMG and +12% CR in Elemental Skill (E).",
+    "pt": "Batería ideal (+ER%) com +32% dano e +12% CR em Habilidade Elemental (E).",
+    "ja": "Batería ideal (+ER%) 参照: +32% ダメージ ・ +12% CR en 元素スキル (E).",
     "ko": "이상적인 배터리 (+ER%) 기반 +32% 피해 및 +12% CR 적용: 원소전투 스킬."
   },
   "Batería máxima de energía.": {
@@ -17718,107 +17718,107 @@ const I18N_BUILD_VOCAB = {
   },
   "Definitiva (Q - Espada de Fulgor) >>> Ataque Normal = Habilidad Elemental (E)": {
     "es": "Definitiva (Q - Espada de Fulgor) >>> Ataque Normal = Habilidad Elemental (E)",
-    "en": "Elemental Burst (Q - Espada de Fulgor) >>> Ataque Normal = Elemental Skill (E)lemental (E)",
-    "pt": "Supremo (Q - Espada de Fulgor) >>> Ataque Normal = Habilidade Elemental (E)lemental (E)",
-    "ja": "元素爆発 (Q - Espada de Fulgor) >>> 通常攻撃 = 元素スキル (E)lemental (E)",
+    "en": "Elemental Burst (Q - Espada de Fulgor) >>> Ataque Normal = Elemental Skill (E)",
+    "pt": "Supremo (Q - Espada de Fulgor) >>> Ataque Normal = Habilidade Elemental (E)",
+    "ja": "元素爆発 (Q - Espada de Fulgor) >>> 通常攻撃 = 元素スキル (E)",
     "ko": "원소폭발 (Q - Espada de Fulgor) >>> 일반 공격 = 원소전투 스킬 (E)"
   },
   "Definitiva (Q - Foto de Primera Plana) >>> Habilidad Elemental (E) > Básicos": {
     "es": "Definitiva (Q - Foto de Primera Plana) >>> Habilidad Elemental (E) > Básicos",
-    "en": "Elemental Burst (Q - Foto de Primera Plana) >>> Elemental Skill (E)lemental (E) > Básicos",
-    "pt": "Supremo (Q - Foto de Primera Plana) >>> Habilidade Elemental (E)lemental (E) > Básicos",
-    "ja": "元素爆発 (Q - Foto de Primera Plana) >>> 元素スキル (E)lemental (E) > Básicos",
+    "en": "Elemental Burst (Q - Foto de Primera Plana) >>> Elemental Skill (E) > Básicos",
+    "pt": "Supremo (Q - Foto de Primera Plana) >>> Habilidade Elemental (E) > Básicos",
+    "ja": "元素爆発 (Q - Foto de Primera Plana) >>> 元素スキル (E) > Básicos",
     "ko": "원소폭발 (Q - Foto de Primera Plana) >>> 원소전투 스킬 (E) > Básicos"
   },
   "Definitiva (Q - Pacto Chacal) = Habilidad Elemental (E) >>> Básicos": {
     "es": "Definitiva (Q - Pacto Chacal) = Habilidad Elemental (E) >>> Básicos",
-    "en": "Elemental Burst (Q - Pacto Chacal) = Elemental Skill (E)lemental (E) >>> Básicos",
-    "pt": "Supremo (Q - Pacto Chacal) = Habilidade Elemental (E)lemental (E) >>> Básicos",
-    "ja": "元素爆発 (Q - Pacto Chacal) = 元素スキル (E)lemental (E) >>> Básicos",
+    "en": "Elemental Burst (Q - Pacto Chacal) = Elemental Skill (E) >>> Básicos",
+    "pt": "Supremo (Q - Pacto Chacal) = Habilidade Elemental (E) >>> Básicos",
+    "ja": "元素爆発 (Q - Pacto Chacal) = 元素スキル (E) >>> Básicos",
     "ko": "원소폭발 (Q - Pacto Chacal) = 원소전투 스킬 (E) >>> Básicos"
   },
   "Definitiva (Q - Rayos) >>> Habilidad Elemental (E - Contraataque Perfecto) >>> Ataques Normales": {
     "es": "Definitiva (Q - Rayos) >>> Habilidad Elemental (E - Contraataque Perfecto) >>> Ataques Normales",
-    "en": "Elemental Burst (Q - Rayos) >>> Elemental Skill (E)lemental (E - Contraataque Perfecto) >>> Normal Attacks",
-    "pt": "Supremo (Q - Rayos) >>> Habilidade Elemental (E)lemental (E - Contraataque Perfecto) >>> Ataques Normais",
-    "ja": "元素爆発 (Q - Rayos) >>> 元素スキル (E)lemental (E - Contraataque Perfecto) >>> 通常攻撃",
+    "en": "Elemental Burst (Q - Rayos) >>> Elemental Skill (E - Contraataque Perfecto) >>> Normal Attacks",
+    "pt": "Supremo (Q - Rayos) >>> Habilidade Elemental (E - Contraataque Perfecto) >>> Ataques Normais",
+    "ja": "元素爆発 (Q - Rayos) >>> 元素スキル (E - Contraataque Perfecto) >>> 通常攻撃",
     "ko": "원소폭발 (Q - Rayos) >>> 원소전투 스킬 (E - Contraataque Perfecto) >>> 일반 공격"
   },
   "Definitiva (Q - Soumetsu) >>> Ataque Normal/Cargado = Habilidad Elemental (E)": {
     "es": "Definitiva (Q - Soumetsu) >>> Ataque Normal/Cargado = Habilidad Elemental (E)",
-    "en": "Elemental Burst (Q - Soumetsu) >>> Ataque Normal/Cargado = Elemental Skill (E)lemental (E)",
-    "pt": "Supremo (Q - Soumetsu) >>> Ataque Normal/Cargado = Habilidade Elemental (E)lemental (E)",
-    "ja": "元素爆発 (Q - Soumetsu) >>> 通常攻撃/Cargado = 元素スキル (E)lemental (E)",
+    "en": "Elemental Burst (Q - Soumetsu) >>> Ataque Normal/Cargado = Elemental Skill (E)",
+    "pt": "Supremo (Q - Soumetsu) >>> Ataque Normal/Cargado = Habilidade Elemental (E)",
+    "ja": "元素爆発 (Q - Soumetsu) >>> 通常攻撃/Cargado = 元素スキル (E)",
     "ko": "원소폭발 (Q - Soumetsu) >>> 일반 공격/Cargado = 원소전투 스킬 (E)"
   },
   "Definitiva (Q) = Ataque Normal (Cargados) = Habilidad Elemental (E)": {
     "es": "Definitiva (Q) = Ataque Normal (Cargados) = Habilidad Elemental (E)",
-    "en": "Elemental Burst (Q) = Ataque Normal (Cargados) = Elemental Skill (E)lemental (E)",
-    "pt": "Supremo (Q) = Ataque Normal (Cargados) = Habilidade Elemental (E)lemental (E)",
-    "ja": "元素爆発 (Q) = 通常攻撃 (Cargados) = 元素スキル (E)lemental (E)",
+    "en": "Elemental Burst (Q) = Ataque Normal (Cargados) = Elemental Skill (E)",
+    "pt": "Supremo (Q) = Ataque Normal (Cargados) = Habilidade Elemental (E)",
+    "ja": "元素爆発 (Q) = 通常攻撃 (Cargados) = 元素スキル (E)",
     "ko": "원소폭발 (Q) = 일반 공격 (Cargados) = 원소전투 스킬 (E)"
   },
   "Definitiva (Q) = Habilidad Elemental (E) >>> Ataques Normales": {
     "es": "Definitiva (Q) = Habilidad Elemental (E) >>> Ataques Normales",
-    "en": "Elemental Burst (Q) = Elemental Skill (E)lemental (E) >>> Normal Attacks",
-    "pt": "Supremo (Q) = Habilidade Elemental (E)lemental (E) >>> Ataques Normais",
-    "ja": "元素爆発 (Q) = 元素スキル (E)lemental (E) >>> 通常攻撃",
+    "en": "Elemental Burst (Q) = Elemental Skill (E) >>> Normal Attacks",
+    "pt": "Supremo (Q) = Habilidade Elemental (E) >>> Ataques Normais",
+    "ja": "元素爆発 (Q) = 元素スキル (E) >>> 通常攻撃",
     "ko": "원소폭발 (Q) = 원소전투 스킬 (E) >>> 일반 공격"
   },
   "Definitiva (Q) = Habilidad Elemental (E) >>> Ataques Normales (No subir)": {
     "es": "Definitiva (Q) = Habilidad Elemental (E) >>> Ataques Normales (No subir)",
-    "en": "Elemental Burst (Q) = Elemental Skill (E)lemental (E) >>> Normal Attacks (No subir)",
-    "pt": "Supremo (Q) = Habilidade Elemental (E)lemental (E) >>> Ataques Normais (No subir)",
-    "ja": "元素爆発 (Q) = 元素スキル (E)lemental (E) >>> 通常攻撃 (No subir)",
+    "en": "Elemental Burst (Q) = Elemental Skill (E) >>> Normal Attacks (No subir)",
+    "pt": "Supremo (Q) = Habilidade Elemental (E) >>> Ataques Normais (No subir)",
+    "ja": "元素爆発 (Q) = 元素スキル (E) >>> 通常攻撃 (No subir)",
     "ko": "원소폭발 (Q) = 원소전투 스킬 (E) >>> 일반 공격 (No subir)"
   },
   "Definitiva (Q) = Habilidad Elemental (E) >>> Básicos": {
     "es": "Definitiva (Q) = Habilidad Elemental (E) >>> Básicos",
-    "en": "Elemental Burst (Q) = Elemental Skill (E)lemental (E) >>> Básicos",
-    "pt": "Supremo (Q) = Habilidade Elemental (E)lemental (E) >>> Básicos",
-    "ja": "元素爆発 (Q) = 元素スキル (E)lemental (E) >>> Básicos",
+    "en": "Elemental Burst (Q) = Elemental Skill (E) >>> Básicos",
+    "pt": "Supremo (Q) = Habilidade Elemental (E) >>> Básicos",
+    "ja": "元素爆発 (Q) = 元素スキル (E) >>> Básicos",
     "ko": "원소폭발 (Q) = 원소전투 스킬 (E) >>> Básicos"
   },
   "Definitiva (Q) > Habilidad Elemental (E) >>> Ataques Básicos": {
     "es": "Definitiva (Q) > Habilidad Elemental (E) >>> Ataques Básicos",
-    "en": "Elemental Burst (Q) > Elemental Skill (E)lemental (E) >>> Ataques Básicos",
-    "pt": "Supremo (Q) > Habilidade Elemental (E)lemental (E) >>> Ataques Básicos",
-    "ja": "元素爆発 (Q) > 元素スキル (E)lemental (E) >>> Ataques Básicos",
+    "en": "Elemental Burst (Q) > Elemental Skill (E) >>> Ataques Básicos",
+    "pt": "Supremo (Q) > Habilidade Elemental (E) >>> Ataques Básicos",
+    "ja": "元素爆発 (Q) > 元素スキル (E) >>> Ataques Básicos",
     "ko": "원소폭발 (Q) > 원소전투 스킬 (E) >>> Ataques Básicos"
   },
   "Definitiva (Q) > Habilidad Elemental (E) >>> Ataques Normales": {
     "es": "Definitiva (Q) > Habilidad Elemental (E) >>> Ataques Normales",
-    "en": "Elemental Burst (Q) > Elemental Skill (E)lemental (E) >>> Normal Attacks",
-    "pt": "Supremo (Q) > Habilidade Elemental (E)lemental (E) >>> Ataques Normais",
-    "ja": "元素爆発 (Q) > 元素スキル (E)lemental (E) >>> 通常攻撃",
+    "en": "Elemental Burst (Q) > Elemental Skill (E) >>> Normal Attacks",
+    "pt": "Supremo (Q) > Habilidade Elemental (E) >>> Ataques Normais",
+    "ja": "元素爆発 (Q) > 元素スキル (E) >>> 通常攻撃",
     "ko": "원소폭발 (Q) > 원소전투 스킬 (E) >>> 일반 공격"
   },
   "Definitiva (Q) > Habilidad Elemental (E) >>> Básicos": {
     "es": "Definitiva (Q) > Habilidad Elemental (E) >>> Básicos",
-    "en": "Elemental Burst (Q) > Elemental Skill (E)lemental (E) >>> Básicos",
-    "pt": "Supremo (Q) > Habilidade Elemental (E)lemental (E) >>> Básicos",
-    "ja": "元素爆発 (Q) > 元素スキル (E)lemental (E) >>> Básicos",
+    "en": "Elemental Burst (Q) > Elemental Skill (E) >>> Básicos",
+    "pt": "Supremo (Q) > Habilidade Elemental (E) >>> Básicos",
+    "ja": "元素爆発 (Q) > 元素スキル (E) >>> Básicos",
     "ko": "원소폭발 (Q) > 원소전투 스킬 (E) >>> Básicos"
   },
   "Definitiva (Q) >>> Habilidad Elemental (E) > Ataques Normales": {
     "es": "Definitiva (Q) >>> Habilidad Elemental (E) > Ataques Normales",
-    "en": "Elemental Burst (Q) >>> Elemental Skill (E)lemental (E) > Normal Attacks",
-    "pt": "Supremo (Q) >>> Habilidade Elemental (E)lemental (E) > Ataques Normais",
-    "ja": "元素爆発 (Q) >>> 元素スキル (E)lemental (E) > 通常攻撃",
+    "en": "Elemental Burst (Q) >>> Elemental Skill (E) > Normal Attacks",
+    "pt": "Supremo (Q) >>> Habilidade Elemental (E) > Ataques Normais",
+    "ja": "元素爆発 (Q) >>> 元素スキル (E) > 通常攻撃",
     "ko": "원소폭발 (Q) >>> 원소전투 스킬 (E) > 일반 공격"
   },
   "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales": {
     "es": "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales",
-    "en": "Elemental Burst (Q) >>> Elemental Skill (E)lemental (E) >>> Normal Attacks",
-    "pt": "Supremo (Q) >>> Habilidade Elemental (E)lemental (E) >>> Ataques Normais",
-    "ja": "元素爆発 (Q) >>> 元素スキル (E)lemental (E) >>> 通常攻撃",
+    "en": "Elemental Burst (Q) >>> Elemental Skill (E) >>> Normal Attacks",
+    "pt": "Supremo (Q) >>> Habilidade Elemental (E) >>> Ataques Normais",
+    "ja": "元素爆発 (Q) >>> 元素スキル (E) >>> 通常攻撃",
     "ko": "원소폭발 (Q) >>> 원소전투 스킬 (E) >>> 일반 공격"
   },
   "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales (No subir)": {
     "es": "Definitiva (Q) >>> Habilidad Elemental (E) >>> Ataques Normales (No subir)",
-    "en": "Elemental Burst (Q) >>> Elemental Skill (E)lemental (E) >>> Normal Attacks (No subir)",
-    "pt": "Supremo (Q) >>> Habilidade Elemental (E)lemental (E) >>> Ataques Normais (No subir)",
-    "ja": "元素爆発 (Q) >>> 元素スキル (E)lemental (E) >>> 通常攻撃 (No subir)",
+    "en": "Elemental Burst (Q) >>> Elemental Skill (E) >>> Normal Attacks (No subir)",
+    "pt": "Supremo (Q) >>> Habilidade Elemental (E) >>> Ataques Normais (No subir)",
+    "ja": "元素爆発 (Q) >>> 元素スキル (E) >>> 通常攻撃 (No subir)",
     "ko": "원소폭발 (Q) >>> 원소전투 스킬 (E) >>> 일반 공격 (No subir)"
   },
   "Definitiva Q convierte toda su DEF en ATQ gigantesco (4,000+ ATQ en combate)": {
@@ -17949,9 +17949,9 @@ const I18N_BUILD_VOCAB = {
   },
   "Doble uso de Habilidad Elemental para máxima generación de energía.": {
     "es": "Doble uso de Habilidad Elemental para máxima generación de energía.",
-    "en": "Doble uso de Elemental Skill (E)lemental for máxima generación de energía.",
-    "pt": "Doble uso de Habilidade Elemental (E)lemental para máxima generación de energía.",
-    "ja": "Doble uso de 元素スキル (E)lemental para máxima generación de energía.",
+    "en": "Doble uso de Elemental Skill (E) for máxima generación de energía.",
+    "pt": "Doble uso de Habilidade Elemental (E) para máxima generación de energía.",
+    "ja": "Doble uso de 元素スキル (E) para máxima generación de energía.",
     "ko": "Doble uso de 원소전투 스킬 대상: máxima generación de energía."
   },
   "Doble uso de minibombas.": {
@@ -19503,191 +19503,191 @@ const I18N_BUILD_VOCAB = {
   },
   "Habilidad Elemental (E - Caja de Paquete) >>> Definitiva (Q) > Básicos": {
     "es": "Habilidad Elemental (E - Caja de Paquete) >>> Definitiva (Q) > Básicos",
-    "en": "Elemental Skill (E)lemental (E - Caja de Paquete) >>> Elemental Burst (Q) > Básicos",
-    "pt": "Habilidade Elemental (E)lemental (E - Caja de Paquete) >>> Supremo (Q) > Básicos",
-    "ja": "元素スキル (E)lemental (E - Caja de Paquete) >>> 元素爆発 (Q) > Básicos",
+    "en": "Elemental Skill (E - Caja de Paquete) >>> Elemental Burst (Q) > Básicos",
+    "pt": "Habilidade Elemental (E - Caja de Paquete) >>> Supremo (Q) > Básicos",
+    "ja": "元素スキル (E - Caja de Paquete) >>> 元素爆発 (Q) > Básicos",
     "ko": "원소전투 스킬 (E - Caja de Paquete) >>> 원소폭발 (Q) > Básicos"
   },
   "Habilidad Elemental (E - Cañón) >>> Definitiva (Q) >>> Ataques Normales": {
     "es": "Habilidad Elemental (E - Cañón) >>> Definitiva (Q) >>> Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E - Cañón) >>> Elemental Burst (Q) >>> Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E - Cañón) >>> Supremo (Q) >>> Ataques Normais",
-    "ja": "元素スキル (E)lemental (E - Cañón) >>> 元素爆発 (Q) >>> 通常攻撃",
+    "en": "Elemental Skill (E - Cañón) >>> Elemental Burst (Q) >>> Normal Attacks",
+    "pt": "Habilidade Elemental (E - Cañón) >>> Supremo (Q) >>> Ataques Normais",
+    "ja": "元素スキル (E - Cañón) >>> 元素爆発 (Q) >>> 通常攻撃",
     "ko": "원소전투 스킬 (E - Cañón) >>> 원소폭발 (Q) >>> 일반 공격"
   },
   "Habilidad Elemental (E - Cerco Ígneo) > Definitiva (Q) >>> Básicos": {
     "es": "Habilidad Elemental (E - Cerco Ígneo) > Definitiva (Q) >>> Básicos",
-    "en": "Elemental Skill (E)lemental (E - Cerco Ígneo) > Elemental Burst (Q) >>> Básicos",
-    "pt": "Habilidade Elemental (E)lemental (E - Cerco Ígneo) > Supremo (Q) >>> Básicos",
-    "ja": "元素スキル (E)lemental (E - Cerco Ígneo) > 元素爆発 (Q) >>> Básicos",
+    "en": "Elemental Skill (E - Cerco Ígneo) > Elemental Burst (Q) >>> Básicos",
+    "pt": "Habilidade Elemental (E - Cerco Ígneo) > Supremo (Q) >>> Básicos",
+    "ja": "元素スキル (E - Cerco Ígneo) > 元素爆発 (Q) >>> Básicos",
     "ko": "원소전투 스킬 (E - Cerco Ígneo) > 원소폭발 (Q) >>> Básicos"
   },
   "Habilidad Elemental (E - Escudo) >>> Definitiva (Q) >>> Ataques Normales": {
     "es": "Habilidad Elemental (E - Escudo) >>> Definitiva (Q) >>> Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E - shield) >>> Elemental Burst (Q) >>> Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E - escudo) >>> Supremo (Q) >>> Ataques Normais",
-    "ja": "元素スキル (E)lemental (E - シールド) >>> 元素爆発 (Q) >>> 通常攻撃",
+    "en": "Elemental Skill (E - shield) >>> Elemental Burst (Q) >>> Normal Attacks",
+    "pt": "Habilidade Elemental (E - escudo) >>> Supremo (Q) >>> Ataques Normais",
+    "ja": "元素スキル (E - シールド) >>> 元素爆発 (Q) >>> 通常攻撃",
     "ko": "원소전투 스킬 (E - 보호막) >>> 원소폭발 (Q) >>> 일반 공격"
   },
   "Habilidad Elemental (E - Escudo) >>> Definitiva (Q) >>> Ataques Normales (No subir)": {
     "es": "Habilidad Elemental (E - Escudo) >>> Definitiva (Q) >>> Ataques Normales (No subir)",
-    "en": "Elemental Skill (E)lemental (E - shield) >>> Elemental Burst (Q) >>> Normal Attacks (No subir)",
-    "pt": "Habilidade Elemental (E)lemental (E - escudo) >>> Supremo (Q) >>> Ataques Normais (No subir)",
-    "ja": "元素スキル (E)lemental (E - シールド) >>> 元素爆発 (Q) >>> 通常攻撃 (No subir)",
+    "en": "Elemental Skill (E - shield) >>> Elemental Burst (Q) >>> Normal Attacks (No subir)",
+    "pt": "Habilidade Elemental (E - escudo) >>> Supremo (Q) >>> Ataques Normais (No subir)",
+    "ja": "元素スキル (E - シールド) >>> 元素爆発 (Q) >>> 通常攻撃 (No subir)",
     "ko": "원소전투 스킬 (E - 보호막) >>> 원소폭발 (Q) >>> 일반 공격 (No subir)"
   },
   "Habilidad Elemental (E - Espejos) = Ataque Normal > Definitiva (Q)": {
     "es": "Habilidad Elemental (E - Espejos) = Ataque Normal > Definitiva (Q)",
-    "en": "Elemental Skill (E)lemental (E - Espejos) = Ataque Normal > Elemental Burst (Q)",
-    "pt": "Habilidade Elemental (E)lemental (E - Espejos) = Ataque Normal > Supremo (Q)",
-    "ja": "元素スキル (E)lemental (E - Espejos) = 通常攻撃 > 元素爆発 (Q)",
+    "en": "Elemental Skill (E - Espejos) = Ataque Normal > Elemental Burst (Q)",
+    "pt": "Habilidade Elemental (E - Espejos) = Ataque Normal > Supremo (Q)",
+    "ja": "元素スキル (E - Espejos) = 通常攻撃 > 元素爆発 (Q)",
     "ko": "원소전투 스킬 (E - Espejos) = 일반 공격 > 원소폭발 (Q)"
   },
   "Habilidad Elemental (E - Flor Solar) >>> Definitiva (Q) >>> Ataques Normales": {
     "es": "Habilidad Elemental (E - Flor Solar) >>> Definitiva (Q) >>> Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E - Solar Isotoma) >>> Elemental Burst (Q) >>> Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E - Flor Solar) >>> Supremo (Q) >>> Ataques Normais",
-    "ja": "元素スキル (E)lemental (E - 擬似陽花) >>> 元素爆発 (Q) >>> 通常攻撃",
+    "en": "Elemental Skill (E - Solar Isotoma) >>> Elemental Burst (Q) >>> Normal Attacks",
+    "pt": "Habilidade Elemental (E - Flor Solar) >>> Supremo (Q) >>> Ataques Normais",
+    "ja": "元素スキル (E - 擬似陽花) >>> 元素爆発 (Q) >>> 通常攻撃",
     "ko": "원소전투 스킬 (E - 태양꽃) >>> 원소폭발 (Q) >>> 일반 공격"
   },
   "Habilidad Elemental (E - Frasco Lumidulce) > Definitiva (Q) >>> Básicos": {
     "es": "Habilidad Elemental (E - Frasco Lumidulce) > Definitiva (Q) >>> Básicos",
-    "en": "Elemental Skill (E)lemental (E - Frasco Lumidulce) > Elemental Burst (Q) >>> Básicos",
-    "pt": "Habilidade Elemental (E)lemental (E - Frasco Lumidulce) > Supremo (Q) >>> Básicos",
-    "ja": "元素スキル (E)lemental (E - Frasco Lumidulce) > 元素爆発 (Q) >>> Básicos",
+    "en": "Elemental Skill (E - Frasco Lumidulce) > Elemental Burst (Q) >>> Básicos",
+    "pt": "Habilidade Elemental (E - Frasco Lumidulce) > Supremo (Q) >>> Básicos",
+    "ja": "元素スキル (E - Frasco Lumidulce) > 元素爆発 (Q) >>> Básicos",
     "ko": "원소전투 스킬 (E - Frasco Lumidulce) > 원소폭발 (Q) >>> Básicos"
   },
   "Habilidad Elemental (E - Oz) >>> Definitiva (Q) >>> Ataques Normales (No subir)": {
     "es": "Habilidad Elemental (E - Oz) >>> Definitiva (Q) >>> Ataques Normales (No subir)",
-    "en": "Elemental Skill (E)lemental (E - Oz) >>> Elemental Burst (Q) >>> Normal Attacks (No subir)",
-    "pt": "Habilidade Elemental (E)lemental (E - Oz) >>> Supremo (Q) >>> Ataques Normais (No subir)",
-    "ja": "元素スキル (E)lemental (E - Oz) >>> 元素爆発 (Q) >>> 通常攻撃 (No subir)",
+    "en": "Elemental Skill (E - Oz) >>> Elemental Burst (Q) >>> Normal Attacks (No subir)",
+    "pt": "Habilidade Elemental (E - Oz) >>> Supremo (Q) >>> Ataques Normais (No subir)",
+    "ja": "元素スキル (E - Oz) >>> 元素爆発 (Q) >>> 通常攻撃 (No subir)",
     "ko": "원소전투 스킬 (E - Oz) >>> 원소폭발 (Q) >>> 일반 공격 (No subir)"
   },
   "Habilidad Elemental (E - Plumas) >>> Definitiva (Q) >>> Ataques Normales (No subir)": {
     "es": "Habilidad Elemental (E - Plumas) >>> Definitiva (Q) >>> Ataques Normales (No subir)",
-    "en": "Elemental Skill (E)lemental (E - Plumas) >>> Elemental Burst (Q) >>> Normal Attacks (No subir)",
-    "pt": "Habilidade Elemental (E)lemental (E - Plumas) >>> Supremo (Q) >>> Ataques Normais (No subir)",
-    "ja": "元素スキル (E)lemental (E - Plumas) >>> 元素爆発 (Q) >>> 通常攻撃 (No subir)",
+    "en": "Elemental Skill (E - Plumas) >>> Elemental Burst (Q) >>> Normal Attacks (No subir)",
+    "pt": "Habilidade Elemental (E - Plumas) >>> Supremo (Q) >>> Ataques Normais (No subir)",
+    "ja": "元素スキル (E - Plumas) >>> 元素爆発 (Q) >>> 通常攻撃 (No subir)",
     "ko": "원소전투 스킬 (E - Plumas) >>> 원소폭발 (Q) >>> 일반 공격 (No subir)"
   },
   "Habilidad Elemental (E - Tri-Karma) >>> Definitiva (Q) >>> Ataques Normales": {
     "es": "Habilidad Elemental (E - Tri-Karma) >>> Definitiva (Q) >>> Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E - Tri-Karma) >>> Elemental Burst (Q) >>> Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E - Tri-Karma) >>> Supremo (Q) >>> Ataques Normais",
-    "ja": "元素スキル (E)lemental (E - Tri-Karma) >>> 元素爆発 (Q) >>> 通常攻撃",
+    "en": "Elemental Skill (E - Tri-Karma) >>> Elemental Burst (Q) >>> Normal Attacks",
+    "pt": "Habilidade Elemental (E - Tri-Karma) >>> Supremo (Q) >>> Ataques Normais",
+    "ja": "元素スキル (E - Tri-Karma) >>> 元素爆発 (Q) >>> 通常攻撃",
     "ko": "원소전투 스킬 (E - Tri-Karma) >>> 원소폭발 (Q) >>> 일반 공격"
   },
   "Habilidad Elemental (E - Turbogiro) > Definitiva (Q) >>> Básicos": {
     "es": "Habilidad Elemental (E - Turbogiro) > Definitiva (Q) >>> Básicos",
-    "en": "Elemental Skill (E)lemental (E - Turbogiro) > Elemental Burst (Q) >>> Básicos",
-    "pt": "Habilidade Elemental (E)lemental (E - Turbogiro) > Supremo (Q) >>> Básicos",
-    "ja": "元素スキル (E)lemental (E - Turbogiro) > 元素爆発 (Q) >>> Básicos",
+    "en": "Elemental Skill (E - Turbogiro) > Elemental Burst (Q) >>> Básicos",
+    "pt": "Habilidade Elemental (E - Turbogiro) > Supremo (Q) >>> Básicos",
+    "ja": "元素スキル (E - Turbogiro) > 元素爆発 (Q) >>> Básicos",
     "ko": "원소전투 스킬 (E - Turbogiro) > 원소폭발 (Q) >>> Básicos"
   },
   "Habilidad Elemental (E - Yuegui) > Definitiva (Q) >>> Básicos": {
     "es": "Habilidad Elemental (E - Yuegui) > Definitiva (Q) >>> Básicos",
-    "en": "Elemental Skill (E)lemental (E - Yuegui) > Elemental Burst (Q) >>> Básicos",
-    "pt": "Habilidade Elemental (E)lemental (E - Yuegui) > Supremo (Q) >>> Básicos",
-    "ja": "元素スキル (E)lemental (E - Yuegui) > 元素爆発 (Q) >>> Básicos",
+    "en": "Elemental Skill (E - Yuegui) > Elemental Burst (Q) >>> Básicos",
+    "pt": "Habilidade Elemental (E - Yuegui) > Supremo (Q) >>> Básicos",
+    "ja": "元素スキル (E - Yuegui) > 元素爆発 (Q) >>> Básicos",
     "ko": "원소전투 스킬 (E - Yuegui) > 원소폭발 (Q) >>> Básicos"
   },
   "Habilidad Elemental (E) = Ataque Normal > Definitiva (Q)": {
     "es": "Habilidad Elemental (E) = Ataque Normal > Definitiva (Q)",
-    "en": "Elemental Skill (E)lemental (E) = Ataque Normal > Elemental Burst (Q)",
-    "pt": "Habilidade Elemental (E)lemental (E) = Ataque Normal > Supremo (Q)",
-    "ja": "元素スキル (E)lemental (E) = 通常攻撃 > 元素爆発 (Q)",
+    "en": "Elemental Skill (E) = Ataque Normal > Elemental Burst (Q)",
+    "pt": "Habilidade Elemental (E) = Ataque Normal > Supremo (Q)",
+    "ja": "元素スキル (E) = 通常攻撃 > 元素爆発 (Q)",
     "ko": "원소전투 스킬 (E) = 일반 공격 > 원소폭발 (Q)"
   },
   "Habilidad Elemental (E) = Definitiva (Q) > Ataques Normales": {
     "es": "Habilidad Elemental (E) = Definitiva (Q) > Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E) = Elemental Burst (Q) > Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E) = Supremo (Q) > Ataques Normais",
-    "ja": "元素スキル (E)lemental (E) = 元素爆発 (Q) > 通常攻撃",
+    "en": "Elemental Skill (E) = Elemental Burst (Q) > Normal Attacks",
+    "pt": "Habilidade Elemental (E) = Supremo (Q) > Ataques Normais",
+    "ja": "元素スキル (E) = 元素爆発 (Q) > 通常攻撃",
     "ko": "원소전투 스킬 (E) = 원소폭발 (Q) > 일반 공격"
   },
   "Habilidad Elemental (E) = Definitiva (Q) >>> Ataques Normales": {
     "es": "Habilidad Elemental (E) = Definitiva (Q) >>> Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E) = Elemental Burst (Q) >>> Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E) = Supremo (Q) >>> Ataques Normais",
-    "ja": "元素スキル (E)lemental (E) = 元素爆発 (Q) >>> 通常攻撃",
+    "en": "Elemental Skill (E) = Elemental Burst (Q) >>> Normal Attacks",
+    "pt": "Habilidade Elemental (E) = Supremo (Q) >>> Ataques Normais",
+    "ja": "元素スキル (E) = 元素爆発 (Q) >>> 通常攻撃",
     "ko": "원소전투 스킬 (E) = 원소폭발 (Q) >>> 일반 공격"
   },
   "Habilidad Elemental (E) = Definitiva (Q) >>> Ataques Normales (No subir)": {
     "es": "Habilidad Elemental (E) = Definitiva (Q) >>> Ataques Normales (No subir)",
-    "en": "Elemental Skill (E)lemental (E) = Elemental Burst (Q) >>> Normal Attacks (No subir)",
-    "pt": "Habilidade Elemental (E)lemental (E) = Supremo (Q) >>> Ataques Normais (No subir)",
-    "ja": "元素スキル (E)lemental (E) = 元素爆発 (Q) >>> 通常攻撃 (No subir)",
+    "en": "Elemental Skill (E) = Elemental Burst (Q) >>> Normal Attacks (No subir)",
+    "pt": "Habilidade Elemental (E) = Supremo (Q) >>> Ataques Normais (No subir)",
+    "ja": "元素スキル (E) = 元素爆発 (Q) >>> 通常攻撃 (No subir)",
     "ko": "원소전투 스킬 (E) = 원소폭발 (Q) >>> 일반 공격 (No subir)"
   },
   "Habilidad Elemental (E) = Definitiva (Q) >>> Básicos": {
     "es": "Habilidad Elemental (E) = Definitiva (Q) >>> Básicos",
-    "en": "Elemental Skill (E)lemental (E) = Elemental Burst (Q) >>> Básicos",
-    "pt": "Habilidade Elemental (E)lemental (E) = Supremo (Q) >>> Básicos",
-    "ja": "元素スキル (E)lemental (E) = 元素爆発 (Q) >>> Básicos",
+    "en": "Elemental Skill (E) = Elemental Burst (Q) >>> Básicos",
+    "pt": "Habilidade Elemental (E) = Supremo (Q) >>> Básicos",
+    "ja": "元素スキル (E) = 元素爆発 (Q) >>> Básicos",
     "ko": "원소전투 스킬 (E) = 원소폭발 (Q) >>> Básicos"
   },
   "Habilidad Elemental (E) > Ataque Normal > Definitiva (Q)": {
     "es": "Habilidad Elemental (E) > Ataque Normal > Definitiva (Q)",
-    "en": "Elemental Skill (E)lemental (E) > Ataque Normal > Elemental Burst (Q)",
-    "pt": "Habilidade Elemental (E)lemental (E) > Ataque Normal > Supremo (Q)",
-    "ja": "元素スキル (E)lemental (E) > 通常攻撃 > 元素爆発 (Q)",
+    "en": "Elemental Skill (E) > Ataque Normal > Elemental Burst (Q)",
+    "pt": "Habilidade Elemental (E) > Ataque Normal > Supremo (Q)",
+    "ja": "元素スキル (E) > 通常攻撃 > 元素爆発 (Q)",
     "ko": "원소전투 스킬 (E) > 일반 공격 > 원소폭발 (Q)"
   },
   "Habilidad Elemental (E) > Definitiva (Q) > Ataques Normales": {
     "es": "Habilidad Elemental (E) > Definitiva (Q) > Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E) > Elemental Burst (Q) > Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E) > Supremo (Q) > Ataques Normais",
-    "ja": "元素スキル (E)lemental (E) > 元素爆発 (Q) > 通常攻撃",
+    "en": "Elemental Skill (E) > Elemental Burst (Q) > Normal Attacks",
+    "pt": "Habilidade Elemental (E) > Supremo (Q) > Ataques Normais",
+    "ja": "元素スキル (E) > 元素爆発 (Q) > 通常攻撃",
     "ko": "원소전투 스킬 (E) > 원소폭발 (Q) > 일반 공격"
   },
   "Habilidad Elemental (E) > Definitiva (Q) >>> Ataques Básicos": {
     "es": "Habilidad Elemental (E) > Definitiva (Q) >>> Ataques Básicos",
-    "en": "Elemental Skill (E)lemental (E) > Elemental Burst (Q) >>> Ataques Básicos",
-    "pt": "Habilidade Elemental (E)lemental (E) > Supremo (Q) >>> Ataques Básicos",
-    "ja": "元素スキル (E)lemental (E) > 元素爆発 (Q) >>> Ataques Básicos",
+    "en": "Elemental Skill (E) > Elemental Burst (Q) >>> Ataques Básicos",
+    "pt": "Habilidade Elemental (E) > Supremo (Q) >>> Ataques Básicos",
+    "ja": "元素スキル (E) > 元素爆発 (Q) >>> Ataques Básicos",
     "ko": "원소전투 스킬 (E) > 원소폭발 (Q) >>> Ataques Básicos"
   },
   "Habilidad Elemental (E) > Definitiva (Q) >>> Ataques Normales": {
     "es": "Habilidad Elemental (E) > Definitiva (Q) >>> Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E) > Elemental Burst (Q) >>> Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E) > Supremo (Q) >>> Ataques Normais",
-    "ja": "元素スキル (E)lemental (E) > 元素爆発 (Q) >>> 通常攻撃",
+    "en": "Elemental Skill (E) > Elemental Burst (Q) >>> Normal Attacks",
+    "pt": "Habilidade Elemental (E) > Supremo (Q) >>> Ataques Normais",
+    "ja": "元素スキル (E) > 元素爆発 (Q) >>> 通常攻撃",
     "ko": "원소전투 스킬 (E) > 원소폭발 (Q) >>> 일반 공격"
   },
   "Habilidad Elemental (E) > Definitiva (Q) >>> Ataques Normales (No subir)": {
     "es": "Habilidad Elemental (E) > Definitiva (Q) >>> Ataques Normales (No subir)",
-    "en": "Elemental Skill (E)lemental (E) > Elemental Burst (Q) >>> Normal Attacks (No subir)",
-    "pt": "Habilidade Elemental (E)lemental (E) > Supremo (Q) >>> Ataques Normais (No subir)",
-    "ja": "元素スキル (E)lemental (E) > 元素爆発 (Q) >>> 通常攻撃 (No subir)",
+    "en": "Elemental Skill (E) > Elemental Burst (Q) >>> Normal Attacks (No subir)",
+    "pt": "Habilidade Elemental (E) > Supremo (Q) >>> Ataques Normais (No subir)",
+    "ja": "元素スキル (E) > 元素爆発 (Q) >>> 通常攻撃 (No subir)",
     "ko": "원소전투 스킬 (E) > 원소폭발 (Q) >>> 일반 공격 (No subir)"
   },
   "Habilidad Elemental (E) >>> Definitiva (Q) = Ataques Normales": {
     "es": "Habilidad Elemental (E) >>> Definitiva (Q) = Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E) >>> Elemental Burst (Q) = Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E) >>> Supremo (Q) = Ataques Normais",
-    "ja": "元素スキル (E)lemental (E) >>> 元素爆発 (Q) = 通常攻撃",
+    "en": "Elemental Skill (E) >>> Elemental Burst (Q) = Normal Attacks",
+    "pt": "Habilidade Elemental (E) >>> Supremo (Q) = Ataques Normais",
+    "ja": "元素スキル (E) >>> 元素爆発 (Q) = 通常攻撃",
     "ko": "원소전투 스킬 (E) >>> 원소폭발 (Q) = 일반 공격"
   },
   "Habilidad Elemental (E) >>> Definitiva (Q) >>> Ataques Básicos": {
     "es": "Habilidad Elemental (E) >>> Definitiva (Q) >>> Ataques Básicos",
-    "en": "Elemental Skill (E)lemental (E) >>> Elemental Burst (Q) >>> Ataques Básicos",
-    "pt": "Habilidade Elemental (E)lemental (E) >>> Supremo (Q) >>> Ataques Básicos",
-    "ja": "元素スキル (E)lemental (E) >>> 元素爆発 (Q) >>> Ataques Básicos",
+    "en": "Elemental Skill (E) >>> Elemental Burst (Q) >>> Ataques Básicos",
+    "pt": "Habilidade Elemental (E) >>> Supremo (Q) >>> Ataques Básicos",
+    "ja": "元素スキル (E) >>> 元素爆発 (Q) >>> Ataques Básicos",
     "ko": "원소전투 스킬 (E) >>> 원소폭발 (Q) >>> Ataques Básicos"
   },
   "Habilidad Elemental (E) >>> Definitiva (Q) >>> Ataques Normales": {
     "es": "Habilidad Elemental (E) >>> Definitiva (Q) >>> Ataques Normales",
-    "en": "Elemental Skill (E)lemental (E) >>> Elemental Burst (Q) >>> Normal Attacks",
-    "pt": "Habilidade Elemental (E)lemental (E) >>> Supremo (Q) >>> Ataques Normais",
-    "ja": "元素スキル (E)lemental (E) >>> 元素爆発 (Q) >>> 通常攻撃",
+    "en": "Elemental Skill (E) >>> Elemental Burst (Q) >>> Normal Attacks",
+    "pt": "Habilidade Elemental (E) >>> Supremo (Q) >>> Ataques Normais",
+    "ja": "元素スキル (E) >>> 元素爆発 (Q) >>> 通常攻撃",
     "ko": "원소전투 스킬 (E) >>> 원소폭발 (Q) >>> 일반 공격"
   },
   "Habilidad Elemental (E) >>> Definitiva (Q) >>> Ataques Normales (No subir)": {
     "es": "Habilidad Elemental (E) >>> Definitiva (Q) >>> Ataques Normales (No subir)",
-    "en": "Elemental Skill (E)lemental (E) >>> Elemental Burst (Q) >>> Normal Attacks (No subir)",
-    "pt": "Habilidade Elemental (E)lemental (E) >>> Supremo (Q) >>> Ataques Normais (No subir)",
-    "ja": "元素スキル (E)lemental (E) >>> 元素爆発 (Q) >>> 通常攻撃 (No subir)",
+    "en": "Elemental Skill (E) >>> Elemental Burst (Q) >>> Normal Attacks (No subir)",
+    "pt": "Habilidade Elemental (E) >>> Supremo (Q) >>> Ataques Normais (No subir)",
+    "ja": "元素スキル (E) >>> 元素爆発 (Q) >>> 通常攻撃 (No subir)",
     "ko": "원소전투 스킬 (E) >>> 원소폭발 (Q) >>> 일반 공격 (No subir)"
   },
   "Habilitadora Universal de Ataques Descendentes, Healer de Equipo & Buffer de Daño Plano": {
@@ -23501,9 +23501,13 @@ function trBuildStr(text, lang) {
 
   let s = String(text).trim();
 
-  // Si existe en el vocabulario directo
-  if (I18N_BUILD_VOCAB[s] && I18N_BUILD_VOCAB[s][curLang]) {
-    return I18N_BUILD_VOCAB[s][curLang];
+  // Si existe en el vocabulario directo y realmente traduce (si coincide con ES en otro idioma, seguir al fallback regex)
+  const vocabRow = I18N_BUILD_VOCAB[s];
+  if (vocabRow && vocabRow[curLang]) {
+    const val = vocabRow[curLang];
+    if (!(vocabRow.es && val === vocabRow.es && curLang !== "es") && !(val === s && curLang !== "es")) {
+      return val;
+    }
   }
 
   // Diccionario contextual de reemplazos regex para cada idioma

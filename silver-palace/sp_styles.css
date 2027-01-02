@@ -79,8 +79,8 @@ body {
 }
 
 .sp-brand img {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 9px;
   object-fit: cover;
   border: 1px solid rgba(212, 175, 106, 0.5);
@@ -303,10 +303,17 @@ body {
   border-color: rgba(212, 175, 106, 0.45);
 }
 
+.sp-input:focus:not(:focus-visible),
+.sp-select:focus:not(:focus-visible),
+.sp-textarea:focus:not(:focus-visible) {
+  outline: none;
+  border-color: var(--sp-accent);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
+}
+
 .sp-input:focus,
 .sp-select:focus,
 .sp-textarea:focus {
-  outline: none;
   border-color: var(--sp-accent);
   box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.16);
 }
@@ -453,6 +460,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
   gap: 0.95rem;
+  min-height: 420px;
 }
 
 .sp-char-card {
@@ -464,6 +472,7 @@ body {
   flex-direction: column;
   justify-content: space-between;
   gap: 0.75rem;
+  min-height: 290px;
   transition: transform 0.16s ease, border-color 0.16s ease;
 }
 
@@ -483,6 +492,7 @@ body {
   position: relative;
   width: 96px;
   height: 120px;
+  aspect-ratio: 4 / 5;
   border-radius: 12px;
   overflow: hidden;
   flex-shrink: 0;
@@ -634,6 +644,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 0.9rem;
+  min-height: 360px;
 }
 
 .sp-item-card {
@@ -1068,6 +1079,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
+  min-height: 520px;
 }
 
 .sp-tier-grid-head {
@@ -1265,6 +1277,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
   gap: 1rem;
+  min-height: 260px;
 }
 
 .sp-meta-team-card {
@@ -1646,10 +1659,142 @@ body {
   z-index: 900;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   display: none;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: min(440px, calc(100vw - 2rem));
 }
 
 .sp-toast.show {
-  display: block;
+  display: flex;
+}
+
+.sp-toast-msg {
+  flex: 1;
+  min-width: 0;
+}
+
+.sp-toast-undo {
+  background: rgba(212, 175, 106, 0.2);
+  border: 1px solid rgba(212, 175, 106, 0.6);
+  color: var(--sp-brass-bright);
+  border-radius: 7px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sp-toast-undo:hover {
+  background: rgba(212, 175, 106, 0.34);
+  color: #ffffff;
+}
+
+.sp-confirm-dialog {
+  max-width: 480px;
+}
+
+/* Reserva de espacio para reducir CLS en paneles renderizados por JS */
+.sp-builder-slots {
+  min-height: 240px;
+}
+
+.sp-codes-grid {
+  min-height: 260px;
+}
+
+.sp-gacha-kpi-grid {
+  min-height: 74px;
+}
+
+#spBannerTrackerBox {
+  min-height: 230px;
+}
+
+#spBannerHistoryList {
+  min-height: 48px;
+}
+
+#spDailiesChecklist {
+  min-height: 170px;
+}
+
+#spGearPillarsGrid,
+#spElementsGrid,
+#spIdentitiesGrid {
+  min-height: 200px;
+}
+
+.sp-slot-portrait-wrap {
+  aspect-ratio: 92 / 112;
+}
+
+.sp-team-avatar-wrap {
+  aspect-ratio: 64 / 78;
+}
+
+.sp-tier-portrait-wrap {
+  aspect-ratio: 78 / 94;
+}
+
+.sp-modal-portrait-wrap {
+  aspect-ratio: 164 / 212;
+}
+
+/* Foco de teclado de alto contraste (accesibilidad) */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Objetivos táctiles ≥44px en móvil */
+@media (max-width: 768px) {
+  .sp-nav-btn,
+  .sp-btn,
+  .sp-role-pill,
+  .sp-mini-toggle,
+  .sp-lang-btn,
+  .sp-drive-pill,
+  .sp-modal-close,
+  .sp-armory-link-btn,
+  .sp-portrait-zoom-btn,
+  .sp-check-pill,
+  .sp-input,
+  .sp-select,
+  .game-switch-link,
+  .sp-toast-undo,
+  .sp-footer-links a,
+  .sp-footer-links button {
+    min-height: 44px;
+  }
+
+  .sp-modal-close {
+    min-width: 44px;
+  }
+
+  .sp-mini-toggle,
+  .sp-armory-link-btn,
+  .sp-lang-btn,
+  .game-switch-link,
+  .sp-footer-links a,
+  .sp-footer-links button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Respeta preferencia del sistema para reducir movimiento */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @media (max-width: 760px) {

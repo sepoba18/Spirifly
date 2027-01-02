@@ -1619,7 +1619,13 @@
       close.addEventListener("click", () => dialog.close());
       actions.append(download, close);
 
-      dialog.append(header, controls, previewWrap, actions);
+      const errorMsg = document.createElement("p");
+      errorMsg.className = "wish-share-error";
+      errorMsg.setAttribute("role", "alert");
+      errorMsg.hidden = true;
+      errorMsg.style.cssText = "margin:0.5rem 0 0;padding:0.55rem 0.75rem;border-radius:8px;background:rgba(248,113,113,0.16);border:1px solid rgba(248,113,113,0.45);color:#fecaca;font-size:0.86rem;";
+
+      dialog.append(header, controls, previewWrap, errorMsg, actions);
       document.body.append(dialog);
       dialog.addEventListener("close", () => {
         if (currentUrl) URL.revokeObjectURL(currentUrl);
@@ -1628,6 +1634,8 @@
 
       async function refreshPreview() {
         const mySeq = ++renderSeq;
+        errorMsg.hidden = true;
+        errorMsg.textContent = "";
         previewWrap.classList.add("is-loading");
         try {
           const canvas = await renderCanvas(result, lang, {
@@ -1652,7 +1660,8 @@
         } catch (err) {
           if (mySeq === renderSeq) {
             console.error("Wish share PNG:", err);
-            alert(t.error);
+            errorMsg.textContent = t.error;
+            errorMsg.hidden = false;
           }
         } finally {
           if (mySeq === renderSeq) previewWrap.classList.remove("is-loading");
@@ -1664,7 +1673,9 @@
       close.focus();
     } catch (error) {
       console.error("Wish share modal:", error);
-      alert(t.error);
+      if (typeof window !== "undefined" && typeof window.showDriveToast === "function") {
+        window.showDriveToast(t.error, "error");
+      }
     }
   }
 

@@ -139,6 +139,75 @@ function run() {
     }
   }
 
+  // Anti-leaks check: detect clear Spanish text leaks and translation glitches in EN and PT character guides
+  const esLeakPatternsShared = [
+    /\)lemental/gi,
+    /\(\s*(?:only|apenas)\s*\)/gi,
+    /(?<!\.)\.\.(?!\.)/g,
+    /Bono(?:\s+de)?\s+Da[ñn]o/gi,
+    /Bono(?:\s+de)?\s+(?:Geo|Pyro|Hydro|Electro|Cryo|Anemo|Dendro|F[ií]sico)/gi,
+    /Bono(?:\s+de)?\s+Curaci[oó]n/gi,
+    /(?<![a-zA-Záéíóúñ])si\s+usa\b/gi,
+    /\bRecarga\b(?!\s+de\s+Energia)/gi,
+    /\bMaestr[ií]a\b/gi,
+    /\bProb\./gi,
+    /\bSoporte\b/gi,
+    /\bCargados?\b/gi,
+    /\bDescendentes?\b/gi,
+    /Ataques?\s+B[áa]sicos?/gi,
+    /\b2p\s+Vida\b/gi,
+    /\bDefensa\b/gi,
+    /\bHabilidad\b/gi,
+    /\bDefinitiva\b/gi,
+    /\bSeg[uú]n\b/gi,
+    /\bEquipo\b/gi,
+    /\bPiezas?\b/gi,
+    /\bCuraci[oó]n\b/gi,
+    /\bEnergía\b/gi,
+    /\bDaño\b/gi,
+    /\bNormales\b/gi,
+    /\bB[áa]sic[oa]s?\b/gi,
+    /\bSubir\b/gi,
+    /\bN[oó]mada\b/gi,
+    /\bReminiscencia\b/gi,
+    /\bAdvenimiento\b/gi
+  ];
+  const esLeakPatternsEnOnly = [
+    /\bCr[ií]tico\b/gi,
+    /\bEnergia\b/gi,
+    /\bDano\b/gi,
+    /\bVida\b/gi,
+    /\bATQ\b/gi,
+    /\bEscudo\b/gi,
+    /\bF[ií]sico\b/gi,
+    /\bNivel\b/gi,
+    /\bOpcional\b/gi,
+    /\bCazador\b/gi,
+    /\bpriorizar\b/gi,
+    /\bbaja\s+prioridad\b/gi
+  ];
+
+  const i18nLeaks = [];
+  for (const [relDir, isEn] of [['en/characters', true], ['pt/personagens', false]]) {
+    const absDir = path.join(root, relDir);
+    if (!fs.existsSync(absDir)) continue;
+    const patterns = isEn ? esLeakPatternsShared.concat(esLeakPatternsEnOnly) : esLeakPatternsShared;
+    for (const f of fs.readdirSync(absDir).sort()) {
+      if (!f.endsWith('.html')) continue;
+      const rel = path.posix.join(relDir, f);
+      const html = fs.readFileSync(path.join(absDir, f), 'utf8');
+      const mainMatch = html.match(/<main[^>]*>([\s\S]*?)<\/main>/i);
+      const body = (mainMatch ? mainMatch[1] : html).replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ');
+      for (const re of patterns) {
+        re.lastIndex = 0;
+        const m = re.exec(body);
+        if (m) {
+          i18nLeaks.push({ file: rel, token: m[0].trim() });
+        }
+      }
+    }
+  }
+
   const summary = {
     auditedHtmlFiles: htmlFiles.length,
     sitemapUrls: sitemapLocs.length,
@@ -146,7 +215,8 @@ function run() {
     brokenImages: brokenImages.length,
     seoIssues: seoIssues.length,
     sitemapBroken: sitemapBroken.length,
-    missingFromSitemap: missingFromSitemap.length
+    missingFromSitemap: missingFromSitemap.length,
+    i18nLeaks: i18nLeaks.length
   };
 
   if (brokenLinks.length) console.log('BROKEN_LINKS:', JSON.stringify(brokenLinks, null, 2));
@@ -154,12 +224,14 @@ function run() {
   if (seoIssues.length) console.log('SEO_ISSUES:', JSON.stringify(seoIssues, null, 2));
   if (sitemapBroken.length) console.log('SITEMAP_BROKEN:', JSON.stringify(sitemapBroken, null, 2));
   if (missingFromSitemap.length) console.log('MISSING_FROM_SITEMAP:', JSON.stringify(missingFromSitemap, null, 2));
+  if (i18nLeaks.length) console.log('I18N_LEAKS:', JSON.stringify(i18nLeaks.slice(0, 40), null, 2));
 
   assert.equal(brokenLinks.length, 0, `Enlaces internos rotos detectados: ${brokenLinks.length}`);
   assert.equal(brokenImages.length, 0, `Imágenes locales faltantes detectadas: ${brokenImages.length}`);
   assert.equal(seoIssues.length, 0, `Problemas SEO/JSON-LD detectados: ${seoIssues.length}`);
   assert.equal(sitemapBroken.length, 0, `URLs rotas en sitemap.xml: ${sitemapBroken.length}`);
   assert.equal(missingFromSitemap.length, 0, `Guías sin listar en sitemap.xml: ${missingFromSitemap.length}`);
+  assert.equal(i18nLeaks.length, 0, `Fugas de español detectadas en guías EN/PT: ${i18nLeaks.length}`);
 
   console.log(`PASS: guides-and-links-audit ${JSON.stringify(summary)}`);
 }

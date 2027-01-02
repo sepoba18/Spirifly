@@ -247,7 +247,7 @@ async function runTests() {
   assert.equal(dataChron.display_banners.length, 4);
   assert.deepEqual(dataChron.display_banners.map(b => b.category), ['character', 'character', 'weapon', 'chronicled']);
 
-  // 2. Fase 2 con rango explícito
+  // 2. Fase 2 con rango explícito + regresión UX-P1-01 (gi_weap_7_3_p2 y gi_char_7_3_p2)
   const handlerP2 = loadActiveBannersHandler(makePhase2Mocks());
   const resP2 = await handlerP2({
     request: new Request('https://spirifly.app/api/banners/active', { method: 'GET' })
@@ -260,7 +260,75 @@ async function runTests() {
   assert.equal(weapP2.servers.america.start, '2027-01-05 18:00:00');
   assert.equal(weapP2.servers.america.end, '2027-01-26 14:59:59');
 
-  // 3. Seguridad CORS / método / upstream caído
+  const handlerP2Regression = loadActiveBannersHandler(async (url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith('getAnnList')) {
+      return Response.json({
+        retcode: 0,
+        data: {
+          list: [
+            {
+              list: [
+                {
+                  ann_id: 22201,
+                  title: 'Event Wish "Northwind Refrain" - Boosted Drop Rate for "Knight of Boreas" Varka (Anemo)!',
+                  subtitle: 'Event Wish "Northwind Refrain"',
+                  end_time: '2027-01-26 14:59:00'
+                },
+                {
+                  ann_id: 22202,
+                  title: 'Event Wish "Shattered Frost Oath" - Boosted Drop Rate for "Boreal Sentinel" Freya (Cryo)!',
+                  subtitle: 'Event Wish "Shattered Frost Oath"',
+                  end_time: '2027-01-26 14:59:00'
+                },
+                {
+                  ann_id: 22203,
+                  title: 'Event Wish "Epitome Invocation" - Boosted Drop Rate for Angelos Heptades (Bow) and Wolf\'s Requiem (Claymore)!',
+                  subtitle: 'Event Wish "Epitome Invocation"',
+                  end_time: '2027-01-26 14:59:00'
+                }
+              ]
+            }
+          ]
+        }
+      });
+    }
+    return Response.json({
+      retcode: 0,
+      data: {
+        list: [
+          {
+            ann_id: 22201,
+            content: 'Event Wish Duration Promotional Character (5-Star) Featured Characters (4-Star) 2027/01/05 18:00 — 2027/01/26 14:59 "Knight of Boreas" Varka (Anemo) "Test" Mika (Cryo) ● During this event wish'
+          },
+          {
+            ann_id: 22202,
+            content: 'Event Wish Duration Promotional Character (5-Star) Featured Characters (4-Star) 2027/01/05 18:00 — 2027/01/26 14:59 "Boreal Sentinel" Freya (Cryo) "Test" Mika (Cryo) ● During this event wish'
+          },
+          {
+            ann_id: 22203,
+            content: 'Event Wish Duration Promotional Weapons (5-Star) Featured Weapons (4-Star) 2027/01/05 18:00 — 2027/01/26 14:59 Angelos Heptades (Bow) Wolf\'s Requiem (Claymore) 59 Angelos Heptades (Bow) Favonius Sword (Sword) Sacrificial Bow (Bow) ● During this event wish'
+          }
+        ]
+      }
+    });
+  });
+  const resP2Reg = await handlerP2Regression({
+    request: new Request('https://spirifly.app/api/banners/active', { method: 'GET' })
+  });
+  assert.equal(resP2Reg.status, 200);
+  const dataP2Reg = await resP2Reg.json();
+  const charP2Reg = dataP2Reg.banners.find(b => b.category === 'character');
+  const weapP2Reg = dataP2Reg.banners.find(b => b.category === 'weapon');
+  assert.ok(charP2Reg && weapP2Reg);
+  assert.equal(charP2Reg.banner_id, 'gi_char_0_0_p2');
+  assert.ok(charP2Reg.name.includes('Northwind Refrain'), 'Debe incluir el primer banner de personaje');
+  assert.ok(charP2Reg.name.includes('Shattered Frost Oath'), 'Debe incluir el segundo banner de personaje');
+  assert.deepEqual(weapP2Reg.featured_5star, ['angelos_heptades', 'wolfs_requiem']);
+  assert.ok(!weapP2Reg.featured_4star.includes('59_angelos_heptades'), 'No debe filtrar 59_angelos_heptades como 4★');
+  assert.deepEqual(weapP2Reg.featured_4star, ['favonius_sword', 'sacrificial_bow']);
+
+  // 3. Seguridad CORS / localhost restringido / método / upstream caído
   const badOrigin = await handlerP1({
     request: new Request('https://spirifly.app/api/banners/active', {
       method: 'GET',
@@ -268,6 +336,34 @@ async function runTests() {
     })
   });
   assert.equal(badOrigin.status, 403);
+
+  const localhostDenied = await handlerP1({
+    request: new Request('https://spirifly.app/api/banners/active', {
+      method: 'GET',
+      headers: { Origin: 'http://localhost:8788' }
+    })
+  });
+  assert.equal(localhostDenied.status, 403, 'active.js debe rechazar localhost sin flag explícito');
+
+  const localhostAllowed = await handlerP1({
+    request: new Request('https://spirifly.app/api/banners/active', {
+      method: 'GET',
+      headers: { Origin: 'http://localhost:8788' }
+    }),
+    env: { ALLOW_LOCALHOST_CORS: 'true' }
+  });
+  assert.equal(localhostAllowed.status, 200);
+  assert.equal(localhostAllowed.headers.get('Access-Control-Allow-Origin'), 'http://localhost:8788');
+
+  const loopbackDevAllowed = await handlerP1({
+    request: new Request('https://spirifly.app/api/banners/active', {
+      method: 'GET',
+      headers: { Origin: 'http://127.0.0.1:8788' }
+    }),
+    env: { ENVIRONMENT: 'development' }
+  });
+  assert.equal(loopbackDevAllowed.status, 200);
+  assert.equal(loopbackDevAllowed.headers.get('Access-Control-Allow-Origin'), 'http://127.0.0.1:8788');
 
   const badMethod = await handlerP1({
     request: new Request('https://spirifly.app/api/banners/active', { method: 'POST' })

@@ -5307,8 +5307,15 @@ const FarmingEngine = {
         // Mundo 0 (AR 1-19): 1.00 promedio
         let bossDropRate = 3.0;
         try {
-          const selWlEl = document.getElementById("selAccountWL");
-          const wl = selWlEl ? parseInt(selWlEl.value, 10) : 9;
+          let wl = 9;
+          if (typeof getActiveAccountSettings === "function") {
+            const accSettings = getActiveAccountSettings();
+            if (accSettings && Number.isFinite(Number(accSettings.wl))) {
+              wl = Number(accSettings.wl);
+            }
+          } else if (typeof state !== "undefined" && state.accountSettings && Number.isFinite(Number(state.accountSettings.wl))) {
+            wl = Number(state.accountSettings.wl);
+          }
           if (wl >= 9) bossDropRate = 3.0;
           else if (wl === 8) bossDropRate = 2.55;
           else if (wl === 7) bossDropRate = 2.45;

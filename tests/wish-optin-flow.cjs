@@ -67,6 +67,16 @@ function createMockD1() {
       rateLimits.set(k, (rateLimits.get(k) || 0) + 1);
       return { success: true };
     }
+    if (compact.startsWith('SELECT banner_id, server, total_pulls')) {
+      const gameId = params[0];
+      const contribHash = params[1];
+      const rows = [];
+      for (let i = 2; i < params.length; i++) {
+        const k = `${gameId}:${params[i]}:${contribHash}`;
+        if (contributions.has(k)) rows.push({ ...contributions.get(k) });
+      }
+      return { results: rows };
+    }
     if (compact.startsWith('SELECT server, total_pulls')) {
       const k = `${params[0]}:${params[1]}:${params[2]}`;
       return contributions.has(k) ? { ...contributions.get(k) } : null;
@@ -150,6 +160,7 @@ function createMockD1() {
       const stmt = {
         bind(...args) { bound = args; return stmt; },
         async first() { return exec(sql, bound); },
+        async all() { return exec(sql, bound); },
         async run() { return exec(sql, bound); },
         _exec() { return exec(sql, bound); }
       };
@@ -222,6 +233,7 @@ async function runTests() {
   const db = createMockD1();
   const env = {
     DB: db,
+    RATE_LIMIT_SALT: 'test-salt-wish-optin',
     ASSETS: {
       async fetch(url) {
         if (new URL(url).pathname === '/banners_catalog.json') {

@@ -8,7 +8,13 @@ const REGION_MAP = [
 const UPSTREAM_TIMEOUT_MS = 7000;
 const EDGE_CACHE_HEADER = 'public, max-age=900, s-maxage=1800, stale-while-revalidate=3600';
 
-function resolveAllowedOrigin(origin) {
+function isLocalhostCorsAllowed(env) {
+  return Boolean(
+    env && (env.ALLOW_LOCALHOST_CORS === 'true' || env.ENVIRONMENT === 'development')
+  );
+}
+
+function resolveAllowedOrigin(origin, env) {
   if (!origin) return 'https://spirifly.app';
   try {
     const u = new URL(origin);
@@ -17,18 +23,19 @@ function resolveAllowedOrigin(origin) {
       h === 'spirifly.app' ||
       h === 'www.spirifly.app' ||
       h === 'spirifly.pages.dev' ||
-      h.endsWith('.spirifly.pages.dev') ||
-      h === 'localhost' ||
-      h === '127.0.0.1'
+      h.endsWith('.spirifly.pages.dev')
     ) {
+      return origin;
+    }
+    if ((h === 'localhost' || h === '127.0.0.1') && isLocalhostCorsAllowed(env)) {
       return origin;
     }
   } catch {}
   return null;
 }
 
-function buildCorsHeaders(origin) {
-  const allow = resolveAllowedOrigin(origin);
+function buildCorsHeaders(origin, env) {
+  const allow = resolveAllowedOrigin(origin, env);
   if (!allow) return null;
   return {
     'Access-Control-Allow-Origin': allow,
@@ -149,14 +156,23 @@ function extractWeaponFeatured5(title) {
 function extractWeaponFeatured4(plainContent, exclude5) {
   const m = /Featured Weapons \(4-Star\)\s+(.+?)(?:●|During this event wish|$)/i.exec(plainContent);
   if (!m) return [];
-  const skipSet = new Set(Array.isArray(exclude5) ? exclude5 : []);
-  const segment = m[1].replace(/After the Version\s+\d+\.\d+\s+update\s*[—–-]\s*\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2}/i, '').trim();
+  const skipList = Array.isArray(exclude5) ? exclude5.filter(Boolean) : [];
+  const skipSet = new Set(skipList);
+  const segment = m[1]
+    .replace(/After the Version\s+\d+\.\d+\s+update\s*[—–-]\s*\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2}/gi, ' ')
+    .replace(/\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2}\s*[—–-]\s*\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2}/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   const out = [];
   const re = /([A-Za-z0-9'’\- ]+?)\s*\((?:Sword|Claymore|Polearm|Catalyst|Bow)\)/g;
   let match;
   while ((match = re.exec(segment)) !== null) {
     const slug = slugifyName(match[1]);
-    if (slug && !skipSet.has(slug) && !out.includes(slug)) out.push(slug);
+    if (!slug || skipSet.has(slug)) continue;
+    const isExcluded5Partial = skipList.some(
+      s5 => slug.endsWith(`_${s5}`) || slug.startsWith(`${s5}_`)
+    );
+    if (!isExcluded5Partial && !out.includes(slug)) out.push(slug);
   }
   return out;
 }
@@ -443,6 +459,16 @@ function parseHoYoActiveBanners(listByServer, contentData, esListData) {
     const servers = buildServersWindow(dur.starts, grp.ends);
     if (!servers.america || !servers.europe || !servers.asia) return;
     const bid = `gi_char_${bVerSlug}_p${dur.phase}`;
+    const combinedNames = [];
+    for (let i = 0; i < grp.entries.length; i++) {
+      const wishName = extractWishName(grp.entries[i].title, grp.entries[i].subtitle);
+      if (wishName && !combinedNames.includes(wishName)) {
+        combinedNames.push(wishName);
+      }
+    }
+    const bannerName = combinedNames.length > 0
+      ? combinedNames.join(' / ')
+      : extractWishName(primary.title, primary.subtitle);
     outBanners.push({
       banner_id: bid,
       game_id: 'genshin',
@@ -450,7 +476,7 @@ function parseHoYoActiveBanners(listByServer, contentData, esListData) {
       gacha_types: ['301', '400'],
       version: bVer,
       phase: dur.phase,
-      name: extractWishName(primary.title, primary.subtitle),
+      name: bannerName,
       short_name: grp.feat5[0] ? grp.feat5[0].split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ') : 'Character',
       featured_5star: grp.feat5,
       featured_4star: grp.feat4,
@@ -499,7 +525,7 @@ async function fetchJsonWithTimeout(url, timeoutMs) {
 export async function onRequest(context) {
   const request = context.request;
   const origin = request.headers.get('Origin');
-  const corsHeaders = buildCorsHeaders(origin);
+  const corsHeaders = buildCorsHeaders(origin, context.env);
 
   if (origin && !corsHeaders) {
     return jsonResponse(

@@ -5,20 +5,29 @@ const ALLOWED = new Set([
 const PATHS = new Set(['/gacha_info/api/getGachaLog', '/gacha_info/api/getGachaConfigList']);
 const MAX_BYTES = 2 * 1024 * 1024;
 
-function resolveAllowedOrigin(origin) {
-  if (!origin) return 'https://spirifly.app';
+function isLocalhostCorsAllowed(env) {
+  return Boolean(
+    env && (env.ALLOW_LOCALHOST_CORS === 'true' || env.ENVIRONMENT === 'development')
+  );
+}
+
+function resolveAllowedOrigin(origin, env, requireOrigin) {
+  if (!origin) return requireOrigin ? null : 'https://spirifly.app';
   try {
     const u = new URL(origin);
     const h = u.hostname.toLowerCase();
-    if (h === 'spirifly.app' || h === 'www.spirifly.app' || h === 'spirifly.pages.dev' || h.endsWith('.spirifly.pages.dev') || h === 'localhost' || h === '127.0.0.1') {
+    if (h === 'spirifly.app' || h === 'www.spirifly.app' || h === 'spirifly.pages.dev' || h.endsWith('.spirifly.pages.dev')) {
+      return origin;
+    }
+    if ((h === 'localhost' || h === '127.0.0.1') && isLocalhostCorsAllowed(env)) {
       return origin;
     }
   } catch {}
   return null;
 }
 
-function buildCorsHeaders(origin) {
-  const allow = resolveAllowedOrigin(origin);
+function buildCorsHeaders(origin, env, requireOrigin) {
+  const allow = resolveAllowedOrigin(origin, env, requireOrigin);
   if (!allow) return null;
   return {
     'Access-Control-Allow-Origin': allow,
@@ -32,9 +41,9 @@ function error(status, message, corsHeaders) {
   return Response.json({ retcode: -1, message }, { status, headers: corsHeaders || {} });
 }
 
-export async function onRequest({ request }) {
+export async function onRequest({ request, env }) {
   const origin = request.headers.get('Origin');
-  const cors = buildCorsHeaders(origin);
+  const cors = buildCorsHeaders(origin, env, request.method === 'POST');
   if (!cors) return error(403, 'Origen no autorizado.', { 'Vary': 'Origin' });
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (request.method !== 'POST') return error(405, 'Método no permitido. Usa POST.', cors);

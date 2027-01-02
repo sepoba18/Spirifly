@@ -77,7 +77,7 @@ console.log('OK: pausa, reactivación, materiales y conservación de metas.');
 
 // El avatar del planificador comparte la pausa con Farmeo (personajes y armas).
 const planner = fs.readFileSync(path.join(root,'planner_real.js'),'utf8');
-vm.runInContext(planner.slice(planner.indexOf('function bindPlannerCardPause(')),context);
+vm.runInContext(planner.slice(planner.indexOf('function togglePlannerCardPause(')),context);
 for (const kind of ['character','weapon']) {
   const plan = {kind,key:'test',target:90};
   context.state.activePlans = [plan];

@@ -16,38 +16,53 @@
       repertoire: {
         id: "repertoire",
         name: "Repertoire (Personaje Limitado)",
+        nameEn: "Repertoire (Limited Character)",
         shortName: "Repertoire",
+        shortNameEn: "Repertoire",
         currency: "Reactor Crystals / Pases",
+        currencyEn: "Reactor Crystals / Passes",
         pity5: 80,
         hardGuarantee: 100,
         has5050: true,
         baseRate5: 0.008,
         featuredCurrent: "Cinderella (Fase 1) · Próximo: Red Rose (Fase 2)",
-        note: "Pity 5★ a las 80 tiradas. Si pierdes el 50/50, la garantía dura salta como máximo a las 100 tiradas acumuladas. El pity y el garantizado se heredan entre banners Repertoire."
+        featuredCurrentEn: "Cinderella (Phase 1) · Next: Red Rose (Phase 2)",
+        note: "Pity 5★ a las 80 tiradas. Si pierdes el 50/50, la garantía dura salta como máximo a las 100 tiradas acumuladas. El pity y el garantizado se heredan entre banners Repertoire.",
+        noteEn: "5★ pity at 80 pulls. If you lose the 50/50, the hard guarantee hits at 100 total pulls at most. Both pity and guarantee carry over between Repertoire banners."
       },
       monologue: {
         id: "monologue",
         name: "Monologue (Motive Promocional)",
+        nameEn: "Monologue (Featured Motive)",
         shortName: "Monologue",
+        shortNameEn: "Monologue",
         currency: "Deduction Shots / Reactor Crystals",
+        currencyEn: "Deduction Shots / Reactor Crystals",
         pity5: 80,
         hardGuarantee: 80,
         has5050: false,
         baseRate5: 0.008,
         featuredCurrent: "The Burning Stone Mystery",
-        note: "Banner de Motives (armas). Garantía dura a las 80 tiradas para el Motive 5★ promocional seleccionado."
+        featuredCurrentEn: "The Burning Stone Mystery",
+        note: "Banner de Motives (armas). Garantía dura a las 80 tiradas para el Motive 5★ promocional seleccionado.",
+        noteEn: "Motive (weapon) banner. Hard guarantee at 80 pulls for the selected featured 5★ Motive."
       },
       standard: {
         id: "standard",
         name: "Standard (Permanente)",
+        nameEn: "Standard (Permanent)",
         shortName: "Permanente",
+        shortNameEn: "Standard",
         currency: "Pases Estándar",
+        currencyEn: "Standard Passes",
         pity5: 80,
         hardGuarantee: 80,
         has5050: false,
         baseRate5: 0.008,
         featuredCurrent: "Tinsley, Gratia, Cynthia II, Rex, Morgane",
-        note: "Banner permanente de personajes y Motives estándar con pity a las 80 tiradas."
+        featuredCurrentEn: "Tinsley, Gratia, Cynthia II, Rex, Morgane",
+        note: "Banner permanente de personajes y Motives estándar con pity a las 80 tiradas.",
+        noteEn: "Permanent banner featuring standard characters and Motives with 5★ pity at 80 pulls."
       }
     }
   };
