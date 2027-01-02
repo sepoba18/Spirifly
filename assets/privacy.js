@@ -101,6 +101,12 @@
     document.body.appendChild(panel);
     panel.querySelector("[data-analytics-reject]").addEventListener("click", () => saveChoice(false));
     panel.querySelector("[data-analytics-accept]").addEventListener("click", () => saveChoice(true));
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && panel && !panel.hidden) {
+        panel.hidden = true;
+        if (returnFocus && typeof returnFocus.focus === "function") returnFocus.focus();
+      }
+    });
     document.querySelectorAll("[data-privacy-settings]").forEach(button => button.addEventListener("click", openSettings));
 
     // Existing AdSense tags deploy Google's message after it is published in AdSense.

@@ -4789,6 +4789,9 @@ const FarmingEngine = {
         worldSub: "Mundial",
         openWorldSub: "Mundo Abierto",
         everyDay: "Todos los días",
+        costNone: "Ninguno",
+        schedulePending: "Calendario pendiente de verificación",
+        weeklyDiscountNote: "Tarifa base 60✦ (hasta −90✦/sem con los 3 descuentos de 30✦)",
         dayNames: { 1: "Lun", 2: "Mar", 3: "Mié", 4: "Jue", 5: "Vie", 6: "Sáb", 0: "Dom" }
       },
       en: {
@@ -4821,6 +4824,9 @@ const FarmingEngine = {
         worldSub: "Worldwide",
         openWorldSub: "Open World",
         everyDay: "Every day",
+        costNone: "None",
+        schedulePending: "Schedule pending verification",
+        weeklyDiscountNote: "Base cost 60✦ (up to −90✦/wk with 3× 30✦ discounts)",
         dayNames: { 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat", 0: "Sun" }
       },
       pt: {
@@ -4853,6 +4859,9 @@ const FarmingEngine = {
         worldSub: "Mundial",
         openWorldSub: "Mundo Aberto",
         everyDay: "Todos os dias",
+        costNone: "Nenhum",
+        schedulePending: "Calendário pendente de verificação",
+        weeklyDiscountNote: "Custo base 60✦ (até −90✦/sem com 3 descontos de 30✦)",
         dayNames: { 1: "Seg", 2: "Ter", 3: "Qua", 4: "Qui", 5: "Sex", 6: "Sáb", 0: "Dom" }
       },
       ja: {
@@ -4885,6 +4894,9 @@ const FarmingEngine = {
         worldSub: "全域",
         openWorldSub: "フィールド全域",
         everyDay: "毎日",
+        costNone: "なし",
+        schedulePending: "スケジュール確認中",
+        weeklyDiscountNote: "基本消費60✦（週3回の30✦割引で最大−90✦/週）",
         dayNames: { 1: "月", 2: "火", 3: "水", 4: "木", 5: "金", 6: "土", 0: "日" }
       },
       ko: {
@@ -4917,6 +4929,9 @@ const FarmingEngine = {
         worldSub: "전 지역",
         openWorldSub: "오픈 월드",
         everyDay: "매일",
+        costNone: "없음",
+        schedulePending: "일정 확인 대기 중",
+        weeklyDiscountNote: "기본 60✦ (주 3회 30✦ 할인 시 최대 −90✦/주)",
         dayNames: { 1: "월", 2: "화", 3: "수", 4: "목", 5: "금", 6: "토", 0: "일" }
       }
     };
@@ -5097,11 +5112,12 @@ const FarmingEngine = {
         sourceId = dom ? ("weekly_" + dom.id) : ("weekly_" + idStr);
         cardDef = {
           title: dom ? dom.name : matInfo.name,
-          subTitle: dom ? `${fe.ascMats} • ${dom.region}` : fe.weeklySub,
+          subTitle: (dom ? `${fe.ascMats} • ${dom.region}` : fe.weeklySub) + ` · ${fe.weeklyDiscountNote}`,
           region: dom ? dom.region : "Teyvat",
           tag: fe.tagWeekly,
           tagType: "weekly",
           cost: 60,
+          costNote: fe.weeklyDiscountNote,
           order: 1
         };
       }
@@ -5333,10 +5349,11 @@ const FarmingEngine = {
         card.resin = card.runs * 40;
       } else if (card.cost === 60 || card.tagType === "weekly") {
         card.cost = 60;
+        card.costNote = fe.weeklyDiscountNote;
         const weeklyMat = card.items.find((it) => it.id.startsWith("113"));
         const weekDef = totalCardDeficit;
         card.runs = Math.ceil(weekDef / 2.4);
-        card.resin = card.runs * 60; // Costo habitual; el descuento depende de las 3 reclamaciones semanales.
+        card.resin = card.runs * 60; // Tarifa base 60✦ (hasta −90✦/sem con los 3 descuentos semanales de 30✦).
       } else {
         if (card.id === "expedition_ore") {
           card.expPoolSummary = computeExpPoolSummary("weapon_ores", totalReqs, owned);
@@ -5361,7 +5378,7 @@ const FarmingEngine = {
       }
 
       card.scheduleText = (function(days) {
-        if (days && days.length === 0) return "Calendario pendiente de verificación";
+        if (days && days.length === 0) return fe.schedulePending;
         if (!days || days.length >= 7) return fe.everyDay;
         const ordered = [1, 2, 3, 4, 5, 6, 0].filter((d) => days.includes(d));
         return ordered.map((d) => fe.dayNames[d]).join(" / ");
@@ -5369,11 +5386,12 @@ const FarmingEngine = {
     });
 
     // 6. Agrupar en las 4 secciones oficiales de Seelie
+    // Nota: sec.costLabel conserva "Ninguno" para compatibilidad con app.js; costLabelLocalized entrega la etiqueta i18n.
     const sections = [
-      { id: "none", costLabel: "Ninguno", costBadge: "0 ✦", resinCost: 0, cards: [] },
+      { id: "none", costLabel: "Ninguno", costLabelLocalized: fe.costNone, costBadge: "0 ✦", resinCost: 0, cards: [] },
       { id: "resin20", costLabel: "20", costBadge: "20 ✦", resinCost: 20, cards: [] },
       { id: "resin40", costLabel: "40", costBadge: "40 ✦", resinCost: 40, cards: [] },
-      { id: "resin60", costLabel: "60", costBadge: "60 ✦", resinCost: 60, cards: [] }
+      { id: "resin60", costLabel: "60", costBadge: "60 ✦", resinCost: 60, note: fe.weeklyDiscountNote, cards: [] }
     ];
 
     sourceCardsMap.forEach((card) => {

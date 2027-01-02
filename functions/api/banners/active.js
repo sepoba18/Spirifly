@@ -7,6 +7,9 @@ const REGION_MAP = [
 ];
 const UPSTREAM_TIMEOUT_MS = 7000;
 const EDGE_CACHE_HEADER = 'public, max-age=900, s-maxage=1800, stale-while-revalidate=3600';
+const PARTIAL_CACHE_HEADER = 'public, max-age=180, s-maxage=300, stale-while-revalidate=900';
+const STALE_BACKUP_CACHE_HEADER = 'public, max-age=86400';
+const STALE_SERVED_CACHE_HEADER = 'public, max-age=60, stale-while-revalidate=300';
 
 function isLocalhostCorsAllowed(env) {
   return Boolean(
@@ -210,7 +213,7 @@ function parseDurationMeta(plainContent, fallbackVersion, serverEndMap) {
 
   if (isAfterUpdate) {
     const version = isAfterUpdate[1] || fallbackVersion;
-    const asiaEnd = serverEndMap.asia || serverEndMap.america;
+    const asiaEnd = serverEndMap.asia || serverEndMap.america || serverEndMap.europe;
     const startDateAsia = subtractDaysDateStr(asiaEnd, 20);
     const startDateWest = subtractDaysDateStr(asiaEnd, 21);
     return {
@@ -241,7 +244,7 @@ function parseDurationMeta(plainContent, fallbackVersion, serverEndMap) {
     };
   }
 
-  const asiaEnd = serverEndMap.asia || serverEndMap.america;
+  const asiaEnd = serverEndMap.asia || serverEndMap.america || serverEndMap.europe;
   const estStartDate = subtractDaysDateStr(asiaEnd, 21);
   const fallbackStart = estStartDate ? `${estStartDate} 18:00:00` : null;
   return {
@@ -262,7 +265,7 @@ function buildServersWindow(starts, endMap) {
   for (let i = 0; i < REGION_MAP.length; i++) {
     const r = REGION_MAP[i];
     const startTs = starts[r.server];
-    const endTs = normalizeEndTs(endMap[r.server] || endMap.america || endMap.asia);
+    const endTs = normalizeEndTs(endMap[r.server] || endMap.america || endMap.asia || endMap.europe);
     if (!startTs || !endTs) continue;
     servers[r.server] = {
       utc_offset: r.utcOffset,
@@ -549,10 +552,13 @@ export async function onRequest(context) {
 
   let cache = null;
   let cacheKey = null;
+  let staleCacheKey = null;
   try {
     if (typeof caches !== 'undefined' && caches.default) {
       cache = caches.default;
-      cacheKey = new Request(new URL(request.url).origin + '/api/banners/active', { method: 'GET' });
+      const originBase = new URL(request.url).origin;
+      cacheKey = new Request(originBase + '/api/banners/active', { method: 'GET' });
+      staleCacheKey = new Request(originBase + '/api/banners/active?__stale_fallback=1', { method: 'GET' });
       const cachedRes = await cache.match(cacheKey);
       if (cachedRes) {
         const clonedHeaders = new Headers(cachedRes.headers);
@@ -567,13 +573,37 @@ export async function onRequest(context) {
 
   try {
     const esQuery = COMMON_QUERY.replace('lang=en', 'lang=es');
-    const [usList, euList, asList, usContent, esList] = await Promise.all([
+    const [usListRes, euListRes, asListRes, usContentRes, esListRes] = await Promise.allSettled([
       fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_usa`, UPSTREAM_TIMEOUT_MS),
       fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_euro`, UPSTREAM_TIMEOUT_MS),
       fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${COMMON_QUERY}&region=os_asia`, UPSTREAM_TIMEOUT_MS),
       fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnContent?${COMMON_QUERY}&region=os_usa`, UPSTREAM_TIMEOUT_MS),
-      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${esQuery}&region=os_usa`, UPSTREAM_TIMEOUT_MS).catch(() => null)
+      fetchJsonWithTimeout(`${HOYO_ANN_BASE}getAnnList?${esQuery}&region=os_usa`, UPSTREAM_TIMEOUT_MS)
     ]);
+
+    const usList = usListRes.status === 'fulfilled' ? usListRes.value : null;
+    const euList = euListRes.status === 'fulfilled' ? euListRes.value : null;
+    const asList = asListRes.status === 'fulfilled' ? asListRes.value : null;
+    const usContent = usContentRes.status === 'fulfilled' ? usContentRes.value : null;
+    const esList = esListRes.status === 'fulfilled' ? esListRes.value : null;
+
+    const missingRegions = [];
+    if (!usList) missingRegions.push('america');
+    if (!euList) missingRegions.push('europe');
+    if (!asList) missingRegions.push('asia');
+
+    if (missingRegions.length === 3) {
+      throw new Error('All regional getAnnList requests failed');
+    }
+
+    const isPartial = missingRegions.length > 0 || !usContent;
+    if (isPartial) {
+      console.error(JSON.stringify({
+        event: 'banners_active_partial_degradation',
+        missing_regions: missingRegions,
+        missing_content: !usContent
+      }));
+    }
 
     const parsed = parseHoYoActiveBanners(
       { america: usList, europe: euList, asia: asList },
@@ -587,13 +617,18 @@ export async function onRequest(context) {
       fetched_at: new Date().toISOString(),
       version: parsed.version,
       banners: parsed.banners,
-      display_banners: parsed.display_banners
+      display_banners: parsed.display_banners,
+      ...(isPartial ? { partial: true, missing_regions: missingRegions, missing_content: !usContent } : {})
     };
 
-    const res = jsonResponse(payload, 200, corsHeaders, EDGE_CACHE_HEADER);
+    const res = jsonResponse(payload, 200, corsHeaders, isPartial ? PARTIAL_CACHE_HEADER : EDGE_CACHE_HEADER);
     if (cache && cacheKey && typeof context.waitUntil === 'function') {
       try {
         context.waitUntil(cache.put(cacheKey, res.clone()));
+        if (!isPartial && staleCacheKey) {
+          const staleRes = jsonResponse(payload, 200, corsHeaders, STALE_BACKUP_CACHE_HEADER);
+          context.waitUntil(cache.put(staleCacheKey, staleRes));
+        }
       } catch {}
     }
     return res;
@@ -602,6 +637,23 @@ export async function onRequest(context) {
       event: 'banners_active_upstream_error',
       message: err && err.message ? String(err.message) : 'unknown'
     }));
+    if (cache) {
+      try {
+        const staleRes =
+          (staleCacheKey ? await cache.match(staleCacheKey) : null) ||
+          (cacheKey ? await cache.match(cacheKey) : null);
+        if (staleRes) {
+          const clonedHeaders = new Headers(staleRes.headers);
+          Object.entries(corsHeaders || {}).forEach(([k, v]) => clonedHeaders.set(k, v));
+          clonedHeaders.set('Cache-Control', STALE_SERVED_CACHE_HEADER);
+          clonedHeaders.set('X-Spirifly-Cache', 'stale-fallback');
+          return new Response(staleRes.body, {
+            status: 200,
+            headers: clonedHeaders
+          });
+        }
+      } catch {}
+    }
     return jsonResponse(
       {
         ok: false,

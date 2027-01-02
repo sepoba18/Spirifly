@@ -1508,6 +1508,10 @@
     return profiles;
   }
 
+  function clearWishesForUid(uid) {
+    return clearWishesForTesting(uid);
+  }
+
   async function clearWishesForTesting(uid) {
     const cleanUid = String(uid || getActiveAccountUid());
     const db = await openIndexedDB();
@@ -2604,6 +2608,7 @@
     deleteProfile: deleteProfile,
     detectServerFromUid: detectServerFromUid,
     renameProfileUid: renameProfileUid,
+    clearWishesForUid: clearWishesForUid,
     clearWishesForTesting: clearWishesForTesting,
 
     // Resumen anónimo opt-in para Cloudflare D1 y sincronización real de banners

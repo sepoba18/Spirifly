@@ -1231,10 +1231,20 @@ function initApp() {
     });
   }
 
-  // Buscador de Inventario
+  // Buscador de Inventario (debounce 120ms, respuesta inmediata al limpiar)
+  let invSearchTimer = null;
   document.getElementById("invSearchInput").addEventListener("input", (e) => {
-    state.invSearch = e.target.value.trim().toLowerCase();
-    renderInventoryMatrix();
+    const val = e.target.value.trim().toLowerCase();
+    clearTimeout(invSearchTimer);
+    if (val === "") {
+      state.invSearch = "";
+      renderInventoryMatrix();
+      return;
+    }
+    invSearchTimer = setTimeout(() => {
+      state.invSearch = val;
+      renderInventoryMatrix();
+    }, 120);
   });
 
   // Botón Filtro Solo Necesarios
@@ -1257,6 +1267,50 @@ function initApp() {
       showSynthToast('<img src="assets/ui/sparkle.svg" style="width:14px;height:14px;vertical-align:-2px;margin-right:4px;" alt="" /> <strong>Atajos de Inventario:</strong> "Solo Necesarios" filtra los materiales requeridos por tus metas. Shift+Clic en [+] o [-] cambia de 10 en 10. Clic en el número para editar con teclado. El botón de Alquimia sintetiza 3:1 usando excedentes.');
     });
   }
+
+  // Validación inline en #modalAddAccount + Enter/Escape en #inputNewAccountUid
+  const modalAddAcc = document.getElementById("modalAddAccount");
+  const inpNewAccName = document.getElementById("inputNewAccountName");
+  const inpNewAccUid = document.getElementById("inputNewAccountUid");
+  const errNewAccName = document.getElementById("newAccountNameError");
+  const btnConfirmAddAcc = document.getElementById("btnConfirmAddAccount");
+  const clearAddAccError = () => {
+    if (errNewAccName) errNewAccName.hidden = true;
+    if (inpNewAccName) inpNewAccName.removeAttribute("aria-invalid");
+  };
+  if (inpNewAccName) {
+    inpNewAccName.addEventListener("input", () => {
+      if (inpNewAccName.value.trim()) clearAddAccError();
+    });
+  }
+  if (btnConfirmAddAcc && inpNewAccName) {
+    btnConfirmAddAcc.addEventListener("click", (e) => {
+      if (!inpNewAccName.value.trim()) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (errNewAccName) errNewAccName.hidden = false;
+        inpNewAccName.setAttribute("aria-invalid", "true");
+        inpNewAccName.focus();
+      } else {
+        clearAddAccError();
+      }
+    }, true);
+  }
+  if (inpNewAccUid) {
+    inpNewAccUid.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (btnConfirmAddAcc) btnConfirmAddAcc.click();
+      } else if (e.key === "Escape" && modalAddAcc) {
+        modalAddAcc.classList.remove("open");
+        clearAddAccError();
+      }
+    });
+  }
+  const btnCancelAddAcc = document.getElementById("btnCancelAddAccount");
+  if (btnCancelAddAcc) btnCancelAddAcc.addEventListener("click", clearAddAccError);
+  const btnOpenAddAcc = document.getElementById("btnOpenAddAccountModal");
+  if (btnOpenAddAcc) btnOpenAddAcc.addEventListener("click", clearAddAccError);
 
   // Modal de Donaciones
   const donateModal = document.getElementById("seelieDonateModal");
@@ -1456,7 +1510,7 @@ function applyStaticTranslations(t) {
   setTextIfPresent("navWishes", t.nav.wishes);
   setTextIfPresent("navTheory", t.nav.theory);
   setTextIfPresent("navSync", t.nav.sync);
-  setTextIfPresent("heroTitle", t.heroTitle);
+  setTextIfPresent("heroTitle", state.lang === "es" ? "Genshin Impact: Personajes, Farmeo, Inventario y Builds" : t.heroTitle);
   if (t.donateBtn) setTextIfPresent("lblDonateBtn", t.donateBtn);
 
   // 2. Inventario
@@ -1542,7 +1596,7 @@ function applyStaticTranslations(t) {
     if (thH2) thH2.textContent = t.theory.title;
     if (thP) thP.textContent = t.theory.subtitle;
     const tcSearch = document.getElementById("tcSearch");
-    if (tcSearch) tcSearch.placeholder = t.theory.searchPlaceholder;
+    if (tcSearch) tcSearch.placeholder = state.lang === "es" ? "Buscar personaje..." : t.theory.searchPlaceholder;
   }
   if (typeof SpiriflyShareCards !== "undefined" && SpiriflyShareCards.COPY) {
     const sc = SpiriflyShareCards.COPY[state.lang] || SpiriflyShareCards.COPY.es;
@@ -1564,7 +1618,9 @@ function applyStaticTranslations(t) {
     setTextIfPresent("lblTabImportJson", t.wishes.tabJson);
     setTextIfPresent("lblTabImportManual", t.wishes.tabManual);
     const dzTitle = document.getElementById("lblDropzoneTitle");
-    if (dzTitle) dzTitle.innerHTML = `<strong>${escapeHtml(t.wishes.dropzoneTitle)}</strong>`;
+    if (dzTitle) {
+      dzTitle.innerHTML = `<strong>${escapeHtml(state.lang === "es" ? "Arrastra aquí tu archivo .xlsx, .json, .uigf o .csv" : t.wishes.dropzoneTitle)}</strong>`;
+    }
     setTextIfPresent("lblDropzoneSub", t.wishes.dropzoneSub);
     setTextIfPresent("btnBrowseJson", t.wishes.browseBtn);
     setTextIfPresent("lblCsvPaste", t.wishes.csvPasteLbl);
@@ -2832,9 +2888,19 @@ function initSeelieCharacterSystem() {
     });
   });
 
+  let mainCharSearchTimer = null;
   document.getElementById("mainCharSearchInput").addEventListener("input", (e) => {
-    state.mainCharFilter.search = e.target.value.trim().toLowerCase();
-    renderCharacterWeaponPlanner();
+    const val = e.target.value.trim().toLowerCase();
+    clearTimeout(mainCharSearchTimer);
+    if (val === "") {
+      state.mainCharFilter.search = "";
+      renderCharacterWeaponPlanner();
+      return;
+    }
+    mainCharSearchTimer = setTimeout(() => {
+      state.mainCharFilter.search = val;
+      renderCharacterWeaponPlanner();
+    }, 120);
   });
 
   document.getElementById("btnResetMainCharFilters").addEventListener("click", () => {
@@ -2889,9 +2955,19 @@ function initSeelieCharacterSystem() {
     renderRosterModalGrid();
   });
 
+  let rosterSearchTimer = null;
   document.getElementById("rosterModalSearch").addEventListener("input", (e) => {
-    state.rosterModalFilter.search = e.target.value.trim().toLowerCase();
-    renderRosterModalGrid();
+    const val = e.target.value.trim().toLowerCase();
+    clearTimeout(rosterSearchTimer);
+    if (val === "") {
+      state.rosterModalFilter.search = "";
+      renderRosterModalGrid();
+      return;
+    }
+    rosterSearchTimer = setTimeout(() => {
+      state.rosterModalFilter.search = val;
+      renderRosterModalGrid();
+    }, 120);
   });
 
   // Eventos del Modal 2: Configuración del Personaje (Foto 1)
@@ -4656,6 +4732,11 @@ function initWishCounterEvents() {
       selectImportTab(btn.dataset.importTab);
     });
   });
+  document.querySelectorAll("[data-switch-import]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      selectImportTab(btn.dataset.switchImport);
+    });
+  });
 
   // 3. Copiar comando de PowerShell
   const btnCopy = document.getElementById("btnCopyPs");
@@ -6104,7 +6185,7 @@ async function handleWishUrlImport(inputId = "wishUrlInput", submitBtnId = "btnP
 async function handleClearWishes() {
   const activeUid = state.activeWishUid || (typeof WishEngine !== "undefined" ? WishEngine.getActiveAccountUid() : "default");
   const ok = await spDialogConfirm(
-    `¿Deseas borrar todo el historial de deseos guardado para el UID ${activeUid}? Esta acción limpia tu historial local.`,
+    `¿Deseas borrar todo el historial de deseos guardado para el UID ${activeUid}? Esta acción limpia tu historial local y, si tienes una cuenta vinculada, el borrado también se sincroniza con Google Drive.`,
     "Borrar historial de deseos",
     "Borrar historial",
     "Cancelar"
@@ -6611,7 +6692,11 @@ function initFarmingEventsOnce() {
     costTabs.querySelectorAll(".seelie-cost-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.farmingCostTab = btn.dataset.seelieTab || "all";
-        costTabs.querySelectorAll(".seelie-cost-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        costTabs.querySelectorAll(".seelie-cost-tab").forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
         applyFarmingTabVisibility();
       });
     });
@@ -6635,7 +6720,11 @@ function initFarmingEventsOnce() {
     dayPills.querySelectorAll(".seelie-day-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.farmingDayFilter = btn.dataset.dayFilter || "today";
-        dayPills.querySelectorAll(".seelie-day-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        dayPills.querySelectorAll(".seelie-day-pill").forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle("active", isAct);
+          b.setAttribute("aria-pressed", isAct ? "true" : "false");
+        });
         renderFarming();
       });
     });
@@ -6771,7 +6860,9 @@ function renderFarming() {
   const dayPills = document.getElementById("seelieDayPills");
   if (dayPills) {
     dayPills.querySelectorAll(".seelie-day-pill").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.dayFilter === state.farmingDayFilter);
+      const isAct = btn.dataset.dayFilter === state.farmingDayFilter;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-pressed", isAct ? "true" : "false");
     });
   }
 
@@ -6841,13 +6932,14 @@ function renderFarmingCharAvatarBar(activeCharList) {
   const tf = t.farming || {};
   const currentFilter = state.farmingCharFilter || "all";
   const isAll = (currentFilter === "all");
+  const hasPlans = Array.isArray(activeCharList) && activeCharList.length > 0;
 
-  let html = `
+  let html = hasPlans ? `
     <button type="button" class="seelie-avatar-all-chip ${isAll ? "active" : ""}" id="btnFarmingCharAll" title="Ver farmeo de todos los personajes y armas">
       <img src="assets/ui/sparkle.svg" style="width:15px;height:15px;display:block;margin:0 auto 2px auto;" alt="Todos" />
-      <span style="font-size:0.54rem;letter-spacing:0.2px;line-height:1;">${escapeHtml(tf.allBtn || "TODOS")}</span>
+      <span style="font-size:0.75rem;letter-spacing:0;line-height:1;">${escapeHtml(tf.allBtn || "TODOS")}</span>
     </button>
-  `;
+  ` : "";
 
   (activeCharList || []).forEach((ch) => {
     const isSelected = (currentFilter === ch.key);
@@ -10058,7 +10150,33 @@ async function refreshGlobalCommunityStats() {
       ? catalog.games.genshin.banners
       : [];
     const nameMap = new Map();
-    catalogBanners.forEach((b) => nameMap.set(b.banner_id, `${b.version ? `v${b.version} · ` : ""}${b.name || b.banner_id}`));
+    const metaMap = new Map();
+    catalogBanners.forEach((b) => {
+      nameMap.set(b.banner_id, `${b.version ? `v${b.version} · ` : ""}${b.name || b.banner_id}`);
+      metaMap.set(b.banner_id, b);
+    });
+
+    const statsMap = new Map();
+    list.forEach((b) => {
+      const sample = Number(b.total_pulls ?? b.pulls ?? b.sample_size ?? b.count ?? 0) || 0;
+      statsMap.set(b.banner_id, sample);
+    });
+
+    const parseVer = (v) => {
+      const parts = String(v || "0").split(".").map((n) => parseFloat(n) || 0);
+      return (parts[0] || 0) * 100 + (parts[1] || 0);
+    };
+    const isPromoBanner = (id) => {
+      const s = String(id || "");
+      return !/novice|std_|standard|wanderlust|beginner/i.test(s);
+    };
+    const promoPriority = (id) => {
+      const s = String(id || "");
+      if (s.includes("_char_")) return 3;
+      if (s.includes("_weap_")) return 2;
+      if (s.includes("_chron_")) return 1;
+      return isPromoBanner(s) ? 1 : 0;
+    };
 
     const options = [];
     const seen = new Set();
@@ -10079,11 +10197,29 @@ async function refreshGlobalCommunityStats() {
     select.innerHTML = options.map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.label)}</option>`).join("");
     card.style.display = "block";
 
-    const firstId = options[0].id;
-    const detailRes = await fetch(`/api/stats/global?game_id=genshin&banner_id=${encodeURIComponent(firstId)}`);
+    // Preseleccionar banner promocional activo más reciente; desempate por muestra y versión
+    const ranked = [...options].sort((a, b) => {
+      const ma = metaMap.get(a.id) || {};
+      const mb = metaMap.get(b.id) || {};
+      const pa = ma.is_active && isPromoBanner(a.id) ? promoPriority(a.id) : 0;
+      const pb = mb.is_active && isPromoBanner(b.id) ? promoPriority(b.id) : 0;
+      if (pb !== pa) return pb - pa;
+      const va = parseVer(ma.version);
+      const vb = parseVer(mb.version);
+      if (pa > 0 && vb !== va) return vb - va;
+      const sa = statsMap.get(a.id) || 0;
+      const sb = statsMap.get(b.id) || 0;
+      if (sb !== sa) return sb - sa;
+      if (vb !== va) return vb - va;
+      return promoPriority(b.id) - promoPriority(a.id);
+    });
+
+    const defaultOption = ranked[0];
+    select.value = defaultOption.id;
+    const detailRes = await fetch(`/api/stats/global?game_id=genshin&banner_id=${encodeURIComponent(defaultOption.id)}`);
     if (detailRes.ok) {
       const detail = await detailRes.json();
-      renderGlobalStatsDetail(detail, { name: options[0].label });
+      renderGlobalStatsDetail(detail, { name: defaultOption.label });
     }
   } catch (_) {
     // Silencioso si no hay D1 o falla red

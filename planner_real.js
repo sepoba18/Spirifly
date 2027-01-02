@@ -382,6 +382,94 @@ const PLANNER_MODAL_I18N = {
   }
 };
 
+const PLANNER_EXTRA_COPY = {
+  es: {
+    partialCalc: "CÁLCULO PARCIAL",
+    partialShort: "PARCIAL",
+    partialTitle: "Cálculo parcial: hay materiales por confirmar",
+    customBaseTitle: "Personaje base / personalizado",
+    arCapExceed: "⚠️ Meta supera tope AR {ar} (Nv. {maxLv}) — no se recortará",
+    arCapInfo: "Tope AR {ar}: Nivel Máx {maxLv}",
+    arCapShort: "⚠️ Tope AR {ar}: Nv. {maxLv}",
+    arCapCharTooltip: "Para ascender a personajes sobre Nivel {maxLv} se requiere alcanzar AR {reqNextAr}. Tus metas guardadas se conservan intactas.",
+    arCapWeapTooltip: "Para ascender armas sobre Nivel {maxLv} se requiere alcanzar AR {reqNextAr}. Tus metas guardadas se conservan intactas.",
+    arCapExceedsBadgeTitle: "Supera tu Rango de Aventura actual",
+    talIncludeAria: "Incluir talento: {name}",
+    talCurAria: "Nivel actual de {name}",
+    talTarAria: "Nivel objetivo de {name}"
+  },
+  en: {
+    partialCalc: "PARTIAL CALC",
+    partialShort: "PARTIAL",
+    partialTitle: "Partial calculation: some materials are unconfirmed",
+    customBaseTitle: "Custom / base character",
+    arCapExceed: "⚠️ Target exceeds AR {ar} cap (Lv. {maxLv}) — won't be trimmed",
+    arCapInfo: "AR {ar} cap: Max Lv. {maxLv}",
+    arCapShort: "⚠️ AR {ar} cap: Lv. {maxLv}",
+    arCapCharTooltip: "Ascending characters past Lv. {maxLv} requires AR {reqNextAr}. Your saved goals remain intact.",
+    arCapWeapTooltip: "Ascending weapons past Lv. {maxLv} requires AR {reqNextAr}. Your saved goals remain intact.",
+    arCapExceedsBadgeTitle: "Exceeds your current Adventure Rank",
+    talIncludeAria: "Include talent: {name}",
+    talCurAria: "Current level for {name}",
+    talTarAria: "Target level for {name}"
+  },
+  pt: {
+    partialCalc: "CÁLCULO PARCIAL",
+    partialShort: "PARCIAL",
+    partialTitle: "Cálculo parcial: há materiais por confirmar",
+    customBaseTitle: "Personagem base / personalizado",
+    arCapExceed: "⚠️ Meta supera limite AR {ar} (Nv. {maxLv}) — não será cortada",
+    arCapInfo: "Limite AR {ar}: Nível Máx {maxLv}",
+    arCapShort: "⚠️ Limite AR {ar}: Nv. {maxLv}",
+    arCapCharTooltip: "Para ascender personagens acima do Nível {maxLv} é necessário AR {reqNextAr}. Suas metas salvas permanecem intactas.",
+    arCapWeapTooltip: "Para ascender armas acima do Nível {maxLv} é necessário AR {reqNextAr}. Suas metas salvas permanecem intactas.",
+    arCapExceedsBadgeTitle: "Supera seu Rank de Aventura atual",
+    talIncludeAria: "Incluir talento: {name}",
+    talCurAria: "Nível atual de {name}",
+    talTarAria: "Nível alvo de {name}"
+  },
+  ja: {
+    partialCalc: "暫定計算",
+    partialShort: "暫定",
+    partialTitle: "暫定計算：未確認の素材があります",
+    customBaseTitle: "カスタム・仮登録キャラ",
+    arCapExceed: "⚠️ 目標がAR {ar} 上限（Lv.{maxLv}）を超過 — 自動削減されません",
+    arCapInfo: "AR {ar} 上限：最大 Lv.{maxLv}",
+    arCapShort: "⚠️ AR {ar} 上限：Lv.{maxLv}",
+    arCapCharTooltip: "キャラをLv.{maxLv}以上に突破するにはAR {reqNextAr}が必要です。保存した目標は維持されます。",
+    arCapWeapTooltip: "武器をLv.{maxLv}以上に突破するにはAR {reqNextAr}が必要です。保存した目標は維持されます。",
+    arCapExceedsBadgeTitle: "現在の冒険ランク上限を超えています",
+    talIncludeAria: "天賦を含める: {name}",
+    talCurAria: "{name}の現在レベル",
+    talTarAria: "{name}の目標レベル"
+  },
+  ko: {
+    partialCalc: "부분 계산",
+    partialShort: "부분",
+    partialTitle: "부분 계산: 확인 대기 중인 재료가 있습니다",
+    customBaseTitle: "커스텀 / 기본 캐릭터",
+    arCapExceed: "⚠️ 목표가 AR {ar} 상한(Lv.{maxLv}) 초과 — 자동 축소되지 않음",
+    arCapInfo: "AR {ar} 상한: 최대 Lv.{maxLv}",
+    arCapShort: "⚠️ AR {ar} 상한: Lv.{maxLv}",
+    arCapCharTooltip: "캐릭터를 Lv.{maxLv} 이상 돌파하려면 AR {reqNextAr}이 필요합니다. 저장된 목표는 그대로 유지됩니다.",
+    arCapWeapTooltip: "무기를 Lv.{maxLv} 이상 돌파하려면 AR {reqNextAr}이 필요합니다. 저장된 목표는 그대로 유지됩니다.",
+    arCapExceedsBadgeTitle: "현재 모험 등급 상한을 초과했습니다",
+    talIncludeAria: "특성 포함: {name}",
+    talCurAria: "{name} 현재 레벨",
+    talTarAria: "{name} 목표 레벨"
+  }
+};
+
+function getPlannerExtraCopy(langOverride) {
+  const raw = langOverride || (typeof state !== "undefined" && state && state.lang) || "es";
+  const lang = String(raw).toLowerCase().slice(0, 2);
+  return PLANNER_EXTRA_COPY[lang] || PLANNER_EXTRA_COPY.en || PLANNER_EXTRA_COPY.es;
+}
+
+function formatPlannerText(template, vars) {
+  return String(template || "").replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] !== undefined ? String(vars[k]) : ""));
+}
+
 function getPlannerModalI18n() {
   const lang = (typeof state !== "undefined" && state.lang) || "es";
   return PLANNER_MODAL_I18N[lang] || PLANNER_MODAL_I18N.es;
@@ -1085,6 +1173,37 @@ function getMatKind(matId) {
   return "other";
 }
 
+let _globalCondResinCache = { sig: null, value: 0 };
+
+function getGlobalCondResinSignature() {
+  let wl = 9;
+  try {
+    if (typeof getActiveAccountSettings === "function") {
+      const s = getActiveAccountSettings();
+      if (s && Number.isFinite(Number(s.wl))) wl = Number(s.wl);
+    } else if (typeof state !== "undefined" && state && state.accountSettings && Number.isFinite(Number(state.accountSettings.wl))) {
+      wl = Number(state.accountSettings.wl);
+    }
+  } catch (_) {}
+  const plans = (typeof state !== "undefined" && state && Array.isArray(state.activePlans)) ? state.activePlans : [];
+  const owned = (typeof state !== "undefined" && state && state.realOwned && typeof state.realOwned === "object") ? state.realOwned : {};
+  const ownedKeys = Object.keys(owned).sort();
+  const ownedSig = ownedKeys.map((k) => `${k}:${owned[k]}`).join(",");
+  return `${wl}|${JSON.stringify(plans)}|${ownedSig}`;
+}
+
+function getCachedGlobalCondResin() {
+  const sig = getGlobalCondResinSignature();
+  if (_globalCondResinCache.sig === sig) {
+    return _globalCondResinCache.value;
+  }
+  const value = (typeof FarmingEngine !== "undefined" && typeof FarmingEngine.getSeelieFarmingData === "function")
+    ? (FarmingEngine.getSeelieFarmingData("all").totals.condResin || 0)
+    : 0;
+  _globalCondResinCache = { sig, value };
+  return value;
+}
+
 function computeMissingResinForReqs(reqs) {
   return FarmingEngine.getSeelieFarmingData("all", reqs).totals.totalResin;
 }
@@ -1478,9 +1597,10 @@ function updateCharConfigModalUI() {
   avatarImg.onerror = () => { avatarImg.onerror = null; avatarImg.src = info.fallbackAvatar; };
   document.getElementById("cfgModalElBadge").innerHTML = elementImgHtml(info.element, 18);
   const curLang = (typeof state !== "undefined" && state.lang) || "es";
+  const pExtra = getPlannerExtraCopy(curLang);
   const dispCharName = (typeof getCharacterTranslatedName === "function") ? getCharacterTranslatedName(d.key, curLang) : d.key;
   const pendingCount = d.isCustom ? getCustomPendingCount(d.customConfig) : 0;
-  document.getElementById("cfgModalCharName").textContent = `${dispCharName.toUpperCase()}${pendingCount ? " · CÁLCULO PARCIAL" : ""}`;
+  document.getElementById("cfgModalCharName").textContent = `${dispCharName.toUpperCase()}${pendingCount ? ` · ${pExtra.partialCalc}` : ""}`;
   document.getElementById("btnCfgToggleActive").classList.toggle("off", d.active === false);
 
   const editBaseBtn = document.getElementById("btnCfgEditCustomBase");
@@ -1537,10 +1657,8 @@ function updateCharConfigModalUI() {
   if (arBadge) {
     if (limits.ar < 50) {
       arBadge.style.display = "inline-block";
-      arBadge.textContent = exceedsArLimit
-        ? `⚠️ Meta supera tope AR ${limits.ar} (Nv. ${limits.maxLv}) — no se recortará`
-        : `Tope AR ${limits.ar}: Nivel Máx ${limits.maxLv}`;
-      arBadge.title = `Para ascender a personajes sobre Nivel ${limits.maxLv} se requiere alcanzar AR ${limits.reqNextAr}. Tus metas guardadas se conservan intactas.`;
+      arBadge.textContent = formatPlannerText(exceedsArLimit ? pExtra.arCapExceed : pExtra.arCapInfo, limits);
+      arBadge.title = formatPlannerText(pExtra.arCapCharTooltip, limits);
     } else {
       arBadge.style.display = "none";
     }
@@ -1592,9 +1710,14 @@ function updateCharConfigModalUI() {
         ? `<span class="seelie-const-talent-tag active" title="C${reqC} (+3)">C${reqC} (+3)</span>`
         : "";
 
+      const incAria = escapeHtml(formatPlannerText(pExtra.talIncludeAria, { name: tal.name }));
+      const curAria = escapeHtml(formatPlannerText(pExtra.talCurAria, { name: tal.name }));
+      const tarAria = escapeHtml(formatPlannerText(pExtra.talTarAria, { name: tal.name }));
       return `
         <div class="seelie-talent-real-row ${included ? "" : "disabled-part"}" style="grid-template-columns:auto auto 1fr 88px auto 88px;gap:0.45rem;">
-          <input type="checkbox" class="cfg-tal-inc" data-tidx="${t}" ${included ? "checked" : ""} style="accent-color:#3b82f6;width:16px;height:16px;cursor:pointer;" />
+          <label class="cfg-tal-inc-wrap" style="display:inline-flex;align-items:center;justify-content:center;min-width:38px;min-height:38px;margin:-4px;border-radius:8px;cursor:pointer;" title="${incAria}">
+            <input type="checkbox" class="cfg-tal-inc" data-tidx="${t}" aria-label="${incAria}" ${included ? "checked" : ""} style="accent-color:#3b82f6;width:18px;height:18px;cursor:pointer;" />
+          </label>
           <div class="seelie-talent-icon-circle"><img src="${tal.icon}" alt="${escapeHtml(tal.name)}" onerror="this.style.visibility='hidden'" /></div>
           <div style="min-width:0;overflow:hidden;">
             <div style="font-size:0.83rem;font-weight:800;color:#e2e8f0;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${escapeHtml(tal.name)}">
@@ -1605,9 +1728,9 @@ function updateCharConfigModalUI() {
               ${tagHtml}
             </div>
           </div>
-          <select class="seelie-big-level-select cfg-tal-cur" data-tidx="${t}" style="padding:0.35rem 0.2rem;font-size:0.82rem;text-align:center;width:100%;">${makeTalentLevelOptions(d.talCur[t] || 1, bonus)}</select>
+          <select class="seelie-big-level-select cfg-tal-cur" data-tidx="${t}" aria-label="${curAria}" style="padding:0.35rem 0.2rem;font-size:0.82rem;text-align:center;width:100%;">${makeTalentLevelOptions(d.talCur[t] || 1, bonus)}</select>
           <span style="font-weight:900;color:#94a3b8;padding:0 1px;">»</span>
-          <select class="seelie-big-level-select cfg-tal-tar" data-tidx="${t}" style="padding:0.35rem 0.2rem;font-size:0.82rem;text-align:center;width:100%;">${makeTalentLevelOptions(d.talTar[t] || 1, bonus)}</select>
+          <select class="seelie-big-level-select cfg-tal-tar" data-tidx="${t}" aria-label="${tarAria}" style="padding:0.35rem 0.2rem;font-size:0.82rem;text-align:center;width:100%;">${makeTalentLevelOptions(d.talTar[t] || 1, bonus)}</select>
         </div>`;
     })
     .join("");
@@ -2762,12 +2885,11 @@ function updateSoloWeaponConfigModalUI() {
 
   const weapArBadge = document.getElementById("soloWeapArLimitBadge");
   if (weapArBadge) {
+    const pExtra = getPlannerExtraCopy();
     if (limits.ar < 50) {
       weapArBadge.style.display = "inline-block";
-      weapArBadge.textContent = weapExceedsAr
-        ? `⚠️ Meta supera tope AR ${limits.ar} (Nv. ${limits.maxLv}) — no se recortará`
-        : `Tope AR ${limits.ar}: Nivel Máx ${limits.maxLv}`;
-      weapArBadge.title = `Para ascender armas sobre Nivel ${limits.maxLv} se requiere alcanzar AR ${limits.reqNextAr}. Tus metas guardadas se conservan intactas.`;
+      weapArBadge.textContent = formatPlannerText(weapExceedsAr ? pExtra.arCapExceed : pExtra.arCapInfo, limits);
+      weapArBadge.title = formatPlannerText(pExtra.arCapWeapTooltip, limits);
     } else {
       weapArBadge.style.display = "none";
     }
@@ -3088,14 +3210,14 @@ function renderCharacterWeaponPlanner() {
           <div>
             <div style="display:flex;align-items:center;gap:0.4rem;">
               <strong style="font-size:1.1rem;color:#ffffff;text-transform:uppercase;letter-spacing:0.3px;">${escapeHtml(dispCharPlanKey)}</strong>
-              ${plan.isCustom ? `<span class="seelie-custom-base-pill" title="${getCustomPendingCount(plan.customConfig) ? "Cálculo parcial: hay materiales por confirmar" : "Personaje base / personalizado"}">BASE${getCustomPendingCount(plan.customConfig) ? " · PARCIAL" : ""}</span>` : ""}
+              ${plan.isCustom ? `<span class="seelie-custom-base-pill" title="${escapeHtml(getCustomPendingCount(plan.customConfig) ? getPlannerExtraCopy(curLang).partialTitle : getPlannerExtraCopy(curLang).customBaseTitle)}">BASE${getCustomPendingCount(plan.customConfig) ? ` · ${escapeHtml(getPlannerExtraCopy(curLang).partialShort)}` : ""}</span>` : ""}
               <span style="display:inline-flex;align-items:center;gap:0.25rem;font-size:0.72rem;color:#cbd5e1;background:rgba(0,0,0,0.35);padding:1px 6px;border-radius:4px;">
                 ${weaponTypeImgHtml(info.weapon, 14)} ${escapeHtml(getWeaponTypeLabel(info.weapon))}
               </span>
             </div>
             <div style="font-size:0.82rem;color:#fbbf24;font-weight:800;margin-top:0.2rem;display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;${plan.incLevel === false ? "opacity:0.45;" : ""}">
               ${levelStateInline(plan.curState || 0)} <span style="color:#cbd5e1;">»</span> ${levelStateInline(plan.tarState || 0)}
-              ${(plan.tarState > getArProgressionLimits().maxStateIdx && getArProgressionLimits().ar < 50) ? `<span style="font-size:0.68rem;color:#f59e0b;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);padding:1px 5px;border-radius:4px;" title="Supera tu Rango de Aventura actual">⚠️ Tope AR ${getArProgressionLimits().ar}: Nv. ${getArProgressionLimits().maxLv}</span>` : ""}
+              ${(plan.tarState > getArProgressionLimits().maxStateIdx && getArProgressionLimits().ar < 50) ? `<span style="font-size:0.68rem;color:#f59e0b;background:rgba(245,158,11,0.15);border:1px solid rgba(245,158,11,0.35);padding:1px 5px;border-radius:4px;" title="${escapeHtml(getPlannerExtraCopy(curLang).arCapExceedsBadgeTitle)}">${escapeHtml(formatPlannerText(getPlannerExtraCopy(curLang).arCapShort, getArProgressionLimits()))}</span>` : ""}
             </div>
           </div>
         </div>
@@ -3337,7 +3459,7 @@ function renderCharacterWeaponPlanner() {
 
   const totalMissing = computeGlobalMissingResin();
   document.getElementById("valPlannerResin").innerHTML = resinPillHtml(totalMissing, false);
-  document.getElementById("valPlannerDays").innerHTML = `${resinImgHtml(true, 18)} ${FarmingEngine.getSeelieFarmingData("all").totals.condResin} ${escapeHtml(tp.condensedWord || "Concentradas")}`;
+  document.getElementById("valPlannerDays").innerHTML = `${resinImgHtml(true, 18)} ${getCachedGlobalCondResin()} ${escapeHtml(tp.condensedWord || "Concentradas")}`;
 }
 
 function getPlannerPauseLabel(plan, lang) {

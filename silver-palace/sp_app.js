@@ -42,6 +42,57 @@
     }
   } catch (_) {}
 
+  async function copyTextToClipboard(text) {
+    if (typeof navigator !== "undefined" && navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {}
+    }
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = String(text || "");
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, ta.value.length);
+      const ok = typeof document.execCommand === "function" && document.execCommand("copy");
+      document.body.removeChild(ta);
+      return Boolean(ok);
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function announceCodesLive(msg) {
+    const live = document.getElementById("spCodesLive");
+    if (!live) return;
+    live.textContent = "";
+    setTimeout(() => { live.textContent = String(msg || ""); }, 20);
+  }
+
+  function formatVerifiedDate(isoDate) {
+    if (!isoDate) return "";
+    const parts = String(isoDate).split("-").map(n => parseInt(n, 10));
+    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return String(isoDate);
+    try {
+      const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2], 12, 0, 0));
+      return new Intl.DateTimeFormat(spLang === "en" ? "en-US" : "es-CL", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC"
+      }).format(dt);
+    } catch (_) {
+      return String(isoDate);
+    }
+  }
+
   async function shareSpUrl(url, title, toastMsg) {
     const isCoarse = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
     if (isCoarse && typeof navigator !== "undefined" && typeof navigator.share === "function") {
@@ -52,14 +103,9 @@
         if (err && err.name === "AbortError") return false;
       }
     }
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast(toastMsg || (spLang === "en" ? "Share link copied!" : "¡Enlace copiado!"));
-      return true;
-    } catch (_) {
-      showToast(url);
-      return false;
-    }
+    const ok = await copyTextToClipboard(url);
+    showToast(ok ? (toastMsg || (spLang === "en" ? "Share link copied!" : "¡Enlace copiado!")) : url);
+    return ok;
   }
   let activeTierRole = "all";
   let modalCharId = null;
@@ -85,13 +131,13 @@
       note2Body: "Combina 1 Motive, 4 Implements (bono de set), 1 Epiphany y hasta 3 Catalysts en tu Reactor.",
       note3Title: "3. Resonancia de Equipo",
       note3Body: "Llevar 2 o 3 personajes del mismo Atributo Reactor acelera la carga elemental junto a un Breaker y un Sustain.",
-      tabBuilds: "Builds y Personajes",
-      tabTierlist: "Tier List y Equipos",
-      tabItems: "Motives e Ítems",
-      tabTools: "Equipos y Diario",
+      tabBuilds: "Builds",
+      tabTierlist: "Tier List",
+      tabItems: "Ítems",
+      tabTools: "Equipos",
       tabGacha: "Códigos y Tiradas",
-      tabMechanics: "Mecánicas 1.0",
-      tabSync: "Google Drive",
+      tabMechanics: "Mecánicas",
+      tabSync: "Drive",
       rosterTitle: "Directorio de Personajes y Builds Meta (v1.0)",
       rosterSub: "Filtra por atributo Reactor, Identidad de Motive o rol de combate. Toca cualquier ficha para ver su equipo BiS completo y arte en grande.",
       lblSearch: "Buscar",
@@ -213,8 +259,15 @@
       codesCopied: "¡Copiado!",
       codesClaimed: "Canjeado",
       codesMarkClaimed: "Marcar",
-      codesAllCopied: (n) => `${n} códigos pendientes copiados.`,
-      codesNonePending: "Ya marcaste todos los códigos activos.",
+      codesAllDoneSub: "Todos al día · vuelve cuando haya nuevos códigos",
+      codesCodeCopiedLive: (code) => `Código ${code} copiado al portapapeles.`,
+      codesCopySkippedTitle: (s) => s > 0 ? `${s} código${s === 1 ? "" : "s"} ya reclamado${s === 1 ? "" : "s"} será${s === 1 ? "" : "n"} omitido${s === 1 ? "" : "s"}.` : "Copia todos los códigos activos pendientes.",
+      codesAllCopied: (n, skipped = 0) => skipped > 0
+        ? `${n} código${n === 1 ? "" : "s"} pendiente${n === 1 ? "" : "s"} copiado${n === 1 ? "" : "s"} (${skipped} ya reclamado${skipped === 1 ? "" : "s"} omitido${skipped === 1 ? "" : "s"}).`
+        : `${n} código${n === 1 ? "" : "s"} pendiente${n === 1 ? "" : "s"} copiado${n === 1 ? "" : "s"}.`,
+      codesNonePending: (skipped = 0) => skipped > 0
+        ? `Todos al día · vuelve cuando haya nuevos códigos (${skipped} ya reclamado${skipped === 1 ? "" : "s"} omitido${skipped === 1 ? "" : "s"}).`
+        : "Todos al día · vuelve cuando haya nuevos códigos.",
       gachaTitle: "Calculadora de Tiradas y Tracker de Pity",
       gachaSub: "Calcula tus tiradas disponibles, tu pity exacto (soft pity desde tirada 66, límite duro 80/100) y registra tus 5★ con respaldo en Google Drive.",
       lblCrystals: "Reactor Crystals",
@@ -332,13 +385,13 @@
       note2Body: "Combine 1 Motive, 4 Implements (set bonus), 1 Epiphany, and up to 3 Catalysts in your Reactor.",
       note3Title: "3. Team Resonance",
       note3Body: "Running 2–3 teammates of the same Reactor Attribute speeds up Resonance gauge generation alongside a Breaker and Sustain.",
-      tabBuilds: "Builds & Characters",
-      tabTierlist: "Tier List & Teams",
-      tabItems: "Motives & Items",
-      tabTools: "Team & Daily",
+      tabBuilds: "Builds",
+      tabTierlist: "Tier List",
+      tabItems: "Items",
+      tabTools: "Teams",
       tabGacha: "Codes & Pulls",
-      tabMechanics: "Mechanics 1.0",
-      tabSync: "Google Drive",
+      tabMechanics: "Mechanics",
+      tabSync: "Drive",
       rosterTitle: "Character Directory & Meta Builds (v1.0)",
       rosterSub: "Filter by Reactor Attribute, Motive Identity, or combat role. Tap any card to open their full BiS build and high-res artwork.",
       lblSearch: "Search",
@@ -460,8 +513,15 @@
       codesCopied: "Copied!",
       codesClaimed: "Claimed",
       codesMarkClaimed: "Mark",
-      codesAllCopied: (n) => `${n} unclaimed codes copied.`,
-      codesNonePending: "All active codes are already claimed.",
+      codesAllDoneSub: "All caught up · check back when new codes drop",
+      codesCodeCopiedLive: (code) => `Code ${code} copied to clipboard.`,
+      codesCopySkippedTitle: (s) => s > 0 ? `${s} already claimed code${s === 1 ? "" : "s"} will be skipped.` : "Copy all active unclaimed codes.",
+      codesAllCopied: (n, skipped = 0) => skipped > 0
+        ? `${n} unclaimed code${n === 1 ? "" : "s"} copied (${skipped} already claimed skipped).`
+        : `${n} unclaimed code${n === 1 ? "" : "s"} copied.`,
+      codesNonePending: (skipped = 0) => skipped > 0
+        ? `All caught up · check back when new codes drop (${skipped} already claimed skipped).`
+        : "All caught up · check back when new codes drop.",
       gachaTitle: "Pull Calculator & Pity Tracker",
       gachaSub: "Calculate your pull budget, exact pity (soft pity at pull 66, hard cap 80/100), and log 5★ pulls with Google Drive backup.",
       lblCrystals: "Reactor Crystals",
@@ -1002,9 +1062,15 @@
     const valid = ["builds", "tierlist", "items", "tools", "gacha", "mechanics", "sync"];
     activeTab = valid.includes(tabId) ? tabId : "builds";
     try { localStorage.setItem(SP_STORAGE_KEYS.ACTIVE_TAB, activeTab); } catch (_) {}
+    let activeBtn = null;
     document.querySelectorAll(".sp-nav-btn").forEach(btn => {
-      btn.classList.toggle("active", btn.dataset.tab === activeTab);
+      const isAct = btn.dataset.tab === activeTab;
+      btn.classList.toggle("active", isAct);
+      if (isAct) activeBtn = btn;
     });
+    if (activeBtn && typeof activeBtn.scrollIntoView === "function") {
+      try { activeBtn.scrollIntoView({ inline: "center", block: "nearest" }); } catch (_) {}
+    }
     document.querySelectorAll(".sp-panel").forEach(panel => {
       panel.classList.toggle("active", panel.id === `panel-${activeTab}`);
     });
@@ -1072,6 +1138,9 @@
       const implIcon = resolveItemIcon("implements", c.build.implements, ITEMS.categoryIcons?.implements);
       const charName = localizeCharName(c);
       const avatarCls = c.isIconFallback ? "sp-char-avatar is-icon-fallback" : "sp-char-avatar";
+      const previewBadge = c.isPreview
+        ? `<span class="sp-preview-badge">${escapeHtml(spLang === "en" ? (c.previewBadgeEn || "Preview v1.1") : (c.previewBadge || "Preview v1.1"))}</span>`
+        : "";
 
       return `
         <article class="sp-char-card">
@@ -1095,7 +1164,10 @@
                   </div>
                 </div>
               </div>
-              <span class="sp-tier-badge ${tierClass}">Tier ${escapeHtml(localizeTier(c.tier))}</span>
+              <div class="sp-card-tier-col">
+                <span class="sp-tier-badge ${tierClass}">Tier ${escapeHtml(localizeTier(c.tier))}</span>
+                ${previewBadge}
+              </div>
             </div>
             <div class="sp-badges" style="margin:0.7rem 0;">
               <span class="sp-tag" style="border-color:${escapeHtml(elInfo.color)};color:${escapeHtml(elInfo.color)};">
@@ -1766,8 +1838,8 @@
           <div class="sp-saved-team-top">
             <strong style="color:#ffffff;font-size:0.9rem;">${escapeHtml(team.name)}</strong>
             <div class="sp-btn-row">
-              <button type="button" class="sp-btn sp-btn-secondary" style="padding:0.25rem 0.55rem;font-size:0.74rem;" data-load-team="${escapeHtml(team.id)}">${escapeHtml(copy.tbLoadBtn)}</button>
-              <button type="button" class="sp-btn sp-btn-danger" style="padding:0.25rem 0.55rem;font-size:0.74rem;" data-del-team="${escapeHtml(team.id)}">${escapeHtml(copy.tbDeleteBtn)}</button>
+              <button type="button" class="sp-btn sp-btn-secondary" style="padding:0.25rem 0.55rem;font-size:0.75rem;" data-load-team="${escapeHtml(team.id)}">${escapeHtml(copy.tbLoadBtn)}</button>
+              <button type="button" class="sp-btn sp-btn-danger" style="padding:0.25rem 0.55rem;font-size:0.75rem;" data-del-team="${escapeHtml(team.id)}">${escapeHtml(copy.tbDeleteBtn)}</button>
             </div>
           </div>
           <div class="sp-saved-team-avatars">
@@ -1941,11 +2013,28 @@
     const expiredCodes = list.filter(c => c.status === "expired");
     const claimedSet = new Set(Array.isArray(appState.claimedCodes) ? appState.claimedCodes : []);
     const pendingCount = activeCodes.filter(c => !claimedSet.has(c.code)).length;
+    const skippedCount = activeCodes.length - pendingCount;
+
+    const codesSubEl = document.getElementById("spCodesSub");
+    if (codesSubEl) {
+      codesSubEl.textContent = pendingCount === 0 ? copy.codesAllDoneSub : copy.codesSub;
+    }
+
+    const copyAllBtn = document.getElementById("btnSpCopyAllCodes");
+    if (copyAllBtn) {
+      const tip = copy.codesCopySkippedTitle(skippedCount);
+      copyAllBtn.title = tip;
+      copyAllBtn.setAttribute("aria-label", skippedCount > 0 ? `${copy.codesCopyAll} (${tip})` : copy.codesCopyAll);
+    }
 
     if (counterEl) counterEl.textContent = copy.codesPendingCount(pendingCount, activeCodes.length);
     if (verifiedEl) {
-      const latestDate = activeCodes[0]?.verifiedAt || "2026-12-30";
-      verifiedEl.textContent = copy.codesVerifiedFmt(latestDate);
+      const maxIso = activeCodes
+        .map(c => c.verifiedAt || "")
+        .filter(Boolean)
+        .sort()
+        .pop() || "2026-12-30";
+      verifiedEl.textContent = copy.codesVerifiedFmt(formatVerifiedDate(maxIso));
     }
 
     activeWrap.innerHTML = activeCodes.map(c => {
@@ -1974,11 +2063,14 @@
     activeWrap.querySelectorAll("[data-sp-copy-code]").forEach(btn => {
       btn.addEventListener("click", async () => {
         const code = btn.dataset.spCopyCode;
-        try {
-          await navigator.clipboard.writeText(code);
+        const ok = await copyTextToClipboard(code);
+        if (ok) {
           btn.textContent = copy.codesCopied;
+          const liveMsg = copy.codesCodeCopiedLive(code);
+          announceCodesLive(liveMsg);
+          showToast(liveMsg, { duration: 2200 });
           setTimeout(() => { btn.textContent = copy.codesCopy; }, 1400);
-        } catch (_) {
+        } else {
           showToast(code);
         }
       });
@@ -2466,17 +2558,23 @@
     // Codes & Gacha Calculator events
     document.getElementById("btnSpCopyAllCodes")?.addEventListener("click", async () => {
       const copy = T();
+      const active = (SP_REDEEM_CODES || []).filter(c => c.status === "active");
       const claimed = new Set(Array.isArray(appState.claimedCodes) ? appState.claimedCodes : []);
-      const pending = (SP_REDEEM_CODES || []).filter(c => c.status === "active" && !claimed.has(c.code)).map(c => c.code);
+      const pending = active.filter(c => !claimed.has(c.code)).map(c => c.code);
+      const skipped = active.length - pending.length;
       if (!pending.length) {
-        showToast(copy.codesNonePending);
+        const noneMsg = copy.codesNonePending(skipped);
+        announceCodesLive(noneMsg);
+        showToast(noneMsg);
         return;
       }
       const text = pending.join("\n");
-      try {
-        await navigator.clipboard.writeText(text);
-        showToast(copy.codesAllCopied(pending.length));
-      } catch (_) {
+      const ok = await copyTextToClipboard(text);
+      if (ok) {
+        const okMsg = copy.codesAllCopied(pending.length, skipped);
+        announceCodesLive(okMsg);
+        showToast(okMsg);
+      } else {
         showToast(pending.join(", "));
       }
     });

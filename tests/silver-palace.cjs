@@ -302,7 +302,53 @@ async function run() {
   assert.ok(/@media\s*\(\s*max-width:\s*768px\s*\)[\s\S]*min-height:\s*44px/.test(spCss), "sp_styles.css debe incluir tap targets >=44px en móvil");
   assert.ok(spCss.includes(".sp-codes-grid") && spCss.includes("min-height: 260px"), "sp_styles.css debe reservar min-height para reducir CLS en #gacha");
 
-  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, ${activeCodes.length} códigos activos, 20 guías SEO, manifest PWA, Vitalidad, customTeams, gacha, BANNERS EN, hreflang, a11y y Drive aislado).`);
+  // 8. Validar Fase C (UX-P2-01, UX-P2-08, UX-P2-09, UX-P2-20, UX-P3-02, UX-P3-08)
+  const smallFonts = [];
+  for (const m of spCss.matchAll(/font-size\s*:\s*([0-9.]+)(rem|px)/gi)) {
+    const val = parseFloat(m[1]);
+    const unit = m[2].toLowerCase();
+    const px = unit === "rem" ? val * 16 : val;
+    if (px < 12) smallFonts.push(m[0]);
+  }
+  assert.equal(smallFonts.length, 0, `sp_styles.css no debe tener font-size < 12px: ${smallFonts.join(", ")}`);
+  assert.ok(!/\.sp-code-row\.is-claimed\s*\{[^}]*opacity\s*:\s*0\.58/i.test(spCss), ".is-claimed no debe usar opacity: 0.58 lavado");
+  assert.ok(/\.sp-mini-toggle\s*\{[^}]*white-space\s*:\s*nowrap/i.test(spCss), ".sp-mini-toggle debe tener white-space: nowrap");
+  assert.ok(/\.sp-topbar-inner\s*\{[^}]*flex-wrap\s*:\s*nowrap/i.test(spCss), ".sp-topbar-inner debe ir en 1 sola fila en desktop");
+  assert.ok(/@media\s*\(\s*max-width:\s*768px\s*\)[\s\S]*\.sp-hero-notes\s*\{\s*display:\s*none;/i.test(spCss), "Hero debe compactarse en móvil <=768px");
+
+  const numInputs = [...html.matchAll(/<input[^>]*type=["']number["'][^>]*>/gi)].map(m => m[0]);
+  assert.equal(numInputs.length, 6, `Esperados 6 <input type="number">, encontrados ${numInputs.length}`);
+  for (const inp of numInputs) {
+    assert.ok(/inputmode=["']numeric["']/i.test(inp), `Falta inputmode="numeric" en: ${inp}`);
+  }
+  assert.ok(!/<selectedcontent\b/i.test(html), "index.html no debe incluir <selectedcontent> estático dentro de <select>");
+  assert.ok(html.includes('id="spCodesLive"') && html.includes('aria-live="polite"'), "Debe existir live region aria-live=polite para códigos");
+
+  const localScripts = [
+    '<script src="../assets/spirifly_core.js?v=1.1.1" defer></script>',
+    '<script src="sp_data.js?v=1.2.0" defer></script>',
+    '<script src="sp_items_data.js?v=1.1.4" defer></script>',
+    '<script src="sp_sync.js?v=1.4.0" defer></script>',
+    '<script src="sp_app.js?v=1.5.0" defer></script>'
+  ];
+  let lastIdx = -1;
+  for (const tag of localScripts) {
+    const idx = html.indexOf(tag);
+    assert.ok(idx > lastIdx, `Script local sin defer o fuera de orden: ${tag}`);
+    lastIdx = idx;
+  }
+
+  const bunsen = spData.SP_CHARACTERS.find(c => c.id === "bunsen");
+  assert.ok(bunsen && bunsen.isPreview === true && bunsen.previewBadge === "Preview v1.1" && bunsen.previewBadgeEn === "Preview v1.1", "Bunsen debe incluir badge Preview v1.1 ES/EN");
+
+  assert.ok(spAppJs.includes("Intl.DateTimeFormat"), "sp_app.js debe formatear verifiedAt con Intl.DateTimeFormat");
+  assert.ok(spAppJs.includes('execCommand("copy")') && spAppJs.includes(".select()"), "sp_app.js debe incluir fallback select()/execCommand('copy')");
+  assert.ok(spAppJs.includes('scrollIntoView({ inline: "center", block: "nearest" })'), "switchTab debe centrar el tab activo con scrollIntoView");
+  assert.ok(spAppJs.includes("CSS.supports") && spAppJs.includes('CSS.supports("appearance", "base-select")'), "rebuildSelect debe inyectar <selectedcontent> solo con base-select");
+  assert.ok(spAppJs.includes("Todos al día · vuelve cuando haya nuevos códigos") && spAppJs.includes("All caught up · check back when new codes drop"), "Códigos debe mostrar subtítulo Todos al día cuando pending === 0");
+  assert.ok(spAppJs.includes("sp-preview-badge"), "renderRoster debe renderizar badge Preview v1.1");
+
+  console.log(`PASS: Silver Palace (${spData.SP_CHARACTERS.length} personajes, ${activeCodes.length} códigos activos, 20 guías SEO, manifest PWA, Vitalidad, customTeams, gacha, BANNERS EN, hreflang, a11y, Fase C y Drive aislado).`);
 }
 
 run().catch(err => {

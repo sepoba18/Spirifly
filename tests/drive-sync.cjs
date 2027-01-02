@@ -182,5 +182,23 @@ async function test(name,fn) { await fn(); passed++; console.log('PASS '+name); 
    await legacyDev.GoogleDriveSyncEngine.syncWithDrive();
    assert.equal(legacyDev.state.realOwned.mora,777);
  });
+ await test('conflict badges localize across ES/EN/PT/JA/KO without showSynthToast',async()=>{
+   assert.ok(!source.includes('showSynthToast'),'gdrive_sync_engine.js debe mantener cero showSynthToast');
+   const expected = { es:['MÁS VIEJO','MÁS NUEVO'], en:['OLDER','NEWER'], pt:['MAIS ANTIGO','MAIS RECENTE'], ja:['古い','新しい'], ko:['이전','최신'] };
+   for (const [lang, [older, newer]] of Object.entries(expected)) {
+     const d=new Drive(),c=device(d);
+     c.state.lang=lang;
+     c.document.documentElement.lang=lang;
+     const badgeDrive={textContent:'',className:''}, badgeLocal={textContent:'',className:''};
+     const modal={classList:{add(){},remove(){}}};
+     c.elements.set('modalSyncConflict',modal);
+     c.elements.set('badgeDriveAge',badgeDrive);
+     c.elements.set('badgeLocalAge',badgeLocal);
+     c.localStorage.setItem('teyvat_data_last_modified', new Date().toISOString());
+     c.triggerMockConflictTest(true);
+     assert.equal(badgeDrive.textContent,older,`badgeDriveAge ${lang}`);
+     assert.equal(badgeLocal.textContent,newer,`badgeLocalAge ${lang}`);
+   }
+ });
  console.log(`${passed} integration scenarios passed.`);
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -17,7 +17,7 @@ const REQUIRED_KEYS = [
   'daysLabel', 'currentResinLabel', 'targetsLabel', 'prioritiesLabel',
   'runsLabel', 'emptyFarmTitle', 'emptyFarmSub', 'scopeAll', 'seal',
   'farmSeal', 'shareNativeBtn', 'copyLinkBtn', 'copiedLinkBtn',
-  'copyBtn', 'copiedBtn', 'copyError', 'download', 'close', 'error'
+  'copyBtn', 'copiedBtn', 'copyError', 'download', 'close', 'retryBtn', 'error'
 ];
 for (const lang of REQUIRED_LANGS) {
   const dict = ShareCards.COPY[lang];
@@ -148,5 +148,28 @@ assert.ok(src.includes('navigator.share'), 'share-cards.js debe soportar Web Sha
 assert.ok(src.includes('ClipboardItem'), 'share-cards.js debe soportar copia de imagen');
 assert.ok(src.includes('SecurityError'), 'share-cards.js debe contemplar fallback CORS ante SecurityError');
 assert.ok(!src.includes('alert('), 'share-cards.js no debe usar alert() nativo');
+assert.ok(src.includes('e.target === dialog'), 'share-cards.js debe cerrar el dialog al hacer clic en el backdrop');
+assert.ok(src.includes('btnRetryShareCard'), 'share-cards.js debe ofrecer botón Reintentar ante error');
+assert.ok(src.includes('aria-busy'), 'share-cards.js debe marcar aria-busy durante el render del PNG');
+assert.ok(src.includes('copyLinkBtn.textContent = t.copyError'), 'share-cards.js debe mostrar error visible si falla copiar enlace');
 
-console.log('PASS: share-cards (5 idiomas, extractores Rotación/Farmeo, CORS fallback, Web Share API e integración HTML/JS).');
+// Validar localización de diagnósticos en RotationEngine (UX-P2-11)
+const mavSimEn = RotationEngine.simulateTeamRotation({
+  name: mavPreset.name,
+  members: mavMembers,
+  actions: mavPreset.actions,
+  pingMs: 60,
+  lang: 'en'
+});
+assert.ok(mavSimEn.diagnosis.headline && !/Equipo|Abismo|funcional/.test(mavSimEn.diagnosis.headline), 'RotationEngine diagnosis EN debe estar localizado');
+const mavSimKo = RotationEngine.simulateTeamRotation({
+  name: mavPreset.name,
+  members: mavMembers,
+  actions: mavPreset.actions,
+  pingMs: 60,
+  lang: 'ko'
+});
+assert.ok(/[가-힣]/.test(mavSimKo.diagnosis.headline), 'RotationEngine diagnosis KO debe estar localizado');
+assert.ok(mavSimEn.buffWindows.every((b) => b.label.includes('(Aprox.)')), 'buffWindows debe preservar (Aprox.)');
+
+console.log('PASS: share-cards (5 idiomas, extractores Rotación/Farmeo, CORS fallback, Web Share API, Fase C UX y RotationEngine i18n).');

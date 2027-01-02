@@ -243,3 +243,21 @@ assert.ok(!partialPurpleTile.className.includes('craft-complete'), 'Síntesis in
 assert.ok(partialPurpleTile.innerHTML.includes('has-target'), 'Síntesis insuficiente debe mantener estado pendiente');
 assert.ok(partialPurpleTile.innerHTML.includes('+3'), 'Síntesis insuficiente muestra +3 disponibles');
 console.log('OK: síntesis 3:1 en cascada consistente entre Inventario, Farmeo y Dominios.');
+
+// Fase C: microcopy localizado de descuento de jefes semanales (60✦ / −90✦) y costLabelLocalized.
+context.state.lang = 'en';
+context.state.activePlans = [{kind:'character', key:'Amber', active:true, target:90}];
+context.state.realOwned = {};
+const weeklyEn = vm.runInContext('FarmingEngine.getSeelieFarmingData("all", {"113061": 2})', context);
+const noneSecEn = weeklyEn.sections.find(s => s.id === 'none');
+const sec60En = weeklyEn.sections.find(s => s.id === 'resin60');
+assert.equal(noneSecEn.costLabel, 'Ninguno', 'Preservar sec.costLabel === "Ninguno" para compatibilidad con app.js');
+assert.equal(noneSecEn.costLabelLocalized, 'None', 'costLabelLocalized debe traducir Ninguno en EN');
+assert.ok(sec60En.note && sec60En.note.includes('60✦') && sec60En.note.includes('−90✦'), 'Sección 60 debe aclarar tarifa base 60✦ y descuento −90✦');
+assert.ok(sec60En.cards[0].subTitle.includes('−90✦'), 'Tarjeta semanal debe incluir microcopy de descuento en subTitle');
+assert.ok(sec60En.cards[0].costNote.includes('60✦'), 'Tarjeta semanal debe incluir costNote localizado');
+context.state.lang = 'es';
+const weeklyEs = vm.runInContext('FarmingEngine.getSeelieFarmingData("all", {"113061": 2})', context);
+const sec60Es = weeklyEs.sections.find(s => s.id === 'resin60');
+assert.ok(sec60Es.note.includes('3 descuentos de 30✦'), 'Sección 60 en ES debe aclarar los 3 descuentos semanales');
+console.log('OK: Fase C (microcopy de descuento semanal 60✦/−90✦ y costLabelLocalized ES/EN).');

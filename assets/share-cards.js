@@ -50,6 +50,7 @@
       copyError: "No se pudo copiar al portapapeles.",
       download: "Descargar PNG",
       close: "Cerrar",
+      retryBtn: "Reintentar",
       error: "No se pudo generar la imagen. Inténtalo nuevamente.",
       invLabels: { f2p: "F2P 4★", kqm: "Estándar KQM", r1: "Firma R1" }
     },
@@ -92,6 +93,7 @@
       copyError: "Could not copy image to clipboard.",
       download: "Download PNG",
       close: "Close",
+      retryBtn: "Retry",
       error: "Could not generate the image. Please try again.",
       invLabels: { f2p: "F2P 4★", kqm: "KQM Standard", r1: "Signature R1" }
     },
@@ -134,6 +136,7 @@
       copyError: "Não foi possível copiar para a área de transferência.",
       download: "Baixar PNG",
       close: "Fechar",
+      retryBtn: "Tentar novamente",
       error: "Não foi possível gerar a imagem. Tente novamente.",
       invLabels: { f2p: "F2P 4★", kqm: "Padrão KQM", r1: "Assinatura R1" }
     },
@@ -176,6 +179,7 @@
       copyError: "画像をコピーできませんでした。",
       download: "PNGを保存",
       close: "閉じる",
+      retryBtn: "再試行",
       error: "画像を生成できませんでした。もう一度お試しください。",
       invLabels: { f2p: "無課金 4★", kqm: "KQM基準", r1: "モチーフ R1" }
     },
@@ -218,6 +222,7 @@
       copyError: "클립보드에 복사하지 못했습니다.",
       download: "PNG 다운로드",
       close: "닫기",
+      retryBtn: "다시 시도",
       error: "이미지를 생성하지 못했습니다. 다시 시도해주세요.",
       invLabels: { f2p: "무과금 4★", kqm: "KQM 기준", r1: "전무 R1" }
     }
@@ -1034,6 +1039,11 @@
           setTimeout(() => { copyLinkBtn.textContent = t.copyLinkBtn; }, 1800);
         } catch (err) {
           console.warn("Copy link failed:", err);
+          copyLinkBtn.textContent = t.copyError;
+          if (typeof window !== "undefined" && typeof window.showDriveToast === "function") {
+            window.showDriveToast(t.copyError, "error");
+          }
+          setTimeout(() => { copyLinkBtn.textContent = t.copyLinkBtn; }, 2200);
         }
       });
       actions.append(copyLinkBtn);
@@ -1074,6 +1084,9 @@
 
     dialog.append(header, previewWrap, actions);
     document.body.append(dialog);
+    dialog.addEventListener("click", (e) => {
+      if (e.target === dialog) dialog.close();
+    });
     dialog.addEventListener("close", () => {
       if (currentUrl) URL.revokeObjectURL(currentUrl);
       dialog.remove();
@@ -1082,7 +1095,14 @@
     if (typeof dialog.showModal === "function") dialog.showModal();
     else dialog.setAttribute("open", "");
 
-    (async () => {
+    let renderSeq = 0;
+    async function renderCardPreview() {
+      const mySeq = ++renderSeq;
+      previewWrap.innerHTML = "";
+      previewWrap.append(image);
+      previewWrap.classList.add("is-loading");
+      previewWrap.setAttribute("aria-busy", "true");
+      dialog.setAttribute("aria-busy", "true");
       try {
         let canvas = await opts.render(false);
         let blob;
@@ -1097,19 +1117,42 @@
             throw err;
           }
         }
+        if (mySeq !== renderSeq || !dialog.isConnected) return;
         const nextUrl = URL.createObjectURL(blob);
+        if (currentUrl) URL.revokeObjectURL(currentUrl);
         currentBlob = blob;
         currentUrl = nextUrl;
         image.src = nextUrl;
         download.href = nextUrl;
         download.download = filename;
       } catch (err) {
+        if (mySeq !== renderSeq || !dialog.isConnected) return;
         console.error("Share card PNG:", err);
-        previewWrap.innerHTML = `<p style="padding:2rem;color:#fca5a5;text-align:center;">${t.error}</p>`;
+        previewWrap.innerHTML = "";
+        const errWrap = document.createElement("div");
+        errWrap.setAttribute("role", "alert");
+        errWrap.style.cssText = "padding:2rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:0.85rem;";
+        const errText = document.createElement("p");
+        errText.style.cssText = "margin:0;color:#fca5a5;";
+        errText.textContent = t.error;
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.id = "btnRetryShareCard";
+        retryBtn.className = "action-btn secondary";
+        retryBtn.textContent = t.retryBtn;
+        retryBtn.addEventListener("click", () => { renderCardPreview(); });
+        errWrap.append(errText, retryBtn);
+        previewWrap.append(errWrap);
       } finally {
-        previewWrap.classList.remove("is-loading");
+        if (mySeq === renderSeq) {
+          previewWrap.classList.remove("is-loading");
+          previewWrap.setAttribute("aria-busy", "false");
+          dialog.setAttribute("aria-busy", "false");
+        }
       }
-    })();
+    }
+
+    renderCardPreview();
   }
 
   function openRotationCard(simResult, rotState, lang, shareUrl) {

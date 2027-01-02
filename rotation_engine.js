@@ -1520,8 +1520,196 @@
     return actions;
   }
 
-  function analyzeTeamHealth(members, simResult) {
+  const ROTATION_DIAG_COPY = {
+    es: {
+      synGoodTitle: 'Sinergia y buffs cubiertos',
+      synGoodDetail: '{rx} + {shred}% reducción RES.',
+      synWarnTitle: 'Sinergia buena, falta bajar RES',
+      synWarnDetail: 'Sumar Anemo (Sombra Verde), Xilonen o Chevreuse suele subir ~20–28% el DPS.',
+      synBadTitle: 'Equipo sin reacción fuerte',
+      synBadDetail: 'Combina elementos compatibles para multiplicar el daño de la rotación.',
+      roleGoodTitle: 'Roles bien equilibrados',
+      roleGoodDetail: 'Tienes carry principal y curación/escudo para rotaciones cómodas.',
+      roleNoSustainTitle: 'Sin healer o escudero claro',
+      roleNoSustainDetail: 'El DPS teórico es alto, pero en Abismo te costará sostener la rotación sin sustain.',
+      roleQuickTitle: 'Estilo Quickswap (sin hypercarry)',
+      roleQuickDetail: 'Funciona si todos aportan daño y recarga consistente en cada cambio.',
+      erGoodTitle: 'Recarga de Energía al día',
+      erGoodDetail: 'Los 4 integrantes logran tirar Definitiva (Q) cada rotación.',
+      erTightTitle: 'ER% ajustado ({names})',
+      erTightDetail: 'Un arma de Favonius o 10–15% más de Recarga hará el ciclo más fluido.',
+      erLowTitle: 'Falta ER% en {names}',
+      erLowDetail: 'Sin recarga suficiente perderás DPS esperando la Definitiva (Q).',
+      durGoodTitle: 'Rotación ágil ({dur} s)',
+      durGoodDetail: 'Pérdida por ping baja (-{pen}% con {ping} ms).',
+      durPingTitle: 'Ping alto impacta (-{pen}% DPS)',
+      durPingDetail: 'Con {ping} ms conviene reducir cambios innecesarios (swaps) y no abusar del pre-funneling.',
+      durLongTitle: 'Rotación larga ({dur} s)',
+      durLongDetail: 'Intenta compactar a 18–21 s para no perder ventanas de buffs.',
+      gradeCHead: 'Equipo funcional con margen de mejora',
+      gradeCSum: 'Revisa los avisos de abajo para mejorar la energía o los buffs del equipo.',
+      gradeSHead: 'Equipo meta listo para Abismo',
+      gradeSSum: 'Sinergia sólida, buena recarga en los 4 integrantes y ventana de daño bien aprovechada.',
+      gradeAHead: 'Equipo muy sólido y equilibrado',
+      gradeASum: 'Buen daño total; afinar ER% o un buff de equipo puede subirlo a nivel S.',
+      gradeBHead: 'Equipo competente pero mejorable',
+      gradeBSum: 'Cumple para contenido diario y Abismo medio; revisa los puntos ámbar/rojo.'
+    },
+    en: {
+      synGoodTitle: 'Synergy & buffs covered',
+      synGoodDetail: '{rx} + {shred}% RES shred.',
+      synWarnTitle: 'Good synergy, missing RES shred',
+      synWarnDetail: 'Adding Anemo (Viridescent), Xilonen or Chevreuse usually adds ~20–28% DPS.',
+      synBadTitle: 'No strong elemental reaction',
+      synBadDetail: 'Combine compatible elements to multiply rotation damage.',
+      roleGoodTitle: 'Well-balanced roles',
+      roleGoodDetail: 'You have a main carry plus healing/shielding for comfortable rotations.',
+      roleNoSustainTitle: 'No clear healer or shielder',
+      roleNoSustainDetail: 'Sheet DPS is high, but sustaining the rotation in Abyss will be harder without sustain.',
+      roleQuickTitle: 'Quickswap style (no hypercarry)',
+      roleQuickDetail: 'Works well when everyone deals damage and generates steady energy.',
+      erGoodTitle: 'Energy Recharge on target',
+      erGoodDetail: 'All 4 members can Burst (Q) every rotation.',
+      erTightTitle: 'Tight ER% ({names})',
+      erTightDetail: 'A Favonius weapon or 10–15% extra ER will make the cycle smoother.',
+      erLowTitle: 'Low ER% on {names}',
+      erLowDetail: 'Without enough recharge you will lose DPS waiting for Burst (Q).',
+      durGoodTitle: 'Crisp rotation ({dur} s)',
+      durGoodDetail: 'Low ping loss (-{pen}% at {ping} ms).',
+      durPingTitle: 'High ping penalty (-{pen}% DPS)',
+      durPingDetail: 'At {ping} ms, cut unnecessary swaps and avoid relying on tight pre-funneling.',
+      durLongTitle: 'Long rotation ({dur} s)',
+      durLongDetail: 'Try tightening to 18–21 s so buffs do not expire early.',
+      gradeCHead: 'Functional team with room to grow',
+      gradeCSum: 'Check the notes below to improve energy or team buffs.',
+      gradeSHead: 'Abyss-ready meta team',
+      gradeSSum: 'Strong synergy, solid ER on all 4 slots and well-used damage window.',
+      gradeAHead: 'Very solid and balanced team',
+      gradeASum: 'Great total damage; tuning ER% or one team buff can push it to S tier.',
+      gradeBHead: 'Capable team, room to refine',
+      gradeBSum: 'Fine for daily content and mid Abyss; check the amber/red notes.'
+    },
+    pt: {
+      synGoodTitle: 'Sinergia e buffs cobertos',
+      synGoodDetail: '{rx} + {shred}% redução de RES.',
+      synWarnTitle: 'Boa sinergia, falta reduzir RES',
+      synWarnDetail: 'Adicionar Anemo (Sombra Verde), Xilonen ou Chevreuse costuma elevar o DPS em ~20–28%.',
+      synBadTitle: 'Time sem reação forte',
+      synBadDetail: 'Combine elementos compatíveis para multiplicar o dano da rotação.',
+      roleGoodTitle: 'Funções bem equilibradas',
+      roleGoodDetail: 'Você tem carry principal e cura/escudo para rotações confortáveis.',
+      roleNoSustainTitle: 'Sem healer ou escudo claro',
+      roleNoSustainDetail: 'O DPS teórico é alto, mas no Abismo será difícil sustentar sem cura/escudo.',
+      roleQuickTitle: 'Estilo Quickswap (sem hypercarry)',
+      roleQuickDetail: 'Funciona quando todos contribuem com dano e recarga constante.',
+      erGoodTitle: 'Recarga de Energia em dia',
+      erGoodDetail: 'Os 4 integrantes conseguem usar o Supremo (Q) toda rotação.',
+      erTightTitle: 'ER% apertado ({names})',
+      erTightDetail: 'Uma arma de Favonius ou +10–15% de Recarga deixará o ciclo mais fluido.',
+      erLowTitle: 'Falta ER% em {names}',
+      erLowDetail: 'Sem recarga suficiente você perderá DPS esperando o Supremo (Q).',
+      durGoodTitle: 'Rotação ágil ({dur} s)',
+      durGoodDetail: 'Perda baixa por ping (-{pen}% com {ping} ms).',
+      durPingTitle: 'Ping alto impacta (-{pen}% DPS)',
+      durPingDetail: 'Com {ping} ms, reduza trocas desnecessárias e evite depender de pre-funneling.',
+      durLongTitle: 'Rotação longa ({dur} s)',
+      durLongDetail: 'Tente compactar para 18–21 s para não perder janelas de buffs.',
+      gradeCHead: 'Time funcional com margem de melhoria',
+      gradeCSum: 'Revise os avisos abaixo para melhorar energia ou buffs do time.',
+      gradeSHead: 'Time meta pronto para o Abismo',
+      gradeSSum: 'Ótima sinergia, boa recarga nos 4 slots e janela de dano bem aproveitada.',
+      gradeAHead: 'Time muito sólido e equilibrado',
+      gradeASum: 'Bom dano total; ajustar ER% ou um buff pode levar ao nível S.',
+      gradeBHead: 'Time competente, mas melhorável',
+      gradeBSum: 'Atende conteúdo diário e Abismo médio; revise os pontos âmbar/vermelho.'
+    },
+    ja: {
+      synGoodTitle: 'シナジー・バフが充実',
+      synGoodDetail: '{rx} + 耐性ダウン {shred}%。',
+      synWarnTitle: '好相性だが耐性ダウン不足',
+      synWarnDetail: '風(翠緑)・シロネン・シュヴルーズを加えるとDPSが約20〜28%伸びやすいです。',
+      synBadTitle: '強力な元素反応が不足',
+      synBadDetail: '相性の良い元素を組み合わせて火力を伸ばしましょう。',
+      roleGoodTitle: 'バランスの良い役割構成',
+      roleGoodDetail: 'メインアタッカーと回復/シールドが揃い、安定して回せます。',
+      roleNoSustainTitle: '明確な耐久枠なし',
+      roleNoSustainDetail: '理論DPSは高めですが、螺旋では回復/シールドなしだと維持が難しくなります。',
+      roleQuickTitle: 'クイックスワップ構成',
+      roleQuickDetail: '全員が火力と粒子生成を担うことで安定します。',
+      erGoodTitle: '元素チャージ効率が十分',
+      erGoodDetail: '全員が毎ローテーションで元素爆発(Q)を回せます。',
+      erTightTitle: 'チャージやや不足 ({names})',
+      erTightDetail: '西風武器やチャージ+10〜15%でより快適になります。',
+      erLowTitle: 'チャージ不足: {names}',
+      erLowDetail: '爆発(Q)待ちでDPSが低下する恐れがあります。',
+      durGoodTitle: '軽快なローテーション ({dur}秒)',
+      durGoodDetail: 'Ping損失が少なめ（{ping}ms で -{pen}%）。',
+      durPingTitle: '高Pingの影響 (-{pen}% DPS)',
+      durPingDetail: '{ping}ms環境では不要なキャラ切替を減らし、厳密な粒子受け渡しを避けましょう。',
+      durLongTitle: '長めのローテーション ({dur}秒)',
+      durLongDetail: 'バフ時間を無駄にしないよう18〜21秒を目安に短縮しましょう。',
+      gradeCHead: '改善余地のある編成',
+      gradeCSum: '下の項目を参考にチャージ効率やバフを見直しましょう。',
+      gradeSHead: '螺旋対応のメタ編成',
+      gradeSSum: '高いシナジーと十分なチャージ効率で火力枠を活かし切れています。',
+      gradeAHead: '非常に安定した編成',
+      gradeASum: '十分な総火力です。ER%やバフ1枠の調整でSランクに届きます。',
+      gradeBHead: '実用的だが改善可能',
+      gradeBSum: '日常や中層の螺旋には十分です。注意項目を確認しましょう。'
+    },
+    ko: {
+      synGoodTitle: '시너지 및 버프 확보',
+      synGoodDetail: '{rx} + 내성 감소 {shred}%.',
+      synWarnTitle: '좋은 시너지, 내성 감소 부족',
+      synWarnDetail: '바람(청록), 실로닌, 슈브르즈를 추가하면 DPS가 약 20~28% 오를 수 있습니다.',
+      synBadTitle: '강력한 원소 반응 부족',
+      synBadDetail: '호환되는 원소를 조합해 로테이션 피해를 높이세요.',
+      roleGoodTitle: '균형 잡힌 역할 구성',
+      roleGoodDetail: '메인 딜러와 힐/보호막이 있어 안정적으로 굴릴 수 있습니다.',
+      roleNoSustainTitle: '명확한 힐러/보호막 없음',
+      roleNoSustainDetail: '이론 DPS는 높지만 나선 비경에서는 유지력이 부족할 수 있습니다.',
+      roleQuickTitle: '퀵스왑 스타일 (하이퍼캐리 없음)',
+      roleQuickDetail: '모두가 피해와 원소 충전을 고르게 담당하면 잘 작동합니다.',
+      erGoodTitle: '원소 충전 효율 충분',
+      erGoodDetail: '4명 모두 매 로테이션마다 원소 폭발(Q)을 사용할 수 있습니다.',
+      erTightTitle: '원충 다소 빠듯함 ({names})',
+      erTightDetail: '페보니우스 무기나 원충 +10~15%로 훨씬 매끄러워집니다.',
+      erLowTitle: '원충 부족: {names}',
+      erLowDetail: '충전이 부족해 폭발(Q)을 기다리며 DPS가 떨어집니다.',
+      durGoodTitle: '깔끔한 로테이션 ({dur}초)',
+      durGoodDetail: '핑 손실 낮음 ({ping}ms 기준 -{pen}%).',
+      durPingTitle: '높은 핑 영향 (-{pen}% DPS)',
+      durPingDetail: '{ping}ms에서는 불필요한 교체를 줄이고 빡빡한 사전 구슬 수급에 의존하지 마세요.',
+      durLongTitle: '긴 로테이션 ({dur}초)',
+      durLongDetail: '버프 지속시간을 놓치지 않도록 18~21초로 줄여보세요.',
+      gradeCHead: '개선 여지가 있는 파티',
+      gradeCSum: '아래 알림을 확인해 원충이나 파티 버프를 보완하세요.',
+      gradeSHead: '나선 비경 준비 완료 메타 파티',
+      gradeSSum: '뛰어난 시너지, 4인 모두 안정적인 원충과 버프 활용이 돋보입니다.',
+      gradeAHead: '매우 탄탄하고 균형 잡힌 파티',
+      gradeASum: '총 피해가 좋습니다. 원충이나 버프 1개를 다듬으면 S등급에 도달합니다.',
+      gradeBHead: '실전 가능하지만 개선 가능',
+      gradeBSum: '일일 콘텐츠와 중층 나선에 충분합니다. 주황/빨강 항목을 확인하세요.'
+    }
+  };
+
+  function resolveRotationLang(langOverride) {
+    let raw = langOverride;
+    if (!raw && typeof state !== 'undefined' && state && state.lang) raw = state.lang;
+    if (!raw && typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) raw = document.documentElement.lang;
+    raw = String(raw || 'es').toLowerCase().slice(0, 2);
+    return ROTATION_DIAG_COPY[raw] ? raw : (ROTATION_DIAG_COPY.en && raw !== 'es' ? 'en' : 'es');
+  }
+
+  function fmtRot(tpl, vars) {
+    return String(tpl || '').replace(/\{(\w+)\}/g, function (_, k) {
+      return (vars && vars[k] !== undefined) ? String(vars[k]) : '';
+    });
+  }
+
+  function analyzeTeamHealth(members, simResult, langOverride) {
     const valid = (Array.isArray(members) ? members : []).filter(Boolean);
+    const t = ROTATION_DIAG_COPY[resolveRotationLang(langOverride)] || ROTATION_DIAG_COPY.es;
     const checks = [];
     let score = 0;
 
@@ -1532,22 +1720,22 @@
       score += 30;
       checks.push({
         level: 'good',
-        title: 'Sinergia y buffs cubiertos',
-        detail: `${simResult.reactions[0].label} + ${simResult.teamBuffsApplied.resShredPct}% reducción RES.`
+        title: t.synGoodTitle,
+        detail: fmtRot(t.synGoodDetail, { rx: simResult.reactions[0].label, shred: simResult.teamBuffsApplied.resShredPct })
       });
     } else if (rxCount > 0) {
       score += 22;
       checks.push({
         level: 'warn',
-        title: 'Sinergia buena, falta bajar RES',
-        detail: 'Sumar Anemo (Sombra Verde), Xilonen o Chevreuse suele subir ~20–28% el DPS.'
+        title: t.synWarnTitle,
+        detail: t.synWarnDetail
       });
     } else {
       score += 10;
       checks.push({
         level: 'warn',
-        title: 'Equipo sin reacción fuerte',
-        detail: 'Combina elementos compatibles para multiplicar el daño de la rotación.'
+        title: t.synBadTitle,
+        detail: t.synBadDetail
       });
     }
 
@@ -1558,22 +1746,22 @@
       score += 25;
       checks.push({
         level: 'good',
-        title: 'Roles bien equilibrados',
-        detail: 'Tienes carry principal y curación/escudo para rotaciones cómodas.'
+        title: t.roleGoodTitle,
+        detail: t.roleGoodDetail
       });
     } else if (hasMain) {
       score += 15;
       checks.push({
         level: 'warn',
-        title: 'Sin healer o escudero claro',
-        detail: 'El DPS teórico es alto, pero en Abismo te costará sostener la rotación sin sustain.'
+        title: t.roleNoSustainTitle,
+        detail: t.roleNoSustainDetail
       });
     } else {
       score += 12;
       checks.push({
         level: 'warn',
-        title: 'Estilo Quickswap (sin hypercarry)',
-        detail: 'Funciona si todos aportan daño y recarga consistente en cada cambio.'
+        title: t.roleQuickTitle,
+        detail: t.roleQuickDetail
       });
     }
 
@@ -1584,64 +1772,66 @@
       score += 25;
       checks.push({
         level: 'good',
-        title: 'Recarga de Energía al día',
-        detail: 'Los 4 integrantes logran tirar Definitiva (Q) cada rotación.'
+        title: t.erGoodTitle,
+        detail: t.erGoodDetail
       });
     } else if (lowEr.length === 0) {
       score += 18;
       checks.push({
         level: 'warn',
-        title: `ER% ajustado (${tightEr.map(function (c) { return c.name; }).join(', ')})`,
-        detail: 'Un arma de Favonius o 10–15% más de Recarga hará el ciclo más fluido.'
+        title: fmtRot(t.erTightTitle, { names: tightEr.map(function (c) { return c.name; }).join(', ') }),
+        detail: t.erTightDetail
       });
     } else {
       score += 8;
       checks.push({
         level: 'bad',
-        title: `Falta ER% en ${lowEr.map(function (c) { return c.name; }).join(', ')}`,
-        detail: 'Sin recarga suficiente perderás DPS esperando la Definitiva (Q).'
+        title: fmtRot(t.erLowTitle, { names: lowEr.map(function (c) { return c.name; }).join(', ') }),
+        detail: t.erLowDetail
       });
     }
 
     // 4. Duración y ping
+    const durStr = simResult.totalDurationSec.toFixed(1);
+    const penStr = simResult.pingPenaltyPct.toFixed(1);
     if (simResult.totalDurationSec <= 22.5 && simResult.pingPenaltyPct < 6) {
       score += 20;
       checks.push({
         level: 'good',
-        title: `Rotación ágil (${simResult.totalDurationSec.toFixed(1)} s)`,
-        detail: `Pérdida por ping baja (-${simResult.pingPenaltyPct.toFixed(1)}% con ${simResult.pingMs} ms).`
+        title: fmtRot(t.durGoodTitle, { dur: durStr }),
+        detail: fmtRot(t.durGoodDetail, { pen: penStr, ping: simResult.pingMs })
       });
     } else if (simResult.pingPenaltyPct >= 6) {
       score += 12;
       checks.push({
         level: 'warn',
-        title: `Ping alto impacta (-${simResult.pingPenaltyPct.toFixed(1)}% DPS)`,
-        detail: `Con ${simResult.pingMs} ms conviene reducir cambios innecesarios (swaps) y no abusar del pre-funneling.`
+        title: fmtRot(t.durPingTitle, { pen: penStr }),
+        detail: fmtRot(t.durPingDetail, { ping: simResult.pingMs })
       });
     } else {
       score += 14;
       checks.push({
         level: 'warn',
-        title: `Rotación larga (${simResult.totalDurationSec.toFixed(1)} s)`,
-        detail: 'Intenta compactar a 18–21 s para no perder ventanas de buffs.'
+        title: fmtRot(t.durLongTitle, { dur: durStr }),
+        detail: t.durLongDetail
       });
     }
 
     let grade = 'C';
-    let headline = 'Equipo funcional con margen de mejora';
-    let summary = 'Revisa los avisos de abajo para mejorar la energía o los buffs del equipo.';
+    let headline = t.gradeCHead;
+    let summary = t.gradeCSum;
     if (score >= 86) {
       grade = 'S';
-      headline = 'Equipo meta listo para Abismo';
-      summary = 'Sinergia sólida, buena recarga en los 4 integrantes y ventana de daño bien aprovechada.';
+      headline = t.gradeSHead;
+      summary = t.gradeSSum;
     } else if (score >= 70) {
       grade = 'A';
-      headline = 'Equipo muy sólido y equilibrado';
-      summary = 'Buen daño total; afinar ER% o un buff de equipo puede subirlo a nivel S.';
+      headline = t.gradeAHead;
+      summary = t.gradeASum;
     } else if (score >= 52) {
       grade = 'B';
-      headline = 'Equipo competente pero mejorable';
-      summary = 'Cumple para contenido diario y Abismo medio; revisa los puntos ámbar/rojo.';
+      headline = t.gradeBHead;
+      summary = t.gradeBSum;
     }
 
     return {
@@ -2044,7 +2234,7 @@
       timelineSteps: timelineSteps
     };
 
-    result.diagnosis = analyzeTeamHealth(members, result);
+    result.diagnosis = analyzeTeamHealth(members, result, cfg.lang);
     return result;
   }
 

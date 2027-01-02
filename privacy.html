@@ -7,15 +7,17 @@
   <meta name="description" content="Información sobre datos locales, sincronización con Google Drive, analítica opcional y publicidad de Google en Spirifly.">
   <link rel="canonical" href="https://spirifly.app/privacy">
   <meta name="google-adsense-account" content="ca-pub-4245858516736505">
-  <link rel="icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/site-info.css?v=3">
-  <link rel="stylesheet" href="assets/privacy.css?v=1">
-  <script src="assets/privacy.js?v=2"></script>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/assets/site-info.css?v=4">
+  <link rel="stylesheet" href="/assets/privacy.css?v=1">
+  <script src="/assets/privacy.js?v=2"></script>
 </head>
 <body>
   <header class="info-header">
-    <a class="info-brand" href="/"><img src="/assets/ui/logo_spirifly.webp" alt="Spirifly" width="32" height="32" class="info-brand-logo" /><span>Spirifly</span></a>
-    <nav aria-label="Navegación principal"><a href="/" class="nav-pill">Herramientas</a><a href="/personajes/" class="nav-pill">Catálogo de Builds</a><a href="/guide" class="nav-pill">Guía de uso</a><a href="/about" class="nav-pill">Proyecto</a></nav>
+    <div class="info-header-inner">
+      <a class="info-brand" href="/"><img src="/assets/ui/logo_spirifly.webp" alt="Spirifly" width="32" height="32" class="info-brand-logo" /><span>Spirifly</span></a>
+      <nav aria-label="Navegación principal"><a href="/" class="nav-pill">Herramientas</a><a href="/personajes/" class="nav-pill">Catálogo de Builds</a><a href="/silver-palace/" class="nav-pill">Silver Palace</a><a href="/guide" class="nav-pill">Guía de uso</a><a href="/about" class="nav-pill">Proyecto</a></nav>
+    </div>
   </header>
   <main class="info-main">
 
@@ -37,8 +39,11 @@
     <p>Consulta <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">la política de Cloudflare</a> y <a href="https://policies.google.com/privacy" rel="noopener">la política de Google</a>.</p>
     <h2>Analítica opcional</h2>
     <p>Google Analytics 4 está desactivado por defecto. Su etiqueta se carga únicamente después de que selecciones «Permitir analítica» en las preferencias del sitio. Puede medir visitas, interacción, características del dispositivo y ubicación aproximada derivada de la conexión. La configuración del sitio desactiva Google Signals y las señales de personalización publicitaria para Analytics.</p>
-    <p>La configuración inicial de medición excluye los parámetros y fragmentos de la dirección de la página y no envía la URL de referencia. No incluyas contraseñas ni tokens en nombres o campos de las herramientas. Puedes retirar el permiso desde <button type="button" class="privacy-link" data-privacy-settings>Preferencias de analítica</button>
-      <button type="button" class="privacy-link" data-ad-privacy hidden>Privacidad de anuncios</button>; al rechazarlo se desactiva la medición y se intenta eliminar las cookies de Analytics de este dominio. La retirada no borra información que Google haya recibido anteriormente.</p>
+    <p>La configuración inicial de medición excluye los parámetros y fragmentos de la dirección de la página y no envía la URL de referencia. No incluyas contraseñas ni tokens en nombres o campos de las herramientas. Al rechazar la analítica se desactiva la medición y se intenta eliminar las cookies de Analytics de este dominio; la retirada no borra información que Google haya recibido anteriormente.</p>
+    <p class="info-privacy-actions">
+      <button type="button" class="privacy-link" data-privacy-settings>Preferencias de analítica</button>
+      <button type="button" class="privacy-link" data-ad-privacy hidden>Privacidad de anuncios</button>
+    </p>
     <h2>Publicidad de Google y terceros</h2>
     <p>Spirifly ha solicitado utilizar Google AdSense. Cuando se carga su etiqueta, Google puede recibir información técnica de la conexión incluso si todavía no aparece un anuncio. Cuando se sirven anuncios, Google y otros proveedores o redes publicitarias pueden colocar y leer cookies, usar balizas web, direcciones IP u otros identificadores para entregar y medir publicidad, limitar repeticiones y prevenir fraude.</p>
     <p>Google y sus socios pueden utilizar cookies para mostrar anuncios basados en tus visitas anteriores a este sitio u otros sitios de Internet, según la configuración y el consentimiento aplicables. La aceptación de Analytics en Spirifly no autoriza publicidad personalizada. Cuando corresponda, las preferencias publicitarias se gestionan por separado mediante el mensaje de consentimiento de Google.</p>
@@ -51,11 +56,11 @@
   </main>
   <footer class="info-footer">
     <nav class="info-footer-links" aria-label="Privacidad y condiciones">
-      <a href="/about">Proyecto y contacto</a><a href="/privacy">Privacidad</a><a href="/cookies">Cookies</a><a href="/terms">Términos de uso</a>
+      <a href="/about">Proyecto y contacto</a><a href="/silver-palace/">Silver Palace</a><a href="/privacy">Privacidad</a><a href="/cookies">Cookies</a><a href="/terms">Términos de uso</a>
       <button type="button" class="privacy-link" data-privacy-settings>Preferencias de analítica</button>
       <button type="button" class="privacy-link" data-ad-privacy hidden>Privacidad de anuncios</button>
     </nav>
-    <p>© 2026 Spirifly. Proyecto independiente, sin afiliación ni respaldo de HoYoverse. Las marcas y los recursos de Genshin Impact pertenecen a sus respectivos titulares.</p>
+    <p>© 2026 Spirifly. Proyecto independiente, sin afiliación ni respaldo de HoYoverse. Las marcas y los recursos de Genshin Impact y Silver Palace pertenecen a sus respectivos titulares.</p>
   </footer>
 </body>
 </html>

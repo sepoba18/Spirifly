@@ -35,4 +35,44 @@ assert.equal(pyro.talCur[0],1);
 assert.equal(cryo.talCur[0],10);
 assert.equal(run('getTalentConstBonus("Viajero (Cryo)",2,3)'),3);
 assert.equal(run('getTalentConstBonus("Viajero (Dendro)",1,3)'),3);
-console.log('PASS: siete elementos, costos independientes, ascensión única, pausa y completar sin duplicar.');
+
+// Fase C: memoización de condResin por firma de estado (activePlans + realOwned + wl) e i18n/a11y
+let farmCalls = 0;
+c.FarmingEngine = {
+  getSeelieFarmingData: () => {
+    farmCalls++;
+    return { totals: { condResin: 7 + farmCalls } };
+  }
+};
+c.state.accountSettings = { wl: 8 };
+c.state.realOwned = { '202': 100 };
+const firstCond = run('getCachedGlobalCondResin()');
+const secondCond = run('getCachedGlobalCondResin()');
+assert.equal(farmCalls, 1, 'getCachedGlobalCondResin debe memoizar mientras no cambie la firma');
+assert.equal(firstCond, secondCond);
+c.state.realOwned['202'] = 200;
+const afterOwnedCond = run('getCachedGlobalCondResin()');
+assert.equal(farmCalls, 2, 'Cambiar realOwned debe invalidar la firma de memoización');
+assert.notEqual(afterOwnedCond, firstCond);
+c.state.accountSettings.wl = 9;
+run('getCachedGlobalCondResin()');
+assert.equal(farmCalls, 3, 'Cambiar WL debe invalidar la firma de memoización');
+c.state.activePlans.push({ kind: 'character', key: 'Amber', active: true });
+run('getCachedGlobalCondResin()');
+assert.equal(farmCalls, 4, 'Cambiar activePlans debe invalidar la firma de memoización');
+
+// i18n de copy extra en ES/EN/PT/JA/KO
+assert.equal(run('getPlannerExtraCopy("en").partialCalc'), 'PARTIAL CALC');
+assert.equal(run('getPlannerExtraCopy("es").partialCalc'), 'CÁLCULO PARCIAL');
+assert.equal(run('getPlannerExtraCopy("pt").partialShort'), 'PARCIAL');
+assert.ok(run('getPlannerExtraCopy("ja").arCapInfo').includes('AR'));
+assert.ok(run('getPlannerExtraCopy("ko").talIncludeAria').includes('{name}'));
+
+// Verificar wrapper clickeable >=38px y aria-label en controles de talento
+const plannerSrc = fs.readFileSync(path.join(root, 'planner_real.js'), 'utf8');
+assert.ok(plannerSrc.includes('class="cfg-tal-inc-wrap"') && plannerSrc.includes('min-width:38px;min-height:38px'), 'Checkbox .cfg-tal-inc debe tener wrapper >=38px');
+assert.ok(plannerSrc.includes('class="cfg-tal-inc" data-tidx="${t}" aria-label="${incAria}"'), '.cfg-tal-inc debe tener aria-label');
+assert.ok(plannerSrc.includes('class="seelie-big-level-select cfg-tal-cur" data-tidx="${t}" aria-label="${curAria}"'), '.cfg-tal-cur debe tener aria-label');
+assert.ok(plannerSrc.includes('class="seelie-big-level-select cfg-tal-tar" data-tidx="${t}" aria-label="${tarAria}"'), '.cfg-tal-tar debe tener aria-label');
+
+console.log('PASS: siete elementos, costos independientes, ascensión única, pausa, completar sin duplicar y Fase C (memoización, i18n, a11y).');

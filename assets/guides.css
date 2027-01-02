@@ -439,7 +439,7 @@
 }
 
 .talent-card-kind {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #93c5fd;
@@ -738,7 +738,7 @@
 }
 
 .p-badge-el {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   background: rgba(255, 255, 255, 0.05);
   padding: 0.15rem 0.45rem;
@@ -746,7 +746,7 @@
 }
 
 .p-badge-tier {
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 800;
   color: #fbbf24;
   background: rgba(251, 191, 36, 0.12);
@@ -830,4 +830,21 @@
   background: #171f33;
   border: 1px dashed #2d3b55;
   border-radius: 12px;
+}
+
+@media (max-width: 640px) {
+  .char-meta {
+    width: 100%;
+  }
+
+  .char-hero-actions {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .char-hero-actions .hero-action-btn {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
 }

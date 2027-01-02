@@ -13,7 +13,7 @@ function loadWishEngine() {
   return sandbox.WishEngine;
 }
 
-function loadActiveBannersHandler(mockFetch) {
+function loadActiveBannersHandler(mockFetch, mockCaches) {
   const raw = fs.readFileSync(path.join(root, 'functions/api/banners/active.js'), 'utf8');
   const wrapped =
     raw.replace(/export\s+async\s+function\s+onRequest/, 'async function onRequest') +
@@ -32,6 +32,7 @@ function loadActiveBannersHandler(mockFetch) {
     fetch: mockFetch,
     console: { log() {}, error() {} }
   };
+  if (mockCaches) sandbox.caches = mockCaches;
   return vm.runInNewContext(wrapped, sandbox, { filename: 'active.js' });
 }
 
@@ -375,6 +376,77 @@ async function runTests() {
     request: new Request('https://spirifly.app/api/banners/active', { method: 'GET' })
   });
   assert.equal(resFail.status, 502);
+
+  // 3b. Degradación parcial (Promise.allSettled) cuando una región o dos fallan por timeout
+  const baseP1Fetch = makePhase1Mocks();
+  const partialEuHandler = loadActiveBannersHandler(async (url) => {
+    const u = new URL(url);
+    if (u.searchParams.get('region') === 'os_euro') {
+      throw new Error('timeout');
+    }
+    return baseP1Fetch(url);
+  });
+  const resPartialEu = await partialEuHandler({
+    request: new Request('https://spirifly.app/api/banners/active', { method: 'GET' })
+  });
+  assert.equal(resPartialEu.status, 200, 'Debe degradar parcialmente si solo falla Europa');
+  const dataPartialEu = await resPartialEu.json();
+  assert.equal(dataPartialEu.ok, true);
+  assert.equal(dataPartialEu.partial, true);
+  assert.deepEqual(dataPartialEu.missing_regions, ['europe']);
+  assert.equal(dataPartialEu.missing_content, false);
+  const partialChar = dataPartialEu.banners.find(b => b.category === 'character');
+  assert.ok(partialChar && partialChar.servers.america && partialChar.servers.europe && partialChar.servers.asia, 'Debe conservar las 3 ventanas de servidor usando fallback regional');
+
+  const onlyEuHandler = loadActiveBannersHandler(async (url) => {
+    const u = new URL(url);
+    if (u.pathname.endsWith('getAnnList') && u.searchParams.get('lang') === 'en' && u.searchParams.get('region') !== 'os_euro') {
+      throw new Error('timeout');
+    }
+    return baseP1Fetch(url);
+  });
+  const resOnlyEu = await onlyEuHandler({
+    request: new Request('https://spirifly.app/api/banners/active', { method: 'GET' })
+  });
+  assert.equal(resOnlyEu.status, 200, 'Debe responder 200 si solo Europa responde');
+  const dataOnlyEu = await resOnlyEu.json();
+  assert.equal(dataOnlyEu.partial, true);
+  assert.deepEqual(dataOnlyEu.missing_regions, ['america', 'asia']);
+  const onlyEuChar = dataOnlyEu.banners.find(b => b.category === 'character');
+  assert.ok(onlyEuChar && onlyEuChar.servers.america && onlyEuChar.servers.europe && onlyEuChar.servers.asia);
+
+  // 3c. Fallback stale-if-error desde caches.default ante error total upstream
+  const staleStore = new Map();
+  const mockCaches = {
+    default: {
+      async match(req) {
+        const hit = staleStore.get(req.url);
+        return hit ? hit.clone() : undefined;
+      },
+      async put(req, res) {
+        staleStore.set(req.url, res.clone());
+      }
+    }
+  };
+  const pendingWaitUntil = [];
+  const warmHandler = loadActiveBannersHandler(baseP1Fetch, mockCaches);
+  const warmRes = await warmHandler({
+    request: new Request('https://spirifly.app/api/banners/active', { method: 'GET' }),
+    waitUntil(p) { pendingWaitUntil.push(p); }
+  });
+  assert.equal(warmRes.status, 200);
+  await Promise.all(pendingWaitUntil);
+  // Simular expiración de la caché fresca pero conservación de staleCacheKey
+  staleStore.delete('https://spirifly.app/api/banners/active');
+  const staleFallbackHandler = loadActiveBannersHandler(async () => new Response('fail', { status: 503 }), mockCaches);
+  const resStale = await staleFallbackHandler({
+    request: new Request('https://spirifly.app/api/banners/active', { method: 'GET' })
+  });
+  assert.equal(resStale.status, 200, 'Debe servir caché previa stale-if-error antes de devolver 502');
+  assert.equal(resStale.headers.get('X-Spirifly-Cache'), 'stale-fallback');
+  const dataStale = await resStale.json();
+  assert.equal(dataStale.ok, true);
+  assert.equal(dataStale.version, '7.3');
 
   // 4. Fusión en vivo sobre banners_catalog.json y reinicio automático de Senda Divina
   const WishEngine = loadWishEngine();

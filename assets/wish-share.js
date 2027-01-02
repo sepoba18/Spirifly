@@ -1576,6 +1576,11 @@
             setTimeout(() => { copyLinkBtn.textContent = t.copyLinkBtn; }, 1800);
           } catch (err) {
             console.warn("Copy link failed:", err);
+            copyLinkBtn.textContent = t.copyError;
+            if (typeof window !== "undefined" && typeof window.showDriveToast === "function") {
+              window.showDriveToast(t.copyError, "error");
+            }
+            setTimeout(() => { copyLinkBtn.textContent = t.copyLinkBtn; }, 2200);
           }
         });
         actions.append(copyLinkBtn);
@@ -1627,6 +1632,9 @@
 
       dialog.append(header, controls, previewWrap, errorMsg, actions);
       document.body.append(dialog);
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
       dialog.addEventListener("close", () => {
         if (currentUrl) URL.revokeObjectURL(currentUrl);
         dialog.remove();
@@ -1637,6 +1645,8 @@
         errorMsg.hidden = true;
         errorMsg.textContent = "";
         previewWrap.classList.add("is-loading");
+        previewWrap.setAttribute("aria-busy", "true");
+        dialog.setAttribute("aria-busy", "true");
         try {
           const canvas = await renderCanvas(result, lang, {
             uid: options?.uid,
@@ -1664,7 +1674,11 @@
             errorMsg.hidden = false;
           }
         } finally {
-          if (mySeq === renderSeq) previewWrap.classList.remove("is-loading");
+          if (mySeq === renderSeq) {
+            previewWrap.classList.remove("is-loading");
+            previewWrap.setAttribute("aria-busy", "false");
+            dialog.setAttribute("aria-busy", "false");
+          }
         }
       }
 

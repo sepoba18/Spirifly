@@ -95,5 +95,10 @@ for (const key of ['shareNativeBtn', 'copyLinkBtn', 'copiedLinkBtn', 'shareText'
 }
 assert.ok(wishShareSrc.includes('navigator.share'), 'wish-share.js debe integrar Web Share API nativa');
 assert.ok(!wishShareSrc.includes('alert(t.copyError)'), 'wish-share.js no debe usar alert() nativo para error de copia');
+assert.ok(wishShareSrc.includes('e.target === dialog'), 'wish-share.js debe cerrar el dialog al hacer clic en el backdrop');
+assert.ok(wishShareSrc.includes('copyLinkBtn.textContent = t.copyError'), 'wish-share.js debe mostrar error visible si falla copiar enlace');
+assert.ok(wishShareSrc.includes('aria-busy'), 'wish-share.js debe marcar aria-busy durante el render del PNG');
+assert.equal(typeof engine.clearWishesForUid, 'function', 'wish_engine debe exponer alias clearWishesForUid');
+assert.equal(typeof engine.clearWishesForTesting, 'function', 'wish_engine debe preservar clearWishesForTesting');
 
-console.log('PASS: historial vacío, total registrado, métricas ampliadas, selector de héroe, iconos oficiales y compartir nativo.');
+console.log('PASS: historial vacío, total registrado, métricas ampliadas, selector de héroe, iconos oficiales, compartir nativo y Fase C.');

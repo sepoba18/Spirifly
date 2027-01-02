@@ -99,13 +99,13 @@
       </div>
 
       <nav class="sp-nav" aria-label="Secciones de Silver Palace">
-        <button type="button" class="sp-nav-btn active" data-tab="builds">Builds y Personajes</button>
-        <button type="button" class="sp-nav-btn" data-tab="tierlist">Tier List y Equipos</button>
-        <button type="button" class="sp-nav-btn" data-tab="items">Motives e Ítems</button>
-        <button type="button" class="sp-nav-btn" data-tab="tools">Equipos y Diario</button>
+        <button type="button" class="sp-nav-btn active" data-tab="builds">Builds</button>
+        <button type="button" class="sp-nav-btn" data-tab="tierlist">Tier List</button>
+        <button type="button" class="sp-nav-btn" data-tab="items">Ítems</button>
+        <button type="button" class="sp-nav-btn" data-tab="tools">Equipos</button>
         <button type="button" class="sp-nav-btn" data-tab="gacha">Códigos y Tiradas</button>
-        <button type="button" class="sp-nav-btn" data-tab="mechanics">Mecánicas 1.0</button>
-        <button type="button" class="sp-nav-btn" data-tab="sync">Google Drive</button>
+        <button type="button" class="sp-nav-btn" data-tab="mechanics">Mecánicas</button>
+        <button type="button" class="sp-nav-btn" data-tab="sync">Drive</button>
       </nav>
 
       <div class="sp-topbar-right">
@@ -163,7 +163,6 @@
           <div>
             <label class="sp-label" for="filterCollection" data-i18n="lblCollection">Colección</label>
             <select id="filterCollection" class="sp-select">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todos</option>
               <option value="owned">Mis personajes (Tengo)</option>
               <option value="favorite">Favoritos (★)</option>
@@ -172,7 +171,6 @@
           <div>
             <label class="sp-label" for="filterRarity" data-i18n="lblRarity">Rareza</label>
             <select id="filterRarity" class="sp-select">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todas</option>
               <option value="5">★ 5 Estrellas (5★)</option>
               <option value="4">★ 4 Estrellas (4★)</option>
@@ -181,21 +179,18 @@
           <div>
             <label class="sp-label" for="filterElement" data-i18n="lblAttr">Atributo</label>
             <select id="filterElement" class="sp-select">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todos los atributos</option>
             </select>
           </div>
           <div>
             <label class="sp-label" for="filterIdentity" data-i18n="lblId">Identidad (Motive)</label>
             <select id="filterIdentity" class="sp-select">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todas las identidades</option>
             </select>
           </div>
           <div>
             <label class="sp-label" for="filterRole" data-i18n="lblRole">Rol</label>
             <select id="filterRole" class="sp-select">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todos los roles</option>
             </select>
           </div>
@@ -233,7 +228,6 @@
           <div>
             <label class="sp-label" for="filterItemCategory" data-i18n="lblCat">Categoría</label>
             <select id="filterItemCategory" class="sp-select">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todas las categorías</option>
               <option value="motives">Motives (Armas)</option>
               <option value="implements">Implements (Sets 4 pzs)</option>
@@ -244,7 +238,6 @@
           <div>
             <label class="sp-label" for="filterItemRarity" data-i18n="lblItemRarity">Rareza</label>
             <select id="filterItemRarity" class="sp-select">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todas</option>
               <option value="5">★ 5★ (Dorado)</option>
               <option value="4">★ 4★ (Morado)</option>
@@ -254,7 +247,6 @@
           <div>
             <label class="sp-label" for="filterItemIdentity" data-i18n="lblItemId">Identidad (Motives)</label>
             <select id="filterItemIdentity" class="sp-select">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todas las identidades</option>
             </select>
           </div>
@@ -277,7 +269,6 @@
           </div>
           <div style="min-width:210px;">
             <select id="filterTierElement" class="sp-select" aria-label="Filtrar Tier List por Atributo">
-              <button><selectedcontent></selectedcontent></button>
               <option value="all">Todos los atributos</option>
             </select>
           </div>
@@ -350,7 +341,7 @@
             <div class="sp-progress-fill" id="spVitProgressBar" style="width:100%;"></div>
           </div>
           <div class="sp-btn-row" style="margin-top:0.75rem;align-items:center;">
-            <input type="number" id="inputSpVitality" class="sp-input" min="0" max="240" style="max-width:96px;" />
+            <input type="number" inputmode="numeric" id="inputSpVitality" class="sp-input" min="0" max="240" style="max-width:96px;" />
             <button type="button" class="sp-btn sp-btn-secondary" data-sp-vit="-40">-40</button>
             <button type="button" class="sp-btn sp-btn-secondary" data-sp-vit="-20">-20</button>
             <button type="button" class="sp-btn sp-btn-secondary" data-sp-vit="20">+20</button>
@@ -376,7 +367,7 @@
         <div class="sp-section-head-row">
           <div>
             <h2 data-i18n="codesTitle">Códigos de Canje Activos</h2>
-            <p class="sp-muted" data-i18n="codesSub">Marca los códigos que ya canjeaste; se guardan en tu progreso y se respaldan en Google Drive.</p>
+            <p class="sp-muted" id="spCodesSub" data-i18n="codesSub">Marca los códigos que ya canjeaste; se guardan en tu progreso y se respaldan en Google Drive.</p>
           </div>
           <div class="sp-btn-row">
             <span id="spCodesCounter" class="sp-code-counter">0/0</span>
@@ -385,6 +376,7 @@
           </div>
         </div>
         <p id="spCodesVerifiedLine" class="sp-muted sp-codes-verified"></p>
+        <span id="spCodesLive" class="sp-sr-only" role="status" aria-live="polite" aria-atomic="true"></span>
         <div id="spActiveCodesList" class="sp-codes-grid"></div>
 
         <details class="sp-codes-details">
@@ -406,15 +398,15 @@
         <div class="sp-gacha-resources">
           <div>
             <label class="sp-label" for="inputSpCrystals" data-i18n="lblCrystals">Reactor Crystals</label>
-            <input type="number" id="inputSpCrystals" class="sp-input" min="0" step="10" placeholder="0" />
+            <input type="number" inputmode="numeric" id="inputSpCrystals" class="sp-input" min="0" step="10" placeholder="0" />
           </div>
           <div>
             <label class="sp-label" for="inputSpRepPasses" data-i18n="lblRepPasses">Pases Repertoire (Judgement)</label>
-            <input type="number" id="inputSpRepPasses" class="sp-input" min="0" step="1" placeholder="0" />
+            <input type="number" inputmode="numeric" id="inputSpRepPasses" class="sp-input" min="0" step="1" placeholder="0" />
           </div>
           <div>
             <label class="sp-label" for="inputSpMonoPasses" data-i18n="lblMonoPasses">Deduction Shots (Monologue)</label>
-            <input type="number" id="inputSpMonoPasses" class="sp-input" min="0" step="1" placeholder="0" />
+            <input type="number" inputmode="numeric" id="inputSpMonoPasses" class="sp-input" min="0" step="1" placeholder="0" />
           </div>
         </div>
         <div id="spBudgetSummary" class="sp-gacha-kpi-grid"></div>
@@ -438,7 +430,7 @@
             <div class="sp-pity-input-group">
               <label class="sp-label" for="inputSpBannerPity" data-i18n="lblCurrentPity">Pity actual</label>
               <div class="sp-btn-row" style="align-items:center;">
-                <input type="number" id="inputSpBannerPity" class="sp-input" min="0" max="100" style="max-width:96px;" />
+                <input type="number" inputmode="numeric" id="inputSpBannerPity" class="sp-input" min="0" max="100" style="max-width:96px;" />
                 <button type="button" class="sp-btn sp-btn-secondary" data-sp-pity-delta="-1">-1</button>
                 <button type="button" class="sp-btn sp-btn-secondary" data-sp-pity-delta="1">+1</button>
                 <button type="button" class="sp-btn sp-btn-secondary" data-sp-pity-delta="10">+10</button>
@@ -468,7 +460,7 @@
             </div>
             <div>
               <label class="sp-label" for="inputSpPullPity" data-i18n="lblPullPity">Pity obtenido</label>
-              <input type="number" id="inputSpPullPity" class="sp-input" min="1" max="100" placeholder="68" />
+              <input type="number" inputmode="numeric" id="inputSpPullPity" class="sp-input" min="1" max="100" placeholder="68" />
             </div>
             <label class="sp-check-pill" id="lblSpPullWon5050" style="align-self:end;">
               <input type="checkbox" id="chkSpPullWon5050" checked />
@@ -637,11 +629,11 @@
   <div id="spToast" class="sp-toast" role="status" aria-live="polite"></div>
 
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="../assets/spirifly_core.js?v=1.1.1"></script>
-  <script src="sp_data.js?v=1.2.0"></script>
-  <script src="sp_items_data.js?v=1.1.4"></script>
-  <script src="sp_sync.js?v=1.4.0"></script>
-  <script src="sp_app.js?v=1.5.0"></script>
+  <script src="../assets/spirifly_core.js?v=1.1.1" defer></script>
+  <script src="sp_data.js?v=1.2.0" defer></script>
+  <script src="sp_items_data.js?v=1.1.4" defer></script>
+  <script src="sp_sync.js?v=1.4.0" defer></script>
+  <script src="sp_app.js?v=1.5.0" defer></script>
 </body>
 
 </html>

@@ -1408,8 +1408,60 @@
     });
   }
 
+  const DRIVE_CONFLICT_COPY = {
+    es: {
+      older: "MÁS VIEJO",
+      newer: "MÁS NUEVO",
+      backupDownloaded: "Respaldo local JSON descargado.",
+      backupFailed: "No se pudo descargar el respaldo local:",
+      unknownError: "error desconocido"
+    },
+    en: {
+      older: "OLDER",
+      newer: "NEWER",
+      backupDownloaded: "Local JSON backup downloaded.",
+      backupFailed: "Could not download local backup:",
+      unknownError: "unknown error"
+    },
+    pt: {
+      older: "MAIS ANTIGO",
+      newer: "MAIS RECENTE",
+      backupDownloaded: "Backup local JSON baixado.",
+      backupFailed: "Não foi possível baixar o backup local:",
+      unknownError: "erro desconhecido"
+    },
+    ja: {
+      older: "古い",
+      newer: "新しい",
+      backupDownloaded: "ローカルJSONバックアップを保存しました。",
+      backupFailed: "ローカルバックアップを保存できませんでした:",
+      unknownError: "不明なエラー"
+    },
+    ko: {
+      older: "이전",
+      newer: "최신",
+      backupDownloaded: "로컬 JSON 백업을 다운로드했습니다.",
+      backupFailed: "로컬 백업을 다운로드할 수 없습니다:",
+      unknownError: "알 수 없는 오류"
+    }
+  };
+
+  function getDriveLang() {
+    const raw = (typeof state !== "undefined" && state && state.lang)
+      || (typeof document !== "undefined" && document.documentElement && document.documentElement.lang)
+      || localStorage.getItem("teyvat_lang")
+      || "es";
+    return String(raw).toLowerCase().slice(0, 2);
+  }
+
+  function getDriveConflictCopy(langOverride) {
+    const lang = langOverride ? String(langOverride).toLowerCase().slice(0, 2) : getDriveLang();
+    return DRIVE_CONFLICT_COPY[lang] || DRIVE_CONFLICT_COPY.en || DRIVE_CONFLICT_COPY.es;
+  }
+
   function exportConflictLocalBackup() {
     if (!_currentConflictState || !_currentConflictState.localPayload) return;
+    const t = getDriveConflictCopy();
     try {
       const jsonStr = JSON.stringify(_currentConflictState.localPayload, null, 2);
       const blob = new Blob([jsonStr], { type: "application/json" });
@@ -1421,9 +1473,9 @@
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showDriveToast("Respaldo local JSON descargado.", "success");
+      showDriveToast(t.backupDownloaded, "success");
     } catch (err) {
-      showConflictError(`No se pudo descargar el respaldo local: ${(err && err.message) || "error desconocido"}`);
+      showConflictError(`${t.backupFailed} ${(err && err.message) || t.unknownError}`);
     }
   }
 
@@ -1432,6 +1484,7 @@
 
     const modal = document.getElementById("modalSyncConflict");
     if (!modal) return;
+    const t = getDriveConflictCopy();
     _conflictPrevFocus = document.activeElement || null;
     showConflictError("");
     setConflictModalBusy(false);
@@ -1443,7 +1496,7 @@
     const warnDriveSmaller = document.getElementById("warnDriveSmaller");
 
     if (badgeDriveAge) {
-      badgeDriveAge.textContent = conflictInfo.driveIsOlder ? "MÁS VIEJO" : "MÁS NUEVO";
+      badgeDriveAge.textContent = conflictInfo.driveIsOlder ? t.older : t.newer;
       badgeDriveAge.className = `seelie-age-badge ${conflictInfo.driveIsOlder ? "older" : "newer"}`;
     }
     if (badgeDriveSize) {
@@ -1463,7 +1516,7 @@
     const warnLocalSmaller = document.getElementById("warnLocalSmaller");
 
     if (badgeLocalAge) {
-      badgeLocalAge.textContent = conflictInfo.driveIsOlder ? "MÁS NUEVO" : "MÁS VIEJO";
+      badgeLocalAge.textContent = conflictInfo.driveIsOlder ? t.newer : t.older;
       badgeLocalAge.className = `seelie-age-badge ${conflictInfo.driveIsOlder ? "newer" : "older"}`;
     }
     if (badgeLocalSize) {

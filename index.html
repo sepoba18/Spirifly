@@ -480,7 +480,7 @@
   <main class="container">
     <!-- Hero -->
     <section class="hero">
-      <h1 id="heroTitle">Ecosistema Integral Genshin Impact: Personajes, Inventario Inteligente y Builds</h1>
+      <h1 id="heroTitle">Genshin Impact: Personajes, Farmeo, Inventario y Builds</h1>
     </section>
 
     <p class="site-intro" id="siteIntroText">1. Elige tus personajes o armas &rarr; 2. Revisa qué dominios tocan hoy en Farmeo &rarr; 3. Toca cualquier icono de material para actualizar tu inventario al instante. Sin cuenta obligatoria (respaldo opcional en Google Drive).
@@ -662,7 +662,7 @@
            MODAL 1: CATÁLOGO DE 122 PERSONAJES OFICIALES EN 5 COLUMNAS
            ======================================================== -->
       <div class="seelie-modal-backdrop" id="seelieRosterModal">
-        <div class="seelie-roster-dialog" role="dialog" aria-label="Seleccionar Personaje">
+        <div class="seelie-roster-dialog" role="dialog" aria-modal="true" aria-label="Seleccionar Personaje">
           <div class="seelie-roster-header">
             <button class="seelie-modal-close" id="btnCloseRosterModal" title="Cerrar">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -741,7 +741,7 @@
            MODAL 1B: CATÁLOGO OFICIAL DE ARMAS (4★ Y 5★ MEJORABLES)
            ======================================================== -->
       <div class="seelie-modal-backdrop" id="seelieWeaponRosterModal">
-        <div class="seelie-roster-dialog" role="dialog" aria-label="Seleccionar Arma">
+        <div class="seelie-roster-dialog" role="dialog" aria-modal="true" aria-label="Seleccionar Arma">
           <div class="seelie-roster-header">
             <button class="seelie-modal-close" id="btnCloseWeaponRosterModal" title="Cerrar">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -796,7 +796,7 @@
            MODAL 2: CONFIGURACIÓN DEL PERSONAJE CON 14 NIVELES Y TALENTOS REALES
            ======================================================== -->
       <div class="seelie-modal-backdrop" id="seelieCharConfigModal">
-        <div class="seelie-config-dialog" role="dialog" aria-label="Configurar Personaje">
+        <div class="seelie-config-dialog" role="dialog" aria-modal="true" aria-labelledby="cfgModalCharName">
           <!-- Cabecera con Tarjeta de Presentación (Namecard), Botón Atrás (<), Avatar, Nombre, Papelera, Check Activo y Cerrar -->
           <div class="seelie-config-banner" id="cfgModalBanner">
             <div class="seelie-config-banner-left">
@@ -1088,7 +1088,7 @@
            MODAL 2B: CONFIGURACIÓN DE ARMA INDEPENDIENTE (14 NIVELES)
            ======================================================== -->
       <div class="seelie-modal-backdrop" id="seelieSoloWeaponConfigModal">
-        <div class="seelie-config-dialog" role="dialog" aria-label="Configurar Arma">
+        <div class="seelie-config-dialog" role="dialog" aria-modal="true" aria-labelledby="soloWeapModalName">
           <div class="seelie-config-banner" id="soloWeapModalBanner">
             <div class="seelie-config-banner-left">
               <button class="seelie-circle-icon-btn" id="btnSoloWeapBackToRoster" title="Volver al catálogo de armas">
@@ -1319,7 +1319,7 @@
         </div>
       </div>
       <div class="seelie-modal-backdrop" id="seelieCustomCharModal">
-        <div class="seelie-custom-dialog" role="dialog" aria-label="Crear o Editar Personaje Base">
+        <div class="seelie-custom-dialog" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
           <!-- Cabecera del Modal -->
           <div class="seelie-custom-header">
             <div style="display:flex;align-items:center;gap:0.75rem;">
@@ -1552,10 +1552,10 @@
 
       <!-- Modal: Reemplazar Personaje Personalizado por Oficial -->
       <div class="seelie-modal-backdrop" id="seeliePromoteOfficialModal" style="z-index:1200;">
-        <div class="seelie-custom-dialog" role="dialog" aria-modal="true" aria-label="Reemplazar por personaje oficial" style="max-width:680px;">
+        <div class="seelie-custom-dialog" role="dialog" aria-modal="true" aria-labelledby="promoteOfficialTitle" style="max-width:680px;">
           <div class="seelie-custom-header">
             <div>
-              <h3 style="margin:0;font-size:1.08rem;font-weight:800;color:#ffffff;">Reemplazar por personaje oficial</h3>
+              <h3 id="promoteOfficialTitle" style="margin:0;font-size:1.08rem;font-weight:800;color:#ffffff;">Reemplazar por personaje oficial</h3>
               <p id="promoteOfficialSubtitle" style="margin:0;font-size:0.78rem;color:#94a3b8;">Conserva niveles, talentos, arma e inventario ya farmeado.</p>
             </div>
             <button type="button" class="seelie-modal-close" id="btnClosePromoteOfficial" title="Cerrar">
@@ -1596,16 +1596,16 @@
       </div>
 
       <div class="theory-subtabs" role="tablist" aria-label="Secciones de Guías y Builds">
-        <button type="button" class="theory-subtab-btn active" id="btnTheorySubBuilds" data-theory-subtab="builds" aria-selected="true">Builds Meta</button>
-        <button type="button" class="theory-subtab-btn" id="btnTheorySubRotations" data-theory-subtab="rotations" aria-selected="false">Rotaciones</button>
+        <button type="button" class="theory-subtab-btn active" id="btnTheorySubBuilds" role="tab" data-theory-subtab="builds" aria-selected="true" aria-controls="theoryBuildsPanel">Builds Meta</button>
+        <button type="button" class="theory-subtab-btn" id="btnTheorySubRotations" role="tab" data-theory-subtab="rotations" aria-selected="false" aria-controls="theoryRotationsPanel">Rotaciones</button>
       </div>
 
-      <div id="theoryBuildsPanel">
+      <div id="theoryBuildsPanel" role="tabpanel" aria-labelledby="btnTheorySubBuilds">
         <div class="toolbar" style="flex-direction:column;align-items:stretch;gap:0.75rem;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;">
             <div class="element-buttons" id="tcElementButtons"></div>
             <input type="search" id="tcSearch" class="input-field" style="max-width:340px;"
-              placeholder="Buscar personaje (Furina, Hu Tao, Kazuha, Raiden)..." aria-label="Buscar personaje en builds" />
+              placeholder="Buscar personaje..." aria-label="Buscar personaje en builds" />
           </div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;">
             <span style="font-size:0.78rem;color:var(--text-muted);font-weight:700;margin-right:0.25rem;">Rol:</span>
@@ -1617,7 +1617,7 @@
       </div>
 
       <!-- SUB-APARTADO: ROTACIONES Y ANÁLISIS DE EQUIPO (4 PERSONAJES) -->
-      <div id="theoryRotationsPanel" style="display:none;">
+      <div id="theoryRotationsPanel" role="tabpanel" aria-labelledby="btnTheorySubRotations" style="display:none;">
         <!-- Barra superior intuitiva: equipos meta en 1 clic + controles rápidos -->
         <div class="paimon-card rot-toolbar-card">
           <div class="rot-toolbar-head">
@@ -1718,27 +1718,27 @@
             <div class="rot-global-grid">
               <div class="form-group">
                 <label for="rotEnemyLevel">Nv. Enemigo</label>
-                <input type="number" id="rotEnemyLevel" class="input-field" min="1" max="120" value="100" />
+                <input type="number" id="rotEnemyLevel" inputmode="numeric" class="input-field" min="1" max="120" value="100" />
               </div>
               <div class="form-group">
                 <label for="rotEnemyRes">RES base (%)</label>
-                <input type="number" id="rotEnemyRes" class="input-field" min="-50" max="200" value="10" />
+                <input type="number" id="rotEnemyRes" inputmode="numeric" class="input-field" min="-50" max="200" value="10" />
               </div>
               <div class="form-group">
                 <label for="rotExtraResShred">Reducción RES extra (%)</label>
-                <input type="number" id="rotExtraResShred" class="input-field" min="0" max="100" value="0" />
+                <input type="number" id="rotExtraResShred" inputmode="numeric" class="input-field" min="0" max="100" value="0" />
               </div>
               <div class="form-group">
                 <label for="rotDefShred">Reducción DEF (%)</label>
-                <input type="number" id="rotDefShred" class="input-field" min="0" max="90" value="0" />
+                <input type="number" id="rotDefShred" inputmode="numeric" class="input-field" min="0" max="90" value="0" />
               </div>
               <div class="form-group">
                 <label for="rotDefIgnore">Ignorar DEF (%)</label>
-                <input type="number" id="rotDefIgnore" class="input-field" min="0" max="100" value="0" />
+                <input type="number" id="rotDefIgnore" inputmode="numeric" class="input-field" min="0" max="100" value="0" />
               </div>
               <div class="form-group">
                 <label for="rotPingMs">Ping exacto (ms)</label>
-                <input type="number" id="rotPingMs" class="input-field" min="0" max="500" value="80" />
+                <input type="number" id="rotPingMs" inputmode="numeric" class="input-field" min="0" max="500" value="80" />
               </div>
             </div>
           </div>
@@ -1910,6 +1910,7 @@
             <span>Sin contraseñas ni permisos de administrador. Abre Genshin Impact (<kbd>F3</kbd> ➔ Historial) antes de
               ejecutar el comando.</span>
           </div>
+          <p class="import-alt-hint">¿En móvil, consola o Mac? Usa <button type="button" class="import-alt-link" id="btnSwitchToImportJson" data-switch-import="json">Archivo</button> o <button type="button" class="import-alt-link" id="btnSwitchToImportManual" data-switch-import="manual">Manual</button>.</p>
 
           <div class="wish-stepper">
             <!-- Paso 1: Ejecutar comando en PowerShell -->
@@ -1966,9 +1967,8 @@
               <polyline points="17 8 12 3 7 8" />
               <line x1="12" y1="3" x2="12" y2="15" />
             </svg>
-            <p id="lblDropzoneTitle"><strong>Arrastra aquí tu archivo Excel (.xlsx / .xls) o respaldo JSON</strong></p>
-            <span id="lblDropzoneSub" style="font-size:0.75rem;color:var(--text-muted);">Compatible con archivos Excel
-              (.xlsx), JSON y CSV</span>
+            <p id="lblDropzoneTitle"><strong>Arrastra aquí tu archivo .xlsx, .json, .uigf o .csv</strong></p>
+            <span id="lblDropzoneSub" style="font-size:0.75rem;color:var(--text-muted);">Compatible con .xlsx, .xls, .json, .uigf y .csv</span>
             <input type="file" id="jsonFileInput" accept=".xlsx,.xls,.json,.uigf,.csv" style="display:none;"
               aria-label="Importar archivo de historial de deseos" />
             <button type="button" class="action-btn secondary" id="btnBrowseJson" style="margin-top:0.8rem;">Examinar
@@ -2205,6 +2205,7 @@
          PESTAÑA 2: PLANIFICADOR DE FARMEO & RESINA
          ========================================================== -->
     <section id="sec-farming" class="tool-section">
+      <h2 class="visually-hidden">Planificador de Farmeo y Resina</h2>
       <div class="section-drive-toolbar">
         <button type="button" class="section-drive-sync" aria-label="Sincronizar con Google Drive" title="Sincronizar todos tus datos con Google Drive">
           <span class="section-drive-dot" aria-hidden="true"></span>
@@ -2322,39 +2323,39 @@
             Hoy es <strong id="seelieTodayName">Lunes</strong>
           </div>
         </div>
-        <div class="seelie-day-pills" id="seelieDayPills">
-          <button type="button" class="seelie-day-pill active" data-day-filter="today">
+        <div class="seelie-day-pills" id="seelieDayPills" role="group" aria-label="Filtrar por día de rotación de dominios">
+          <button type="button" class="seelie-day-pill active" data-day-filter="today" aria-pressed="true">
             <span class="day-dot-active"></span> <img src="assets/ui/bolt.svg" class="seelie-inline-icon" alt="Hoy" />
             Hoy (<span id="btnTodayLabel">Lunes</span>)
           </button>
-          <button type="button" class="seelie-day-pill" data-day-filter="1">Lunes</button>
-          <button type="button" class="seelie-day-pill" data-day-filter="2">Martes</button>
-          <button type="button" class="seelie-day-pill" data-day-filter="3">Miércoles</button>
-          <button type="button" class="seelie-day-pill" data-day-filter="4">Jueves</button>
-          <button type="button" class="seelie-day-pill" data-day-filter="5">Viernes</button>
-          <button type="button" class="seelie-day-pill" data-day-filter="6">Sábado</button>
-          <button type="button" class="seelie-day-pill" data-day-filter="0">Domingo (Todos)</button>
-          <button type="button" class="seelie-day-pill" data-day-filter="all"><img src="assets/ui/globe.svg"
+          <button type="button" class="seelie-day-pill" data-day-filter="1" aria-pressed="false">Lunes</button>
+          <button type="button" class="seelie-day-pill" data-day-filter="2" aria-pressed="false">Martes</button>
+          <button type="button" class="seelie-day-pill" data-day-filter="3" aria-pressed="false">Miércoles</button>
+          <button type="button" class="seelie-day-pill" data-day-filter="4" aria-pressed="false">Jueves</button>
+          <button type="button" class="seelie-day-pill" data-day-filter="5" aria-pressed="false">Viernes</button>
+          <button type="button" class="seelie-day-pill" data-day-filter="6" aria-pressed="false">Sábado</button>
+          <button type="button" class="seelie-day-pill" data-day-filter="0" aria-pressed="false">Domingo (Todos)</button>
+          <button type="button" class="seelie-day-pill" data-day-filter="all" aria-pressed="false"><img src="assets/ui/globe.svg"
               class="seelie-inline-icon" alt="Todos" /> Ver Todos los Días</button>
         </div>
       </div>
 
       <!-- 3. BARRA DE PESTAÑAS DE COSTE DE RESINA -->
-      <div class="seelie-cost-tabs" id="seelieCostTabs">
-        <button type="button" class="seelie-cost-tab active" data-seelie-tab="all">Toda</button>
-        <button type="button" class="seelie-cost-tab" data-seelie-tab="0">
+      <div class="seelie-cost-tabs" id="seelieCostTabs" role="tablist" aria-label="Filtrar por coste de resina">
+        <button type="button" class="seelie-cost-tab active" role="tab" aria-selected="true" aria-controls="seelieFarmingSectionsContainer" data-seelie-tab="all">Toda</button>
+        <button type="button" class="seelie-cost-tab" role="tab" aria-selected="false" aria-controls="seelieFarmingSectionsContainer" data-seelie-tab="0">
           <img src="assets/ui/resin.png" class="seelie-tab-resin-icon zero" alt="0" /> 0 (Sin Resina)
         </button>
-        <button type="button" class="seelie-cost-tab" data-seelie-tab="20">
+        <button type="button" class="seelie-cost-tab" role="tab" aria-selected="false" aria-controls="seelieFarmingSectionsContainer" data-seelie-tab="20">
           <img src="assets/ui/resin.png" class="seelie-tab-resin-icon" alt="20" /> 20
         </button>
-        <button type="button" class="seelie-cost-tab" data-seelie-tab="40">
+        <button type="button" class="seelie-cost-tab" role="tab" aria-selected="false" aria-controls="seelieFarmingSectionsContainer" data-seelie-tab="40">
           <img src="assets/ui/resin.png" class="seelie-tab-resin-icon" alt="40" /> 40
         </button>
-        <button type="button" class="seelie-cost-tab" data-seelie-tab="60">
+        <button type="button" class="seelie-cost-tab" role="tab" aria-selected="false" aria-controls="seelieFarmingSectionsContainer" data-seelie-tab="60">
           <img src="assets/ui/resin.png" class="seelie-tab-resin-icon" alt="60" /> 60
         </button>
-        <button type="button" class="seelie-cost-tab" data-seelie-tab="schedule"><img src="assets/ui/calendar.svg"
+        <button type="button" class="seelie-cost-tab" role="tab" aria-selected="false" aria-controls="seelieScheduleView" data-seelie-tab="schedule"><img src="assets/ui/calendar.svg"
             class="seelie-inline-icon" alt="Calendario" /> <span id="lblTabSchedule">Calendario Semanal</span></button>
       </div>
 
@@ -2459,7 +2460,7 @@
       <div class="seelie-settings-grid">
         <div class="seelie-settings-card">
           <label for="inputAccountAR">Nivel de Aventura (AR 1 - 60):</label>
-          <input type="number" id="inputAccountAR" class="input-field" min="1" max="60" value="60"
+          <input type="number" id="inputAccountAR" inputmode="numeric" class="input-field" min="1" max="60" value="60"
             style="font-weight:800;font-size:1.05rem;" />
         </div>
 
@@ -2542,9 +2543,8 @@
               <div
                 style="font-size:0.84rem;margin-top:0.35rem;display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
                 <span style="color:var(--text-muted);">Estado:</span>
-                <strong id="lblDriveSyncStateText"
-                  style="color:#4ade80;display:inline-flex;align-items:center;gap:0.25rem;">
-                  <img src="assets/ui/check.svg" style="width:14px;height:14px;" alt="" /> Sincronizado con Google Drive
+                <strong id="lblDriveSyncStateText">
+                  <img src="assets/ui/lock.svg" style="width:14px;height:14px;" alt="" /> Guardado local
                 </strong>
                 <span style="color:var(--text-muted);margin-left:0.4rem;" id="seelieSyncTimestamp">Última
                   sincronización: --</span>
@@ -2578,11 +2578,6 @@
                 style="color:#f87171;border-color:rgba(248,113,113,0.3);" title="Desconectar cuenta de Google">
                 <span>Desconectar</span>
               </button>
-              <button type="button" class="action-btn secondary" id="btnTestConflictModal" hidden
-                title="Simula un conflicto entre la nube y el navegador para probar el modal">
-                <img src="assets/ui/sparkle.svg" style="width:14px;height:14px;margin-right:4px;" alt="" />
-                <span>Probar Modal de Conflicto</span>
-              </button>
             </div>
           </div>
         </div>
@@ -2607,47 +2602,51 @@
     <!-- ========================================================
          BASE DE CONOCIMIENTO Y GUÍA EDITORIAL SEO (ADSENSE & USER VALUE)
          ======================================================== -->
-    <section class="spirifly-seo-kb" id="spirifly-seo-kb" aria-label="Mecánicas de Juego y Guía de Spirifly" style="margin: 3.5rem 0 2rem; padding: 2rem 1.8rem; background: #131826; border: 1px solid #28354d; border-radius: 16px;">
-      <div style="max-width: 1100px; margin: auto;">
-        <p id="seoKbEyebrow" style="text-transform: uppercase; letter-spacing: 0.12em; color: #f5d996; font-size: 0.78rem; font-weight: 800; margin: 0 0 0.5rem;">Documentación Oficial del Hub</p>
-        <h2 id="seoKbTitle" style="font-size: 1.85rem; color: #ffffff; margin: 0 0 1rem; line-height: 1.3;">Mecánicas de Juego, Probabilidades y Optimización de Farmeo en Spirifly</h2>
-        <p id="seoKbLead" style="color: #cbd5e1; font-size: 1rem; line-height: 1.65; margin-bottom: 2rem;">Spirifly reúne herramientas de cálculo determinista para planificar tu progreso en Genshin Impact. A continuación se desglosan las fórmulas matemáticas de probabilidad, la economía de resina y las mecánicas del meta actual (hasta la Versión 7.3) implementadas en nuestro motor.</p>
+    <section class="spirifly-seo-kb" id="spirifly-seo-kb" aria-label="Mecánicas de Juego y Guía de Spirifly">
+      <details class="spirifly-seo-kb-details">
+        <summary class="spirifly-seo-kb-summary">
+          <div class="spirifly-seo-kb-summary-text">
+            <span id="seoKbEyebrow" class="seo-kb-eyebrow">Documentación Oficial del Hub</span>
+            <h2 id="seoKbTitle" class="seo-kb-title">Mecánicas de Juego, Probabilidades y Optimización de Farmeo en Spirifly</h2>
+          </div>
+        </summary>
+        <div class="spirifly-seo-kb-body">
+          <p id="seoKbLead" class="seo-kb-lead">Spirifly reúne herramientas de cálculo determinista para planificar tu progreso en Genshin Impact. A continuación se desglosan las fórmulas matemáticas de probabilidad, la economía de resina y las mecánicas del meta actual (hasta la Versión 7.3) implementadas en nuestro motor.</p>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 1.5rem; margin-bottom: 2.2rem;">
-          
-          <article style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1.4rem;">
-            <h3 style="color: #60a5fa; font-size: 1.15rem; margin-top: 0; margin-bottom: 0.6rem;">Matemática de Pity, 50/50 y Capturing Radiance</h3>
-            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0 0 0.8rem;">El sistema gacha promocional opera con una tasa base de 0.6% para 5 estrellas del tirón 1 al 73. A partir del tirón 74 (<em>Soft Pity</em>), la probabilidad por deseo se incrementa exponencialmente hasta alcanzar el 100% en la tirada 90 (<em>Hard Pity</em>).</p>
-            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0;">Desde la versión 5.0+, la mecánica <strong>Capturing Radiance</strong> otorga una probabilidad adicional de rescate al perder el 50/50, elevando la tasa efectiva de éxito al 55%. En el banner de armas, la Senda Divina requiere únicamente 1 punto de destino para garantizar tu arma elegida.</p>
-          </article>
+          <div class="seo-kb-grid">
+            <article class="seo-kb-card">
+              <h3 style="color: #60a5fa;">Matemática de Pity, 50/50 y Capturing Radiance</h3>
+              <p>El sistema gacha promocional opera con una tasa base de 0.6% para 5 estrellas del tirón 1 al 73. A partir del tirón 74 (<em>Soft Pity</em>), la probabilidad por deseo se incrementa exponencialmente hasta alcanzar el 100% en la tirada 90 (<em>Hard Pity</em>).</p>
+              <p>Desde la versión 5.0+, la mecánica <strong>Capturing Radiance</strong> otorga una probabilidad adicional de rescate al perder el 50/50, elevando la tasa efectiva de éxito al 55%. En el banner de armas, la Senda Divina requiere únicamente 1 punto de destino para garantizar tu arma elegida.</p>
+            </article>
 
-          <article style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1.4rem;">
-            <h3 style="color: #34d399; font-size: 1.15rem; margin-top: 0; margin-bottom: 0.6rem;">Presupuesto de Resina y Planificación Semanal</h3>
-            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0 0 0.8rem;">Subir un personaje del nivel 1 al 90 demanda exactamente 420.000 Mora de ascensión, 419 Ingenio del Héroe (o 1.672.000 Mora de experiencia), 46 materiales de jefe de mundo y 168 especialidades locales.</p>
-            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0;">Spirifly proyecta el costo total de Resina Original (180 diarios de regeneración natural) y organiza tu calendario según los días de rotación de dominios de talentos y armas, optimizando el uso de Resina Concentrada y evitando desperdiciar tiempo en días inactivos.</p>
-          </article>
+            <article class="seo-kb-card">
+              <h3 style="color: #34d399;">Presupuesto de Resina y Planificación Semanal</h3>
+              <p>Subir un personaje del nivel 1 al 90 demanda exactamente 420.000 Mora de ascensión, 419 Ingenio del Héroe (o 1.672.000 Mora de experiencia), 46 materiales de jefe de mundo y 168 especialidades locales.</p>
+              <p>Spirifly proyecta el costo total de Resina Original (180 diarios de regeneración natural) y organiza tu calendario según los días de rotación de dominios de talentos y armas, optimizando el uso de Resina Concentrada y evitando desperdiciar tiempo en días inactivos.</p>
+            </article>
 
-          <article style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1.4rem;">
-            <h3 style="color: #f59e0b; font-size: 1.15rem; margin-top: 0; margin-bottom: 0.6rem;">El Meta Actual: Reacciones Lunares y Estelares (v7.3)</h3>
-            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0 0 0.8rem;">Con la llegada de Nod-Krai y Snezhnaya, el combate ha evolucionado más allá de las reacciones elementales tradicionales hacia sistemas de alto techo de daño: <em>Lunar-Bloom</em> (Néfer, Lauma), <em>Lunar-Charged</em> (Flins, Ineffa) y <em>Stellar-Conduct</em> (Mitya, Sandrone, Odette).</p>
-            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0;">Soportes universales como <strong>Xilonen</strong>, <strong>Columbina</strong> y <strong>Furina</strong> mantienen su posición Tier 0 gracias a su capacidad de amplificación global y reducción de resistencias.</p>
-          </article>
+            <article class="seo-kb-card">
+              <h3 style="color: #f59e0b;">El Meta Actual: Reacciones Lunares y Estelares (v7.3)</h3>
+              <p>Con la llegada de Nod-Krai y Snezhnaya, el combate ha evolucionado más allá de las reacciones elementales tradicionales hacia sistemas de alto techo de daño: <em>Lunar-Bloom</em> (Néfer, Lauma), <em>Lunar-Charged</em> (Flins, Ineffa) y <em>Stellar-Conduct</em> (Mitya, Sandrone, Odette).</p>
+              <p>Soportes universales como <strong>Xilonen</strong>, <strong>Columbina</strong> y <strong>Furina</strong> mantienen su posición Tier 0 gracias a su capacidad de amplificación global y reducción de resistencias.</p>
+            </article>
 
-          <article style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 1.4rem;">
-            <h3 style="color: #a78bfa; font-size: 1.15rem; margin-top: 0; margin-bottom: 0.6rem;">Privacidad Estricta y Sincronización Google Drive</h3>
-            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0 0 0.8rem;">Spirifly opera sin bases de datos externas de usuarios ni recolección de contraseñas. Toda la información se guarda localmente en el almacenamiento seguro de tu navegador (LocalStorage).</p>
-            <p style="color: #94a3b8; font-size: 0.88rem; line-height: 1.6; margin: 0;">Si activas la sincronización con Google Drive, la aplicación utiliza OAuth 2.0 (Google Identity Services · appDataFolder) para comunicarse directamente con tu carpeta privada <code>appDataFolder</code>. Ningún tercero ni intermediario tiene acceso a tus tiradas o progreso.</p>
-          </article>
+            <article class="seo-kb-card">
+              <h3 style="color: #a78bfa;">Privacidad Estricta y Sincronización Google Drive</h3>
+              <p>Spirifly opera sin bases de datos externas de usuarios ni recolección de contraseñas. Toda la información se guarda localmente en el almacenamiento seguro de tu navegador (LocalStorage).</p>
+              <p>Si activas la sincronización con Google Drive, la aplicación utiliza OAuth 2.0 (Google Identity Services · appDataFolder) para comunicarse directamente con tu carpeta privada <code>appDataFolder</code>. Ningún tercero ni intermediario tiene acceso a tus tiradas o progreso.</p>
+            </article>
+          </div>
 
+          <div class="seo-kb-cta">
+            <p id="seoKbCtaText">¿Buscas guías detalladas de equipamiento, artefactos y materiales para personajes específicos?</p>
+            <a href="/personajes/" id="seoKbCtaLink" class="seo-kb-cta-link">
+              <span>Explorar el Catálogo de 131 Guías y Builds del Meta 7.3 →</span>
+            </a>
+          </div>
         </div>
-
-        <div style="text-align: center; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.08);">
-          <p id="seoKbCtaText" style="color: #cbd5e1; font-size: 0.95rem; margin-bottom: 1rem;">¿Buscas guías detalladas de equipamiento, artefactos y materiales para personajes específicos?</p>
-          <a href="/personajes/" id="seoKbCtaLink" style="display: inline-flex; align-items: center; gap: 0.5rem; background: rgba(59,130,246,0.15); border: 1px solid #3b82f6; color: #93c5fd; padding: 0.65rem 1.4rem; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 0.9rem;">
-            <span>Explorar el Catálogo de 131 Guías y Builds del Meta 7.3 →</span>
-          </a>
-        </div>
-      </div>
+      </details>
     </section>
 
   </main>
@@ -2655,23 +2654,33 @@
   <footer class="site-footer">
     <p>Spirifly no está afiliado ni respaldado por HoYoverse (Cognosphere Pte., Ltd.). Todos los activos de
       juego son propiedad de sus respectivos dueños.</p>
-      <div class="footer-links">
-        <a href="/silver-palace/">Silver Palace Hub</a>
-        <a href="/personajes/">Guías y Builds Meta 7.3</a>
-        <a href="/privacy">Política de Privacidad</a>
-        <a href="/terms">Términos de Uso</a>
-        <a href="/cookies">Política de Cookies</a>
-        <a href="#donar" id="footerDonateLink" style="color:var(--gold);font-weight:700;">☕ Donación</a>
-        <a href="https://act.hoyolab.com/ys/app/interactive-map/index.html" target="_blank" rel="noopener">Mapa Oficial HoYoLAB</a>
-        <a href="/guide">Guía de uso</a>
-        <a href="/about">Proyecto y contacto</a>
-        <button type="button" class="privacy-link" data-privacy-settings>Preferencias de analítica</button>
-        <button type="button" class="privacy-link" data-ad-privacy hidden>Privacidad de anuncios</button>
+      <div class="footer-groups">
+        <div class="footer-group" aria-label="Enlaces de producto">
+          <span class="footer-group-title">Producto</span>
+          <div class="footer-links">
+            <a href="/silver-palace/">Silver Palace Hub</a>
+            <a href="/personajes/">Guías y Builds Meta 7.3</a>
+            <a href="/guide">Guía de uso</a>
+            <a href="https://act.hoyolab.com/ys/app/interactive-map/index.html" target="_blank" rel="noopener">Mapa Oficial HoYoLAB</a>
+            <a href="#donar" id="footerDonateLink" style="color:var(--gold);font-weight:700;">☕ Donación</a>
+          </div>
+        </div>
+        <div class="footer-group" aria-label="Enlaces legales y privacidad">
+          <span class="footer-group-title">Legal</span>
+          <div class="footer-links">
+            <a href="/privacy">Política de Privacidad</a>
+            <a href="/terms">Términos de Uso</a>
+            <a href="/cookies">Política de Cookies</a>
+            <a href="/about">Proyecto y contacto</a>
+            <button type="button" class="privacy-link" data-privacy-settings>Preferencias de analítica</button>
+            <button type="button" class="privacy-link" data-ad-privacy hidden>Privacidad de anuncios</button>
+          </div>
+        </div>
       </div>
   </footer>
 
   <!-- MODAL DE CONFLICTO DE SINCRONIZACIÓN GOOGLE DRIVE -->
-  <div id="modalSyncConflict" class="seelie-modal-backdrop" role="dialog" aria-modal="true">
+  <div id="modalSyncConflict" class="seelie-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="lblConflictModalTitle">
     <div class="seelie-conflict-dialog">
       <div class="seelie-conflict-header">
         <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.4rem;">
@@ -2785,22 +2794,23 @@
   </div>
 
   <!-- MODAL DE CREAR NUEVA CUENTA RÁPIDA -->
-  <div id="modalAddAccount" class="seelie-modal-backdrop" role="dialog" aria-modal="true">
+  <div id="modalAddAccount" class="seelie-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalAddAccountTitle">
     <div class="seelie-dialog-small">
-      <h3 style="color:#60a5fa;display:flex;align-items:center;gap:0.45rem;">
+      <h3 id="modalAddAccountTitle" style="color:#60a5fa;display:flex;align-items:center;gap:0.45rem;">
         <img src="assets/ui/sparkle.svg" style="width:18px;height:18px;" alt="" />
         Nueva Cuenta
       </h3>
       <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:0.85rem;">Ingresa el nombre y el UID del juego para aislar metas, inventario y deseos de forma independiente:</p>
       <div style="margin-bottom:0.75rem;">
-        <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--gold-bright);margin-bottom:0.25rem;">Nombre de la Cuenta:</label>
+        <label for="inputNewAccountName" style="display:block;font-size:0.78rem;font-weight:700;color:var(--gold-bright);margin-bottom:0.25rem;">Nombre de la Cuenta:</label>
         <input type="text" id="inputNewAccountName" class="input-field" placeholder="Nombre de la cuenta (ej. Secundaria, América F2P)"
-          aria-label="Nombre de la nueva cuenta" maxlength="32" style="width:100%;font-weight:700;font-size:0.95rem;" />
+          aria-describedby="newAccountNameError" maxlength="32" style="width:100%;font-weight:700;font-size:0.95rem;" />
+        <div id="newAccountNameError" class="account-inline-error" role="alert" hidden>Ingresa un nombre para la nueva cuenta.</div>
       </div>
       <div style="margin-bottom:1.1rem;">
-        <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--gold-bright);margin-bottom:0.25rem;">UID de Genshin Impact (opcional):</label>
-        <input type="text" id="inputNewAccountUid" class="input-field" placeholder="UID del juego (ej. 600000000 o dejar en blanco)"
-          aria-label="UID de la nueva cuenta" maxlength="12" style="width:100%;font-weight:700;font-size:0.95rem;font-family:Consolas,monospace;" />
+        <label for="inputNewAccountUid" style="display:block;font-size:0.78rem;font-weight:700;color:var(--gold-bright);margin-bottom:0.25rem;">UID de Genshin Impact (opcional):</label>
+        <input type="text" id="inputNewAccountUid" inputmode="numeric" class="input-field" placeholder="UID del juego (ej. 600000000 o dejar en blanco)"
+          maxlength="12" style="width:100%;font-weight:700;font-size:0.95rem;font-family:Consolas,monospace;" />
       </div>
       <div class="dialog-actions">
         <button type="button" class="action-btn secondary" id="btnCancelAddAccount">Cancelar</button>
@@ -2810,23 +2820,23 @@
   </div>
 
   <!-- MODAL DE EDITAR / REBAUTIZAR CUENTA -->
-  <div id="modalRenameAccount" class="seelie-modal-backdrop" role="dialog" aria-modal="true">
+  <div id="modalRenameAccount" class="seelie-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalRenameAccountTitle">
     <div class="seelie-dialog-small">
-      <h3 style="color:#60a5fa;display:flex;align-items:center;gap:0.45rem;">
+      <h3 id="modalRenameAccountTitle" style="color:#60a5fa;display:flex;align-items:center;gap:0.45rem;">
         <img src="assets/ui/clipboard.svg" style="width:18px;height:18px;" alt="" />
         Editar Cuenta
       </h3>
       <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:0.85rem;">Actualiza el nombre descriptivo y el UID asignado a esta cuenta:</p>
       <div style="margin-bottom:0.75rem;">
-        <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--gold-bright);margin-bottom:0.25rem;">Nombre de la Cuenta:</label>
+        <label for="inputRenameAccountName" style="display:block;font-size:0.78rem;font-weight:700;color:var(--gold-bright);margin-bottom:0.25rem;">Nombre de la Cuenta:</label>
         <input type="text" id="inputRenameAccountName" class="input-field"
-          placeholder="Nombre de la cuenta (ej. Principal, Secundaria)" aria-label="Nuevo nombre de la cuenta" maxlength="32"
+          placeholder="Nombre de la cuenta (ej. Principal, Secundaria)" maxlength="32"
           style="width:100%;font-weight:700;font-size:0.95rem;" />
       </div>
       <div style="margin-bottom:1.1rem;">
-        <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--gold-bright);margin-bottom:0.25rem;">UID de Genshin Impact:</label>
-        <input type="text" id="inputRenameAccountUid" class="input-field"
-          placeholder="UID del juego (ej. 600000000 o dejar en blanco)" aria-label="UID de la cuenta" maxlength="12"
+        <label for="inputRenameAccountUid" style="display:block;font-size:0.78rem;font-weight:700;color:var(--gold-bright);margin-bottom:0.25rem;">UID de Genshin Impact:</label>
+        <input type="text" id="inputRenameAccountUid" inputmode="numeric" class="input-field"
+          placeholder="UID del juego (ej. 600000000 o dejar en blanco)" maxlength="12"
           style="width:100%;font-weight:700;font-size:0.95rem;font-family:Consolas,monospace;" />
       </div>
       <div class="dialog-actions">
@@ -2837,9 +2847,9 @@
   </div>
 
   <!-- MODAL DE CONFIRMACIÓN DE BORRADO DE CUENTA -->
-  <div id="modalDeleteAccount" class="seelie-modal-backdrop" role="dialog" aria-modal="true">
+  <div id="modalDeleteAccount" class="seelie-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalDeleteAccountTitle">
     <div class="seelie-dialog-small">
-      <h3 style="color:#f87171;">Eliminar Cuenta</h3>
+      <h3 id="modalDeleteAccountTitle" style="color:#f87171;">Eliminar Cuenta</h3>
       <p id="lblDeleteAccountPrompt">¿Estás seguro de que deseas eliminar permanentemente esta cuenta? Todos sus
         objetivos, inventario y configuraciones se borrarán.</p>
       <div class="dialog-actions">
@@ -2886,7 +2896,7 @@
         </a>
       </div>
 
-      <div style="margin-top:1.5rem;text-align:center;font-size:0.78rem;color:#64748b;" id="donateModalFooter">
+      <div style="margin-top:1.5rem;text-align:center;font-size:0.78rem;color:#94a3b8;" id="donateModalFooter">
         ¡Muchas gracias por apoyar este proyecto hecho por y para la comunidad!
       </div>
     </div>
@@ -2978,23 +2988,23 @@
 <p class="tutorial-slide-desc"><span data-tutorial="12">Spirifly te ayuda a organizar tu progreso y tu resina en </span><strong><span data-tutorial="13">Genshin Impact</span></strong><span data-tutorial="14">. Los cambios se guardan en este navegador, con respaldo opcional en Google Drive.</span></p>
 <div class="tutorial-feature-grid">
 <div class="tutorial-feature-card">
-<h4>
-<img alt="" src="assets/weapon_types/sword.png"/><span data-tutorial="15">Planificación Real</span></h4>
+<h3>
+<img alt="" src="assets/weapon_types/sword.png"/><span data-tutorial="15">Planificación Real</span></h3>
 <p><span data-tutorial="16">Elige personajes y armas con metas de nivel y talentos personalizadas.</span></p>
 </div>
 <div class="tutorial-feature-card">
-<h4>
-<img alt="" src="assets/ui/resin.png"/><span data-tutorial="17">Farmeo al Día</span></h4>
+<h3>
+<img alt="" src="assets/ui/resin.png"/><span data-tutorial="17">Farmeo al Día</span></h3>
 <p><span data-tutorial="18">Revisa qué dominios están abiertos hoy y cuánta resina te costará.</span></p>
 </div>
 <div class="tutorial-feature-card">
-<h4>
-<img alt="" src="assets/ui/icon_intertwined.png"/><span data-tutorial="19">Contador de pity 5★</span></h4>
+<h3>
+<img alt="" src="assets/ui/icon_intertwined.png"/><span data-tutorial="19">Contador de pity 5★</span></h3>
 <p><span data-tutorial="20">Consulta soft pity, hard pity y Capturing Radiance con tu historial de deseos.</span></p>
 </div>
 <div class="tutorial-feature-card">
-<h4>
-<img alt="" src="assets/ui/user.svg"/><span data-tutorial="21">Multi-Cuenta Real</span></h4>
+<h3>
+<img alt="" src="assets/ui/user.svg"/><span data-tutorial="21">Multi-Cuenta Real</span></h3>
 <p><span data-tutorial="22">Gestiona cuentas independientes con respaldo seguro en tu nube de Google Drive.</span></p>
 </div>
 </div>
@@ -3074,18 +3084,18 @@
 <p class="tutorial-slide-desc"><span data-tutorial="44">Registra tus materiales en </span><strong><span data-tutorial="45">Inventario</span></strong><span data-tutorial="46">. Spirifly los descuenta de tus planes para calcular lo que todavía falta.</span></p>
 <div class="tutorial-feature-grid tutorial-feature-grid--3">
 <div class="tutorial-feature-card">
-<h4>
-<img alt="" src="assets/ui/refresh.svg"/><span data-tutorial="47">Resta Inteligente</span></h4>
+<h3>
+<img alt="" src="assets/ui/refresh.svg"/><span data-tutorial="47">Resta Inteligente</span></h3>
 <p><span data-tutorial="48">Si necesitas 46 materiales de boss y ya tienes 20, tu meta solo pedirá 26.</span></p>
 </div>
 <div class="tutorial-feature-card">
-<h4>
-<img alt="" src="assets/ui/tab_gem.png"/><span data-tutorial="49">Sintetizador Alquimia</span></h4>
+<h3>
+<img alt="" src="assets/ui/tab_gem.png"/><span data-tutorial="49">Sintetizador Alquimia</span></h3>
 <p><span data-tutorial="50">Soporte para crafteo 3 a 1 de gemas y libros en mesas de síntesis.</span></p>
 </div>
 <div class="tutorial-feature-card">
-<h4>
-<img alt="" src="assets/ui/resin.png"/><span data-tutorial="51">Ahorro de Resina</span></h4>
+<h3>
+<img alt="" src="assets/ui/resin.png"/><span data-tutorial="51">Ahorro de Resina</span></h3>
 <p><span data-tutorial="52">Visualiza en vivo cómo disminuye el costo de resina a medida que recolectas.</span></p>
 </div>
 </div>

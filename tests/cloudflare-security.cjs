@@ -166,6 +166,12 @@ async function runTests() {
     assert.equal(apiRes.headers.get('Permissions-Policy'), 'camera=(), microphone=(), geolocation=(), payment=()');
     assert.equal(apiRes.headers.get('Strict-Transport-Security'), 'max-age=31536000');
     assert.equal(apiRes.headers.get('Cross-Origin-Opener-Policy'), 'same-origin-allow-popups');
+    const mwCsp = apiRes.headers.get('Content-Security-Policy-Report-Only');
+    assert.ok(mwCsp, '_middleware.js debe establecer Content-Security-Policy-Report-Only');
+    assert.ok(mwCsp.includes('pagead2.googlesyndication.com'), 'CSP middleware debe permitir AdSense');
+    assert.ok(mwCsp.includes('accounts.google.com'), 'CSP middleware debe permitir GIS');
+    assert.ok(mwCsp.includes('www.google-analytics.com'), 'CSP middleware debe permitir GA4');
+    assert.ok(mwCsp.includes("object-src 'none'"), 'CSP middleware debe incluir object-src none');
   }
 
   for (const allowedPath of [
@@ -248,6 +254,9 @@ async function runTests() {
   assert.ok(headersFile.includes('Strict-Transport-Security: max-age=31536000'));
   assert.ok(headersFile.includes('Cross-Origin-Opener-Policy: same-origin-allow-popups'));
   assert.ok(headersFile.includes('Content-Security-Policy-Report-Only:'));
+  const cssRuleIdx = headersFile.indexOf('\n/*.css');
+  const assetsRuleIdx = headersFile.indexOf('\n/assets/*');
+  assert.ok(cssRuleIdx !== -1 && assetsRuleIdx !== -1 && assetsRuleIdx > cssRuleIdx, '_headers debe declarar /assets/* después de /*.css para no sobrescribir max-age=2592000');
 
   const robotsFile = fs.readFileSync(path.join(root, 'robots.txt'), 'utf8');
   for (const disallowed of ['/tests/', '/migrations/', '/01_Actualizaciones/', '/research/', '/scripts/', '/herramientas_parches/', '/cdn-cgi/']) {
